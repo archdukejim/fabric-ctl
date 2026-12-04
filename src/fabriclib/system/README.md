@@ -16,4 +16,5 @@
 | `plan_memory.py` | Memory as a budget (1.2.4.3): every installed service's limit from `host_ram_capacity`, floors and weights; refuses a plan that does not fit |
 | `memory_limit_mb.py` | One service's memory limit in MB (an explicit `*_mem_limit`, else the plan): the compose files' `memory_mb()` |
 | `show_memory_plan.py` | Prints the memory split for `fabricctl status` and setup's plan |
+| `show_app_states.py` | Prints each proxied app and its state for `fabricctl status` (1.8.10.13) |
 | `common/` | Helpers shared by these files (`parse_mem_mb`) |

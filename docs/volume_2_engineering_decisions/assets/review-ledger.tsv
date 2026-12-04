@@ -125,7 +125,7 @@ docs/volume_1_description_and_architecture/1.6.8-rbac.md	3c93ebab7ddc07f4b095832
 docs/volume_1_description_and_architecture/1.6.9-directory.md	c558e9ca3311c24aa6b6f6165155254d11bf8639	2026-10-20	
 docs/volume_1_description_and_architecture/1.7.1-openbao.md	145e1b76f582c1a5bb889da30fff46da6d532fc1	2026-11-16	
 docs/volume_1_description_and_architecture/1.8.1-webui-architecture.md	3e965aa6440a866d5fb8ad6ce290e3c98ae98f8c	2026-10-23	
-docs/volume_1_description_and_architecture/1.8.10-proxied-apps.md	1a6e86576188b7af6b7090948017c6be327905da	2026-12-04	
+docs/volume_1_description_and_architecture/1.8.10-proxied-apps.md	f2fdf6e34c98a280af2118f504a69035bbc0878d	2026-12-04	
 docs/volume_1_description_and_architecture/1.8.2-webui-security.md	0efb6823e50871a12ccca15bee5f379a163fdb54	2026-12-04	
 docs/volume_1_description_and_architecture/1.8.3-single-pane.md	808634d3a80eb23100726babccde1c311b8af2c8	2026-10-17	
 docs/volume_1_description_and_architecture/1.8.4-webui.md	39217755a58747a679510a3109b1570af664d412	2026-10-23	
@@ -682,7 +682,7 @@ src/fabriclib/breakglass/rename_host.py	d2a2a449ce28d0689e141c40157b0e2e1e6ab140
 src/fabriclib/breakglass/reset_break_glass.py	958d8f2438f29ff7472e4e69afd15cb0ef09bcd2	2026-10-20	
 src/fabriclib/breakglass/run_admin_command.py	5471097f5eaa24b134d272a69c9e8e6d09ce7942	2026-10-20	
 src/fabriclib/breakglass/write_break_glass_file.py	0179ffc0e1686d8b00ec9b84e5aa862b99c2aab5	2026-10-20	
-src/fabriclib/cli.py	ecd52fb335ad780656c6766e2f3812f914488ee4	2026-12-04	
+src/fabriclib/cli.py	d917c5a5f06b2e1a76039432486ae2a542f04107	2026-12-04	
 src/fabriclib/common/README.md	7285c2cea13e72a38278edc1521ca3754226f42f	2026-11-17	
 src/fabriclib/common/__init__.py	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	2026-09-30	
 src/fabriclib/common/apply_intent.py	04ae0c47da4833e24a712a167ac5f3c9d0e7f4ea	2026-10-24	
@@ -1783,7 +1783,7 @@ src/fabriclib/sizing/refresh_sizing.py	992d7df119251298bfb464650e59c0c1318c9813	
 src/fabriclib/sizing/run_sizing_command.py	d5c7f24e4b5c63e48e2b5e4deaec314973bf92d8	2026-11-04	
 src/fabriclib/sizing/state.py	b7e89b4fde70f08d46787ba80f155bf860e5c2c3	2026-11-04	
 src/fabriclib/sizing/table.py	626df9a7b8cc558505a887fec891a2a18edccabf	2026-11-04	
-src/fabriclib/system/README.md	ae4bf463e35d32c4d22649f7c534560d2a173d6b	2026-10-24	
+src/fabriclib/system/README.md	c4ad54b4ce7ec034527240e9ef528c9f6e5ae3ce	2026-12-04	
 src/fabriclib/system/__init__.py	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	2026-09-30	
 src/fabriclib/system/apply_changes.py	a6b0c5238b28b1e9e44701002dd734756be00917	2026-10-02	
 src/fabriclib/system/apply_failure.py	20f5f537b49c39adf11ecbc8f7e59ee67b0037ee	2026-10-24	
@@ -1799,6 +1799,7 @@ src/fabriclib/system/plan_memory.py	a729a1de892e73d616a839179ee1331ada46776c	202
 src/fabriclib/system/relaxed_settings.py	d5e83254248f553d70b17fc4b0da979c7470da42	2026-10-23	
 src/fabriclib/system/render_template_file.py	cde0259bd5b3874096e8073a25d6c60381f80e31	2026-10-02	
 src/fabriclib/system/service_status.py	056399595bc430651bd7ae85ae0e3135db6520f6	2026-12-04	
+src/fabriclib/system/show_app_states.py	0e6617355a501f1e2588e79085d574af6c542dbb	2026-12-04	
 src/fabriclib/system/show_memory_plan.py	ab0b812193bfba1bd8f16b01d1cb68972fc4c187	2026-10-20	
 src/fabriclib/system/show_relaxed_settings.py	9e2abca355e1f9a4152d09a8b4b96e15d7ecb295	2026-10-04	
 src/fabriclib/system/version_info.py	c05a45a89adb3648b63ead50bdd9a9ffbccd4cc6	2026-10-02	
@@ -2073,7 +2074,7 @@ src/webui/routes/directory_post.py	364f4c2c3f65dbf5274f9828192a1e466830d094	2026
 src/webui/routes/dns_filter_page.py	c3305e12154f86cb2b2d9680aa768fee539e272b	2026-11-08	
 src/webui/routes/dns_filter_post.py	de5a2a9e0dbb4da5eedfda96660702e4b5e58ae9	2026-11-08	
 src/webui/routes/finish_setting_up.py	30bdd6e4562ebcf1c6aa1d86f463e76130414ea2	2026-10-17	
-src/webui/routes/get_page.py	dc99c8bc49ca34cb5543a7dc06badf86fcbd4ba4	2026-12-04	
+src/webui/routes/get_page.py	76ab78fe8e6a6fa5384b43f90a9085bd0221e0d4	2026-12-04	
 src/webui/routes/groups_page.py	f57d5f62fabf97ca60d139733512b68108ad313e	2026-10-23	
 src/webui/routes/held.py	fe48228a6abc7a8fbd542083714b57a824d3074b	2026-10-23	
 src/webui/routes/kea_post.py	289fd238ed10fc1c0aa1976d38503028f8099a14	2026-11-15	
@@ -2140,7 +2141,7 @@ src/webui/views/backups.py	00cd6f4b8d4c01fd2185cb5045280fa71d447e45	2026-11-23
 src/webui/views/bind9.py	892c24d3818d69a338b17d62194f5c8714044337	2026-11-25	
 src/webui/views/changes.py	7c310596dad9d1db64f272fe0d3773266aa5d670	2026-10-23	
 src/webui/views/computers.py	45392672ea6b26d2e2dac60d515581800cf0a715	2026-10-23	
-src/webui/views/constants.py	ea9f3d581723bad7aa40491bf21ae534e8097dbc	2026-12-04	
+src/webui/views/constants.py	6b248d4c1918d1943cbea46801e1772aeb41c30b	2026-12-04	
 src/webui/views/continue_page.py	ce06e578623f54417fece4b6fa48037d7a0e7914	2026-10-03	
 src/webui/views/css.py	992264f4f9029ba69c3eb76a559161cfc3ec186f	2026-10-08	
 src/webui/views/devices.py	65183a79bcc6043407500e795acde0155959def1	2026-10-23	
@@ -2161,7 +2162,7 @@ src/webui/views/networks.py	36ed4a6f75f93cffd35cdf85bf939ecd46c0d55f	2026-11-14
 src/webui/views/openbao.py	fb058d28b81e7b2699c19dd04405b280ac4d4648	2026-10-23	
 src/webui/views/option_owner.py	e9e3758a8710038bfd4e2f15277077aedc7ac5a1	2026-10-23	
 src/webui/views/ous.py	fd29c00438f7643d8b1d151568be0e58fc897026	2026-10-23	
-src/webui/views/overview.py	fbf835376b65f8009f78cbaa072c1317f3789d0b	2026-11-04	
+src/webui/views/overview.py	34448fac8052980a8a51adbd6633ba650a27f8f3	2026-12-04	
 src/webui/views/paged.py	cd7215e78f5facc4c1ea11856059ecdeac87209a	2026-10-23	
 src/webui/views/people.py	18580537cd2cb667b952c2e35fdf2036fa54248c	2026-10-23	
 src/webui/views/person_result.py	523437686e678d6e86900b720c11df57f1d86174	2026-10-23	
@@ -2359,7 +2360,7 @@ templates/webui-app/lifetimes.html	1c789ebce3e6a67c55f81ed9e600c94f11cc0e2e	2026
 templates/webui-app/networks.html	55d17c2826a6c1d601915fd7fd207be3f56bf4e3	2026-11-25	
 templates/webui-app/openbao.html	0aaa567314d3059852874d4d300d760c6f920d50	2026-11-25	
 templates/webui-app/ous.html	82befa93fd2d95a541c1aedd2172fa57068ddc33	2026-11-25	
-templates/webui-app/overview.html	5bbdb531f971ef9318d961ff68bb8a073f38f09a	2026-11-25	
+templates/webui-app/overview.html	419a4a9a542fb8a8c15fd4abb3579857d13b6bc4	2026-12-04	
 templates/webui-app/pattern.html	141a4378c7c5bb6756783189f46b1b0412f1fd6c	2026-11-25	
 templates/webui-app/people.html	e881344cd8b46b666cc96c2e66fade91349593b0	2026-11-25	
 templates/webui-app/person_result.html	0e341a7ee776836ffe554e3a491325b240869dab	2026-10-23	
@@ -2582,7 +2583,7 @@ tests/resolver/console.py	2ec34e3522e329e0b84aab5ed00e6555ea5be5f3	2026-11-25
 tests/resolver/groups.py	5e317666ba1567ea2e4d0629061af57d292a1e4a	2026-10-25	
 tests/resolver/querylog.py	0378e80e7fa13e77534999301e31df4fea7bd779	2026-10-31	
 tests/resolver/run.py	73ed914152c7b7af09b8e0b121e422104aad32f2	2026-10-29	
-tests/run-all.sh	6492648434376c9720e50286de5caebec3f51def	2026-12-04	
+tests/run-all.sh	52c53b0151c462c8f3ac525df60e34da3dcdf445	2026-12-04	
 tests/samba/README.md	b3a1ffbfd6a1e7db1d380184f48304156f5b759e	2026-11-23	
 tests/samba/acl_entries_test.py	17613db26e83d400d26c826e42a4927fe9355681	2026-11-03	
 tests/samba/dc.py	46093679af4a912e8940b2f456065ce5bbb88b70	2026-11-23	
@@ -2699,12 +2700,13 @@ tests/sizing/run.py	e6e674d0b930f9831fdba7d2278dc32232f46302	2026-11-04
 tests/speed/README.md	99991a0ec43d23039afae6ae09c9f87a6ad12815	2026-11-07	
 tests/speed/read_cache.py	91bdfd3c51b40f8f45228709ecda8cc87c571836	2026-11-07	
 tests/speed/run.py	2edccfc175cffb02b269ba774f23b39c8766a469	2026-11-04	
-tests/system/README.md	5780a79bcaae8a394f1f0abc5813458ce4582948	2026-11-15	
+tests/system/README.md	1c955ec0bef4cfc557ab9d74a7c96a4cca02d872	2026-12-04	
 tests/system/host_ram_gb_test.py	556de6f6dabdc36376c1f36e9fd890872275e751	2026-11-15	
+tests/system/show_app_states_test.py	e380f878136b936475142a4ad84054c37f3a087f	2026-12-04	
 tests/webui/README.md	dbe2d6998f08076103ba7b1215e3892e2f594cd8	2026-12-04	
 tests/webui/multipart_stream_test.py	8767d23baa5e33eaede9720a5d8e76a9a899c79c	2026-11-23	
 tests/webui/narrow_probe.py	e4bf04507b8e3957c0dd1b2cfc935aa63b71ee04	2026-10-25	
-tests/webui/test_apps.py	ae01fa854d6d7ab45dcc8bbe97e2572cb2bc0311	2026-12-04	
+tests/webui/test_apps.py	baf7e5b5e5db0dab5785a959217d314674b7d1ee	2026-12-04	
 tests/webui/test_backups.py	134acf145b326c9658c1227981d4ffed7ad596e2	2026-11-23	
 tests/webui/test_container.py	1553493384e5c07ecd9ad00c82709000486fc4fa	2026-11-25	
 tests/webui/test_devserver.py	22793ec150034addf2324b4316c64ad781606162	2026-12-04	

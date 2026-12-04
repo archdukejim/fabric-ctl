@@ -64,7 +64,22 @@ def _overview(h, sess, ctx, path):
                 h.app.sessions[sess["sid"]]["reminders"] = ctx["reminders"]
     return h.send(200, views.overview(ctx, state["services"], actions.host_changes(),
                                       actions.relaxed_settings(), actions.cert_warnings(), None, "", wizard,
-                                      sizing=_sizing()))
+                                      sizing=_sizing(), apps=_apps(ctx)))
+
+
+def _apps(ctx):
+    """Purpose: the Overview's Proxied apps tiles (manual 1.8.10.13), for someone who may see them: a failure to ask
+             leaves them out, never the page.
+    Inputs:  ctx — page context (perms).
+    Returns: agentclient.apps_overview()'s apps, or None (no proxy:read, or the agent did not answer).
+    Fails:   AuthError propagates.
+    Feeds:   get_page (/)."""
+    if "proxy:read" not in (ctx.get("perms") or ()):
+        return None
+    try:
+        return actions.apps_overview()["apps"]
+    except (actions.AgentError, actions.ValidationError, actions.PermissionDenied):
+        return None
 
 
 def _sizing():

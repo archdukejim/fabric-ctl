@@ -105,6 +105,7 @@ SERVICES = {
     "keycloak": ("Single sign-on", None), "openbao": ("Secrets", "/secrets"), "kea": ("DHCP", "/kea"),
     "freeradius": ("802.1X", "/8021x"), "samba": ("Directory (Samba AD)", "/directory/people"),
     "fabric-web": ("This web UI", None), "fabric-agent": ("Host API", None),
+    "fabric-apps-auth": ("Sign-in for proxied apps", "/apps"),
 }
 # every permission a page asks about (the dev preview's fallback when it runs without fabriclib)
 PREVIEW_PERMS = ["status:read", "dns:read", "dns:write", "tsig:manage", "dhcp:read", "dhcp:write", "pki:read",

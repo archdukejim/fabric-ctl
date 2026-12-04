@@ -135,6 +135,7 @@ from fabriclib.pki.run_certs_command import run_certs_command  # noqa: E402
 from fabriclib.pki.show_cert_warnings import show_cert_warnings  # noqa: E402
 from fabriclib.system.show_relaxed_settings import show_relaxed_settings  # noqa: E402
 from fabriclib.system.show_memory_plan import show_memory_plan  # noqa: E402
+from fabriclib.system.show_app_states import show_app_states  # noqa: E402
 
 
 def _base(args):
@@ -308,6 +309,7 @@ def main(argv):
             show_relaxed_settings(vars_)
             show_memory_plan(vars_)
             show_cert_warnings(vars_)
+            show_app_states(vars_, ctx.deploy_base)
             show_sizing(ctx.config_dir)
         return 0
     if cmd == "tsig":

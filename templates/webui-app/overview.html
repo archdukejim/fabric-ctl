@@ -57,6 +57,22 @@ defaults. Review them in the setup wizard, or keep them.</p>
 </div>
 {% endfor %}
 </section>
+{% if apps %}
+{# the proxied apps (manual 1.8.10.13): each app's state, linked to its page #}
+<h2>Proxied apps</h2>
+<section class="tiles">
+{% for a in apps %}
+{% set light = {'up': 'ok', 'served': 'ok', 'down': 'warn', 'not applied': 'warn', 'failed': 'bad'}.get(a.state, '') %}
+<div class="tile" title="{{ a.fqdn }}: {{ a.state }}">
+  <div class="tile-head">
+    <span class="light{{ ' ' ~ light if light }}" role="img" aria-label="{{ a.state }}"></span>
+    <a href="/apps/{{ a.name | urlencode }}"><strong>{{ a.fqdn }}</strong></a>
+  </div>
+  <div class="muted">{{ a.upstream }}{% if light in ('warn', 'bad') %} · <span class="{{ light }}-text">{{ a.state }}{% if a.why %}: {{ a.why }}{% endif %}</span>{% elif not light %} · {{ a.state }}{% endif %}</div>
+</div>
+{% endfor %}
+</section>
+{% endif %}
 <section class="card"><h2>Host changes</h2>
 {% if host_changes %}
 <p class="muted">What fabric may change on this host outside its own folders. Answers are given at <code>sudo fabricctl setup</code>; <code>--undo GROUP</code> reverts one.</p>

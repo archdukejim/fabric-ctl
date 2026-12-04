@@ -107,6 +107,10 @@ with serve():
     check("an app's page: its settings in the form, the nginx file fabric renders for it with its custom section",
           st == 200 and 'value="grafana"' in page and "server_name grafana.lan.example;" in page
           and "location /api/ {" in page and "proxy_read_timeout 120s;" in page, page[-2500:])
+    home = get("/")
+    check("the Overview: a tile per app with its state, linked to its page (1.8.10.13)",
+          "<h2>Proxied apps</h2>" in home and 'href="/apps/grafana"' in home and 'aria-label="down"' in home
+          and "wiki.lan.example" in home, home[-3000:])
     # covers: web:get.apps.* -
     check("negative: an app that is not there is 404, and so is a longer address",
           req("GET", "/apps/nope")[0] == 404 and req("GET", "/apps/grafana/x")[0] == 404)
@@ -179,6 +183,7 @@ with serve("none"):
     st, _, page = req("GET", "/apps")
     check("negative: someone without proxy:read is refused the page (403), and the navigation has no Web server",
           st == 403 and 'href="/apps"' not in page, (st, page[-1500:]))
+    check("negative: ...nor any app on the Overview", "Proxied apps" not in get("/") and "grafana" not in get("/"))
 
 print("FAILED" if FAILED else "all passed")
 sys.exit(1 if FAILED else 0)

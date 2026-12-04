@@ -1339,6 +1339,7 @@ file	fabriclib-system|src/fabriclib/system/plan_memory.py	12
 file	fabriclib-system|src/fabriclib/system/relaxed_settings.py	6	
 file	fabriclib-system|src/fabriclib/system/render_template_file.py	3	
 file	fabriclib-system|src/fabriclib/system/service_status.py	4	
+file	fabriclib-system|src/fabriclib/system/show_app_states.py	16	
 file	fabriclib-system|src/fabriclib/system/show_memory_plan.py	13	
 file	fabriclib-system|src/fabriclib/system/show_relaxed_settings.py	7	
 file	fabriclib-system|src/fabriclib/system/version_info.py	5	
@@ -4147,6 +4148,7 @@ function	fabriclib-system|src/fabriclib/system/render_template_file.py|render_te
 function	fabriclib-system|src/fabriclib/system/service_status.py|_active	3	
 function	fabriclib-system|src/fabriclib/system/service_status.py|_health	1	
 function	fabriclib-system|src/fabriclib/system/service_status.py|service_status	2	
+function	fabriclib-system|src/fabriclib/system/show_app_states.py|show_app_states	1	
 function	fabriclib-system|src/fabriclib/system/show_memory_plan.py|show_memory_plan	1	
 function	fabriclib-system|src/fabriclib/system/show_relaxed_settings.py|show_relaxed_settings	1	
 function	fabriclib-system|src/fabriclib/system/version_info.py|version_info	1	
@@ -4623,6 +4625,7 @@ function	webui|src/webui/routes/dns_filter_post.py|_lists_apply	4
 function	webui|src/webui/routes/dns_filter_post.py|_message	1	0.9.5 / 2026-11-07
 function	webui|src/webui/routes/dns_filter_post.py|dns_filter_post	2	
 function	webui|src/webui/routes/finish_setting_up.py|finish_setting_up	1	
+function	webui|src/webui/routes/get_page.py|_apps	5	
 function	webui|src/webui/routes/get_page.py|_overview	2	
 function	webui|src/webui/routes/get_page.py|_rest	3	
 function	webui|src/webui/routes/get_page.py|_sizing	4	
