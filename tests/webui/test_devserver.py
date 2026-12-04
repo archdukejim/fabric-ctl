@@ -101,7 +101,7 @@ PAGES = ["/", "/overview/doctor", "/overview/updates", "/audit", "/dns/zones", "
          "/pki/acme", "/directory", "/directory/people", "/directory/groups", "/directory/computers", "/directory/policies",
          "/directory/policies/gpo", "/directory/policies/sudo",
          "/8021x", "/8021x/decisions", "/8021x/guides", "/8021x/devices", "/8021x/roles", "/secrets", "/secrets/unlock",
-         "/secrets/disk", "/settings", "/settings/sign-in", "/account", "/account/groups"]
+         "/secrets/disk", "/settings", "/settings/sign-in", "/account", "/account/groups", "/apps"]
 # 1.8.6.4's moved addresses -> where each answers now
 MOVED = {"/bind9": "/dns/zones", "/bind9?zone=iot.home.arpa&msg=x": "/dns/zones?zone=iot.home.arpa",
          "/bind9?view=tsig": "/dns/zones?view=tsig", "/stepca": "/pki", "/stepca?view=sign": "/pki?view=sign",
@@ -117,8 +117,8 @@ MOVED = {"/bind9": "/dns/zones", "/bind9?zone=iot.home.arpa&msg=x": "/dns/zones?
          "/directory/devices/jims-laptop": "/8021x/devices/jims-laptop", "/directory/roles/iot": "/8021x/roles/iot"}
 # each bundle's navigation entries (1.8.2.1.1's bundles against 1.8.6.4's table), written out as the oracle
 ENTRIES = {
-    "admin": ["Overview", "My account", "DNS", "Networks", "PKI", "Directory", "802.1X", "Secrets", "Settings"],
-    "fabric-auditor": ["Overview", "My account", "DNS", "Networks", "PKI", "Directory", "802.1X", "Secrets"],
+    "admin": ["Overview", "My account", "DNS", "Networks", "PKI", "Directory", "802.1X", "Web server", "Secrets", "Settings"],
+    "fabric-auditor": ["Overview", "My account", "DNS", "Networks", "PKI", "Directory", "802.1X", "Web server", "Secrets"],
     "fabric-network-operator": ["Overview", "My account", "DNS", "Networks", "PKI", "Secrets"],
     "fabric-equipment-operator": ["Overview", "My account", "DNS", "PKI", "Directory", "802.1X"],
     "fabric-pki-operator": ["Overview", "My account", "PKI", "802.1X"],

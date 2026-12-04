@@ -15,3 +15,4 @@ nginx's own test of the apps' files runs in `tests/nginx_check.sh`; the whole Ap
 | `remove_app_certs_test.py` | The certificates of apps no longer served, revoked and removed (1.8.10.8) |
 | `nginx_apps_check.py` | Run by `tests/nginx_check.sh` against fabric's nginx image: the test of a set of apps' files, good and broken, and the start's fallback to the last good set and to none (1.8.10.10, 1.8.10.11) |
 | `run_apps_command_test.py` | `fabricctl apps`: each subcommand done and refused, with save_app and remove_app on a settings dict (4.8.10.3) |
+| `apps_overview_test.py` | The Proxied apps page's read: each app with its settings and file, an app with no file read as empty, never failing (1.8.10.12) |

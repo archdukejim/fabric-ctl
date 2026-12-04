@@ -1393,6 +1393,55 @@ in_box 'fabricctl doctor' > "$OUT/doctor-console-restore.log" 2>&1
 check "…and doctor passes" "! grep -q '✗' '$OUT/doctor-console-restore.log' && grep -q '✓' '$OUT/doctor-console-restore.log'"
 doctor_why "$OUT/doctor-console-restore.log"
 
+echo "--- proxied apps (1.8.10): an app put in front of fabric's nginx through the agent, then taken away"
+# the upstream: a plain web server on other_apps, made from the nginx image the install already has
+NGX_IMG=$(in_box "docker inspect -f '{{.Config.Image}}' nginx")
+APP_CURL="curl -s --cacert /opt/stepca/data/certs/root_ca.crt --resolve hello.lan.test:443:$IP"
+# covers: agent:post.apps -
+agent_json /v1/apps '{"actor": "sandbox", "name": "kc", "upstream": {"host": "keycloak", "port": 8080}}' > "$OUT/apps-refused.json"
+check "negative: an app whose upstream is one of fabric's own containers is refused, saying why, nothing saved" \
+    "grep -q keycloak '$OUT/apps-refused.json' && ! in_box 'grep -q \"name: kc\" /opt/fabric/config/vars.yaml'"
+agent_json /v1/apps '{"actor": "sandbox", "name": "hello", "upstream": {"host": "hello", "port": 80}, "sign_in": false}' > "$OUT/apps-add.json"
+# covers: agent:post.apps +
+check "an app added through the agent: saved and audited, nothing served before the Apply" \
+    "grep -q '\"name\": \"hello\"' '$OUT/apps-add.json' && in_box 'grep PROXY_APP_ADD /opt/fabric/archive/audit.log' | grep -q hello \
+     && ! in_box 'test -e /opt/nginx/config/apps.d/hello.conf'"
+in_box 'fabricctl apps apply' > "$OUT/apps-apply.log" 2>&1
+in_box "docker run -d --name hello --network other_apps --memory 32m $NGX_IMG" > /dev/null
+check "the Apply: nginx tested, reloaded and probed; the other_apps network made, nginx on it, the file in place" \
+    "in_box 'docker network inspect other_apps' | grep -q '\"nginx\"' && in_box 'test -s /opt/nginx/config/apps.d/hello.conf' \
+     && in_box 'grep APPLY_APPS /opt/fabric/archive/audit.log' | tail -1 | grep -vq failed"
+check "the app answers at its own name, over TLS fabric's CA verifies, through nginx (the upstream's page)" \
+    "for _ in \$(seq 1 20); do in_box '$APP_CURL https://hello.lan.test/' | grep -q 'Welcome to nginx' && exit 0; sleep 1; done; exit 1"
+check "...its name in fabric's DNS, plain HTTP sent to HTTPS" \
+    "in_box 'dig +short @$IP hello.lan.test' | grep -q . \
+     && [ \"\$(in_box 'curl -s -o /dev/null -w %{http_code} --resolve hello.lan.test:80:$IP http://hello.lan.test/')\" = 301 ]"
+# covers: agent:get.apps +
+check "GET /v1/apps: the app up, its file as nginx runs it" \
+    "in_box '$AGENT http://agent/v1/apps' | grep -q '\"state\": \"up\"' && in_box '$AGENT http://agent/v1/apps' | grep -q 'server_name hello.lan.test'"
+# covers: agent:post.apps.* -
+check "negative: a change of an app not there is refused, saying so" \
+    "agent_json /v1/apps/nope '{\"actor\": \"sandbox\", \"enabled\": false}' | grep -q 'no proxied app named nope'"
+# covers: agent:post.apps.* +
+agent_json /v1/apps/hello '{"actor": "sandbox", "enabled": false}' > /dev/null
+in_box 'fabricctl apps apply' >> "$OUT/apps-apply.log" 2>&1
+check "an app disabled through the agent and applied: its file gone, its name no longer served" \
+    "! in_box 'test -e /opt/nginx/config/apps.d/hello.conf' && ! in_box '$APP_CURL https://hello.lan.test/' | grep -q 'Welcome to nginx'"
+# covers: agent:post.apps.*.delete -
+check "negative: a remove of an app not there is refused, saying so" \
+    "agent_json /v1/apps/nope/delete '{\"actor\": \"sandbox\"}' | grep -q 'no proxied app named nope'"
+# covers: agent:post.apps.*.delete +
+agent_json /v1/apps/hello/delete '{"actor": "sandbox"}' > /dev/null
+in_box 'docker rm -f hello' > /dev/null 2>&1
+in_box 'fabricctl apps apply' >> "$OUT/apps-apply.log" 2>&1
+check "the app removed and applied: no network left, its certificate gone, nginx healthy" \
+    "! in_box 'docker network inspect other_apps' >/dev/null 2>&1 && ! in_box 'test -e /opt/nginx/certs/apps/hello' \
+     && ! in_box 'grep -q \"name: hello\" /opt/fabric/config/vars.yaml' && in_box 'curl -s http://$IP/health' | grep -qx OK"
+grep -v '^$' "$OUT/apps-apply.log" | tail -12 | sed 's/^/    apps: /'
+in_box 'fabricctl doctor' > "$OUT/doctor-apps.log" 2>&1
+check "...and doctor passes" "! grep -q '✗' '$OUT/doctor-apps.log' && grep -q '✓' '$OUT/doctor-apps.log'"
+doctor_why "$OUT/doctor-apps.log"
+
 echo "--- a move to another VLAN and subnet, by the operator's procedure (4.2.4.8)"
 # the box's network is the VLAN: a second Docker network on another subnet stands for the new one
 NET2=fabric-sbx-net2; SUBNET2=10.79.0.0/24; IP2=10.79.0.10; GW2=10.79.0.1

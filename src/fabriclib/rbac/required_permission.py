@@ -12,6 +12,7 @@ GET = {
     ("zones",): "dns:read", ("zones", "*"): "dns:read", ("reverse-zones",): "dns:read", ("tsig",): "dns:read",
     ("tsig-choices", "*"): "dns:read",            # a zone's records a TSIG key's names are picked from (2.1.4.12)
     ("audit",): "audit:read",
+    ("apps",): "proxy:read",                      # Proxied apps (1.8.10.12)
     ("dhcp",): "dhcp:read",
     # the address manager (manual 1.10.4.35): any site of the domain is read
     ("networks",): "dhcp:read", ("networks", "*"): "dhcp:read", ("networks", "*", "export"): "dhcp:read",
@@ -90,6 +91,8 @@ POST = {
     # does its Apply, change by change
     ("pending", "hold"): "session", ("pending", "*", "drop"): "session", ("pending", "*", "discard"): "session",
     ("pending", "*", "apply"): "session",
+    # Proxied apps (1.8.10.12): held for the page's Apply; a custom section takes Domain Admins, checked by fabric-agent
+    ("apps",): "proxy:write", ("apps", "*"): "proxy:write", ("apps", "*", "delete"): "proxy:write",
     ("backup", "now"): "session", ("backup", "schedule"): "session",   # Domain Admins, checked by fabric-agent
     ("backup", "restore"): "session", ("backup", "reinstall"): "session",   # (1.3.7.12)
     ("backup", "upload"): "session",

@@ -9,7 +9,8 @@ PENDING_PAGES = {"people": "/directory/people", "groups": "/directory/groups", "
                  "policies": "/directory/policies", "ous": "/directory/ous", "access": "/directory/access",
                  "kerberos": "/directory/kerberos", "devices": "/8021x/devices", "roles": "/8021x/roles",
                  "radius": "/8021x", "zones": "/dns/zones", "networks": "/networks", "options": "/networks/options",
-                 "account": "/account/groups", "dns-filter": "/dns-filter", "pki": "/pki/lifetimes"}
+                 "account": "/account/groups", "dns-filter": "/dns-filter", "pki": "/pki/lifetimes",
+                 "apps": "/apps"}
 
 # The navigation down the left (manual 1.8.6.4): (entry id, label, its pages); a page is (path, label, the
 # permissions that show it: any one of them; () = any signed-in person). An entry shows when one of its pages does.
@@ -40,6 +41,8 @@ NAV = [
                          ("/8021x/roles", "Device roles", ("devices:read",)),
                          ("/8021x/decisions", "Recent decisions", ("radius:read",)),
                          ("/8021x/guides", "Setup guides", ("radius:read",))]),
+    # the web server: the owner's own apps behind fabric's nginx (manual 1.8.10)
+    ("web", "Web server", [("/apps", "Proxied apps", ("proxy:read",))]),
     ("secrets", "Secrets", [("/secrets", "Status", ("vault:status",)),
                             ("/secrets/unlock", "Unlock methods", ("vault:status",)),
                             ("/secrets/disk", "Disk encryption", ("vault:status",))]),

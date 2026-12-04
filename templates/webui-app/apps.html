@@ -1,0 +1,66 @@
+{% extends "base.html" %}{% import "pattern.html" as p with context %}{% block body %}
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ ctx.csrf }}">{% endmacro %}
+{%- set lights = {"up": "ok", "served": "ok", "down": "warn", "not applied": "warn", "failed": "bad", "disabled": "warn"} -%}
+{#- an app's settings as a form's fields (manual 1.8.10.5); s: the stored entry ({} for a new one) -#}
+{% macro fields(s) -%}
+{%- set up = s.upstream or {} -%}
+<label>Upstream host<input name="host" required value="{{ up.host or '' }}" placeholder="grafana" maxlength="253"></label>
+<label>Port<input name="port" required inputmode="numeric" pattern="[0-9]{1,5}" value="{{ up.port or '' }}" placeholder="3000"></label>
+<label>Upstream speaks<select name="scheme"><option value="http"{{ ' selected' if (up.scheme or 'http') == 'http' }}>HTTP</option><option value="https"{{ ' selected' if up.scheme == 'https' }}>HTTPS (verified against fabric's CA)</option></select></label>
+<label><input type="checkbox" name="sign_in" value="on"{{ ' checked' if s.sign_in is not defined or s.sign_in not in (false, 'false', 'off', 'no') }}> Sign-in required (Keycloak)</label>
+<label>Allowed groups<input name="groups" value="{{ (s.sign_in_groups or []) | join(', ') }}" placeholder="empty: anyone who signs in"></label>
+<label><input type="checkbox" name="websockets" value="on"{{ ' checked' if s.websockets is not defined or s.websockets not in (false, 'false', 'off', 'no') }}> WebSockets</label>
+<label>Largest request body<input name="max_body" value="{{ s.max_body or '16m' }}" pattern="[1-9][0-9]{0,5}[kKmM]?"></label>
+<label>Requests a second per client<input name="rate" inputmode="numeric" pattern="[0-9]{1,5}" value="{{ (s.rate or {}).per_second or 10 }}"></label>
+<label>Burst<input name="burst" inputmode="numeric" pattern="[0-9]{1,6}" value="{{ (s.rate or {}).burst or 50 }}"></label>
+<label class="wide">Custom nginx section <span class="muted small">(Domain Admins only, manual 4.8.10.2)</span>
+<textarea name="custom" rows="6" spellcheck="false"{{ '' if domain_admin else ' readonly' }}>{{ s.custom or '' }}</textarea></label>
+{% if not domain_admin %}<p class="muted small wide">Only the domain's Domain Admins may write or change a custom section; it is sent as it is.</p>{% endif %}
+{%- endmacro %}
+{% if view == "list" %}
+<h1>Web server · Proxied apps</h1>
+{% if unavailable %}<p class="flash bad" role="alert">The proxied apps could not be read: {{ unavailable }}</p>
+{% else %}
+{% if data.running == "apps.good" or data.running == "none" and data.apps %}<p class="flash warn" role="status">nginx runs {{ 'the last set of apps that worked' if data.running == 'apps.good' else 'with no app' }}: {{ data.why or 'the newest set failed its check' }}</p>{% endif %}
+{% if data.apply and data.apply.ok == false %}<p class="flash bad" role="status">The last Apply ({{ data.apply.when }}, {{ data.apply.who }}) failed: {{ data.apply.message }}</p>{% endif %}
+<section class="card"><h2>Proxied apps <span class="muted">{{ data.apps | length }}</span></h2>
+<p class="muted">Your own web apps, behind fabric's web server at a name of {{ data.domain }}, with fabric's certificate and Keycloak's sign-in if you want it. Start an app on the <code>other_apps</code> network ({{ data.network }}) or give an address on your network.</p>
+{% if data.apps %}{% call p.list(["", "Name", "Upstream", "Sign-in", "State"]) %}{% for a in data.apps %}<tr>
+<td>{{ p.light(lights.get(a.state, 'warn'), a.state) }}</td>
+<td data-label="Name"><a href="/apps/{{ a.name | urlencode }}"><strong>{{ a.fqdn }}</strong></a></td>
+<td data-label="Upstream" class="small">{{ a.upstream }}</td><td data-label="Sign-in">{{ 'required' if a.sign_in else 'none' }}</td>
+<td data-label="State">{{ a.state }}{% if a.why %}<div class="muted small">{{ a.why }}</div>{% endif %}</td></tr>{% endfor %}{% endcall %}
+{% else %}{% call p.empty("No proxied app yet: add one below.") %}{% endcall %}{% endif %}
+</section>
+<section class="card"><h2>Add an app</h2>{% call p.locked('proxy:write') %}<form method="post" action="/apps/_new" class="grid">{{ csrf() }}
+<label>Name<input name="name" required pattern="[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?" placeholder="grafana"><span class="muted small">served at &lt;name&gt;.{{ data.domain }}</span></label>
+{{ fields({}) }}
+<div><button>Add the app</button></div>
+</form>{% endcall %}
+<p class="muted small">The app waits for <strong>Apply</strong> in the top bar: fabric then issues its certificate, has nginx test the new set, reloads it and checks it serves the name, keeping the last set that worked if not.</p></section>
+{% endif %}
+
+{% else %}
+{% set a = app %}{% set s = a.settings %}
+<p><a href="/apps">← Proxied apps</a></p>
+<h1>Web server · {{ a.fqdn }}</h1>
+<section class="card facts"><h2>State</h2>
+<dl><dt>State</dt><dd>{{ p.status(lights.get(a.state, 'warn'), a.state) }}{% if a.why %}<div class="muted small">{{ a.why }}</div>{% endif %}</dd>
+<dt>Upstream</dt><dd>{{ a.upstream }}</dd><dt>Sign-in</dt><dd>{{ 'required' ~ ((': ' ~ (s.sign_in_groups | join(', '))) if s.sign_in_groups else ', anyone who signs in') if a.sign_in else 'none' }}</dd>
+<dt>Address</dt><dd><a href="https://{{ a.fqdn }}/">https://{{ a.fqdn }}/</a></dd></dl></section>
+<section class="card"><h2>Edit</h2>{% call p.locked('proxy:write') %}<form method="post" action="/apps/{{ a.name | urlencode }}" class="grid">{{ csrf() }}
+<label>Name<input name="name" required pattern="[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?" value="{{ a.name }}"></label>
+{{ fields(s) }}
+<div><button>Save the app</button></div>
+</form>{% endcall %}
+<p class="muted small">Turning sign-in off asks you to have signed in within the last 5 minutes.</p></section>
+<section class="card"><h2>What nginx gets</h2>{% if a.file %}<pre class="small">{{ a.file }}</pre>{% else %}<p class="muted">nginx has no file for this app now ({{ a.state }}).</p>{% endif %}</section>
+<section class="card"><h2>{{ 'Disable' if a.enabled else 'Enable' }}</h2>{% call p.locked('proxy:write') %}<form method="post" action="/apps/{{ a.name | urlencode }}/{{ 'disable' if a.enabled else 'enable' }}">{{ csrf() }}
+<p class="muted">{{ 'Serve nothing at its name, keeping its settings.' if a.enabled else 'Serve it at its name again.' }}</p>
+<button>{{ 'Disable the app' if a.enabled else 'Enable the app' }}</button></form>{% endcall %}</section>
+<section class="card"><h2>Remove</h2>{% call p.locked('proxy:write') %}<form method="post" action="/apps/{{ a.name | urlencode }}/delete">{{ csrf() }}
+<p class="muted">At Apply its file, its name in DNS and its certificate (revoked) go. Your container is not touched.</p>
+<button class="danger">Remove the app</button></form>{% endcall %}</section>
+<p class="muted small">Every change here waits for <strong>Apply</strong> in the top bar.</p>
+{% endif %}
+{% endblock %}

@@ -3,6 +3,7 @@ file	fabricctl-agent|src/agent/apply_filter_now.py	48
 file	fabricctl-agent|src/agent/backup_file.py	53	
 file	fabricctl-agent|src/agent/bundle_checks.py	54	
 file	fabricctl-agent|src/agent/change_dns_filter.py	49	
+file	fabricctl-agent|src/agent/check_app_change.py	62	
 file	fabricctl-agent|src/agent/file_answer.py	55	
 file	fabricctl-agent|src/agent/get_backup.py	56	
 file	fabricctl-agent|src/agent/get_route.py	1	
@@ -11,6 +12,7 @@ file	fabricctl-agent|src/agent/job_store.py	16
 file	fabricctl-agent|src/agent/kept_store.py	46	
 file	fabricctl-agent|src/agent/landing_note.py	37	
 file	fabricctl-agent|src/agent/one_thing.py	35	
+file	fabricctl-agent|src/agent/pending_apps.py	63	
 file	fabricctl-agent|src/agent/pending_dns.py	41	
 file	fabricctl-agent|src/agent/pending_filter.py	50	
 file	fabricctl-agent|src/agent/pending_networks.py	42	
@@ -19,6 +21,7 @@ file	fabricctl-agent|src/agent/pending_thing.py	33
 file	fabricctl-agent|src/agent/pending_tsig.py	51	
 file	fabricctl-agent|src/agent/plan_store.py	25	
 file	fabricctl-agent|src/agent/post_account.py	28	
+file	fabricctl-agent|src/agent/post_apps.py	64	
 file	fabricctl-agent|src/agent/post_backup.py	57	
 file	fabricctl-agent|src/agent/post_dhcp.py	3	
 file	fabricctl-agent|src/agent/post_directory.py	4	
@@ -1026,6 +1029,7 @@ file	fabriclib-pki|src/fabriclib/pki/stage_site_ca.py	35
 file	fabriclib-proxy|src/fabriclib/proxy/app_name_refused.py	1	
 file	fabriclib-proxy|src/fabriclib/proxy/app_states.py	19	
 file	fabriclib-proxy|src/fabriclib/proxy/apply_apps.py	2	
+file	fabriclib-proxy|src/fabriclib/proxy/apps_overview.py	23	
 file	fabriclib-proxy|src/fabriclib/proxy/check_apps_subnet.py	3	
 file	fabriclib-proxy|src/fabriclib/proxy/check_custom_section.py	4	
 file	fabriclib-proxy|src/fabriclib/proxy/copy_apps_set.py	5	
@@ -1399,6 +1403,7 @@ file	webui|src/webui/agentclient/add_reservation.py	4
 file	webui|src/webui/agentclient/add_subnet.py	5	
 file	webui|src/webui/agentclient/add_zone.py	153	
 file	webui|src/webui/agentclient/apply_changes.py	6	0.8.0 / 2026-10-23
+file	webui|src/webui/agentclient/apps_overview.py	329	
 file	webui|src/webui/agentclient/audit.py	7	
 file	webui|src/webui/agentclient/backup_allowed.py	314	
 file	webui|src/webui/agentclient/backup_download.py	315	
@@ -1546,6 +1551,7 @@ file	webui|src/webui/devpreview/dev_settings.py	195	0.8.0 / 2026-10-22
 file	webui|src/webui/devpreview/dev_state.py	67	
 file	webui|src/webui/devpreview/fake_account.py	221	
 file	webui|src/webui/devpreview/fake_agent.py	202	
+file	webui|src/webui/devpreview/fake_apps.py	330	
 file	webui|src/webui/devpreview/fake_backup.py	320	
 file	webui|src/webui/devpreview/fake_certs.py	310	
 file	webui|src/webui/devpreview/fake_connection.py	203	
@@ -1575,6 +1581,8 @@ file	webui|src/webui/oidc.py	76
 file	webui|src/webui/routes/access_page.py	252	
 file	webui|src/webui/routes/account_page.py	222	
 file	webui|src/webui/routes/account_post.py	223	
+file	webui|src/webui/routes/apps_page.py	331	
+file	webui|src/webui/routes/apps_post.py	332	
 file	webui|src/webui/routes/backups_page.py	322	
 file	webui|src/webui/routes/backups_post.py	323	
 file	webui|src/webui/routes/backups_upload.py	328	
@@ -1646,6 +1654,7 @@ file	webui|src/webui/tlsclient.py	101
 file	webui|src/webui/views/access.py	253	
 file	webui|src/webui/views/account.py	225	
 file	webui|src/webui/views/apply_result.py	102	0.8.0 / 2026-10-23
+file	webui|src/webui/views/apps.py	333	
 file	webui|src/webui/views/audit.py	103	
 file	webui|src/webui/views/b64.py	104	
 file	webui|src/webui/views/backups.py	324	
@@ -1699,6 +1708,7 @@ function	fabricctl-agent|src/agent/bundle_checks.py|BundleChecks._run	2
 function	fabricctl-agent|src/agent/bundle_checks.py|BundleChecks.of	3	
 function	fabricctl-agent|src/agent/change_dns_filter.py|_on	1	
 function	fabricctl-agent|src/agent/change_dns_filter.py|change_dns_filter	2	
+function	fabricctl-agent|src/agent/check_app_change.py|check_app_change	1	
 function	fabricctl-agent|src/agent/file_answer.py|FileAnswer.__init__	1	
 function	fabricctl-agent|src/agent/get_backup.py|_console_restore	3	
 function	fabricctl-agent|src/agent/get_backup.py|get_backup	2	
@@ -1730,6 +1740,12 @@ function	fabricctl-agent|src/agent/kept_store.py|start_kept	2
 function	fabricctl-agent|src/agent/kept_store.py|started	1	
 function	fabricctl-agent|src/agent/landing_note.py|landing_note	1	
 function	fabricctl-agent|src/agent/one_thing.py|one_thing	1	
+function	fabricctl-agent|src/agent/pending_apps.py|apps_check	6	
+function	fabricctl-agent|src/agent/pending_apps.py|apps_finish	5	
+function	fabricctl-agent|src/agent/pending_apps.py|apps_key	4	
+function	fabricctl-agent|src/agent/pending_apps.py|apps_page_of	1	
+function	fabricctl-agent|src/agent/pending_apps.py|apps_state	3	
+function	fabricctl-agent|src/agent/pending_apps.py|describe_apps	2	
 function	fabricctl-agent|src/agent/pending_dns.py|_split_name	4	
 function	fabricctl-agent|src/agent/pending_dns.py|_widens	3	
 function	fabricctl-agent|src/agent/pending_dns.py|_zone	1	
@@ -1783,6 +1799,7 @@ function	fabricctl-agent|src/agent/plan_store.py|PlanStore.__init__	1
 function	fabricctl-agent|src/agent/plan_store.py|PlanStore.put	2	
 function	fabricctl-agent|src/agent/plan_store.py|PlanStore.take	3	
 function	fabricctl-agent|src/agent/post_account.py|post_account	1	
+function	fabricctl-agent|src/agent/post_apps.py|post_apps	1	
 function	fabricctl-agent|src/agent/post_backup.py|_make_key	2	
 function	fabricctl-agent|src/agent/post_backup.py|_open_key	3	
 function	fabricctl-agent|src/agent/post_backup.py|_running	1	
@@ -3464,6 +3481,7 @@ function	fabriclib-proxy|src/fabriclib/proxy/apply_apps.py|_nginx_running	2
 function	fabriclib-proxy|src/fabriclib/proxy/apply_apps.py|_reload_and_probe	3	
 function	fabriclib-proxy|src/fabriclib/proxy/apply_apps.py|_texts	1	
 function	fabriclib-proxy|src/fabriclib/proxy/apply_apps.py|apply_apps	5	
+function	fabriclib-proxy|src/fabriclib/proxy/apps_overview.py|apps_overview	1	
 function	fabriclib-proxy|src/fabriclib/proxy/check_apps_subnet.py|check_apps_subnet	1	
 function	fabriclib-proxy|src/fabriclib/proxy/check_custom_section.py|_check	2	
 function	fabriclib-proxy|src/fabriclib/proxy/check_custom_section.py|_never	1	
@@ -4230,6 +4248,7 @@ function	webui|src/webui/agentclient/add_reservation.py|add_reservation	1
 function	webui|src/webui/agentclient/add_subnet.py|add_subnet	1	
 function	webui|src/webui/agentclient/add_zone.py|add_zone	1	
 function	webui|src/webui/agentclient/apply_changes.py|apply_changes	1	0.8.0 / 2026-10-23
+function	webui|src/webui/agentclient/apps_overview.py|apps_overview	1	
 function	webui|src/webui/agentclient/audit.py|audit	1	
 function	webui|src/webui/agentclient/backup_allowed.py|backup_allowed	1	
 function	webui|src/webui/agentclient/backup_download.py|backup_download	1	
@@ -4422,6 +4441,12 @@ function	webui|src/webui/devpreview/fake_agent.py|_read_machines	3
 function	webui|src/webui/devpreview/fake_agent.py|_read_ous	4	
 function	webui|src/webui/devpreview/fake_agent.py|_read_tree	7	
 function	webui|src/webui/devpreview/fake_agent.py|fake_agent	1	
+function	webui|src/webui/devpreview/fake_apps.py|_apps	1	
+function	webui|src/webui/devpreview/fake_apps.py|_file	4	
+function	webui|src/webui/devpreview/fake_apps.py|apps_applied	3	
+function	webui|src/webui/devpreview/fake_apps.py|apps_check	5	
+function	webui|src/webui/devpreview/fake_apps.py|apps_thing	2	
+function	webui|src/webui/devpreview/fake_apps.py|fake_apps	6	
 function	webui|src/webui/devpreview/fake_backup.py|_bundle	1	
 function	webui|src/webui/devpreview/fake_backup.py|_state	2	
 function	webui|src/webui/devpreview/fake_backup.py|fake_backup	3	
@@ -4547,6 +4572,10 @@ function	webui|src/webui/routes/access_page.py|access_page	1
 function	webui|src/webui/routes/account_page.py|_factors_url	1	
 function	webui|src/webui/routes/account_page.py|account_page	2	
 function	webui|src/webui/routes/account_post.py|account_post	1	
+function	webui|src/webui/routes/apps_page.py|apps_page	1	
+function	webui|src/webui/routes/apps_post.py|_app	1	
+function	webui|src/webui/routes/apps_post.py|_stored	2	
+function	webui|src/webui/routes/apps_post.py|apps_post	3	
 function	webui|src/webui/routes/backups_page.py|backups_page	1	
 function	webui|src/webui/routes/backups_post.py|backups_post	1	
 function	webui|src/webui/routes/backups_upload.py|backups_upload	1	
@@ -4664,6 +4693,7 @@ function	webui|src/webui/views/access.py|access	2
 function	webui|src/webui/views/access.py|rights_text	1	
 function	webui|src/webui/views/account.py|account	1	
 function	webui|src/webui/views/apply_result.py|apply_result	1	0.8.0 / 2026-10-23
+function	webui|src/webui/views/apps.py|apps	1	
 function	webui|src/webui/views/audit.py|audit	1	
 function	webui|src/webui/views/b64.py|b64	1	
 function	webui|src/webui/views/backups.py|backups	1	

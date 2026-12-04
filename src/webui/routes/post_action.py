@@ -4,6 +4,7 @@ from webui import agentclient as actions
 from webui.constants import SESSION_COOKIE
 from webui.httpio.cookie_header import cookie_header
 from webui.routes.account_post import account_post
+from webui.routes.apps_post import apps_post
 from webui.routes.changes_post import changes_post
 from webui.routes.directory_post import directory_post
 from webui.routes.dns_filter_post import dns_filter_post
@@ -108,6 +109,8 @@ def post_action(h, sess, path, form):
         return networks_post(h, sess, _segments(path, 2), form)
     if path.startswith("/kea/"):
         return kea_post(h, _segments(path, 2), form)
+    if path.startswith("/apps/"):                       # Web server · Proxied apps (1.8.10.12)
+        return apps_post(h, sess, _segments(path, 2), form)
     if path.startswith("/dns-filter/"):
         return dns_filter_post(h, sess, _segments(path, 2), form)
     if path.startswith("/freeradius/clients"):

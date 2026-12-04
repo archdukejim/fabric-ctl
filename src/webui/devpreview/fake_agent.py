@@ -2,6 +2,7 @@ import re
 
 from webui.devpreview.fabric_rules import ValidationError, required_permission
 from webui.devpreview.fake_account import fake_account
+from webui.devpreview.fake_apps import fake_apps
 from webui.devpreview.fake_backup import fake_backup
 from webui.devpreview.fake_directory import fake_directory
 from webui.devpreview.fake_dns import fake_dns
@@ -101,7 +102,7 @@ def fake_agent(state, who, method, route, body):
         return fake_ipam(s, w, "GET", r, b)
 
     def run(change, change_body):          # a held change at Apply: the same fake route as a direct call
-        for area in (ipam_post, fake_account, fake_dns, fake_machines, fake_ous, fake_tree, fake_grants,
+        for area in (fake_apps, ipam_post, fake_account, fake_dns, fake_machines, fake_ous, fake_tree, fake_grants,
                      fake_directory, fake_groups, fake_network, fake_misc):
             answer = area(state, who, change, change_body)
             if answer is not None:
@@ -112,11 +113,11 @@ def fake_agent(state, who, method, route, body):
         held = fake_pending(state, who, method, route, body, run)
         if held is not None:
             return 200, held
-        for area in ((fake_backup, ipam_get, fake_account, fake_reads, _read_groups, _read_machines, _read_ous,
-                      _read_tree, _read_grants)
-                     if method == "GET" else (fake_backup, ipam_post, fake_account, fake_dns, fake_machines, fake_ous,
-                                              fake_tree, fake_grants, fake_directory, fake_groups, fake_network,
-                                              fake_misc)):
+        for area in ((fake_apps, fake_backup, ipam_get, fake_account, fake_reads, _read_groups, _read_machines,
+                      _read_ous, _read_tree, _read_grants)
+                     if method == "GET" else (fake_apps, fake_backup, ipam_post, fake_account, fake_dns, fake_machines,
+                                              fake_ous, fake_tree, fake_grants, fake_directory, fake_groups,
+                                              fake_network, fake_misc)):
             answer = area(state, who, route, body)
             if answer is not None:
                 return 200, answer

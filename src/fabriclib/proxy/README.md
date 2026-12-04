@@ -30,3 +30,4 @@ it is used, and a last good set to fall back on.
 | `remove_app.py` | An app taken out of the settings; the next Apply removes its file, name and certificate |
 | `app_states.py` | Each app and its state: up, down, served, failed (with why), disabled, not applied (1.8.10.13) |
 | `run_apps_command.py` | `fabricctl apps`: list, add, set, enable, disable, remove, apply and prestart (4.8.10.3) |
+| `apps_overview.py` | The Proxied apps page's read: each app's settings, state and nginx file, what nginx runs, the last Apply (1.8.10.12) |
