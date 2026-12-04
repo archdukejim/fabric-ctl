@@ -28,6 +28,7 @@ mkdir -p "$W/www/landing" "$W/www/certs/crl" "$W/www/shared"
 echo '<p>landing</p><script>fetch("/certs/ca-certs.json")</script>' > "$W/www/landing/index.html"
 echo 'crl' > "$W/www/certs/crl/intermediate.crl"
 echo 'body{}' > "$W/www/shared/style.css"
+echo 'main{}' > "$W/www/shared/site.css"
 chmod -R a+rX "$W"
 TR=(python3 "$(dirname "$0")/common/test_run.py")      # per-run names and labels (manual 3.1.2.6)
 C="$("${TR[@]}" name fabric-nginx-check)-$$"
@@ -68,6 +69,13 @@ for n in "$LAND" "$DOMAIN" "$HOSTFQDN"; do
 done
 check "the 0.7.0 CRL point (info.<domain>) keeps answering while info points here" \
   "$(get "$LAND" /certs/crl/intermediate.crl)" "200 *"
+# the setup site's look the landing and certificate pages share (1.4.2.7): at /shared/ by address and on the landing names
+r=$(get 192.168.7.53 /shared/site.css); b=$(body)
+check "http://<host_ip>/shared/site.css serves the pages' shared look" "$r|$b" "200 *|main{}"
+r=$(get "$LAND" /shared/site.css); b=$(body)
+check "the landing names serve /shared/ over HTTP too" "$r|$b" "200 *|main{}"
+r=$(get "$LAND" /style.css); b=$(body)
+check "the manual viewer's /style.css stays served" "$r|$b" "200 *|body{}"
 # covers: setting:hostname_landing -
 check "negative: the manual is not served over plain HTTP on the landing names (to HTTPS)" "$(get "$LAND" /manual/)" \
   "301 https://$LAND/manual/"

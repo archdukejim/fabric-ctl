@@ -21,7 +21,7 @@ docs/README.md	990099034a7dbf25264220fdf0c66b7a5986dc86	2026-10-23
 docs/volume_1_description_and_architecture/1.1.1-what-fabric-is.md	164fcaa938cc28be187fe5bd62a4a674ba600131	2026-10-23	
 docs/volume_1_description_and_architecture/1.1.2-history.md	135792af40665d00d1c3f64538712c388451e485	2026-10-08	
 docs/volume_1_description_and_architecture/1.1.3-phases.md	aec10eb35c9042a4fb1e99cb56e0835b0bf89793	2026-10-08	
-docs/volume_1_description_and_architecture/1.1.4-roadmap.md	0702f027a25b5b9f8c04c32ee512075715638bb4	2026-11-25	
+docs/volume_1_description_and_architecture/1.1.4-roadmap.md	19aab9db89dd149ebdc9c3dbd92c2ed71f3ffa39	2026-12-04	
 docs/volume_1_description_and_architecture/1.1.5-code-conventions.md	7cc73759f86c7ce4ca7e2d58b7d1cc0db4cb9a64	2026-10-12	
 docs/volume_1_description_and_architecture/1.1.6-must-keep-working.md	c376feda6e17998f6aa6b2d9c85823f6b00ba89e	2026-10-23	
 docs/volume_1_description_and_architecture/1.1.7-third-party-licences.md	8d0f8be59d102eaa027becbf56c4f345bc3aaf59	2026-10-08	
@@ -106,7 +106,7 @@ docs/volume_1_description_and_architecture/1.3.3-agent-api.md	f595522c9ff1084383
 docs/volume_1_description_and_architecture/1.3.6-web-guided-setup.md	2f1a5dabfcccdfb9bbaca3392102c65b36f02517	2026-11-23	
 docs/volume_1_description_and_architecture/1.3.7-backups.md	3183f6fb1c6d611fa55fa2c222b879a74b400993	2026-11-23	
 docs/volume_1_description_and_architecture/1.4.1-dns-architecture.md	f6abc9c01c72be1145da3cfeae585d9cf07f05f3	2026-11-25	
-docs/volume_1_description_and_architecture/1.4.2-landing-links.md	e58503ad946804b11abe0754bfde04d936bc992e	2026-11-10	
+docs/volume_1_description_and_architecture/1.4.2-landing-links.md	20506d0e09ec4031e5a3eb8e6c6e290242d9b2b2	2026-12-04	
 docs/volume_1_description_and_architecture/1.5.1-pki-chain.md	c23530a82de2f755d4a0bcf489bd2277902e5736	2026-11-11	
 docs/volume_1_description_and_architecture/1.5.2-pki.md	f9871fd3d52c1ab0cef250409db06f0d1c74d2c9	2026-10-08	
 docs/volume_1_description_and_architecture/1.6.1-directory.md	7fa9284225375dc046757b644311b8368d907462	2026-10-08	
@@ -154,7 +154,7 @@ docs/volume_2_engineering_decisions/2.1.16-disk-encryption.md	2c5f6832b676ea44d7
 docs/volume_2_engineering_decisions/2.1.18-stig.md	1c83b035548437109b09db17fa962aaa8649aa2a	2026-10-25	
 docs/volume_2_engineering_decisions/2.1.2-architecture.md	03e90d20e2ddfdbab1ce4875485c58b6d463beb1	2026-11-17	
 docs/volume_2_engineering_decisions/2.1.3-fabricctl.md	af48c08b1a03ebc1ed42cc96cd67d5af3a58276d	2026-11-19	
-docs/volume_2_engineering_decisions/2.1.4-dns.md	58b9092fda737d95324339e29bf36c4e5959e034	2026-11-25	
+docs/volume_2_engineering_decisions/2.1.4-dns.md	3d640eb5e1de7dfc6ed96e98b05590407ec3413b	2026-12-04	
 docs/volume_2_engineering_decisions/2.1.5-certificates.md	7e0829b303df6f0f0ec3c9cc0d5bf70d96794605	2026-11-11	
 docs/volume_2_engineering_decisions/2.1.6-identity.md	f8bd232a2f3a983435eb2cf0f86bae9c49a84401	2026-11-15	
 docs/volume_2_engineering_decisions/2.1.7-openbao.md	218e51876744ca23501bdd9127c21e6f72f09576	2026-10-23	
@@ -258,7 +258,7 @@ packaging/apt/README.md	de5eb612b3aaa51cb82a16534249cb53577560ad	2026-10-08
 packaging/apt/build-repo.sh	585824bb6de697385d181d72d233cedce7e91c9b	2026-10-23	
 packaging/apt/distributions	45650b9be6f1ec092ce622a4d685cfe8e9ef863b	2026-10-08	
 packaging/deb/README.md	b8173d322ac098e5550d3f32e99135d36fdd7ae1	2026-11-16	
-packaging/deb/assemble-tree.sh	3888e34d748e968167dd41fa600b48e3f5f8e293	2026-11-07	
+packaging/deb/assemble-tree.sh	67ca904b8a02e202965d3bf5c2752a00e1825a0c	2026-12-04	
 packaging/deb/build-deb.sh	27fcc8813bce38e88ec4abccec7af26ba98c187e	2026-11-16	
 packaging/deb/control.in	3cd90a1b67febde512808f1694a698f5bdf5481b	2026-11-23	
 packaging/deb/needrestart.conf	9c3628befa413964432fc2ec82d8fedcbc740d62	2026-11-16	
@@ -771,7 +771,7 @@ src/fabriclib/deploy/load_link_vars.py	3c7d4fb83ff67dcc6eeb6f06410d512e0c2004c6	
 src/fabriclib/deploy/merge_radius_clients.py	cbb1cf687ad015da02949eb2d9cc4bc0a0df5e94	2026-10-05	
 src/fabriclib/deploy/merge_tsig_keys.py	9ddc457a95611229309caf89c5a4f1efc55e88a1	2026-10-02	
 src/fabriclib/deploy/render_deployment.py	4edd054df33f112de5f3fdb408cb21355d53bb00	2026-10-24	
-src/fabriclib/deploy/render_templates.py	a25055c1a1d5059110f34e4840ec8d1cff241e63	2026-11-25	
+src/fabriclib/deploy/render_templates.py	ebc4ed8c5160c4d91ac9612cc5039ae832025400	2026-12-04	
 src/fabriclib/deploy/render_vars.py	3cfc4791e8c6f2e422185fddd5ab5c91064099ab	2026-10-31	
 src/fabriclib/deploy/renew_landing_cert.py	95df3ae396d2da068b3ee039bfbe8b1261dcd2db	2026-10-13	
 src/fabriclib/deploy/restart_changed.py	ad211cb2bac7f7fbb4b7738d11e505394bac474a	2026-11-17	
@@ -2138,14 +2138,14 @@ src/webui/views/stepca.py	cb71453e0a9591592017af0aab5b6ecc69009e69	2026-10-23
 src/webui/views/tree.py	ab3ad07bc7c5802d51ae11b6e054b403052e2464	2026-11-02	
 src/webui/views/tsig_result.py	d1049be0113e6b46c91c169841819657940a9ecb	2026-10-23	
 static/README.md	4f5430fbc53f9236254bcb66fe301205f37e54b0	2026-11-07	
-static/nginx/README.md	ce87b7478aa0a65192a99a420f563f8b7606d391	2026-10-03	
+static/nginx/README.md	95c70b2a7d801630eee54fc315034ab92a9f58c5	2026-12-04	
 static/nginx/style.css	6fbd6949986d468e6d1a5a9dae39cd8f221c03b1	2026-09-30	searched for external URLs/imports only (none)
-static/setup-site/README.md	5bdb7283aef0a23e48c2ac0ba10fd72f14abb6db	2026-11-07	
+static/setup-site/README.md	ea2feb1b6ecfff4ad01506df772b934777663e03	2026-12-04	
 static/setup-site/dns-macos.svg	c47b1465dc07817ceec1ec60ebb01654bc3028b8	2026-11-07	
 static/setup-site/dns-ubuntu.svg	72397cb383153e9a1da5392e9770aac763e109d9	2026-11-07	
 static/setup-site/dns-windows.svg	aa73379708faac22766ad48fe8cc1b8905cf363d	2026-11-07	
-static/setup-site/site.css	04dbaf2cf1a02b6afe3f910ef6a8c3ba6e1b97a0	2026-11-07	
-static/setup-site/site.js	0d7a384495fb107c08fcd4035969279ba9efb1ee	2026-11-08	
+static/setup-site/site.css	e27cbeea72a02f7121d8ffc5ed6ce671c7bb7da7	2026-12-04	
+static/setup-site/site.js	2e8be232eb92a910f9bd53291a798413cc8e722a	2026-12-04	
 static/setup-site/trust-macos.svg	1130d861b4230242496cc4f4438fc3567a32e9df	2026-11-07	
 static/setup-site/trust-ubuntu.svg	aa7adef043864c4f5dae99aea422f8fe387cbd22	2026-11-07	
 static/setup-site/trust-windows.svg	7dfc491f72f4a55a505648717b5d70830213863b	2026-11-07	
@@ -2201,10 +2201,10 @@ templates/keycloak/README.md	0f57c1ade47d7e7b01e80580c90585d37215b40a	2026-10-03
 templates/keycloak/docker-compose.yml.j2	113aad21b7444ea74b5a326d51852a30e9958ce1	2026-10-12	
 templates/nginx/README.md	80829fdaf576808a7cd12322416620ccf66edfbd	2026-10-05	
 templates/nginx/docker-compose.yml.j2	df411402faa929e78601897c40cf3687bde593a5	2026-10-12	
-templates/nginx/nginx.conf.j2	69c23b2e1c88bfedca192f5771054cf89cb3b1fa	2026-11-23	
-templates/nginx/www/README.md	075e2d716e57ea07b262628bb5d4d62d7b08595b	2026-10-13	
+templates/nginx/nginx.conf.j2	739af9caac50f18de211c409159a931176884b49	2026-12-04	
+templates/nginx/www/README.md	b70cc2e7bd408462271467066faced836c5abdd0	2026-12-04	
 templates/nginx/www/certs/README.md	589645047b8a5a6acb3555ad859b45fb67edc598	2026-11-05	
-templates/nginx/www/certs/index.html.j2	7141ad56ed6809c0ba22e4822690f73d50f84506	2026-11-05	
+templates/nginx/www/certs/index.html.j2	63fb768d9435d201b4c3d25bae35684ac14d2e42	2026-12-04	
 templates/nginx/www/certs/install-all-ubuntu.sh.j2	a459fe94100628486d0cf5825ea1ff6eec041432	2026-11-05	
 templates/nginx/www/certs/install-certs.sh.j2	1c881aa5bc589bbb9faf78dd88d5981a73fc2383	2026-11-05	
 templates/nginx/www/certs/install-chrome-ubuntu.sh.j2	3196d4dffd42cd99ab875b65551ba321520e5a2e	2026-10-12	
@@ -2212,11 +2212,12 @@ templates/nginx/www/certs/install-firefox-ubuntu.sh.j2	567ff3744968943c8c46406df
 templates/nginx/www/certs/install-python-ubuntu.sh.j2	80bd35e39fbe8ef8f1ad0b7fba38353cc006247f	2026-10-12	
 templates/nginx/www/certs/join-linux.sh.j2	57bfcbd80ed7e91a5290c8ad8729412b761337ce	2026-11-06	
 templates/nginx/www/landing/README.md	a36a5f2a66f48eeb07996a67e3b58bb5acda7ae8	2026-10-13	
-templates/nginx/www/landing/index.html.j2	dfcd4d0ea84e063f9324ebe74db66d6d28be055c	2026-10-23	
-templates/nginx/www/manual/README.md	dd081199d419d4573664d9de5bd9683235beb19d	2026-10-03	
-templates/nginx/www/manual/index.html.j2	bf9fe32f762d70d2545d1621dccfd5b6d09c2a7b	2026-10-08	
-templates/nginx/www/shared/README.md	6b427bd7c1c9230906cb0bef52f33b6b250a03c5	2026-10-03	
-templates/nginx/www/shared/base.html.j2	824c6ad6d75a2c26132fbade82c326b5f96328da	2026-09-30	
+templates/nginx/www/landing/index.html.j2	489a33b0c3ebc116d1100c778a862b23c544c79a	2026-12-04	
+templates/nginx/www/manual/README.md	7ae0c80ea7a4477cf8fe9f54129b817a05283bf5	2026-12-04	
+templates/nginx/www/manual/index.html.j2	9b654b95edf4146bcedd7d05fea4d6668d1102a8	2026-12-04	
+templates/nginx/www/manual/layout.html.j2	824c6ad6d75a2c26132fbade82c326b5f96328da	2026-12-04	
+templates/nginx/www/shared/README.md	88ed0584ed710d715fb73573336197b8f054d96a	2026-12-04	
+templates/nginx/www/shared/base.html.j2	5d11990fc239632ad2fd42835ee5276104182ebb	2026-12-04	
 templates/openbao/README.md	e509502fe3203de3bfbf6f0d7a8c0966bc472535	2026-09-30	
 templates/openbao/docker-compose.yml.j2	267ff6e0fa391add06eff30d2ca2e8febdf1f86d	2026-10-12	
 templates/openbao/openbao.hcl.j2	9d6dfd3f2e93efc1500710a21df29df58d30af8c	2026-09-30	
@@ -2495,7 +2496,7 @@ tests/menu/edit_dns_zone_test.py	89053ef0d8b2207d4e50b7727bee1fcc5c8862e9	2026-1
 tests/move/README.md	6704e6c1d65acfbc973ecac9000555137a21daf3	2026-11-22	
 tests/move/check_new_address_test.py	00ce5233b275b19332f2886d1a67c187e960c40b	2026-11-23	
 tests/move/run_move_command_test.py	3480bd85bebd6ba0a31f634ef8715beb599fbcfb	2026-11-22	
-tests/nginx_check.sh	c7480576ba1dcba1984c5e6fa9cfc9f9bc0f9c09	2026-10-25	
+tests/nginx_check.sh	f40b79f539bd49a4397f74da9dd7f7fa274e5c27	2026-12-04	
 tests/ntp/README.md	37e7cca81172f8a93564bcd84d2a894591b76848	2026-10-02	
 tests/ntp/run.py	95336ffb2e386ac81ad40737bca6959962838de2	2026-11-14	
 tests/openbao/README.md	f5e82d0b7650e2f6a278c4de52cf3dfeeb83af90	2026-11-16	
@@ -2513,7 +2514,7 @@ tests/pki/run.py	3ac7f08379bf8506c62d8333fed3ebab430472af	2026-10-13
 tests/pki/site_ca.py	9c577e88a9f229c26a0ce4cdbcee7369587d6008	2026-10-25	
 tests/release/README.md	df2450ef1df17bc8aa5bb5bb1fd7b1c262f56f02	2026-11-09	
 tests/release/apt_key_test.sh	b8d05fcd45ead6b86272520c4af430e3af5d8bd9	2026-10-31	
-tests/render.py	dbdee253fd9aafc109d3ba736ea50ee9089b8be9	2026-11-25	
+tests/render.py	ea67637908ce19a5f35239e159eaef22cf0ecfd3	2026-12-04	
 tests/resolver/README.md	9d0451677cd3faf2d80956d33d6344c85e7e2b74	2026-10-31	
 tests/resolver/console.py	2ec34e3522e329e0b84aab5ed00e6555ea5be5f3	2026-11-25	
 tests/resolver/groups.py	5e317666ba1567ea2e4d0629061af57d292a1e4a	2026-10-25	
@@ -2648,4 +2649,4 @@ tests/webui/test_narrow.py	eb32693b6903f9bec298f8a34ebe2c54b6bcf771	2026-11-15
 tests/webui/test_networks.py	6d4d8dfa0d96d034227c8ac70de9ce9c0cc2f83a	2026-11-25	
 tests/zone_test.py	46cf001846dabdb150c1c5678c63136aa42c7c4e	2026-10-24	
 tests/zones/README.md	e5c1bdb75dc56c9fa3011aa81af29ad1975f5d78	2026-10-23	
-tests/zones/run.py	99438f3e3cc61c0103a70c68fa4455771d6ece5a	2026-11-14	
+tests/zones/run.py	390e79c17f0ef8beabc09ab46c821f04e4c3ac15	2026-12-04	

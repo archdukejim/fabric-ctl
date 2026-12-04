@@ -1183,6 +1183,24 @@ from fabriclib.pki.acme_info import acme_info  # noqa: E402
 assert any(f"{_certs_url} (check its fingerprint" in x for x in acme_info(v2)), acme_info(v2)
 print("the CA at /certs/: no certs.<domain> server, name or CNAME; ca.<domain> and /certificates redirect to the "
       "host's own name; leaves name the CRL at ca.<domain>; the page, scripts and README use it (1.5.1.5, 1.5.1.6)")
+# the info site's look (manual 1.4.2.7, 2.1.4.11): the landing and certificate pages take the setup site's stylesheet,
+# script and pictures at /shared/; the old look's stylesheet and theme menu stay the manual viewer's alone
+_manual = env.get_template('nginx/www/manual/index.html.j2').render(**full)
+for _name, _p in (("landing", _landing), ("certificates", _page)):
+    assert 'href="/shared/site.css"' in _p and 'src="/shared/site.js"' in _p, (_name, _p[:600])
+    assert '/style.css' not in _p and 'theme-select' not in _p and 'class="card' not in _p, (_name, "the old look")
+assert _page.count("<pre") == _page.count('<div class="copy"><pre') >= 10, "every command block has its Copy button"
+assert _page.count('class="copy-button" hidden') == _page.count("<pre"), "Copy shows only where script can copy"
+assert all(f'<details id="{_i}"' in _page for _i in ("tab-windows", "tab-linux", "tab-apple", "tab-android",
+                                                     "tab-browsers", "tab-devices", "tab-formats")), "one per system"
+assert 'data-os="Ubuntu"' in _page and 'data-os="macOS"' in _page and 'onclick=' not in _page, "opens without script"
+assert all(f'src="/shared/trust-{_o}.svg"' in _page for _o in ("windows", "ubuntu", "macos")), "the setup site's pictures"
+assert 'href="/style.css"' in _manual and 'theme-select' in _manual and '/shared/site.css' not in _manual, \
+    "the manual viewer keeps its look"
+_ngx_full = env.get_template('nginx/nginx.conf.j2').render(**full)
+assert _ngx_full.count("location /shared/ {\n            root /srv/www;") == 3, "/shared/ on each server with the pages"
+print("the info site's look: the landing and certificate pages on the setup site's look at /shared/, every command with "
+      "Copy, a section per system; the manual viewer keeps its own (1.4.2.7)")
 # Free-text labels (manual 1.1.5.7): whatever they hold, the settings file reads them back exactly, the pages escape
 # them, and the client scripts quote them, so nothing in a label is ever run on a client.
 import subprocess  # noqa: E402
