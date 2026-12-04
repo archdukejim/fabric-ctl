@@ -44,6 +44,9 @@ out = check_app_change(V, "dana", ["apps"], {"name": "gitea", "upstream": {"host
                        admin=admin(False))
 check("an add without a custom section: the body as given, no Domain Admins check", out["name"] == "gitea"
       and not ASKED, ASKED)
+out = check_app_change(V, None, ["apps"], {"actor": "sandbox", "name": "x", "upstream": {"host": "x", "port": 80}})
+check("a root peer's body carries its actor: the request's field, not one of the app's (never an unknown setting)",
+      "actor" not in out and out["name"] == "x", out)
 out = check_app_change(V, "dana", ["apps", "GRAFANA"], {"enabled": False}, admin=admin(False))
 check("a change is the body over the stored app (a disable keeps the rest, the custom section unchanged)",
       out["enabled"] is False and out["custom"] == GRAFANA["custom"] and out["upstream"]["port"] == 3000

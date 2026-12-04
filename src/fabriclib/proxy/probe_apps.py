@@ -5,13 +5,14 @@ import ssl
 TIMEOUT = 10
 
 
-def _answer(sock, host):
+def _answer(sock, host, path="/"):
     """Purpose: send one plain request on an open connection and read the status line nginx answers with.
-    Inputs:  sock — a connected socket (TLS or not); host — the Host header.
+    Inputs:  sock — a connected socket (TLS or not); host — the Host header; path — what is asked for.
     Returns: the status line, e.g. "HTTP/1.1 502 Bad Gateway".
     Fails:   OSError, ssl.SSLError, socket.timeout; ValueError when the answer is not HTTP.
     Feeds:   probe_apps."""
-    sock.sendall(f"HEAD / HTTP/1.1\r\nHost: {host}\r\nUser-Agent: fabric-probe\r\nConnection: close\r\n\r\n".encode())
+    sock.sendall(f"HEAD {path} HTTP/1.1\r\nHost: {host}\r\nUser-Agent: fabric-probe\r\nConnection: close\r\n\r\n"
+                 .encode())
     first = sock.recv(256).split(b"\r\n", 1)[0].decode("latin-1")
     if not first.startswith("HTTP/"):
         raise ValueError(f"not an HTTP answer: {first[:60]!r}")
@@ -34,7 +35,7 @@ def probe_apps(v, base, names, connect=socket.create_connection):
     out = {"fabric": "", "apps": {}, "codes": {}}
     try:
         with connect((ip, 80), timeout=TIMEOUT) as s:
-            line = _answer(s, "localhost")
+            line = _answer(s, "localhost", "/health")
         if " 200" not in line:
             out["fabric"] = f"/health answered {line}"
     except (OSError, ValueError) as e:

@@ -29,10 +29,13 @@ def check(name, cond, detail=""):
 
 
 class H(http.server.BaseHTTPRequestHandler):
+    """As nginx's default server on port 80 answers: /health with the status, anything else sent to /info/ (302);
+    an app's name over TLS with the status whatever is asked."""
     status = 200
+    tls = False
 
     def do_HEAD(self):
-        self.send_response(self.status)
+        self.send_response(self.status if self.tls or self.path == "/health" else 302)
         self.end_headers()
 
     def log_message(self, *a):
@@ -40,7 +43,7 @@ class H(http.server.BaseHTTPRequestHandler):
 
 
 def serve(ctx=None, status=200):
-    handler = type("H2", (H,), {"status": status})
+    handler = type("H2", (H,), {"status": status, "tls": bool(ctx)})
     srv = http.server.HTTPServer(("127.0.0.1", 0), handler)
     if ctx:
         srv.socket = ctx.wrap_socket(srv.socket, server_side=True)
