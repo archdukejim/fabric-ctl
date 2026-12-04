@@ -8,15 +8,20 @@ rm -rf "$W"; mkdir -p "$W/certs" "$W/www" "$W/conf.d"
 # the snippets setup writes at run time (nginx includes them by name)
 echo "# test" > "$W/conf.d/client-crl.inc"
 openssl req -x509 -newkey rsa:2048 -nodes -keyout "$W/k.pem" -out "$W/c.pem" -days 1 -subj /CN=x 2>/dev/null
-grep -oE '/etc/nginx/certs/[^;]+' "$R/nginx.conf" | sort -u | while read -r p; do
+# the proxied apps' files render.py wrote (1.8.10.6) are tested with nginx.conf, their certificates stood in too
+cat "$R/nginx.conf" "$R"/apps.d/*.conf | grep -oE '/etc/nginx/certs/[^;]+' | sort -u | while read -r p; do
   rel="${p#/etc/nginx/certs/}"; mkdir -p "$W/certs/$(dirname "$rel")"
   case "$p" in *privkey.pem) cp "$W/k.pem" "$W/certs/$rel" ;; *) cp "$W/c.pem" "$W/certs/$rel" ;; esac
 done
 IMAGE="$(python3 "$(dirname "$0")/image_ref.py" nginx)"
-out=$(docker run --rm -v "$R/nginx.conf:/etc/nginx/nginx.conf:ro" -v "$W/certs:/etc/nginx/certs:ro" -v "$W/conf.d:/etc/nginx/conf.d:ro" "$IMAGE" nginx -t 2>&1)
+out=$(docker run --rm -v "$R/nginx.conf:/etc/nginx/nginx.conf:ro" -v "$W/certs:/etc/nginx/certs:ro" -v "$W/conf.d:/etc/nginx/conf.d:ro" \
+  -v "$R/apps.d:/etc/nginx/apps.d:ro" "$IMAGE" nginx -t 2>&1)
 echo "$out" | grep -E 'nginx:'
 grep -q 'test is successful' <<<"$out" || { rm -rf "$W"; echo "FAIL nginx -t"; exit 1; }
 echo "PASS nginx -t"
+# proxied apps through fabric's own code against this image: its test of a set, and the start's fallback (1.8.10.11)
+chmod -R a+rX "$W"
+python3 "$(dirname "$0")/proxy/nginx_apps_check.py" "$1" "$W" || { rm -rf "$W"; echo "FAIL nginx: proxied apps"; exit 1; }
 
 # --- plain HTTP, served: the page by address and on any name, fabric's services to HTTPS, the CA files everywhere
 read -r LAND STEPCA HOSTFQDN DOMAIN < <(python3 -c "
@@ -36,7 +41,7 @@ FAILED=0
 cleanup() { "${TR[@]}" remove container "$C" >/dev/null || true; rm -rf "$W"; }   # this run's only
 trap cleanup EXIT
 docker run -d --name "$C" --label "$("${TR[@]}" label)" -v "$R/nginx.conf:/etc/nginx/nginx.conf:ro" -v "$W/certs:/etc/nginx/certs:ro" \
-  -v "$W/conf.d:/etc/nginx/conf.d:ro" -v "$W/www:/srv/www:ro" "$IMAGE" >/dev/null
+  -v "$W/conf.d:/etc/nginx/conf.d:ro" -v "$W/www:/srv/www:ro" -v "$R/apps.d:/etc/nginx/apps.d:ro" "$IMAGE" >/dev/null
 for _ in $(seq 1 20); do
   docker exec "$C" curl -s -o /dev/null http://127.0.0.1/health && break
   sleep 0.5
@@ -79,5 +84,9 @@ check "the manual viewer's /style.css stays served" "$r|$b" "200 *|body{}"
 # covers: setting:hostname_landing -
 check "negative: the manual is not served over plain HTTP on the landing names (to HTTPS)" "$(get "$LAND" /manual/)" \
   "301 https://$LAND/manual/"
+# proxied apps (1.8.10.3): an app's name on port 80 goes to HTTPS; a disabled one is not served (no file)
+check "a proxied app's name on port 80 goes to HTTPS" "$(get "grafana.$DOMAIN" /x?y=1)" "301 https://grafana.$DOMAIN/x?y=1"
+check "negative: a disabled app's name is not served as an app (the landing page's, as any other name)" \
+  "$(get "old.$DOMAIN" /)" "302 http://old.$DOMAIN/info/"
 [ "$FAILED" = 0 ] || { echo "FAIL nginx: served HTTP"; exit 1; }
 echo "PASS nginx: served HTTP"

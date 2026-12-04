@@ -177,6 +177,7 @@ The home chapter for security is 1.2.8 (Rule 5.8).
 - [1.17.42 fabriclib-sizing](1.17.42-fabriclib-sizing.md)
 - [1.17.43 fabriclib-readcache](1.17.43-fabriclib-readcache.md)
 - [1.17.44 fabriclib-backup](1.17.44-fabriclib-backup.md)
+- [1.17.45 fabriclib-proxy](1.17.45-fabriclib-proxy.md) — Proxied apps: the owner's web apps behind fabric's nginx, one checked file each
 <!-- end of generated 1.17 -->
 
 ## 1.18 STIG compliance

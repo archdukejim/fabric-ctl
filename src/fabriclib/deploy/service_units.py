@@ -2,14 +2,16 @@ def service_units(base, v):
     """Purpose: fabric's container services, each run by a systemd wrapper unit around its compose file.
     Inputs:  base — the deploy base (/opt); v — rendered settings (install_* flags).
     Returns: [{"service" (unit), "compose" (the container its health check waits on), "folder" (<base>/<folder>,
-             jinja/<folder>), "requires" (units), optional "condition", "post", "enabled" (bool: installed on this
-             host)}], in a fixed order.
+             jinja/<folder>), "requires" (units), optional "condition", "pre" (run before the start), "post",
+             "enabled" (bool: installed on this host)}], in a fixed order.
     Fails:   never.
     Feeds:   render_templates (compose files and wrappers of the enabled ones), install_service_units;
              tests/render.py (every unit's container must be in its compose file)."""
     cli = f"/usr/bin/python3 {base}/fabric/lib/fabriclib/cli.py"
     units = [
-        {'service': 'nginx', 'compose': 'nginx', 'folder': 'nginx', 'requires': []},
+        # the proxied apps' files nginx is given: apps.d, the last good set, or none (manual 1.8.10.11); "-": a start
+        # never fails for them
+        {'service': 'nginx', 'compose': 'nginx', 'folder': 'nginx', 'requires': [], 'pre': [f"-{cli} apps prestart"]},
         {'service': 'bind9', 'compose': 'bind9', 'folder': 'bind9', 'requires': []},
         {'service': 'stepca', 'compose': 'step-ca', 'folder': 'stepca', 'requires': []},
         {'service': 'postgres', 'compose': 'postgres', 'folder': 'postgres', 'requires': []},

@@ -20,6 +20,7 @@ and import as `fabriclib.<domain>.<file>`.
 | [consent/](consent/) | Asking before fabric changes the host: the change groups, the questions, the recorded answers |
 | [undo/](undo/) | Reverting a host change fabric made: `setup --undo GROUP`, and what uninstall does with each |
 | [pki/](pki/) | Issue, check and install certificates from Step-CA |
+| [proxy/](proxy/) | Proxied apps: the owner's web apps behind fabric's nginx, each in its own checked file, with a last good set to fall back on (1.8.10) |
 | [security/](security/) | Firewall for Docker-published ports |
 | [rbac/](rbac/) | Access control for people: permissions, bundles, what each fabric-agent route needs |
 | [dhcp/](dhcp/) | Optional DHCP (Kea 3.0): `dhcp:` checks, config, DDNS zone, reservations, leases, `fabricctl dhcp` |

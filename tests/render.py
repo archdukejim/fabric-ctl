@@ -117,6 +117,8 @@ for tpl in sorted(env.list_templates()):
                      filters=[{'id': 1, 'url': '/lists/0123456789ab.txt', 'name': 'L "one"', 'enabled': True}],
                      user_rules=["@@||example.org^$client='kids',important"], groups=['kids'],
                      upstreams=['tls://1.1.1.1'], bootstrap=['1.1.1.1'], with_api=True)
+    if tpl == 'nginx/app.conf.j2':     # one proxied app's file: rendered by render_app_conf, below
+        continue
     if tpl.endswith('.json.j2'):
         json.loads(env.get_template(tpl).render(**full))
     text = env.get_template(tpl).render(**full, **extra)
@@ -1371,3 +1373,35 @@ for key in MEM_KEYS:
     # covers: setting:adguard_mem_limit -
     assert f"{key}: '12x' is not a memory size" in msg, (key, msg)
 print("memory: an explicit *_mem_limit fixes that service's limit (its pre-0.9 default does not), a bad size refused")
+
+# proxied apps (manual 1.8.10): each app's own file, nginx.conf's include, nginx on other_apps only while an app is
+# set, its name a CNAME fabric provides, its certificate a service target; nginx's own test of the files is in
+# tests/nginx_check.sh, which reads the files written here
+from fabriclib.proxy.normalize_proxied_apps import normalize_proxied_apps  # noqa: E402
+from fabriclib.proxy.write_app_files import write_app_files  # noqa: E402
+from fabriclib.dns.common.own_names import own_names  # noqa: E402
+_apps_in = [{'name': 'grafana', 'upstream': {'host': 'grafana', 'port': 3000}, 'sign_in_groups': ['Ops team'],
+             'custom': 'location /api/ {\n  proxy_read_timeout 60s;\n}\nadd_header X-Test yes;'},
+            {'name': 'wiki', 'upstream': {'host': '192.168.7.20', 'port': 8443, 'scheme': 'https'}, 'sign_in': False},
+            {'name': 'old', 'upstream': {'host': 'old', 'port': 80}, 'enabled': False}]
+_apps = normalize_proxied_apps({**full, 'proxied_apps': _apps_in})
+if out:
+    write_app_files(env, _apps, full['domain'], os.path.join(out, 'nginx', 'apps.d'))
+assert 'include /etc/nginx/apps.d/*.conf;' in _ngx_full and '$fabric_app_connection' in _ngx_full, \
+    "nginx.conf includes the apps' files once, and their WebSockets map"
+_c_none = env.get_template('nginx/docker-compose.yml.j2').render(**full)
+_c_apps = env.get_template('nginx/docker-compose.yml.j2').render(**{**full, 'proxied_apps': _apps})
+assert 'other_apps' not in _c_none and '/etc/nginx/apps.d:ro' in _c_none, "no app: no other_apps; apps.run mounted"
+assert yaml.safe_load(_c_apps)['services']['nginx']['networks']['other_apps'] == {'ipv4_address': '10.255.1.10'}, \
+    "an app set: nginx on other_apps at ip_nginx_apps"
+_v_apps = yaml.safe_load(env.get_template('vars.yaml.j2').render(**{**ctx, 'proxied_apps': _apps_in}))
+_cn = {r['name'] for r in _v_apps['dns']['dynamic_zone_var']['CNAME']}
+assert {'grafana', 'wiki'} <= _cn and 'old' not in _cn, "each enabled app's name a CNAME"
+assert {'grafana', 'wiki'} <= {r['name'] for r in _v_apps['dns_fabric_own']['CNAME']}, "provided by fabric"
+assert own_names(_v_apps)[('CNAME', 'grafana')][2] == 'proxied_apps', "own_names in step with the template"
+assert _v_apps['proxied_apps'] == _apps_in and v2['proxied_apps'] == [] and v2['other_apps_subnet'] == '10.255.1.0/24'
+_unit = env.get_template('systemd/wrapper.service.j2').render(**full, item=[
+    u for u in service_units('/opt', full) if u['service'] == 'nginx'][0])
+assert 'ExecStartPre=-/usr/bin/python3 /opt/fabric/lib/fabriclib/cli.py apps prestart' in _unit, \
+    "nginx's start chooses the apps' files first, never failing for them (1.8.10.11)"
+print("proxied apps: one file each, the include, other_apps only while set, their CNAMEs, nginx's prestart")

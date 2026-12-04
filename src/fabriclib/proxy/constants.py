@@ -1,0 +1,33 @@
+"""The proxied apps' fixed values (manual 1.8.10): defaults, fabric's own container names, and what an app's custom
+nginx section may hold."""
+
+# an app's settings and their defaults (1.8.10.5)
+DEFAULTS = {"scheme": "http", "sign_in": True, "sign_in_groups": [], "websockets": True, "max_body": "16m",
+            "rate": {"per_second": 10, "burst": 50}, "custom": "", "enabled": True}
+
+# fabric's own containers and the gate's: never an app's upstream (1.8.10.5)
+FABRIC_CONTAINERS = {"adguard-filter", "apps-auth", "bind9", "bind9-resolver", "fabric-web", "fluentbit",
+                     "freeradius", "kea-ddns", "kea-dhcp4", "keycloak", "nginx", "openbao", "postgres", "samba",
+                     "step-ca"}
+
+# the directives a custom section may hold (1.8.10.7): an allow-list; widening it is a design change (5.5)
+ALLOWED = {"location", "proxy_set_header", "proxy_hide_header", "proxy_connect_timeout", "proxy_read_timeout",
+           "proxy_send_timeout", "proxy_buffering", "proxy_buffer_size", "proxy_redirect", "proxy_cookie_path",
+           "proxy_http_version", "add_header", "client_max_body_size", "rewrite", "return", "limit_except",
+           "sub_filter"}
+ALLOWED_PREFIXES = ("gzip",)
+# inside limit_except only: what it is for (who may use the other methods)
+LIMIT_EXCEPT_ONLY = {"allow", "deny"}
+# never accepted, whatever a later allow-list says (1.8.10.7), with why
+NEVER = {"include": "it reads another file", "load_module": "it loads code into nginx",
+         "listen": "fabric sets where the app is served", "server_name": "fabric sets the app's name",
+         "root": "nginx's folders hold every certificate's private key",
+         "alias": "nginx's folders hold every certificate's private key",
+         "resolver": "fabric sets how nginx finds the app"}
+NEVER_PREFIXES = {"ssl_": "fabric sets the app's certificate"}
+NEVER_SUFFIXES = {"_pass": "the upstream is fabric's setting, and must never reach fabric's own network"}
+# blocks a custom section may open
+BLOCKS = {"location", "limit_except"}
+
+# where the apps' files live, under nginx's folder (1.8.10.6, 1.8.10.17)
+APPS_DIRS = ("apps.d", "apps.next", "apps.good", "apps.failed", "apps.run")
