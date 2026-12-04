@@ -866,6 +866,7 @@ file	fabriclib-keycloak|src/fabriclib/keycloak/create_person.py	3	0.5.0 / 2026-1
 file	fabriclib-keycloak|src/fabriclib/keycloak/enable_person.py	30	
 file	fabriclib-keycloak|src/fabriclib/keycloak/end_other_sessions.py	33	
 file	fabriclib-keycloak|src/fabriclib/keycloak/ensure_adguard_client.py	4	0.6.3 / 2026-10-09
+file	fabriclib-keycloak|src/fabriclib/keycloak/ensure_apps_client.py	35	
 file	fabriclib-keycloak|src/fabriclib/keycloak/ensure_group_mapper.py	5	
 file	fabriclib-keycloak|src/fabriclib/keycloak/ensure_ldap_federation.py	6	
 file	fabriclib-keycloak|src/fabriclib/keycloak/ensure_mfa_flow.py	7	0.6.0 / 2026-10-07
@@ -1034,6 +1035,7 @@ file	fabriclib-proxy|src/fabriclib/proxy/check_apps_subnet.py	3
 file	fabriclib-proxy|src/fabriclib/proxy/check_custom_section.py	4	
 file	fabriclib-proxy|src/fabriclib/proxy/copy_apps_set.py	5	
 file	fabriclib-proxy|src/fabriclib/proxy/ensure_apps_network.py	6	
+file	fabriclib-proxy|src/fabriclib/proxy/gate_wanted.py	24	
 file	fabriclib-proxy|src/fabriclib/proxy/load_apps_state.py	7	
 file	fabriclib-proxy|src/fabriclib/proxy/nginx_statements.py	8	
 file	fabriclib-proxy|src/fabriclib/proxy/normalize_proxied_apps.py	9	
@@ -1046,9 +1048,11 @@ file	fabriclib-proxy|src/fabriclib/proxy/render_app_conf.py	14
 file	fabriclib-proxy|src/fabriclib/proxy/run_apps_command.py	21	
 file	fabriclib-proxy|src/fabriclib/proxy/save_app.py	22	
 file	fabriclib-proxy|src/fabriclib/proxy/save_apps_state.py	15	
+file	fabriclib-proxy|src/fabriclib/proxy/sync_apps_gate.py	25	
 file	fabriclib-proxy|src/fabriclib/proxy/test_nginx_config.py	16	
 file	fabriclib-proxy|src/fabriclib/proxy/upstream_refused.py	17	
 file	fabriclib-proxy|src/fabriclib/proxy/write_app_files.py	18	
+file	fabriclib-proxy|src/fabriclib/proxy/write_gate_files.py	26	
 file	fabriclib-radius|src/fabriclib/radius/add_radius_client.py	1	
 file	fabriclib-radius|src/fabriclib/radius/deploy_freeradius.py	2	
 file	fabriclib-radius|src/fabriclib/radius/list_auth_log.py	3	
@@ -3242,6 +3246,8 @@ function	fabriclib-keycloak|src/fabriclib/keycloak/enable_person.py|enable_perso
 function	fabriclib-keycloak|src/fabriclib/keycloak/end_other_sessions.py|end_other_sessions	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_adguard_client.py|_q	1	0.6.3 / 2026-10-09
 function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_adguard_client.py|ensure_adguard_client	2	0.6.3 / 2026-10-09
+function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_apps_client.py|_callbacks	1	
+function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_apps_client.py|ensure_apps_client	2	
 function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_group_mapper.py|ensure_group_mapper	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_ldap_federation.py|_fabrics	2	
 function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_ldap_federation.py|ensure_ldap_federation	1	
@@ -3489,6 +3495,7 @@ function	fabriclib-proxy|src/fabriclib/proxy/check_custom_section.py|check_custo
 function	fabriclib-proxy|src/fabriclib/proxy/copy_apps_set.py|copy_apps_set	1	
 function	fabriclib-proxy|src/fabriclib/proxy/ensure_apps_network.py|_inspect	1	
 function	fabriclib-proxy|src/fabriclib/proxy/ensure_apps_network.py|ensure_apps_network	2	
+function	fabriclib-proxy|src/fabriclib/proxy/gate_wanted.py|gate_wanted	1	
 function	fabriclib-proxy|src/fabriclib/proxy/load_apps_state.py|load_apps_state	1	
 function	fabriclib-proxy|src/fabriclib/proxy/nginx_statements.py|_tokens	1	
 function	fabriclib-proxy|src/fabriclib/proxy/nginx_statements.py|nginx_statements	2	
@@ -3513,9 +3520,12 @@ function	fabriclib-proxy|src/fabriclib/proxy/run_apps_command.py|run_apps_comman
 function	fabriclib-proxy|src/fabriclib/proxy/save_app.py|_admin_record	1	
 function	fabriclib-proxy|src/fabriclib/proxy/save_app.py|save_app	2	
 function	fabriclib-proxy|src/fabriclib/proxy/save_apps_state.py|save_apps_state	1	
+function	fabriclib-proxy|src/fabriclib/proxy/sync_apps_gate.py|_keycloak	1	
+function	fabriclib-proxy|src/fabriclib/proxy/sync_apps_gate.py|sync_apps_gate	2	
 function	fabriclib-proxy|src/fabriclib/proxy/test_nginx_config.py|test_nginx_config	1	
 function	fabriclib-proxy|src/fabriclib/proxy/upstream_refused.py|upstream_refused	1	
 function	fabriclib-proxy|src/fabriclib/proxy/write_app_files.py|write_app_files	1	
+function	fabriclib-proxy|src/fabriclib/proxy/write_gate_files.py|write_gate_files	1	
 function	fabriclib-radius|src/fabriclib/radius/add_radius_client.py|add_radius_client	1	
 function	fabriclib-radius|src/fabriclib/radius/deploy_freeradius.py|deploy_freeradius	1	
 function	fabriclib-radius|src/fabriclib/radius/list_auth_log.py|list_auth_log	1	

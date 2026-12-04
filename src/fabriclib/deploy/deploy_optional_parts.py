@@ -10,6 +10,7 @@ from fabriclib.dns_filter.update_lists import update_lists
 from fabriclib.logs.deploy_fluentbit import deploy_fluentbit
 from fabriclib.logs.fluentbit_pending import fluentbit_pending
 from fabriclib.ntp.deploy_chrony import deploy_chrony
+from fabriclib.proxy.write_gate_files import write_gate_files
 from fabriclib.radius.deploy_freeradius import deploy_freeradius
 from fabriclib.samba.deploy_samba import deploy_samba
 
@@ -18,7 +19,8 @@ def deploy_optional_parts(paths, final_vars, secrets, jinja_env, links):
     """Purpose: the parts with a deploy step of their own: Fluent Bit (left to setup's start step while fabric's root
              CA is not made yet, fluentbit_pending), the DNS filter (the BIND resolver and AdGuard
              Home behind it), time
-             (chrony), Kea, FreeRADIUS and the Windows domain — each only when it is on (chrony whenever it is
+             (chrony), Kea, FreeRADIUS, the Windows domain and the proxied apps' sign-in gate — each only when it is
+             on (chrony whenever it is
              installed and the `time` host change is approved — manual 1.2.9; an install set up before consent
              existed keeps converging).
     Inputs:  paths — deploy_paths() (federation, config); final_vars — rendered settings; secrets; jinja_env; links —
@@ -64,4 +66,7 @@ def deploy_optional_parts(paths, final_vars, secrets, jinja_env, links):
     # the converge code, its resolver (a change restarts it)
     if deploy_samba(final_vars, secrets, jinja_env)["restart"]:
         restart.add("samba")
+    # the proxied apps' sign-in gate (manual 1.8.10.9), while an app requires sign-in: its settings, secrets and CA
+    if final_vars.get("install_apps_auth") and write_gate_files(final_vars, secrets, jinja_env):
+        restart.add("fabric-apps-auth")
     return {"restart": restart, "kea": kea}

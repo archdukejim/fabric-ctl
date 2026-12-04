@@ -19,6 +19,7 @@ from fabriclib.proxy.probe_apps import probe_apps
 from fabriclib.proxy.remove_app_certs import remove_app_certs
 from fabriclib.proxy.remove_apps_network import remove_apps_network
 from fabriclib.proxy.save_apps_state import save_apps_state
+from fabriclib.proxy.sync_apps_gate import sync_apps_gate
 from fabriclib.proxy.test_nginx_config import test_nginx_config
 from fabriclib.proxy.write_app_files import write_app_files
 from fabriclib.setup.context import SetupContext
@@ -79,20 +80,23 @@ def _fail(state, who, msg, failed=None):
     raise ValidationError(msg)
 
 
-def apply_apps(actor, source="web", probe=probe_apps):
+def apply_apps(actor, source="web", probe=probe_apps, gate=sync_apps_gate):
     """Purpose: the proxied apps' Apply (manual 1.8.10.10): render everything as an apply does, then, for nginx alone:
              the `other_apps` network while an app is set, each app's certificate, the candidate files (apps.next)
              tested by nginx itself, swapped in and reloaded, then probed; a probe that fails puts the last good set
-             back (1.8.10.11). Then the apps' names in DNS (apply_dns). Nothing else is installed or restarted.
-    Inputs:  actor — who asked (audit); source — "web" or "cli"; probe — probe_apps (tests). Holds vars_lock for
-             nginx's part; sets the paths' env as apply_dns does.
+             back (1.8.10.11). The sign-in gate (1.8.10.9) is brought up, with Keycloak's client, before nginx is
+             given an app that asks it, and taken away only once nginx no longer does. Then the apps' names in DNS
+             (apply_dns). Nothing else is installed or restarted.
+    Inputs:  actor — who asked (audit); source — "web" or "cli"; probe — probe_apps; gate — sync_apps_gate (tests).
+             Holds vars_lock for nginx's part; sets the paths' env as apply_dns does.
     Returns: {"apps": [names served], "changed": [names whose file changed], "removed_certs": [names],
              "cert_errors": {name: why}, "network": ensure_apps_network's or remove_apps_network's answer,
-             "dns": apply_dns' answer}.
+             "gate": sync_apps_gate's answer, "dns": apply_dns' answer}.
     Fails:   ValidationError, saying which app and why, with nothing of nginx's changed: the render's refusals
-             (settings: normalize_proxied_apps), the network (ensure_apps_network), a certificate not issued, nginx's
-             own test (the candidates kept in apps.failed). ValidationError after the swap: a probe that failed, the
-             last good set back in place and reloaded. An APPLY_APPS audit entry either way; the record
+             (settings: normalize_proxied_apps), the network (ensure_apps_network), a certificate not issued, the
+             sign-in gate not up or its client not taken by Keycloak (sync_apps_gate), nginx's own test (the
+             candidates kept in apps.failed). ValidationError after the swap: a probe that failed, the last good set
+             back in place and reloaded. An APPLY_APPS audit entry either way; the record
              (load_apps_state) says what nginx runs.
     Feeds:   agent/post_pending (the apps page's finish), proxy/run_apps_command (`fabricctl apps apply`)."""
     os.environ.update({"CUSTOM_VARS_PATH": VARS_FILE, "SECRETS_FILE_OVERRIDE": SECRETS_FILE,
@@ -109,7 +113,7 @@ def apply_apps(actor, source="web", probe=probe_apps):
             p = render_deployment(paths)
         except ValidationError as e:
             fail(str(e))
-        v, jinja_env = p["final_vars"], p["jinja_env"]
+        v, jinja_env, units = p["final_vars"], p["jinja_env"], p["units"]
         apps = [a for a in v.get("proxied_apps") or [] if a.get("enabled")]
         names = [a["name"] for a in apps]
         install_nginx_config(paths, v)              # the apps' include, once (1.8.10.6)
@@ -124,6 +128,12 @@ def apply_apps(actor, source="web", probe=probe_apps):
             if renew_service_certs(SetupContext(deploy_base=base)) != 0:    # each new name's certificate (1.8.10.8)
                 fail("an app's certificate could not be issued (see `sudo fabricctl status`); nothing of the apps "
                      "was changed")
+        gated = None
+        if v.get("install_apps_auth"):              # the gate answers before nginx sends an app's sign-in to it
+            try:
+                gated = gate(paths, v, p["secrets"], jinja_env, units)
+            except ValidationError as e:
+                fail(f"{e}; nothing of the apps was changed")
         nxt = os.path.join(cfg, "apps.next")
         live = _texts(os.path.join(cfg, "apps.d"))
         written = write_app_files(jinja_env, apps, str(v.get("domain") or ""), nxt)
@@ -150,6 +160,8 @@ def apply_apps(actor, source="web", probe=probe_apps):
                 fail(f"nginx did not serve the new set, so the last one that worked is back: {why}", bad)
         copy_apps_set(os.path.join(cfg, "apps.d"), os.path.join(cfg, "apps.good"))
         certs = remove_app_certs(v, base, set(names), actor, source)
+        if gated is None:                           # no app asks the gate any more: it goes, and its client
+            gated = gate(paths, v, p["secrets"], jinja_env, units)
         if not apps:
             network = remove_apps_network()
         state.update(running="apps.d", why="", failed={},
@@ -158,4 +170,4 @@ def apply_apps(actor, source="web", probe=probe_apps):
     write_audit(actor, "APPLY_APPS", f"apps={','.join(names) or '-'} changed={','.join(changed) or '-'}", source)
     dns = apply_dns(actor, source)                  # the apps' names (1.8.10.17), after nginx serves them
     return {"apps": names, "changed": changed, "removed_certs": certs["removed"], "cert_errors": certs["errors"],
-            "network": network, "dns": dns}
+            "network": network, "gate": gated, "dns": dns}

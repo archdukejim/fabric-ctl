@@ -414,10 +414,12 @@ res = yaml.safe_load(env.get_template('vars.yaml.j2').render(**{**copy.deepcopy(
 for r in (dflt, res):
     assert r['dns_filter'] == 'bind' and r['install_resolver'] is True and r['bind_dns_port'] == 5053, \
         (r['dns_filter'], r['install_resolver'], r['bind_dns_port'])
-# 0.6's AdGuard Home in front is gone (0.7); 0.7.0's behind the resolver has exactly these settings (1.12.3)
+# 0.6's AdGuard Home in front is gone (0.7); 0.7.0's behind the resolver has exactly these settings (1.12.3); the one
+# oauth2-proxy setting left is the proxied apps' gate's image (1.8.10.9)
 # covers: setting:adguard_mem_limit setting:image_adguard setting:ip_adguard +
 assert sorted(k for k in dflt if 'adguard' in k or 'oauth2proxy' in k) == ['adguard_mem_limit', 'image_adguard',
-                                                                           'ip_adguard'], dflt.keys()
+                                                                           'image_oauth2proxy', 'ip_adguard'], \
+    dflt.keys()
 assert 'adguard' not in [r['name'] for r in dflt['dns']['dynamic_zone_var']['CNAME']]
 assert res['service_users']['resolver'] == {'uid': 613, 'gid': 613, 'name': 'fabric-resolver'}, res['service_users']
 assert res['service_users']['adguard'] == {'uid': 614, 'gid': 614, 'name': 'fabric-adguard'}, res['service_users']
@@ -1405,3 +1407,29 @@ _unit = env.get_template('systemd/wrapper.service.j2').render(**full, item=[
 assert 'ExecStartPre=-/usr/bin/python3 /opt/fabric/lib/fabriclib/cli.py apps prestart' in _unit, \
     "nginx's start chooses the apps' files first, never failing for them (1.8.10.11)"
 print("proxied apps: one file each, the include, other_apps only while set, their CNAMEs, nginx's prestart")
+# the sign-in gate (1.8.10.9): installed while an enabled app requires sign-in, and only with Keycloak; its account,
+# its unit, its 64 MiB, nothing published, its settings
+_no_sign = [dict(_apps_in[0], sign_in=False, sign_in_groups=[]), _apps_in[1]]
+# covers: setting:install_apps_auth +
+assert _v_apps['install_apps_auth'] is True and v2['install_apps_auth'] is False, "the gate only while an app signs in"
+# covers: setting:install_apps_auth -
+for _ctx, _why in (({**ctx, 'proxied_apps': _no_sign}, "no app signs in"),
+                   ({**ctx, 'install_apps_auth': True}, "set by hand: worked out from the apps, never taken"),
+                   ({**ctx, 'proxied_apps': [_apps_in[2]]}, "the app that signs in is disabled"),
+                   ({**ctx, 'install_keycloak': False, 'proxied_apps': _apps_in}, "no Keycloak")):
+    assert yaml.safe_load(env.get_template('vars.yaml.j2').render(**_ctx))['install_apps_auth'] is False, _why
+assert v2['service_users']['appsauth'] == {'uid': 615, 'gid': 615, 'name': 'fabric-apps-auth'}, "its account"
+_gfull = {**full, 'proxied_apps': _apps, 'install_apps_auth': True}
+_gunit = {u['service']: u for u in service_units('/opt', _gfull)}['fabric-apps-auth']
+assert _gunit['enabled'] and not {u['service']: u for u in service_units('/opt', full)}['fabric-apps-auth']['enabled']
+_gc = yaml.safe_load(env.get_template('apps-auth/docker-compose.yml.j2').render(**_gfull))['services']['apps-auth']
+assert (_gc['user'] == '615:615' and _gc['read_only'] is True and _gc['cap_drop'] == ['ALL']
+        and _gc['mem_limit'] == '64m' and _gc['networks']['fabric_net']['ipv4_address'] == '10.255.0.100'
+        and 'ports' not in _gc and _gc['image'].startswith('quay.io/oauth2-proxy/oauth2-proxy:')
+        and '@sha256:' in _gc['image']), _gc
+_gcfg = env.get_template('apps-auth/oauth2-proxy.cfg.j2').render(**_gfull)
+assert ('client_id = "fabric-apps"' in _gcfg and 'oidc_groups_claim = "groups"' in _gcfg
+        and f'whitelist_domains = [".{full["domain"]}"]' in _gcfg and '\nredirect_url' not in _gcfg
+        and f'trusted_proxy_ips = ["{full["ip_nginx"]}/32"]' in _gcfg
+        and 'secret' not in _gcfg.split('never this file or argv.', 1)[1]), "the gate's settings, no secret in them"
+print("the sign-in gate: only while an app signs in (with Keycloak), its account, 64 MiB, nothing published")

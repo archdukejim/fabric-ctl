@@ -60,6 +60,11 @@ other_apps_subnet: {{ other_apps_subnet | default('10.255.1.0/24') }}
 ip_nginx_apps: {{ ip_nginx_apps | default('10.255.1.10') }}
 # the owner's web apps nginx proxies to, each at its own name (1.8.10.5); empty by default
 proxied_apps: {{ proxied_apps | default([], true) | to_json }}
+{# the sign-in gate (1.8.10.9): installed while an enabled app requires sign-in (sign_in is on unless set off), and only
+   with Keycloak, whose sign-in it is; the same rule as fabriclib/proxy/gate_wanted #}
+{% set _gate = namespace(on=false) %}
+{% for _app in (proxied_apps | default([], true)) if _app is mapping and (_app.get('enabled', true) | string | lower) not in ['false', 'off', 'no', '0'] and (_app.get('sign_in', true) | string | lower) not in ['false', 'off', 'no', '0'] %}{% set _gate.on = true %}{% endfor %}
+install_apps_auth: {{ (_gate.on and (install_keycloak | default(false) | bool)) | lower }}
 
 # ============================================================
 # SERVICE HOSTNAMES
@@ -115,6 +120,7 @@ image_postgres: {{ image_postgres | default(images_lock.postgres) }}
 image_openbao: {{ image_openbao | default(images_lock.openbao) }}
 image_fluentbit: {{ image_fluentbit | default(images_lock.fluentbit) }}
 image_adguard: {{ image_adguard | default(images_lock.adguard) }}
+image_oauth2proxy: {{ image_oauth2proxy | default(images_lock.oauth2proxy) }}
 {# Base of the locally built images (Debian packages). #}
 image_debian: {{ image_debian | default(images_lock.debian) }}
 {# Names of the locally built images (not pulled). #}
@@ -372,7 +378,8 @@ service_dirs:
   'kea': {'uid': 609, 'gid': 609, 'name': 'fabric-dhcp'},
   'freeradius': {'uid': 610, 'gid': 610, 'name': 'fabric-radius'},
   'resolver': {'uid': 613, 'gid': 613, 'name': 'fabric-resolver'},
-  'adguard': {'uid': 614, 'gid': 614, 'name': 'fabric-adguard'}
+  'adguard': {'uid': 614, 'gid': 614, 'name': 'fabric-adguard'},
+  'appsauth': {'uid': 615, 'gid': 615, 'name': 'fabric-apps-auth'}
 } %}
 {# Merged, not defaulted: a vars.yaml rendered by an older release must still gain new accounts. #}
 service_users:

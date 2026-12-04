@@ -35,10 +35,14 @@ def service_units(base, v):
         # its list matcher, AdGuard Home behind it (manual 1.12.3): no requires either way, so a restart of one never
         # takes the other down (while AdGuard restarts, the resolver answers internet names SERVFAIL: fail closed)
         {'service': 'adguard-filter', 'compose': 'adguard-filter', 'folder': 'dnsfilter', 'requires': []},
+        # the proxied apps' sign-in gate (manual 1.8.10.9): while an app requires sign-in; no requires: nginx asks it
+        # per request, and a gate that does not answer refuses (500), never lets a request through
+        {'service': 'fabric-apps-auth', 'compose': 'apps-auth', 'folder': 'apps-auth', 'requires': []},
     ]
     flag = {"keycloak": "install_keycloak", "postgres": "install_keycloak",
             "webui": "install_webui", "fluentbit": "install_fluentbit", "kea": "install_kea",
-            "freeradius": "install_freeradius", "resolver": "install_resolver", "dnsfilter": "install_resolver"}
+            "freeradius": "install_freeradius", "resolver": "install_resolver", "dnsfilter": "install_resolver",
+            "apps-auth": "install_apps_auth"}
     for u in units:
         u["enabled"] = bool(v.get(flag[u["folder"]])) if u["folder"] in flag else True
     return units

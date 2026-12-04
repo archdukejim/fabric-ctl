@@ -61,13 +61,16 @@ def apps_finish(routes):
     """Purpose: what the page's changes need once all are done: the apps' Apply (proxy/apply_apps), nginx alone,
              tested, reloaded and probed, the last good set back on a failure (1.8.10.10, 1.8.10.11).
     Inputs:  routes — the routes being applied.
-    Returns: (what, fn(actor)); fn returns its row's note ("" or the certificates fabric could not revoke).
+    Returns: (what, fn(actor)); fn returns its row's note ("" or the certificates fabric could not revoke, the
+             sign-in gate's client Keycloak did not delete).
     Fails:   never (fn raises ValidationError when the Apply does not finish, saying which app and why).
     Feeds:   agent/post_pending._finish."""
     def apply(actor):
         from fabriclib.proxy.apply_apps import apply_apps
         done = apply_apps(actor, source="web")
-        return "; ".join(f"warning: {n}'s old certificate: {why}" for n, why in sorted(done["cert_errors"].items()))
+        notes = [f"warning: {n}'s old certificate: {why}" for n, why in sorted(done["cert_errors"].items())]
+        notes += [f"warning: {w}" for w in [(done.get("gate") or {}).get("warning")] if w]
+        return "; ".join(notes)
     return "Put the apps in front of nginx (tested, reloaded, checked; nothing else restarts)", apply
 
 

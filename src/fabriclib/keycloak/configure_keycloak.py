@@ -4,6 +4,7 @@ import yaml
 
 from fabriclib.directory.constants import DIRECTORY_ADMINS
 from fabriclib.keycloak.admin_client import Admin
+from fabriclib.keycloak.ensure_apps_client import ensure_apps_client
 from fabriclib.keycloak.ensure_group_mapper import ensure_group_mapper
 from fabriclib.keycloak.ensure_ldap_federation import ensure_ldap_federation
 from fabriclib.keycloak.ensure_openbao_client import ensure_openbao_client
@@ -22,7 +23,7 @@ from fabriclib.secrets.load_secrets import load_secrets
 def configure_keycloak(vars_path, secrets_path):
     """Purpose: configure Keycloak for fabric, idempotently: realm, LDAP federation and group sync, fabric's permission
              and bundle roles with their group grants, fabric's sign-in flows (Kerberos, the second factors), and the
-             fabric-webui / fabric-openbao clients.
+             fabric-webui / fabric-openbao clients, and fabric-apps while the proxied apps' sign-in gate is installed.
     Inputs:  vars_path — vars.yaml; secrets_path — the secrets file (or OpenBao once imported: load_secrets). Talks to
              ip_keycloak:8443 with TLS pinned to <deploy_base_dir>/stepca/data/certs/root_ca.crt.
     Returns: None; prints progress and "Keycloak configuration complete.".
@@ -61,4 +62,6 @@ def configure_keycloak(vars_path, secrets_path):
         ensure_webui_client(kc, realm, v, s, roles, flow_id)
     if s.get("openbao_oidc_secret"):
         step(f"{ensure_openbao_client(kc, realm, v, s['openbao_oidc_secret'], roles, flow_id)} client fabric-openbao")
+    if v.get("install_apps_auth") and s.get("apps_oidc_secret"):     # the proxied apps' sign-in gate (1.8.10.9)
+        step(f"{ensure_apps_client(kc, realm, v, s['apps_oidc_secret'])} client fabric-apps")
     print("Keycloak configuration complete.")

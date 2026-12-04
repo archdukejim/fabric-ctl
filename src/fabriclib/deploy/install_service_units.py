@@ -11,7 +11,7 @@ from fabriclib.deploy.compose_builds import compose_builds
 from fabriclib.images.needs_rebuild import needs_rebuild
 
 # a service's folder -> the service user owning it (others: the folder's own name)
-OWNER = {"bind9": "bind", "stepca": "step"}
+OWNER = {"bind9": "bind", "stepca": "step", "apps-auth": "appsauth"}
 
 
 def _present(compose_file):

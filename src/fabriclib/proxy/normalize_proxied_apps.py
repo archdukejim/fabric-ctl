@@ -98,7 +98,8 @@ def normalize_proxied_apps(v, served=()):
     Returns: the list of normalized apps, in the order given.
     Fails:   ValidationError naming the app (its name, or its place in the list) and why: a name that is not one or
              collides (app_name_refused), an upstream refused (upstream_refused), a scheme other than http or https, a
-             port, size, rate or group that is not one, sign-in groups without sign-in, a custom section refused
+             port, size, rate or group that is not one, sign-in groups without sign-in, sign-in on an install
+             whose settings say it has no Keycloak (install_keycloak false), a custom section refused
              (check_custom_section), an unknown setting, or proxied_apps not a list.
     Feeds:   deploy/check_settings, proxy/add_app, proxy/change_app."""
     apps = v.get("proxied_apps") or []
@@ -109,6 +110,9 @@ def normalize_proxied_apps(v, served=()):
         label = str(raw.get("name") or f"number {i}") if isinstance(raw, dict) else f"number {i}"
         try:
             out.append(_one(raw, v, [a["name"] for a in out], served))
+            if out[-1]["sign_in"] and out[-1]["enabled"] and "install_keycloak" in v and not v["install_keycloak"]:
+                raise ValidationError("sign-in is Keycloak's, and this install has no Keycloak (install_keycloak: "
+                                      "false): turn its sign-in off (1.8.10.9)")
         except ValidationError as e:
             raise ValidationError(f"proxied app {label}: {e}") from None
     return out

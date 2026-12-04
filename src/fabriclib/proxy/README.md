@@ -31,3 +31,6 @@ it is used, and a last good set to fall back on.
 | `app_states.py` | Each app and its state: up, down, served, failed (with why), disabled, not applied (1.8.10.13) |
 | `run_apps_command.py` | `fabricctl apps`: list, add, set, enable, disable, remove, apply and prestart (4.8.10.3) |
 | `apps_overview.py` | The Proxied apps page's read: each app's settings, state and nginx file, what nginx runs, the last Apply (1.8.10.12) |
+| `gate_wanted.py` | Whether the sign-in gate is wanted: an enabled app requires sign-in (1.8.10.9) |
+| `write_gate_files.py` | The sign-in gate's files: its settings, its secrets (root 0600) and fabric's root CA (1.8.10.9) |
+| `sync_apps_gate.py` | The sign-in gate at an apps Apply: installed, its Keycloak client converged and started while wanted; removed after (1.8.10.9) |

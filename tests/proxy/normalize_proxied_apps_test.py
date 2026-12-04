@@ -90,5 +90,16 @@ try:
 except ValidationError as e:
     err = str(e)
 check("negative: proxied_apps not a list", "must be a list" in err, err)
+NOKC = {**V, "install_keycloak": False}
+try:
+    normalize_proxied_apps({**NOKC, "proxied_apps": [{"name": "x", "upstream": {"host": "x", "port": 80}}]})
+    err = ""
+except ValidationError as e:
+    err = str(e)
+check("negative: an app that signs in on an install without Keycloak: refused, saying to turn its sign-in off",
+      "no Keycloak" in err and "proxied app x" in err, err)
+check("...one without sign-in, or disabled, is fine there", len(normalize_proxied_apps({**NOKC, "proxied_apps": [
+    {"name": "x", "upstream": {"host": "x", "port": 80}, "sign_in": False},
+    {"name": "y", "upstream": {"host": "y", "port": 80}, "enabled": False}]})) == 2)
 print(f"\n{'all passed' if not FAILED else f'{FAILED} failed'}")
 sys.exit(1 if FAILED else 0)

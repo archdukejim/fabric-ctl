@@ -1419,6 +1419,29 @@ check "...its name in fabric's DNS, plain HTTP sent to HTTPS" \
 # covers: agent:get.apps +
 check "GET /v1/apps: the app up, its file as nginx runs it" \
     "in_box '$AGENT http://agent/v1/apps' | grep -q '\"state\": \"up\"' && in_box '$AGENT http://agent/v1/apps' | grep -q 'server_name hello.lan.test'"
+# the sign-in gate (1.8.10.9): sign-in turned on, the gate installed with Keycloak's client; turned off, it goes
+agent_json /v1/apps/hello '{"actor": "sandbox", "sign_in": true}' > /dev/null
+in_box 'fabricctl apps apply' >> "$OUT/apps-apply.log" 2>&1
+GATE_LOC=$(in_box "$APP_CURL -o /dev/null -w '%{redirect_url}' https://hello.lan.test/")
+check "sign-in on: the gate running and healthy as fabric-apps-auth (its own account), the app sending a visitor to sign in" \
+    "in_box 'systemctl is-active fabric-apps-auth' | grep -qx active \
+     && [ \"\$(in_box \"docker inspect -f '{{.State.Health.Status}} {{.Config.User}}' apps-auth\")\" = 'healthy 615:615' ] \
+     && echo '$GATE_LOC' | grep -q '^https://hello.lan.test/oauth2/start'"
+KC_LOC=$(in_box "$APP_CURL -o /dev/null -w '%{redirect_url}' '$GATE_LOC'")
+KC_HOST=$(echo "$KC_LOC" | sed -n 's#^https://\([^/]*\)/.*#\1#p')
+KC_CURL="curl -s --cacert /opt/stepca/data/certs/root_ca.crt --resolve $KC_HOST:443:$IP"
+in_box "$KC_CURL '$KC_LOC'" > "$OUT/apps-keycloak.html" 2>&1
+check "...the gate sends it to Keycloak's sign-in for fabric-apps, back to the app's own callback, which Keycloak knows" \
+    "echo '$KC_LOC' | grep -q 'client_id=fabric-apps' \
+     && echo '$KC_LOC' | grep -q 'redirect_uri=https%3A%2F%2Fhello.lan.test%2Foauth2%2Fcallback' \
+     && grep -qi 'username' '$OUT/apps-keycloak.html' && ! grep -q 'Invalid parameter' '$OUT/apps-keycloak.html'"
+check "negative: without signing in the app's page is never served" \
+    "! in_box '$APP_CURL https://hello.lan.test/' | grep -q 'Welcome to nginx'"
+agent_json /v1/apps/hello '{"actor": "sandbox", "sign_in": false}' > /dev/null
+in_box 'fabricctl apps apply' >> "$OUT/apps-apply.log" 2>&1
+check "sign-in off again: the gate stopped, its unit and folder removed, the app served without it" \
+    "! in_box 'test -e /etc/systemd/system/fabric-apps-auth.service' && ! in_box 'test -e /opt/apps-auth' &&! in_box 'docker ps -q -f name=^apps-auth\$' | grep -q . \
+     && in_box '$APP_CURL https://hello.lan.test/' | grep -q 'Welcome to nginx'"
 # covers: agent:post.apps.* -
 check "negative: a change of an app not there is refused, saying so" \
     "agent_json /v1/apps/nope '{\"actor\": \"sandbox\", \"enabled\": false}' | grep -q 'no proxied app named nope'"
