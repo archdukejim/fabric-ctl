@@ -2,7 +2,7 @@
 
 {# A script is fetched and run as root only after this: the root checked against the fingerprint the admin holds, the script
    by HTTPS, trusting that root alone (2.1.1.85, 2.1.1.87). Never by plain HTTP. #}
-{% macro fetch_steps(id, script, more="") %}<pre id="{{ id }}"><code>FP=&lt;root CA SHA-256 from above&gt;
+{% macro fetch_steps(id, script, more="") %}<div class="copy"><pre id="{{ id }}"><code>FP=&lt;root CA SHA-256 from above&gt;
 (
   rm -f root-ca.crt {{ script }}
   if command -v curl &gt;/dev/null; then
@@ -17,280 +17,243 @@
   got=$(openssl x509 -in root-ca.crt -noout -fingerprint -sha256 | cut -d= -f2 | tr -d :)
   [ -n "$got" ] &amp;&amp; [ "$got" = "$(printf %s "$FP" | tr -d : | tr a-f A-F)" ] || { rm -f root-ca.crt; echo "REFUSED: the root certificate served (${got:-none}) is not the fingerprint you gave: it is not fabric's, or the fingerprint is wrong. Nothing was run." &gt;&amp;2; exit 1; }
   pinned https://{{ (hostname ~ '.' ~ domain) | lower }}/certs/{{ script }} {{ script }} || { rm -f {{ script }}; echo "REFUSED: {{ (hostname ~ '.' ~ domain) | lower }} did not prove itself with that root, so the script was not trusted. Nothing was run." &gt;&amp;2; exit 1; }
-) &amp;&amp; sudo bash {{ script }} "$FP"{{ more | e }}</code></pre>{% endmacro %}
+) &amp;&amp; sudo bash {{ script }} "$FP"{{ more | e }}</code></pre><button type="button" class="copy-button" hidden>Copy</button></div>{% endmacro %}
+
+{# a command block with the finish page's Copy button (shown only where the browser can copy, 1.4.2.7) #}
+{% macro copy() %}<div class="copy"><pre><code>{{ caller() }}</code></pre><button type="button" class="copy-button" hidden>Copy</button></div>{% endmacro %}
+
+{# the setup site's picture of trusting the root on one system (static/setup-site/, served at /shared/) #}
+{% macro picture(name, alt) %}<img src="/shared/{{ name }}" alt="{{ alt }}" width="640" height="186">{% endmacro %}
 
 {% block title %}{{ friendly_name | default(ca_name) }} &mdash; CA certificates{% endblock %}
 
 {% block header_subtitle %}{{ cert_org }} &mdash; Certificate Authority for {{ domain }}{% endblock %}
 
-{% block back_link %}<a href="/info/" class="back-link">&larr; Back to Landing Portal</a>{% endblock %}
-
 {% block content %}
-    <div class="card">
-      <h2>Trust this network's certificate authority</h2>
-      <p style="color:var(--muted);font-size:.9rem;">
-        Every service on <strong>{{ domain }}</strong> uses certificates from this CA. Install the
-        <strong>root CA</strong> on a device to trust them; appliances that build the chain themselves may also need the
-        <strong>intermediate CA</strong>. Before trusting a certificate, compare its <strong>SHA-256 fingerprint</strong>
-        with the one shown here. This page works over plain HTTP on purpose (a device cannot check TLS before it
-        trusts the CA): <code>http://{{ hostname_stepca }}/certs/</code>, or without DNS <code>http://{{ host_ip }}/certs/</code>.
-        To check a fingerprint independently of this page, on the fabric host:
-        <code>openssl x509 -noout -fingerprint -sha256 -in /opt/stepca/data/certs/root_ca.crt</code>.
-      </p>
-    </div>
+<h1>Trust this network's certificate authority</h1>
+<p class="small">
+  Every service on <strong>{{ domain }}</strong> uses certificates from this CA. Install the
+  <strong>root CA</strong> on a device to trust them; appliances that build the chain themselves may also need the
+  <strong>intermediate CA</strong>. Before trusting a certificate, compare its <strong>SHA-256 fingerprint</strong>
+  with the one shown here. This page works over plain HTTP on purpose (a device cannot check TLS before it
+  trusts the CA): <code>http://{{ hostname_stepca }}/certs/</code>, or without DNS <code>http://{{ host_ip }}/certs/</code>.
+  To check a fingerprint independently of this page, on the fabric host:
+  <code>openssl x509 -noout -fingerprint -sha256 -in /opt/stepca/data/certs/root_ca.crt</code>.
+</p>
 
-{% for cert in [('root-ca', 'Root CA', 'Trust anchor — install this on every device', 'label-root'),
-                ('intermediate-ca', 'Intermediate CA', 'Signs every service certificate — for chain-building devices', 'label-intermediate')] %}
-    <div class="card cert-card" id="{{ cert[0] }}">
-      <span class="chain-label {{ cert[3] }}">{{ cert[1] }}</span>
-      <p style="color:var(--muted);font-size:.85rem;margin:.4rem 0 .8rem;">{{ cert[2] }}</p>
-      <table class="subject-table">
-        <tr><th>Subject</th><td data-field="subject">&hellip;</td></tr>
-        <tr><th>Issuer</th><td data-field="issuer">&hellip;</td></tr>
-        <tr><th>Valid</th><td><span data-field="not_before">&hellip;</span> &rarr; <span data-field="not_after">&hellip;</span></td></tr>
-        <tr><th>SHA-256</th><td><code data-field="sha256">&hellip;</code></td></tr>
-        <tr><th>SHA-1</th><td><code data-field="sha1">&hellip;</code></td></tr>
-      </table>
-      <div class="downloads" style="margin-top:1rem;">
-        <a class="btn btn-primary" href="{{ cert[0] }}.cer" download>Windows (.cer)</a>
-        <a class="btn btn-primary" href="{{ cert[0] }}.crt" download>Linux / macOS / iOS / Android (.crt)</a>
-        <a class="btn btn-secondary" href="{{ cert[0] }}.pem" target="_blank">PEM text (.pem)</a>
-        <a class="btn btn-secondary" href="{{ cert[0] }}.der" download>Binary DER (.der)</a>
-      </div>
-      <details style="margin-top:1rem;">
-        <summary>Show the PEM text (copy &amp; paste into a device)</summary>
-        <pre><code class="pem" data-pem="{{ cert[0] }}.pem">loading&hellip;</code></pre>
-        <button class="btn btn-secondary copy" data-copy="{{ cert[0] }}.pem">Copy</button>
-      </details>
-    </div>
+{% for cert in [('root-ca', 'Root CA', 'Trust anchor — install this on every device'),
+                ('intermediate-ca', 'Intermediate CA', 'Signs every service certificate — for chain-building devices')] %}
+<section id="{{ cert[0] }}">
+  <h2>{{ cert[1] }}</h2>
+  <p class="small">{{ cert[2] }}</p>
+  <table>
+    <tr><th>Subject</th><td data-field="subject">&hellip;</td></tr>
+    <tr><th>Issuer</th><td data-field="issuer">&hellip;</td></tr>
+    <tr><th>Valid</th><td><span data-field="not_before">&hellip;</span> &rarr; <span data-field="not_after">&hellip;</span></td></tr>
+    <tr><th>SHA-256</th><td><code data-field="sha256">&hellip;</code></td></tr>
+    <tr><th>SHA-1</th><td><code data-field="sha1">&hellip;</code></td></tr>
+  </table>
+  <p class="row">
+    <a class="button" href="{{ cert[0] }}.cer" download>Windows (.cer)</a>
+    <a class="button" href="{{ cert[0] }}.crt" download>Linux / macOS / iOS / Android (.crt)</a>
+    <a class="button secondary" href="{{ cert[0] }}.pem" target="_blank">PEM text (.pem)</a>
+    <a class="button secondary" href="{{ cert[0] }}.der" download>Binary DER (.der)</a>
+  </p>
+  <details>
+    <summary>Show the PEM text (copy &amp; paste into a device)</summary>
+    <div class="copy"><pre><code class="pem" data-pem="{{ cert[0] }}.pem">loading&hellip;</code></pre><button type="button" class="copy-button" hidden>Copy</button></div>
+  </details>
+</section>
 {% endfor %}
 
-    <div class="card">
-      <h2>Chain bundles</h2>
-      <p style="color:var(--muted);font-size:.9rem;">Both certificates in one file, for devices that import a whole chain.</p>
-      <div class="downloads">
-        <a class="btn btn-secondary" href="ca-chain.p7b" download>PKCS#7 chain (.p7b)</a>
-        <a class="btn btn-secondary" href="ca-chain.pem" target="_blank">PEM chain (.pem)</a>
-      </div>
-    </div>
+<h2>Chain bundles</h2>
+<p class="small">Both certificates in one file, for devices that import a whole chain.</p>
+<p class="row">
+  <a class="button secondary" href="ca-chain.p7b" download>PKCS#7 chain (.p7b)</a>
+  <a class="button secondary" href="ca-chain.pem" target="_blank">PEM chain (.pem)</a>
+</p>
 
-    <div class="tabs-wrapper">
-      <div class="tabs">
-        <button class="tab active" onclick="showTab(event,'tab-windows')">Windows</button>
-        <button class="tab" onclick="showTab(event,'tab-linux')">Linux</button>
-        <button class="tab" onclick="showTab(event,'tab-apple')">macOS / iOS</button>
-        <button class="tab" onclick="showTab(event,'tab-android')">Android</button>
-        <button class="tab" onclick="showTab(event,'tab-browsers')">Browsers</button>
-        <button class="tab" onclick="showTab(event,'tab-devices')">Network devices</button>
-        <button class="tab" onclick="showTab(event,'tab-formats')">Formats</button>
-      </div>
-    </div>
+<h2>Trust the root on each system</h2>
 
-    <div class="tab-content active" id="tab-windows">
-      <div class="card">
-        <h2>Windows</h2>
-        <p style="color:var(--muted);font-size:.9rem;">Double-click <code>root-ca.cer</code> &rarr; <em>Install Certificate</em> &rarr;
-          <em>Local Machine</em> &rarr; <em>Trusted Root Certification Authorities</em>. Put <code>intermediate-ca.cer</code>
-          in <em>Intermediate Certification Authorities</em>. Or, in PowerShell as Administrator:</p>
-        <pre><code><span class="cmd">Invoke-WebRequest</span> http://{{ hostname_stepca }}/certs/root-ca.cer -OutFile $env:TEMP\root-ca.cer
-<span class="cmd">Invoke-WebRequest</span> http://{{ hostname_stepca }}/certs/intermediate-ca.cer -OutFile $env:TEMP\intermediate-ca.cer
-<span class="cmd">Import-Certificate</span> -FilePath $env:TEMP\root-ca.cer -CertStoreLocation Cert:\LocalMachine\Root
-<span class="cmd">Import-Certificate</span> -FilePath $env:TEMP\intermediate-ca.cer -CertStoreLocation Cert:\LocalMachine\CA</code></pre>
-      </div>
-    </div>
+<details id="tab-windows">
+  <summary>Windows</summary>
+  {{ picture("trust-windows.svg", "Download root-ca.cer, install it, choose Trusted Root.") }}
+  <p class="small">Double-click <code>root-ca.cer</code> &rarr; <em>Install Certificate</em> &rarr;
+    <em>Local Machine</em> &rarr; <em>Trusted Root Certification Authorities</em>. Put <code>intermediate-ca.cer</code>
+    in <em>Intermediate Certification Authorities</em>. Or, in PowerShell as Administrator:</p>
+  {% call copy() %}Invoke-WebRequest http://{{ hostname_stepca }}/certs/root-ca.cer -OutFile $env:TEMP\root-ca.cer
+Invoke-WebRequest http://{{ hostname_stepca }}/certs/intermediate-ca.cer -OutFile $env:TEMP\intermediate-ca.cer
+Import-Certificate -FilePath $env:TEMP\root-ca.cer -CertStoreLocation Cert:\LocalMachine\Root
+Import-Certificate -FilePath $env:TEMP\intermediate-ca.cer -CertStoreLocation Cert:\LocalMachine\CA{% endcall %}
+</details>
 
-    <div class="tab-content" id="tab-linux">
-      <div class="card">
-        <h2>Linux</h2>
-        <strong>Ubuntu / Debian — everything (system, Python, Firefox, Chrome):</strong>
-        <p style="color:var(--muted);font-size:.9rem;">With the root's SHA-256 from above. It checks the root against that, then
-        fetches each script by HTTPS, trusting that root alone. If it says <code>REFUSED</code>, nothing was run or installed.</p>
-        {{ fetch_steps("install-all-steps", "install-all-" ~ domain_file ~ ".sh") }}
-        <strong style="display:block;margin-top:1rem;">Debian / Ubuntu — system only, by hand:</strong>
-        <pre><code><span class="cmd">sudo wget</span> -nv -O /usr/local/share/ca-certificates/{{ domain_file }}-root-ca.crt http://{{ hostname_stepca }}/certs/root-ca.crt
-<span class="cmd">sudo update-ca-certificates</span></code></pre>
-        <strong style="display:block;margin-top:1rem;">RHEL / Fedora / Rocky:</strong>
-        <pre><code><span class="cmd">sudo curl</span> -sSo /etc/pki/ca-trust/source/anchors/{{ domain_file }}-root-ca.crt http://{{ hostname_stepca }}/certs/root-ca.crt
-<span class="cmd">sudo update-ca-trust</span></code></pre>
-        <strong style="display:block;margin-top:1rem;">Other installers, once the root above is trusted:</strong>
-        <pre><code>https://{{ (hostname ~ '.' ~ domain) | lower }}/certs/install-certs-{{ domain_file }}.sh     <span style="color:var(--muted)"># system store only; give it the root's SHA-256</span>
-https://{{ (hostname ~ '.' ~ domain) | lower }}/certs/install-python-{{ domain_file }}.sh    <span style="color:var(--muted)"># Python requests / SSL_CERT_FILE</span>
-https://{{ (hostname ~ '.' ~ domain) | lower }}/certs/install-firefox-{{ domain_file }}.sh   <span style="color:var(--muted)"># Firefox NSS</span>
-https://{{ (hostname ~ '.' ~ domain) | lower }}/certs/install-chrome-{{ domain_file }}.sh    <span style="color:var(--muted)"># Chrome / Chromium / Brave / Edge NSS</span></code></pre>
-      </div>
-      <div class="card">
-        <h2>Join a Linux machine to the domain</h2>
-        <p>See <a href="#join">Join the domain</a> below: Ubuntu, Debian and Proxmox VE.</p>
-      </div>
-    </div>
+<details id="tab-linux" data-os="Ubuntu">
+  <summary>Linux</summary>
+  {{ picture("trust-ubuntu.svg", "Download root-ca.crt, add it to the system's store, update it.") }}
+  <h3>Ubuntu / Debian — everything (system, Python, Firefox, Chrome)</h3>
+  <p class="small">With the root's SHA-256 from above. It checks the root against that, then
+  fetches each script by HTTPS, trusting that root alone. If it says <code>REFUSED</code>, nothing was run or installed.</p>
+  {{ fetch_steps("install-all-steps", "install-all-" ~ domain_file ~ ".sh") }}
+  <h3>Debian / Ubuntu — system only, by hand</h3>
+  {% call copy() %}sudo wget -nv -O /usr/local/share/ca-certificates/{{ domain_file }}-root-ca.crt http://{{ hostname_stepca }}/certs/root-ca.crt
+sudo update-ca-certificates{% endcall %}
+  <h3>RHEL / Fedora / Rocky</h3>
+  {% call copy() %}sudo curl -sSo /etc/pki/ca-trust/source/anchors/{{ domain_file }}-root-ca.crt http://{{ hostname_stepca }}/certs/root-ca.crt
+sudo update-ca-trust{% endcall %}
+  <h3>Other installers, once the root above is trusted</h3>
+  {% call copy() %}https://{{ (hostname ~ '.' ~ domain) | lower }}/certs/install-certs-{{ domain_file }}.sh     # system store only; give it the root's SHA-256
+https://{{ (hostname ~ '.' ~ domain) | lower }}/certs/install-python-{{ domain_file }}.sh    # Python requests / SSL_CERT_FILE
+https://{{ (hostname ~ '.' ~ domain) | lower }}/certs/install-firefox-{{ domain_file }}.sh   # Firefox NSS
+https://{{ (hostname ~ '.' ~ domain) | lower }}/certs/install-chrome-{{ domain_file }}.sh    # Chrome / Chromium / Brave / Edge NSS{% endcall %}
+  <p>To join a Linux machine to the domain, see <a href="#join">Join the domain</a> below: Ubuntu, Debian and Proxmox VE.</p>
+</details>
 
-    <div class="tab-content" id="tab-apple">
-      <div class="card">
-        <h2>macOS / iOS</h2>
-        <strong>macOS (Terminal):</strong>
-        <pre><code><span class="cmd">curl</span> -sSo /tmp/root-ca.crt http://{{ hostname_stepca }}/certs/root-ca.crt
-<span class="cmd">sudo security</span> add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain /tmp/root-ca.crt</code></pre>
-        <p style="color:var(--muted);font-size:.9rem;"><strong>iOS / iPadOS:</strong> open <code>http://{{ hostname_stepca }}/certs/root-ca.crt</code> in Safari &rarr;
-          <em>Settings &rarr; Profile Downloaded &rarr; Install</em>, then <em>Settings &rarr; General &rarr; About &rarr;
-          Certificate Trust Settings</em> &rarr; enable full trust for the root.</p>
-      </div>
-    </div>
+<details id="tab-apple" data-os="macOS">
+  <summary>macOS / iOS</summary>
+  {{ picture("trust-macos.svg", "Download root-ca.crt, add it to the System keychain, trust it.") }}
+  <h3>macOS (Terminal)</h3>
+  {% call copy() %}curl -sSo /tmp/root-ca.crt http://{{ hostname_stepca }}/certs/root-ca.crt
+sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain /tmp/root-ca.crt{% endcall %}
+  <p class="small"><strong>iOS / iPadOS:</strong> open <code>http://{{ hostname_stepca }}/certs/root-ca.crt</code> in Safari &rarr;
+    <em>Settings &rarr; Profile Downloaded &rarr; Install</em>, then <em>Settings &rarr; General &rarr; About &rarr;
+    Certificate Trust Settings</em> &rarr; enable full trust for the root.</p>
+</details>
 
-    <div class="tab-content" id="tab-android">
-      <div class="card">
-        <h2>Android</h2>
-        <p style="color:var(--muted);font-size:.9rem;">Download <code>root-ca.crt</code>, then <em>Settings &rarr; Security &rarr; Encryption &amp; credentials
-          &rarr; Install a certificate &rarr; CA certificate</em>. Apps must opt in to user CAs; browsers such as Chrome do.</p>
-      </div>
-    </div>
+<details id="tab-android">
+  <summary>Android</summary>
+  <p class="small">Download <code>root-ca.crt</code>, then <em>Settings &rarr; Security &rarr; Encryption &amp; credentials
+    &rarr; Install a certificate &rarr; CA certificate</em>. Apps must opt in to user CAs; browsers such as Chrome do.</p>
+</details>
 
-    <div class="tab-content" id="tab-browsers">
-      <div class="card">
-        <h2>Browsers with their own store</h2>
-        <p style="color:var(--muted);font-size:.9rem;"><strong>Firefox:</strong> <em>Settings &rarr; Privacy &amp; Security &rarr; Certificates &rarr;
-          View Certificates &rarr; Authorities &rarr; Import</em> <code>root-ca.crt</code>, and tick <em>Trust this CA to identify websites</em>.
-          Chrome, Edge and Safari use the operating system's store (see the other tabs).</p>
-        <strong>Linux NSS (Chrome/Chromium) by hand:</strong>
-        <pre><code><span class="cmd">certutil</span> -d sql:$HOME/.pki/nssdb -A -t "C,," -n "{{ friendly_name }} Root CA" -i root-ca.crt</code></pre>
-      </div>
-    </div>
+<details id="tab-browsers">
+  <summary>Browsers with their own store</summary>
+  <p class="small"><strong>Firefox:</strong> <em>Settings &rarr; Privacy &amp; Security &rarr; Certificates &rarr;
+    View Certificates &rarr; Authorities &rarr; Import</em> <code>root-ca.crt</code>, and tick <em>Trust this CA to identify websites</em>.
+    Chrome, Edge and Safari use the operating system's store (see the other systems).</p>
+  <h3>Linux NSS (Chrome/Chromium) by hand</h3>
+  {% call copy() %}certutil -d sql:$HOME/.pki/nssdb -A -t "C,," -n "{{ friendly_name }} Root CA" -i root-ca.crt{% endcall %}
+</details>
 
-    <div class="tab-content" id="tab-devices">
-      <div class="card">
-        <h2>Network devices and appliances</h2>
-        <p style="color:var(--muted);font-size:.9rem;">Most switches, routers, firewalls, printers and NAS devices accept one of:</p>
-        <ul style="color:var(--muted);font-size:.9rem;">
-          <li><strong>PEM text</strong> — paste it at the prompt: open <code>root-ca.pem</code> (or use <em>Show the PEM text</em> above).</li>
-          <li><strong>DER file</strong> — upload <code>root-ca.der</code> (same as <code>.cer</code>).</li>
-          <li><strong>Chain</strong> — <code>ca-chain.p7b</code> (PKCS#7) or <code>ca-chain.pem</code> for devices that import a whole chain.</li>
-        </ul>
-        <strong>Cisco IOS / IOS-XE:</strong>
-        <pre><code>crypto pki trustpoint {{ domain_file | upper }}-ROOT
+<details id="tab-devices">
+  <summary>Network devices and appliances</summary>
+  <p class="small">Most switches, routers, firewalls, printers and NAS devices accept one of:</p>
+  <ul class="small">
+    <li><strong>PEM text</strong> — paste it at the prompt: open <code>root-ca.pem</code> (or use <em>Show the PEM text</em> above).</li>
+    <li><strong>DER file</strong> — upload <code>root-ca.der</code> (same as <code>.cer</code>).</li>
+    <li><strong>Chain</strong> — <code>ca-chain.p7b</code> (PKCS#7) or <code>ca-chain.pem</code> for devices that import a whole chain.</li>
+  </ul>
+  <h3>Cisco IOS / IOS-XE</h3>
+  {% call copy() %}crypto pki trustpoint {{ domain_file | upper }}-ROOT
  enrollment terminal
  revocation-check none
 crypto pki authenticate {{ domain_file | upper }}-ROOT
-<span style="color:var(--muted)">! paste root-ca.pem, end with a line containing only "quit"; confirm the SHA-1 fingerprint above</span></code></pre>
-        <p style="color:var(--muted);font-size:.9rem;">Devices that show a fingerprint during import: compare it with <strong>SHA-1</strong> or
-          <strong>SHA-256</strong> above before accepting.</p>
-      </div>
-    </div>
+! paste root-ca.pem, end with a line containing only "quit"; confirm the SHA-1 fingerprint above{% endcall %}
+  <p class="small">Devices that show a fingerprint during import: compare it with <strong>SHA-1</strong> or
+    <strong>SHA-256</strong> above before accepting.</p>
+</details>
 
-    <div class="tab-content" id="tab-formats">
-      <div class="card">
-        <h2>Formats</h2>
-        <table class="subject-table">
-          <tr><th>.crt</th><td>PEM (Base64 text) — Linux, macOS, iOS, Android</td></tr>
-          <tr><th>.cer</th><td>DER (binary) — Windows</td></tr>
-          <tr><th>.pem</th><td>PEM, shown as text in the browser — copy &amp; paste into devices</td></tr>
-          <tr><th>.der</th><td>DER (binary) — devices that want a binary certificate</td></tr>
-          <tr><th>.p7b</th><td>PKCS#7 bundle (root + intermediate) — Windows, Java, many appliances</td></tr>
-          <tr><th>ca-chain.pem</th><td>PEM bundle (intermediate, then root)</td></tr>
-          <tr><th>ca-certs.json</th><td>Subjects, validity and fingerprints (machine-readable)</td></tr>
-        </table>
-      </div>
-    </div>
+<details id="tab-formats">
+  <summary>Formats</summary>
+  <table>
+    <tr><th>.crt</th><td>PEM (Base64 text) — Linux, macOS, iOS, Android</td></tr>
+    <tr><th>.cer</th><td>DER (binary) — Windows</td></tr>
+    <tr><th>.pem</th><td>PEM, shown as text in the browser — copy &amp; paste into devices</td></tr>
+    <tr><th>.der</th><td>DER (binary) — devices that want a binary certificate</td></tr>
+    <tr><th>.p7b</th><td>PKCS#7 bundle (root + intermediate) — Windows, Java, many appliances</td></tr>
+    <tr><th>ca-chain.pem</th><td>PEM bundle (intermediate, then root)</td></tr>
+    <tr><th>ca-certs.json</th><td>Subjects, validity and fingerprints (machine-readable)</td></tr>
+  </table>
+</details>
 
-    <div id="join">
-    <div class="card">
-      <h2>Join the domain</h2>
-      <p style="color:var(--muted);font-size:.9rem;">Machines join <code>{{ ad_domain }}</code>, the domain this network's
-      sign-ins come from. Before any of them: the machine uses this network's DNS (<code>{{ host_ip }}</code>), which
-      finds the domain's controller, and its clock follows <code>{{ hostname_ntp }}</code> (sign-ins refuse more than
-      five minutes of difference). Join with a Directory Administrator's account, or with a one-time join password made on the fabric
-      host with <code>sudo fabricctl domain add-machine &lt;name&gt;</code>; a machine joins site
-      <code>{{ site_name }}</code> unless told another.</p>
-    </div>
+<section id="join">
+<h2>Join the domain</h2>
+<p class="small">Machines join <code>{{ ad_domain }}</code>, the domain this network's
+sign-ins come from. Before any of them: the machine uses this network's DNS (<code>{{ host_ip }}</code>), which
+finds the domain's controller, and its clock follows <code>{{ hostname_ntp }}</code> (sign-ins refuse more than
+five minutes of difference). Join with a Directory Administrator's account, or with a one-time join password made on the fabric
+host with <code>sudo fabricctl domain add-machine &lt;name&gt;</code>; a machine joins site
+<code>{{ site_name }}</code> unless told another.</p>
 
-    <div class="card" id="join-linux">
-      <h2>Linux: Ubuntu, Debian, Proxmox VE</h2>
-      <p>Ubuntu 24.04 or 26.04, Debian 12 or 13 (Proxmox VE 8 and 9 too): the machine trusts this CA (only if the
-      fingerprint you give matches the root CA's above), joins the domain and takes its time from this network; who
-      may log on there with their domain password, and who has sudo, is decided by the domain's grants. The password
-      is asked, never typed on the command line.</p>
-      <p>The script runs as root, so it is fetched over HTTPS, trusting only the root certificate your fingerprint has just
-      vouched for. Take the fingerprint from somewhere you trust (on the host, the command at the top of this page), not from
-      a page served over plain HTTP. Paste this whole, in an empty folder; it refuses, running nothing, if
-      either check fails:</p>
-      {{ fetch_steps("join-steps", "join-linux.sh", " --user <directory admin>") }}
-      <p>The last line's other forms: <code>--one-time</code> for a pre-created machine, or <code>--site &lt;site&gt; --name &lt;name&gt;</code> added to it.</p>
-      <p>A machine joined before 0.9.2 should have its <code>fabric-managed</code> refreshed once. A copy from before 0.9.1 can remove
-      fabric's DNS when one search fails, leaving it off the domain. This also brings back one that already lost it, which
-      is why it fetches by address, and changes nothing unless the DC answers:</p>
-      <pre><code><span class="cmd">sudo curl</span> -fsS --cacert /usr/local/share/ca-certificates/fabric-root-ca.crt --capath /usr/local/share/ca-certificates --resolve {{ (hostname ~ '.' ~ domain) | lower }}:443:{{ host_ip }} https://{{ (hostname ~ '.' ~ domain) | lower }}/certs/join-linux.sh -o join-linux.sh
-<span class="cmd">sudo bash</span> join-linux.sh &lt;root CA SHA-256 from above&gt; --refresh</code></pre>
-    </div>
+<details id="join-linux" data-os="Ubuntu">
+  <summary>Linux: Ubuntu, Debian, Proxmox VE</summary>
+  <p>Ubuntu 24.04 or 26.04, Debian 12 or 13 (Proxmox VE 8 and 9 too): the machine trusts this CA (only if the
+  fingerprint you give matches the root CA's above), joins the domain and takes its time from this network; who
+  may log on there with their domain password, and who has sudo, is decided by the domain's grants. The password
+  is asked, never typed on the command line.</p>
+  <p>The script runs as root, so it is fetched over HTTPS, trusting only the root certificate your fingerprint has just
+  vouched for. Take the fingerprint from somewhere you trust (on the host, the command at the top of this page), not from
+  a page served over plain HTTP. Paste this whole, in an empty folder; it refuses, running nothing, if
+  either check fails:</p>
+  {{ fetch_steps("join-steps", "join-linux.sh", " --user <directory admin>") }}
+  <p>The last line's other forms: <code>--one-time</code> for a pre-created machine, or <code>--site &lt;site&gt; --name &lt;name&gt;</code> added to it.</p>
+  <p>A machine joined before 0.9.2 should have its <code>fabric-managed</code> refreshed once. A copy from before 0.9.1 can remove
+  fabric's DNS when one search fails, leaving it off the domain. This also brings back one that already lost it, which
+  is why it fetches by address, and changes nothing unless the DC answers:</p>
+  {% call copy() %}sudo curl -fsS --cacert /usr/local/share/ca-certificates/fabric-root-ca.crt --capath /usr/local/share/ca-certificates --resolve {{ (hostname ~ '.' ~ domain) | lower }}:443:{{ host_ip }} https://{{ (hostname ~ '.' ~ domain) | lower }}/certs/join-linux.sh -o join-linux.sh
+sudo bash join-linux.sh &lt;root CA SHA-256 from above&gt; --refresh{% endcall %}
+</details>
 
-    <div class="card" id="join-windows">
-      <h2>Windows</h2>
-      <p>Windows 10 or 11 Pro or Enterprise. In <em>Settings &rarr; System &rarr; About &rarr; Domain or workgroup
-      &rarr; Change</em>, choose <em>Domain</em>, enter <code>{{ ad_domain }}</code> and a Directory Administrator's account, then
-      restart. Or in an administrator's PowerShell:</p>
-      <pre><code><span class="cmd">Add-Computer</span> -DomainName {{ ad_domain }} -Credential {{ ad_netbios }}\&lt;directory admin&gt; -Restart</code></pre>
-      <p style="color:var(--muted);font-size:.9rem;">After the restart the domain's policies do the rest: this CA
-      trusted, the time from the domain, who may log on (the domain's grants), and the wired 802.1X profile where the
-      network uses it. <code>gpupdate /force</code> applies them at once.</p>
-    </div>
+<details id="join-windows">
+  <summary>Windows</summary>
+  <p>Windows 10 or 11 Pro or Enterprise. In <em>Settings &rarr; System &rarr; About &rarr; Domain or workgroup
+  &rarr; Change</em>, choose <em>Domain</em>, enter <code>{{ ad_domain }}</code> and a Directory Administrator's account, then
+  restart. Or in an administrator's PowerShell:</p>
+  {% call copy() %}Add-Computer -DomainName {{ ad_domain }} -Credential {{ ad_netbios }}\&lt;directory admin&gt; -Restart{% endcall %}
+  <p class="small">After the restart the domain's policies do the rest: this CA
+  trusted, the time from the domain, who may log on (the domain's grants), and the wired 802.1X profile where the
+  network uses it. <code>gpupdate /force</code> applies them at once.</p>
+</details>
 
-    <div class="card" id="join-truenas">
-      <h2>TrueNAS SCALE</h2>
-      <ol>
-        <li><em>Network &rarr; Global Configuration</em>: <strong>Nameserver 1</strong> <code>{{ host_ip }}</code>.</li>
-        <li><em>System &rarr; General Settings &rarr; NTP Servers</em>: add <code>{{ hostname_ntp }}</code>.</li>
-        <li><em>Credentials &rarr; Certificates &rarr; Certificate Authorities &rarr; Import CA</em>: the root CA
-        (<a href="root-ca.pem">root-ca.pem</a>), after checking its fingerprint above.</li>
-        <li><em>Credentials &rarr; Directory Services &rarr; Configure Active Directory</em>: <strong>Domain
-        Name</strong> <code>{{ ad_domain }}</code>, <strong>Domain Account Name</strong> and <strong>Password</strong> a
-        Directory Administrator's; under <em>Advanced Options</em> <strong>Site Name</strong> <code>{{ site_name }}</code>. Save:
-        TrueNAS joins and lists the domain's people and groups for its shares' permissions.</li>
-        <li>A certificate for its web interface: make one on the fabric host
-        (<code>sudo fabricctl certs --mint-certs</code>, its name in this network's DNS) and import it in
-        <em>Credentials &rarr; Certificates &rarr; Import Certificate</em>, then choose it in
-        <em>System &rarr; General Settings &rarr; GUI</em>.</li>
-      </ol>
-    </div>
+<details id="join-truenas">
+  <summary>TrueNAS SCALE</summary>
+  <ol>
+    <li><em>Network &rarr; Global Configuration</em>: <strong>Nameserver 1</strong> <code>{{ host_ip }}</code>.</li>
+    <li><em>System &rarr; General Settings &rarr; NTP Servers</em>: add <code>{{ hostname_ntp }}</code>.</li>
+    <li><em>Credentials &rarr; Certificates &rarr; Certificate Authorities &rarr; Import CA</em>: the root CA
+    (<a href="root-ca.pem">root-ca.pem</a>), after checking its fingerprint above.</li>
+    <li><em>Credentials &rarr; Directory Services &rarr; Configure Active Directory</em>: <strong>Domain
+    Name</strong> <code>{{ ad_domain }}</code>, <strong>Domain Account Name</strong> and <strong>Password</strong> a
+    Directory Administrator's; under <em>Advanced Options</em> <strong>Site Name</strong> <code>{{ site_name }}</code>. Save:
+    TrueNAS joins and lists the domain's people and groups for its shares' permissions.</li>
+    <li>A certificate for its web interface: make one on the fabric host
+    (<code>sudo fabricctl certs --mint-certs</code>, its name in this network's DNS) and import it in
+    <em>Credentials &rarr; Certificates &rarr; Import Certificate</em>, then choose it in
+    <em>System &rarr; General Settings &rarr; GUI</em>.</li>
+  </ol>
+</details>
 
-    <div class="card" id="join-proxmox">
-      <h2>Proxmox VE: sign-in and certificates</h2>
-      <p>Domain logons on a node's shell come from the Linux script above (Proxmox VE is Debian). For the web interface:</p>
-      <ol>
-        <li><em>Datacenter &rarr; Permissions &rarr; Realms &rarr; Add &rarr; Active Directory Server</em>:
-        <strong>Domain</strong> <code>{{ ad_domain }}</code>, <strong>Server</strong> <code>{{ hostname_dc }}</code>,
-        <strong>SSL</strong> on (port 636, with this CA trusted on the node), and under <em>Sync Options</em> a domain
-        account that may read the domain's people and groups. <em>Sync</em> the realm, then give its groups roles in
-        <em>Permissions</em>.</li>
-        <li>Certificates from this CA by ACME: trust the root CA on each node (the Linux script does; or copy
-        <a href="root-ca.pem">root-ca.pem</a> to <code>/usr/local/share/ca-certificates/fabric-root-ca.crt</code> and run
-        <code>update-ca-certificates</code>), then <em>Datacenter &rarr; ACME &rarr; Accounts &rarr; Add</em> with the
-        custom directory <code>https://ca.{{ domain }}/acme/acme/directory</code>; on each node, <em>System &rarr;
-        Certificates &rarr; ACME</em>, add its name in this network's DNS (HTTP challenge) and <em>Order
-        Certificates Now</em>.</li>
-      </ol>
-    </div>
-    </div>
+<details id="join-proxmox">
+  <summary>Proxmox VE: sign-in and certificates</summary>
+  <p>Domain logons on a node's shell come from the Linux script above (Proxmox VE is Debian). For the web interface:</p>
+  <ol>
+    <li><em>Datacenter &rarr; Permissions &rarr; Realms &rarr; Add &rarr; Active Directory Server</em>:
+    <strong>Domain</strong> <code>{{ ad_domain }}</code>, <strong>Server</strong> <code>{{ hostname_dc }}</code>,
+    <strong>SSL</strong> on (port 636, with this CA trusted on the node), and under <em>Sync Options</em> a domain
+    account that may read the domain's people and groups. <em>Sync</em> the realm, then give its groups roles in
+    <em>Permissions</em>.</li>
+    <li>Certificates from this CA by ACME: trust the root CA on each node (the Linux script does; or copy
+    <a href="root-ca.pem">root-ca.pem</a> to <code>/usr/local/share/ca-certificates/fabric-root-ca.crt</code> and run
+    <code>update-ca-certificates</code>), then <em>Datacenter &rarr; ACME &rarr; Accounts &rarr; Add</em> with the
+    custom directory <code>https://ca.{{ domain }}/acme/acme/directory</code>; on each node, <em>System &rarr;
+    Certificates &rarr; ACME</em>, add its name in this network's DNS (HTTP challenge) and <em>Order
+    Certificates Now</em>.</li>
+  </ol>
+</details>
+</section>
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
-    function showTab(e, id) {
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-      e.target.classList.add('active');
-      document.getElementById(id).classList.add('active');
+  // Details come from the certificates themselves (published by fabricctl setup).
+  fetch('ca-certs.json', {cache: 'no-store'}).then(r => r.json()).then(info => {
+    for (const [id, cert] of Object.entries(info)) {
+      const part = document.getElementById(id);
+      if (!part) continue;
+      part.querySelectorAll('[data-field]').forEach(el => { el.textContent = cert[el.dataset.field] || ''; });
     }
-    // Details come from the certificates themselves (published by fabricctl setup).
-    fetch('ca-certs.json', {cache: 'no-store'}).then(r => r.json()).then(info => {
-      for (const [id, cert] of Object.entries(info)) {
-        const card = document.getElementById(id);
-        if (!card) continue;
-        card.querySelectorAll('[data-field]').forEach(el => { el.textContent = cert[el.dataset.field] || ''; });
-      }
-    }).catch(() => {});
-    document.querySelectorAll('[data-pem]').forEach(el => {
-      fetch(el.dataset.pem, {cache: 'no-store'}).then(r => r.text()).then(t => { el.textContent = t; });
-    });
-    document.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', () => {
-      fetch(btn.dataset.copy).then(r => r.text()).then(t => navigator.clipboard.writeText(t))
-        .then(() => { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1500); });
-    }));
-  </script>
+  }).catch(() => {});
+  document.querySelectorAll('[data-pem]').forEach(el => {
+    fetch(el.dataset.pem, {cache: 'no-store'}).then(r => r.text()).then(t => { el.textContent = t; });
+  });
+</script>
 {% endblock %}

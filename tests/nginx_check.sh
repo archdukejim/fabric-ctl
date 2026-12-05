@@ -8,15 +8,20 @@ rm -rf "$W"; mkdir -p "$W/certs" "$W/www" "$W/conf.d"
 # the snippets setup writes at run time (nginx includes them by name)
 echo "# test" > "$W/conf.d/client-crl.inc"
 openssl req -x509 -newkey rsa:2048 -nodes -keyout "$W/k.pem" -out "$W/c.pem" -days 1 -subj /CN=x 2>/dev/null
-grep -oE '/etc/nginx/certs/[^;]+' "$R/nginx.conf" | sort -u | while read -r p; do
+# the proxied apps' files render.py wrote (1.8.10.6) are tested with nginx.conf, their certificates stood in too
+cat "$R/nginx.conf" "$R"/apps.d/*.conf | grep -oE '/etc/nginx/certs/[^;]+' | sort -u | while read -r p; do
   rel="${p#/etc/nginx/certs/}"; mkdir -p "$W/certs/$(dirname "$rel")"
   case "$p" in *privkey.pem) cp "$W/k.pem" "$W/certs/$rel" ;; *) cp "$W/c.pem" "$W/certs/$rel" ;; esac
 done
 IMAGE="$(python3 "$(dirname "$0")/image_ref.py" nginx)"
-out=$(docker run --rm -v "$R/nginx.conf:/etc/nginx/nginx.conf:ro" -v "$W/certs:/etc/nginx/certs:ro" -v "$W/conf.d:/etc/nginx/conf.d:ro" "$IMAGE" nginx -t 2>&1)
+out=$(docker run --rm -v "$R/nginx.conf:/etc/nginx/nginx.conf:ro" -v "$W/certs:/etc/nginx/certs:ro" -v "$W/conf.d:/etc/nginx/conf.d:ro" \
+  -v "$R/apps.d:/etc/nginx/apps.d:ro" "$IMAGE" nginx -t 2>&1)
 echo "$out" | grep -E 'nginx:'
 grep -q 'test is successful' <<<"$out" || { rm -rf "$W"; echo "FAIL nginx -t"; exit 1; }
 echo "PASS nginx -t"
+# proxied apps through fabric's own code against this image: its test of a set, and the start's fallback (1.8.10.11)
+chmod -R a+rX "$W"
+python3 "$(dirname "$0")/proxy/nginx_apps_check.py" "$1" "$W" || { rm -rf "$W"; echo "FAIL nginx: proxied apps"; exit 1; }
 
 # --- plain HTTP, served: the page by address and on any name, fabric's services to HTTPS, the CA files everywhere
 read -r LAND STEPCA HOSTFQDN DOMAIN < <(python3 -c "
@@ -28,6 +33,7 @@ mkdir -p "$W/www/landing" "$W/www/certs/crl" "$W/www/shared"
 echo '<p>landing</p><script>fetch("/certs/ca-certs.json")</script>' > "$W/www/landing/index.html"
 echo 'crl' > "$W/www/certs/crl/intermediate.crl"
 echo 'body{}' > "$W/www/shared/style.css"
+echo 'main{}' > "$W/www/shared/site.css"
 chmod -R a+rX "$W"
 TR=(python3 "$(dirname "$0")/common/test_run.py")      # per-run names and labels (manual 3.1.2.6)
 C="$("${TR[@]}" name fabric-nginx-check)-$$"
@@ -35,7 +41,7 @@ FAILED=0
 cleanup() { "${TR[@]}" remove container "$C" >/dev/null || true; rm -rf "$W"; }   # this run's only
 trap cleanup EXIT
 docker run -d --name "$C" --label "$("${TR[@]}" label)" -v "$R/nginx.conf:/etc/nginx/nginx.conf:ro" -v "$W/certs:/etc/nginx/certs:ro" \
-  -v "$W/conf.d:/etc/nginx/conf.d:ro" -v "$W/www:/srv/www:ro" "$IMAGE" >/dev/null
+  -v "$W/conf.d:/etc/nginx/conf.d:ro" -v "$W/www:/srv/www:ro" -v "$R/apps.d:/etc/nginx/apps.d:ro" "$IMAGE" >/dev/null
 for _ in $(seq 1 20); do
   docker exec "$C" curl -s -o /dev/null http://127.0.0.1/health && break
   sleep 0.5
@@ -68,8 +74,19 @@ for n in "$LAND" "$DOMAIN" "$HOSTFQDN"; do
 done
 check "the 0.7.0 CRL point (info.<domain>) keeps answering while info points here" \
   "$(get "$LAND" /certs/crl/intermediate.crl)" "200 *"
+# the setup site's look the landing and certificate pages share (1.4.2.7): at /shared/ by address and on the landing names
+r=$(get 192.168.7.53 /shared/site.css); b=$(body)
+check "http://<host_ip>/shared/site.css serves the pages' shared look" "$r|$b" "200 *|main{}"
+r=$(get "$LAND" /shared/site.css); b=$(body)
+check "the landing names serve /shared/ over HTTP too" "$r|$b" "200 *|main{}"
+r=$(get "$LAND" /style.css); b=$(body)
+check "the manual viewer's /style.css stays served" "$r|$b" "200 *|body{}"
 # covers: setting:hostname_landing -
 check "negative: the manual is not served over plain HTTP on the landing names (to HTTPS)" "$(get "$LAND" /manual/)" \
   "301 https://$LAND/manual/"
+# proxied apps (1.8.10.3): an app's name on port 80 goes to HTTPS; a disabled one is not served (no file)
+check "a proxied app's name on port 80 goes to HTTPS" "$(get "grafana.$DOMAIN" /x?y=1)" "301 https://grafana.$DOMAIN/x?y=1"
+check "negative: a disabled app's name is not served as an app (the landing page's, as any other name)" \
+  "$(get "old.$DOMAIN" /)" "302 http://old.$DOMAIN/info/"
 [ "$FAILED" = 0 ] || { echo "FAIL nginx: served HTTP"; exit 1; }
 echo "PASS nginx: served HTTP"

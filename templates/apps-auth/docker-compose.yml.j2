@@ -1,0 +1,40 @@
+services:
+  apps-auth:
+    # The proxied apps' sign-in gate (manual 1.8.10.9): oauth2-proxy, asked by nginx before every request to an app
+    # that requires sign-in (auth_request), each app's allowed groups passed per request. One gate for every app; a
+    # gate that does not answer refuses the request (500). Installed while an app requires sign-in. Its client and
+    # cookie secrets come from secrets.env, never argv; its files live in {{ deploy_base_dir }}/apps-auth
+    # (proxy/write_gate_files).
+    image: "{{ image_oauth2proxy }}"
+    container_name: apps-auth
+    logging:
+      driver: journald
+    user: "{{ service_users.appsauth.uid }}:{{ service_users.appsauth.gid }}"
+    command: ["--config=/etc/oauth2-proxy/oauth2-proxy.cfg"]
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    env_file:
+      - {{ deploy_base_dir }}/apps-auth/secrets.env
+    volumes:
+      - {{ deploy_base_dir }}/apps-auth/oauth2-proxy.cfg:/etc/oauth2-proxy/oauth2-proxy.cfg:ro
+      - {{ deploy_base_dir }}/apps-auth/root_ca.crt:/etc/oauth2-proxy/root_ca.crt:ro
+    extra_hosts:
+      # Keycloak's public name, at nginx on fabric_net (the issuer URL must match the tokens')
+      - "{{ hostname_keycloak }}:{{ ip_nginx }}"
+    networks:
+      fabric_net:
+        ipv4_address: "{{ ip_apps_auth }}"
+    mem_limit: {{ memory_mb('appsauth') }}m
+    healthcheck:
+      test: ["CMD", "/bin/oauth2-proxy", "--version"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+
+networks:
+  fabric_net:
+    name: fabric_net
+    external: true

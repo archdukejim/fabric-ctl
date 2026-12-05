@@ -49,6 +49,8 @@
   fabricctl move prepare|status|cancel
                                  the host's next address announced to the machines fabric manages (manual 4.2.4.2)
   fabricctl sso add|list|remove  apps (Proxmox VE, TrueNAS, …) signing people in through Keycloak
+  fabricctl apps list|add|set|enable|disable|remove|apply|prestart
+                                 proxied apps: your own web apps behind fabric's nginx (manual 1.8.10)
   fabricctl security [raise|lower|kerberos]
                                  sign-in layers: second factors, the web console's client certificate
   fabricctl settings export|import
@@ -110,6 +112,7 @@ from fabriclib.samba.run_gpo_command import run_gpo_command  # noqa: E402
 from fabriclib.sizing.run_sizing_command import run_sizing_command, show_sizing  # noqa: E402
 from fabriclib.dns.run_tsig_command import run_tsig_command  # noqa: E402
 from fabriclib.keycloak.run_sso_command import run_sso_command  # noqa: E402
+from fabriclib.proxy.run_apps_command import run_apps_command  # noqa: E402
 from fabriclib.security.run_security_command import run_security_command  # noqa: E402
 from fabriclib.settings.run_settings_command import run_settings_command  # noqa: E402
 from fabriclib.federation.run_federation_command import run_federation_command  # noqa: E402
@@ -132,6 +135,7 @@ from fabriclib.pki.run_certs_command import run_certs_command  # noqa: E402
 from fabriclib.pki.show_cert_warnings import show_cert_warnings  # noqa: E402
 from fabriclib.system.show_relaxed_settings import show_relaxed_settings  # noqa: E402
 from fabriclib.system.show_memory_plan import show_memory_plan  # noqa: E402
+from fabriclib.system.show_app_states import show_app_states  # noqa: E402
 
 
 def _base(args):
@@ -305,12 +309,15 @@ def main(argv):
             show_relaxed_settings(vars_)
             show_memory_plan(vars_)
             show_cert_warnings(vars_)
+            show_app_states(vars_, ctx.deploy_base)
             show_sizing(ctx.config_dir)
         return 0
     if cmd == "tsig":
         return run_tsig_command(args)
     if cmd == "sso":
         return run_sso_command(args)
+    if cmd == "apps":
+        return run_apps_command(args)
     if cmd == "security":
         return run_security_command(args)
     if cmd == "settings":

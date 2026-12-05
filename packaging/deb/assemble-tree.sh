@@ -15,6 +15,8 @@
 #   packaging/images/<service>/                   -> <dest>/fabric/jinja/<service>/build/   (image build contexts)
 #   src/containers/freeradius/                    -> <dest>/fabric/jinja/freeradius/python/
 #   static/vendor/*.min.js, static/nginx/style.css -> <dest>/fabric/jinja/nginx/www/{manual,shared}/
+#   static/setup-site/{site.css,site.js,trust-*.svg} -> <dest>/fabric/jinja/nginx/www/shared/ too (the info site's
+#                                                 look, manual 1.4.2.7)
 #   config/{VERSION,images.lock.yaml,link-vars-template.yaml}
 #                                                 -> <dest>/fabric/
 #   docs/, LICENSE, THIRD_PARTY_NOTICES, README.md -> <dest>/
@@ -72,6 +74,8 @@ copy 's,^src/containers/freeradius/,fabric/jinja/freeradius/python/,' src/contai
 copy 's,^src/containers/samba/,fabric/jinja/samba/converge/,' src/containers/samba
 copy 's,^static/vendor/,fabric/jinja/nginx/www/manual/,;s,^static/nginx/,fabric/jinja/nginx/www/shared/,' \
     static/vendor/marked.min.js static/vendor/mermaid.min.js static/nginx/style.css
+copy 's,^static/setup-site/,fabric/jinja/nginx/www/shared/,' \
+    static/setup-site/site.css static/setup-site/site.js static/setup-site/trust-windows.svg static/setup-site/trust-macos.svg static/setup-site/trust-ubuntu.svg
 copy 's,^config/,fabric/,' config/VERSION config/images.lock.yaml config/link-vars-template.yaml
 copy 's,^,,' docs LICENSE THIRD_PARTY_NOTICES README.md
 find "$DEST" -name __pycache__ -prune -exec rm -rf {} +

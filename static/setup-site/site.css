@@ -42,3 +42,9 @@ details img { display: block; width: 100%; height: auto; margin: 8px 0; }
 #check-result:empty { display: none; }
 #check-result { padding: 8px 12px; background: var(--code); border-radius: 4px; }
 .small { color: var(--muted); font-size: 14px; }
+/* the info site's pages too (manual 1.4.2.7): their footer, tables and rows of links */
+footer { max-width: 760px; margin: 0 auto 32px; padding: 0 16px; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+th, td { padding: 6px 8px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+th { width: 8em; color: var(--muted); font-weight: 600; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; padding: 0; list-style: none; }

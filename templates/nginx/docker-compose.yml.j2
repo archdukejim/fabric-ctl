@@ -33,6 +33,8 @@ services:
       - {{ deploy_base_dir }}/nginx/config/conf.d:/etc/nginx/conf.d:ro
       - {{ deploy_base_dir }}/nginx/certs:/etc/nginx/certs:ro
       - {{ deploy_base_dir }}/nginx/www:/srv/www:ro
+      # the proxied apps' files nginx is given at start (manual 1.8.10.17): apps.d, the last good set, or none
+      - {{ deploy_base_dir }}/nginx/config/apps.run:/etc/nginx/apps.d:ro
 {% if federation_endpoint | default(false) | bool %}
       # fabric-federation's unix socket (dir root:nginx 0750, socket 0660)
       - {{ deploy_base_dir }}/federation/run:/srv/federation:ro
@@ -46,6 +48,11 @@ services:
         ipv4_address: "{{ ip_nginx }}"
         aliases:
           - "{{ hostname_nginx }}"
+{% if proxied_apps | default([]) | length > 0 %}
+      # the network the owner's apps join (manual 1.8.10.4): only while an app is set
+      other_apps:
+        ipv4_address: "{{ ip_nginx_apps }}"
+{% endif %}
     deploy:
       resources:
         limits:
@@ -61,3 +68,8 @@ networks:
   fabric_net:
     name: fabric_net
     external: true
+{% if proxied_apps | default([]) | length > 0 %}
+  other_apps:
+    name: other_apps
+    external: true
+{% endif %}

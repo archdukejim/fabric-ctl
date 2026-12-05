@@ -2,6 +2,7 @@ import contextlib
 import urllib.parse
 
 from agent.job_store import JOBS
+from agent.pending_apps import apps_check, apps_finish
 from agent.pending_filter import filter_check, filter_finish, filter_page_of, filter_ticks
 from agent.pending_networks import networks_grant, networks_page_of
 from agent.pending_store import PendingStore
@@ -60,7 +61,8 @@ def _finish(page, routes=()):
     Inputs:  page — a page id; routes — the routes of the changes being applied.
     Returns: (what, fn(actor)) for "policies" when the password policy is among them, for "kerberos" when the
              ticket policy is (written into the DC's KDC, 1.6.12.9), and for "zones" when a record, a landing-page link
-             or a TSIG key's removal is (_finish_dns), for "networks" and "options" when this site's plan or
+             or a TSIG key's removal is (_finish_dns), for "apps" always (apps_finish: nginx alone, 1.8.10.10),
+             for "networks" and "options" when this site's plan or
              its options may have changed (_finish_plan), for "dns-filter" always (filter_finish); None
              otherwise (Group Policy and sudo rules are written
              by their own changes, a zone's add and removal publish themselves).
@@ -68,6 +70,8 @@ def _finish(page, routes=()):
     Feeds:   PENDING (its finish)."""
     if page == "zones":                       # DNS: BIND alone, and the landing page (2.1.8.24)
         return _finish_dns(routes)
+    if page == "apps":                        # Proxied apps: nginx alone, tested, with its fallback (1.8.10.10)
+        return apps_finish(routes)
     if page == "dns-filter":                  # the DNS filter: applied once, nothing restarts (1.12.3.17)
         return filter_finish(routes)
     if page in ("networks", "options"):        # the address manager: this site's plan applied once
@@ -146,7 +150,8 @@ PENDING = PendingStore(run=_run, state=lambda route, body: thing_state(route, bo
                        check=lambda owner, route, body: (networks_grant(load_vars(), owner, route, body)
                                                          or filter_check(owner, route, body)
                                                          or tsig_check(load_vars(), route, body)
-                                                         or _check_lifetimes(route, body)),
+                                                         or _check_lifetimes(route, body)
+                                                         or apps_check(load_vars(), owner, route, body)),
                        # the address manager's Apply: written, then applied; the plan poll leaves Kea to it (2.1.10.45)
                        around=lambda page: apply_intent() if page in ("networks", "options")
                        else contextlib.nullcontext())

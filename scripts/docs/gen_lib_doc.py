@@ -38,6 +38,7 @@ ABOUT = {
     "fabriclib-logs": "Optional log forwarding (Fluent Bit)",
     "fabriclib-menu": "The vars editor (fabricctl --interactive), --print and --apply",
     "fabriclib-ntp": "Time: chrony on the host, its settings and checks",
+    "fabriclib-proxy": "Proxied apps: the owner's web apps behind fabric's nginx, one checked file each",
     "fabriclib-pki": "Certificates: service certificates, manual issuing, CSR signing, conversion",
     "fabriclib-radius": "Optional 802.1X (FreeRADIUS): clients, groups, setup guides, decisions",
     "fabriclib-rbac": "Who may do what: permissions, bundles, route table",

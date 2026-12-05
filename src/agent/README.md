@@ -65,3 +65,6 @@ arbitrary commands.
 | `file_answer.py` | A GET answer that is a file: the handler streams it instead of JSON (a bundle's download) |
 | `post_upload.py` | POST /v1/backup/upload: a bundle's bytes as they arrive (chunked or sized), Domain Admins only, audited (1.3.7.9) |
 | `read_chunked.py` | A chunked request body read in pieces (an upload) |
+| `post_apps.py` | POST /v1/apps, /v1/apps/<name>, /v1/apps/<name>/delete: a proxied app added, changed or removed, routed to fabriclib/proxy (1.8.10.12) |
+| `check_app_change.py` | A proxied app's add or change checked: the settings with it, a custom section by Domain Admins only (1.8.10.12) |
+| `pending_apps.py` | The Proxied apps page's held changes: its routes, their words, the app each changes, the check when held, its Apply (1.8.10.10) |

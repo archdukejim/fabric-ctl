@@ -69,6 +69,7 @@ from fabriclib.settings.export_settings import export_settings
 from fabriclib.settings.settings_overview import settings_overview
 from fabriclib.sizing.state import read_sizing
 from agent.get_backup import get_backup
+from fabriclib.proxy.apps_overview import apps_overview
 
 
 
@@ -113,6 +114,7 @@ READS = {
     ("reminders",): lambda: host_reminders(load_vars()["deploy_base_dir"]),
     ("security",): lambda: signin_rows(load_vars(), read_lowered(os.path.dirname(VARS_FILE))),
     ("zones",): lambda: list_zones(),
+    ("apps",): lambda: apps_overview(load_vars()),                         # Proxied apps (1.8.10.12)
     ("audit",): lambda: read_audit(),
     ("pki", "ca"): lambda: ca_summary(load_vars()),
     ("pki", "issued"): lambda: list_issued(),
