@@ -1,0 +1,24 @@
+Package: fabricctl
+Version: 0.10.2~git20261206212509.8b83d97
+Architecture: all
+Maintainer: fabric <archdukejim@users.noreply.github.com>
+Homepage: https://github.com/archdukejim/fabric-ctl
+Depends: python3 (>= 3.10), python3-yaml, python3-jinja2, python3-bcrypt, chrony, openssl, curl, ca-certificates, iptables, ufw, dnsutils, age, zstd, iputils-arping
+Recommends: python3-pykcs11, python3-pykmip
+Suggests: docker.io, docker-compose-v2, docker-buildx, ykcs11, opensc-pkcs11, pcscd, softhsm2
+Priority: optional
+Section: admin
+Filename: pool/main/f/fabricctl/fabricctl_0.10.2~git20261206212509.8b83d97_all.deb
+Size: 3224376
+SHA256: 925bb07c42d05536d0975fc895a623646ccf3105ead2dcd2e6bfbc3ce13c0b3a
+SHA1: d8041f04cf61cdd72775692b6e2efcf130a5ed10
+MD5sum: d2cb7f0498641c3b5732a0b572fba129
+Description: install, secure and run a small network fabric
+ fabricctl sets up and manages fabric on this host: authoritative DNS
+ (BIND9) with RFC2136/TSIG, an internal PKI (Step-CA), secrets (OpenBao),
+ 389 Directory Server, Keycloak SSO and the fabric-ctl web UI behind
+ client certificates and OIDC; optionally Kea DHCP, 802.1X (FreeRADIUS)
+ and log forwarding (Fluent Bit) — every service in a hardened container
+ under systemd (fabric.target). Installing the package changes nothing; run
+ `sudo fabricctl setup` to install fabric.
+

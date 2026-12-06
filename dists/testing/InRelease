@@ -1,0 +1,39 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: open-fabric
+Label: fabric
+Suite: testing
+Codename: testing
+Date: Sun, 06 Dec 2026 21:25:53 UTC
+Architectures: amd64 arm64
+Components: main
+Description: fabric release candidates, for testing before a release (manual 3.14.1)
+MD5Sum:
+ 8e9dc70c1029f2e9b8e13ab026603972 1324 main/binary-amd64/Packages
+ a3565c85692b117d579dbd99430328ee 846 main/binary-amd64/Packages.gz
+ 80c7d9dc59f36441600853376d6d0328 172 main/binary-amd64/Release
+ 8e9dc70c1029f2e9b8e13ab026603972 1324 main/binary-arm64/Packages
+ a3565c85692b117d579dbd99430328ee 846 main/binary-arm64/Packages.gz
+ ae50d7be3ed1b936b771e3543987f7e7 172 main/binary-arm64/Release
+SHA1:
+ 13c181539d7055d5a9f1102d9c6c4cd4598daae0 1324 main/binary-amd64/Packages
+ 4049b905a1b3f18e6793debbaa77be9d8447033b 846 main/binary-amd64/Packages.gz
+ 05b64b30b3fd16a02b00ce5684dafd142914fb33 172 main/binary-amd64/Release
+ 13c181539d7055d5a9f1102d9c6c4cd4598daae0 1324 main/binary-arm64/Packages
+ 4049b905a1b3f18e6793debbaa77be9d8447033b 846 main/binary-arm64/Packages.gz
+ a2cb9d093193c3c040907b7913b7a082511dfbec 172 main/binary-arm64/Release
+SHA256:
+ 533585d1970b5f4e23d9bafdac3fe7facd9f8f20c6bd4a8bd0e0780552293f06 1324 main/binary-amd64/Packages
+ 282a36568343e563b24e642b0cd268185ff1a1c4e78f2bdb6de43de915966b19 846 main/binary-amd64/Packages.gz
+ e9cc8027e8c65c30698a50462453eaf72f991acf5bcddfb1f5eca0a465c42e09 172 main/binary-amd64/Release
+ 533585d1970b5f4e23d9bafdac3fe7facd9f8f20c6bd4a8bd0e0780552293f06 1324 main/binary-arm64/Packages
+ 282a36568343e563b24e642b0cd268185ff1a1c4e78f2bdb6de43de915966b19 846 main/binary-arm64/Packages.gz
+ a21ad7d86dd37fdfdedcb8878c612a32acf0a1c9e9db3d4f6657fc04c095528b 172 main/binary-arm64/Release
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQSZRsckkfyFSFrNh5vQ3y515ucyMAUCaxXS4QAKCRDQ3y515ucy
+MJS3AQDdcTZ5DqrI3bMa/NPKpYNbKyfGvOFb86v3GVDSfXai7wD+JZd5FHulvuG0
+enJOT6S/YMFojEieHRx3cpjCw3LUxQk=
+=L+oZ
+-----END PGP SIGNATURE-----
