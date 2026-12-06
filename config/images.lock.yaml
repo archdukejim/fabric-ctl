@@ -67,6 +67,13 @@ images:
     digest: sha256:aba9e3bf0613be3ba3755e1fc311b126e2c24bec25e18b6483894a88283074f0
     track: "v0.107.*"
     policy: auto
+  oauth2proxy:                       # the proxied apps' sign-in gate, apps-auth (manual 1.8.10.9); MIT
+    var: image_oauth2proxy
+    repo: quay.io/oauth2-proxy/oauth2-proxy
+    tag: "v7.15.6"
+    digest: sha256:c3415e8660af553f5e18f5d90db050614c02493c0ac6260ac59442f6d9b12048
+    track: "v7.15.*"
+    policy: auto
   cosign:                            # verifies the signatures of fabric's published images (2.1.14.6, 2.1.14.11)
     var: image_cosign
     repo: ghcr.io/sigstore/cosign/cosign

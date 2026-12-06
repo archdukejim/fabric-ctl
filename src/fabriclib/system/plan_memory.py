@@ -1,4 +1,5 @@
 from fabriclib.common.errors import ValidationError
+from fabriclib.proxy.gate_wanted import gate_wanted
 from fabriclib.system.common.parse_mem_mb import parse_mem_mb
 
 RESERVE_MB = 512            # the host's own work: the OS, Docker, fabric's own Python (1.2.4.3.1)
@@ -19,6 +20,7 @@ SERVICES = {
     "kea": (128, 0, 2, "Kea (DHCP and its DNS updates)"),
     "freeradius": (128, 0, 1, "FreeRADIUS"),
     "fluentbit": (64, 0, 1, "Fluent Bit"),
+    "appsauth": (64, 0, 1, "the proxied apps' sign-in gate"),
 }
 
 # the services whose memory briefly jumps past their steady use, and by how much: AdGuard Home compiling its lists
@@ -56,7 +58,8 @@ def _installed(v):
           *(["webui"] if keycloak and v.get("install_webui", True) is not False else []),
           *(["kea"] if v.get("install_kea") else []), *(["freeradius"] if v.get("install_freeradius") else []),
           *(["fluentbit"] if v.get("install_fluentbit") else []),
-          *(["resolver", "adguard"] if str(v.get("dns_filter") or "bind").lower() == "bind" else [])}
+          *(["resolver", "adguard"] if str(v.get("dns_filter") or "bind").lower() == "bind" else []),
+          *(["appsauth"] if keycloak and gate_wanted(v) else [])}
     return [s for s in SERVICES if s in on]
 
 

@@ -117,6 +117,8 @@ for tpl in sorted(env.list_templates()):
                      filters=[{'id': 1, 'url': '/lists/0123456789ab.txt', 'name': 'L "one"', 'enabled': True}],
                      user_rules=["@@||example.org^$client='kids',important"], groups=['kids'],
                      upstreams=['tls://1.1.1.1'], bootstrap=['1.1.1.1'], with_api=True)
+    if tpl == 'nginx/app.conf.j2':     # one proxied app's file: rendered by render_app_conf, below
+        continue
     if tpl.endswith('.json.j2'):
         json.loads(env.get_template(tpl).render(**full))
     text = env.get_template(tpl).render(**full, **extra)
@@ -412,10 +414,12 @@ res = yaml.safe_load(env.get_template('vars.yaml.j2').render(**{**copy.deepcopy(
 for r in (dflt, res):
     assert r['dns_filter'] == 'bind' and r['install_resolver'] is True and r['bind_dns_port'] == 5053, \
         (r['dns_filter'], r['install_resolver'], r['bind_dns_port'])
-# 0.6's AdGuard Home in front is gone (0.7); 0.7.0's behind the resolver has exactly these settings (1.12.3)
+# 0.6's AdGuard Home in front is gone (0.7); 0.7.0's behind the resolver has exactly these settings (1.12.3); the one
+# oauth2-proxy setting left is the proxied apps' gate's image (1.8.10.9)
 # covers: setting:adguard_mem_limit setting:image_adguard setting:ip_adguard +
 assert sorted(k for k in dflt if 'adguard' in k or 'oauth2proxy' in k) == ['adguard_mem_limit', 'image_adguard',
-                                                                           'ip_adguard'], dflt.keys()
+                                                                           'image_oauth2proxy', 'ip_adguard'], \
+    dflt.keys()
 assert 'adguard' not in [r['name'] for r in dflt['dns']['dynamic_zone_var']['CNAME']]
 assert res['service_users']['resolver'] == {'uid': 613, 'gid': 613, 'name': 'fabric-resolver'}, res['service_users']
 assert res['service_users']['adguard'] == {'uid': 614, 'gid': 614, 'name': 'fabric-adguard'}, res['service_users']
@@ -1183,6 +1187,24 @@ from fabriclib.pki.acme_info import acme_info  # noqa: E402
 assert any(f"{_certs_url} (check its fingerprint" in x for x in acme_info(v2)), acme_info(v2)
 print("the CA at /certs/: no certs.<domain> server, name or CNAME; ca.<domain> and /certificates redirect to the "
       "host's own name; leaves name the CRL at ca.<domain>; the page, scripts and README use it (1.5.1.5, 1.5.1.6)")
+# the info site's look (manual 1.4.2.7, 2.1.4.11): the landing and certificate pages take the setup site's stylesheet,
+# script and pictures at /shared/; the old look's stylesheet and theme menu stay the manual viewer's alone
+_manual = env.get_template('nginx/www/manual/index.html.j2').render(**full)
+for _name, _p in (("landing", _landing), ("certificates", _page)):
+    assert 'href="/shared/site.css"' in _p and 'src="/shared/site.js"' in _p, (_name, _p[:600])
+    assert '/style.css' not in _p and 'theme-select' not in _p and 'class="card' not in _p, (_name, "the old look")
+assert _page.count("<pre") == _page.count('<div class="copy"><pre') >= 10, "every command block has its Copy button"
+assert _page.count('class="copy-button" hidden') == _page.count("<pre"), "Copy shows only where script can copy"
+assert all(f'<details id="{_i}"' in _page for _i in ("tab-windows", "tab-linux", "tab-apple", "tab-android",
+                                                     "tab-browsers", "tab-devices", "tab-formats")), "one per system"
+assert 'data-os="Ubuntu"' in _page and 'data-os="macOS"' in _page and 'onclick=' not in _page, "opens without script"
+assert all(f'src="/shared/trust-{_o}.svg"' in _page for _o in ("windows", "ubuntu", "macos")), "the setup site's pictures"
+assert 'href="/style.css"' in _manual and 'theme-select' in _manual and '/shared/site.css' not in _manual, \
+    "the manual viewer keeps its look"
+_ngx_full = env.get_template('nginx/nginx.conf.j2').render(**full)
+assert _ngx_full.count("location /shared/ {\n            root /srv/www;") == 3, "/shared/ on each server with the pages"
+print("the info site's look: the landing and certificate pages on the setup site's look at /shared/, every command with "
+      "Copy, a section per system; the manual viewer keeps its own (1.4.2.7)")
 # Free-text labels (manual 1.1.5.7): whatever they hold, the settings file reads them back exactly, the pages escape
 # them, and the client scripts quote them, so nothing in a label is ever run on a client.
 import subprocess  # noqa: E402
@@ -1353,3 +1375,61 @@ for key in MEM_KEYS:
     # covers: setting:adguard_mem_limit -
     assert f"{key}: '12x' is not a memory size" in msg, (key, msg)
 print("memory: an explicit *_mem_limit fixes that service's limit (its pre-0.9 default does not), a bad size refused")
+
+# proxied apps (manual 1.8.10): each app's own file, nginx.conf's include, nginx on other_apps only while an app is
+# set, its name a CNAME fabric provides, its certificate a service target; nginx's own test of the files is in
+# tests/nginx_check.sh, which reads the files written here
+from fabriclib.proxy.normalize_proxied_apps import normalize_proxied_apps  # noqa: E402
+from fabriclib.proxy.write_app_files import write_app_files  # noqa: E402
+from fabriclib.dns.common.own_names import own_names  # noqa: E402
+_apps_in = [{'name': 'grafana', 'upstream': {'host': 'grafana', 'port': 3000}, 'sign_in_groups': ['Ops team'],
+             'custom': 'location /api/ {\n  proxy_read_timeout 60s;\n}\nadd_header X-Test yes;'},
+            {'name': 'wiki', 'upstream': {'host': '192.168.7.20', 'port': 8443, 'scheme': 'https'}, 'sign_in': False},
+            {'name': 'old', 'upstream': {'host': 'old', 'port': 80}, 'enabled': False}]
+_apps = normalize_proxied_apps({**full, 'proxied_apps': _apps_in})
+if out:
+    write_app_files(env, _apps, full['domain'], os.path.join(out, 'nginx', 'apps.d'))
+assert 'include /etc/nginx/apps.d/*.conf;' in _ngx_full and '$fabric_app_connection' in _ngx_full, \
+    "nginx.conf includes the apps' files once, and their WebSockets map"
+_c_none = env.get_template('nginx/docker-compose.yml.j2').render(**full)
+_c_apps = env.get_template('nginx/docker-compose.yml.j2').render(**{**full, 'proxied_apps': _apps})
+assert 'other_apps' not in _c_none and '/etc/nginx/apps.d:ro' in _c_none, "no app: no other_apps; apps.run mounted"
+assert yaml.safe_load(_c_apps)['services']['nginx']['networks']['other_apps'] == {'ipv4_address': '10.255.1.10'}, \
+    "an app set: nginx on other_apps at ip_nginx_apps"
+_v_apps = yaml.safe_load(env.get_template('vars.yaml.j2').render(**{**ctx, 'proxied_apps': _apps_in}))
+_cn = {r['name'] for r in _v_apps['dns']['dynamic_zone_var']['CNAME']}
+assert {'grafana', 'wiki'} <= _cn and 'old' not in _cn, "each enabled app's name a CNAME"
+assert {'grafana', 'wiki'} <= {r['name'] for r in _v_apps['dns_fabric_own']['CNAME']}, "provided by fabric"
+assert own_names(_v_apps)[('CNAME', 'grafana')][2] == 'proxied_apps', "own_names in step with the template"
+assert _v_apps['proxied_apps'] == _apps_in and v2['proxied_apps'] == [] and v2['other_apps_subnet'] == '10.255.1.0/24'
+_unit = env.get_template('systemd/wrapper.service.j2').render(**full, item=[
+    u for u in service_units('/opt', full) if u['service'] == 'nginx'][0])
+assert 'ExecStartPre=-/usr/bin/python3 /opt/fabric/lib/fabriclib/cli.py apps prestart' in _unit, \
+    "nginx's start chooses the apps' files first, never failing for them (1.8.10.11)"
+print("proxied apps: one file each, the include, other_apps only while set, their CNAMEs, nginx's prestart")
+# the sign-in gate (1.8.10.9): installed while an enabled app requires sign-in, and only with Keycloak; its account,
+# its unit, its 64 MiB, nothing published, its settings
+_no_sign = [dict(_apps_in[0], sign_in=False, sign_in_groups=[]), _apps_in[1]]
+# covers: setting:install_apps_auth +
+assert _v_apps['install_apps_auth'] is True and v2['install_apps_auth'] is False, "the gate only while an app signs in"
+# covers: setting:install_apps_auth -
+for _ctx, _why in (({**ctx, 'proxied_apps': _no_sign}, "no app signs in"),
+                   ({**ctx, 'install_apps_auth': True}, "set by hand: worked out from the apps, never taken"),
+                   ({**ctx, 'proxied_apps': [_apps_in[2]]}, "the app that signs in is disabled"),
+                   ({**ctx, 'install_keycloak': False, 'proxied_apps': _apps_in}, "no Keycloak")):
+    assert yaml.safe_load(env.get_template('vars.yaml.j2').render(**_ctx))['install_apps_auth'] is False, _why
+assert v2['service_users']['appsauth'] == {'uid': 615, 'gid': 615, 'name': 'fabric-apps-auth'}, "its account"
+_gfull = {**full, 'proxied_apps': _apps, 'install_apps_auth': True}
+_gunit = {u['service']: u for u in service_units('/opt', _gfull)}['fabric-apps-auth']
+assert _gunit['enabled'] and not {u['service']: u for u in service_units('/opt', full)}['fabric-apps-auth']['enabled']
+_gc = yaml.safe_load(env.get_template('apps-auth/docker-compose.yml.j2').render(**_gfull))['services']['apps-auth']
+assert (_gc['user'] == '615:615' and _gc['read_only'] is True and _gc['cap_drop'] == ['ALL']
+        and _gc['mem_limit'] == '64m' and _gc['networks']['fabric_net']['ipv4_address'] == '10.255.0.100'
+        and 'ports' not in _gc and _gc['image'].startswith('quay.io/oauth2-proxy/oauth2-proxy:')
+        and '@sha256:' in _gc['image']), _gc
+_gcfg = env.get_template('apps-auth/oauth2-proxy.cfg.j2').render(**_gfull)
+assert ('client_id = "fabric-apps"' in _gcfg and 'oidc_groups_claim = "groups"' in _gcfg
+        and f'whitelist_domains = [".{full["domain"]}"]' in _gcfg and '\nredirect_url' not in _gcfg
+        and f'trusted_proxy_ips = ["{full["ip_nginx"]}/32"]' in _gcfg
+        and 'secret' not in _gcfg.split('never this file or argv.', 1)[1]), "the gate's settings, no secret in them"
+print("the sign-in gate: only while an app signs in (with Keycloak), its account, 64 MiB, nothing published")

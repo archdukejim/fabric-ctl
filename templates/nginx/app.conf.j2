@@ -1,0 +1,78 @@
+{#- One proxied app (manual 1.8.10.6), rendered by proxy/render_app_conf to apps.d/<name>.conf: its rate-limit zone
+    and its two servers. `app` is normalize_proxied_apps' entry; `fqdn` its full name; `proxy_lines` fabric's
+    directives for every location that proxies to the app (location / and each of the custom section's); `custom` the
+    custom section, already checked and written back with proxy_lines in each of its locations. -#}
+# {{ fqdn }}: a proxied app (manual 1.8.10); written by fabric, never by hand: change it in the console or with
+# `fabricctl apps`
+limit_req_zone $binary_remote_addr zone={{ zone }}:1m rate={{ app.rate.per_second }}r/s;
+
+server {
+    listen 80;
+    server_name {{ fqdn }};
+    if ($fabric_web_denied) { return 444; }
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    server_name {{ fqdn }};
+    if ($fabric_web_denied) { return 444; }
+
+    ssl_certificate /etc/nginx/certs/apps/{{ app.name }}/fullchain.pem;
+    ssl_certificate_key /etc/nginx/certs/apps/{{ app.name }}/privkey.pem;
+
+    client_max_body_size {{ app.max_body }};
+    limit_req zone={{ zone }} burst={{ app.rate.burst }} nodelay;
+    limit_req_status 429;
+    # through a variable and Docker's resolver: an app that is stopped answers 502, and never stops nginx starting
+    set $app_upstream "{{ app.upstream.scheme }}://{{ app.upstream.host }}:{{ app.upstream.port }}";
+{% if app.sign_in %}
+
+    # Keycloak's sign-in through the gate (apps-auth, 1.8.10.9): a gate that does not answer refuses (500)
+    set $app_gate "http://apps-auth:4180";
+    auth_request /oauth2/auth;
+    auth_request_set $app_user $upstream_http_x_auth_request_user;
+    auth_request_set $app_email $upstream_http_x_auth_request_email;
+    error_page 401 = @app_signin;
+
+    location /oauth2/ {
+        auth_request off;
+        proxy_pass $app_gate;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Auth-Request-Redirect $request_uri;
+    }
+
+    location = /oauth2/auth {
+        internal;
+        auth_request off;
+        proxy_pass $app_gate/oauth2/auth{{ groups_query }};
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-Uri $request_uri;
+    }
+
+    location @app_signin {
+        auth_request off;
+        return 302 https://$host/oauth2/start?rd=$scheme://$host$request_uri;
+    }
+{% endif %}
+
+    location / {
+{% for line in proxy_lines %}
+        {{ line }}
+{% endfor %}
+    }
+{% if custom %}
+
+    # the app's custom section (1.8.10.7), checked by fabric; fabric's own directives are in each of its locations
+{{ custom }}
+{% endif %}
+}

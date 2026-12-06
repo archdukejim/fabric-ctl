@@ -33,6 +33,9 @@ ExecStartPre=/bin/bash -c 'for i in {1..60}; do \
     docker container inspect {{ item.compose }} >/dev/null 2>&1 || exit 0; \
     sleep 1; \
 done; echo "Container {{ item.compose }} still there 60 s after its removal: not started."; exit 1'
+{% for cmd in item.pre | default([]) %}
+ExecStartPre={{ cmd }}
+{% endfor %}
 ExecStart=/usr/bin/docker compose -f {{ deploy_base_dir }}/{{ item.folder }}/docker-compose.yml up --abort-on-container-exit
 ExecStop=/usr/bin/docker compose -f {{ deploy_base_dir }}/{{ item.folder }}/docker-compose.yml stop
 Restart=always

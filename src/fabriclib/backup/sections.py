@@ -43,8 +43,8 @@ SECTIONS = {
         "depends": ["directory"],
     },
     "signin": {
-        "what": "Keycloak and its Postgres database (second factors, sessions)",
-        "dirs": ["keycloak", "postgres"],
+        "what": "Keycloak and its Postgres database (second factors, sessions), the proxied apps' sign-in gate",
+        "dirs": ["keycloak", "postgres", "apps-auth"],
         "outside": ["keycloak_data_dir", "postgres_data_dir"],
         "keys": ["signin_"],
         "depends": [],

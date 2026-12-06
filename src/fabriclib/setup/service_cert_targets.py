@@ -1,6 +1,7 @@
 import os
 
 from fabriclib.dns.common.landing_names import landing_names
+from fabriclib.dns.common.own_names import OFF
 
 
 def cert_file(dest, user):
@@ -25,7 +26,8 @@ def service_cert_targets(ctx):
              the landing page's certificate holds landing_names (decision 2.1.4.8, 1.4.2.6): the host's own name
              (its CN), <domain> and the admin's aliases of the host, kept in its folder named after hostname_landing;
              LDAP, Keycloak + Postgres, web UI, FreeRADIUS (EAP-TLS server cert), the federation endpoint when on,
-             the DNS filter's AdGuard Home (*.filter.<domain>) when on, and the domain controller.
+             the DNS filter's AdGuard Home (*.filter.<domain>) when on, the domain controller, and each enabled
+             proxied app's name (proxied_apps, in nginx/certs/apps/<name>, 1.8.10.8).
     Fails:   KeyError for a missing hostname_* var.
     Feeds:   setup/mint_service_certs.run, pki/list_service_certs."""
     v, p = ctx.vars, ctx.path
@@ -67,4 +69,9 @@ def service_cert_targets(ctx):
     if v.get("install_freeradius"):
         # the EAP-TLS server certificate supplicants check (server.pem, server.key)
         t.append((v["hostname_radius"], [], [(p("freeradius", "certs"), "freeradius:eap")], ["freeradius"]))
+    # each enabled proxied app's name (manual 1.8.10.8): nginx serves it with fabric's certificate, renewed with these
+    for app in v.get("proxied_apps") or []:
+        if isinstance(app, dict) and app.get("name") and str(app.get("enabled", True)).lower() not in OFF:
+            name = str(app["name"]).strip().lower()
+            t.append((f"{name}.{v['domain']}", [], [(p("nginx", "certs", "apps", name), "nginx")], ["nginx"]))
     return [(*x, False) if len(x) == 4 else x for x in t]

@@ -48,7 +48,10 @@ def render_templates(paths, jinja_env, context, final_vars, secrets, tsig_keys, 
                  "nginx/www/manual/index.html", "nginx/www/certs/join-linux.sh"):
         render(f"{page}.j2", page)
     os.makedirs(os.path.join(out, "nginx/www/shared"), exist_ok=True)
-    shutil.copy(os.path.join(jinja, "nginx/www/shared/style.css"), os.path.join(out, "nginx/www/shared/style.css"))
+    shared = os.path.join(jinja, "nginx/www/shared")    # the pages' own files: the manual's style.css, and the
+    for name in sorted(os.listdir(shared)):               # setup site's look the others share (1.4.2.7)
+        if not name.endswith(".j2") and name != "README.md":
+            shutil.copy(os.path.join(shared, name), os.path.join(out, "nginx/www/shared", name))
     for asset in ("marked.min.js", "mermaid.min.js"):
         shutil.copy(os.path.join(jinja, "nginx/www/manual", asset), os.path.join(out, "nginx/www/manual", asset))
     domain_file = context.get("domain_file", "example_com")
