@@ -5,14 +5,14 @@ from fabriclib.proxy.nginx_statements import nginx_statements
 
 def _proxy_lines(app):
     """Purpose: fabric's directives for a location that proxies to the app: the upstream, the headers the app is given
-             (the person's name and e-mail from the sign-in, never ones the browser sent), WebSockets and the
-             upstream's certificate check (manual 1.8.10.5).
+             (the person's name and e-mail from the sign-in, never ones the browser sent), a 5 s connect (a stopped
+             app answers in seconds), WebSockets and the upstream's certificate check (manual 1.8.10.5).
     Inputs:  app — normalize_proxied_apps' entry.
     Returns: list of nginx statements, each ended by `;`.
     Fails:   never.
     Feeds:   render_app_conf."""
-    lines = ["proxy_pass $app_upstream;", "proxy_http_version 1.1;", "proxy_set_header Host $host;",
-             "proxy_set_header X-Real-IP $remote_addr;",
+    lines = ["proxy_pass $app_upstream;", "proxy_connect_timeout 5s;", "proxy_http_version 1.1;",
+             "proxy_set_header Host $host;", "proxy_set_header X-Real-IP $remote_addr;",
              "proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;",
              "proxy_set_header X-Forwarded-Proto https;", "proxy_set_header X-Forwarded-Host $host;"]
     if app["sign_in"]:

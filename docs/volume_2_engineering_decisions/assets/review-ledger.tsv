@@ -79,7 +79,7 @@ docs/volume_1_description_and_architecture/1.17.41-fabriclib-move.md	ec095cacd0e
 docs/volume_1_description_and_architecture/1.17.42-fabriclib-sizing.md	33e07417750cde5f5f4b7143b13c8f21a3c41785	2026-11-19	
 docs/volume_1_description_and_architecture/1.17.43-fabriclib-readcache.md	090caf47ba9cf5a9c645eda35ad9839828e3143e	2026-11-19	
 docs/volume_1_description_and_architecture/1.17.44-fabriclib-backup.md	60eade6d1d6d955dfd6384550149f9526898edc8	2026-12-04	
-docs/volume_1_description_and_architecture/1.17.45-fabriclib-proxy.md	1a64561d0b13cc2a55235a433449bf2d1fc21c6d	2026-12-04	
+docs/volume_1_description_and_architecture/1.17.45-fabriclib-proxy.md	6628ecca541544d8971b3a6318b7edb6753bbe00	2026-12-13	
 docs/volume_1_description_and_architecture/1.17.5-fabriclib-common.md	eb2834b716116e30cfe0e58384e4777529b16c67	2026-12-04	
 docs/volume_1_description_and_architecture/1.17.6-fabriclib-consent.md	78ffd46f6b62a75fa9e4fd0afb530156232c5d43	2026-11-23	
 docs/volume_1_description_and_architecture/1.17.7-fabriclib-core.md	c0e772899c5a3017bd51219c0cbd55614110e8e3	2026-11-19	
@@ -125,7 +125,7 @@ docs/volume_1_description_and_architecture/1.6.8-rbac.md	3c93ebab7ddc07f4b095832
 docs/volume_1_description_and_architecture/1.6.9-directory.md	c558e9ca3311c24aa6b6f6165155254d11bf8639	2026-10-20	
 docs/volume_1_description_and_architecture/1.7.1-openbao.md	145e1b76f582c1a5bb889da30fff46da6d532fc1	2026-11-16	
 docs/volume_1_description_and_architecture/1.8.1-webui-architecture.md	3e965aa6440a866d5fb8ad6ce290e3c98ae98f8c	2026-10-23	
-docs/volume_1_description_and_architecture/1.8.10-proxied-apps.md	f2fdf6e34c98a280af2118f504a69035bbc0878d	2026-12-04	
+docs/volume_1_description_and_architecture/1.8.10-proxied-apps.md	5d17cad04a7b71ea8f7aea75135d245995c57f0a	2026-12-13	
 docs/volume_1_description_and_architecture/1.8.2-webui-security.md	0efb6823e50871a12ccca15bee5f379a163fdb54	2026-12-04	
 docs/volume_1_description_and_architecture/1.8.3-single-pane.md	808634d3a80eb23100726babccde1c311b8af2c8	2026-10-17	
 docs/volume_1_description_and_architecture/1.8.4-webui.md	39217755a58747a679510a3109b1570af664d412	2026-10-23	
@@ -1474,12 +1474,12 @@ src/fabriclib/proxy/probe_apps.py	070a8f7394e349f5a6da3db5d3034b38da73ed1b	2026-
 src/fabriclib/proxy/remove_app.py	c162672d2b4e215f600e32de8646880e18c0c3a0	2026-12-04	
 src/fabriclib/proxy/remove_app_certs.py	193a9efd6d1789d572a27b985e1960401be98d20	2026-12-04	
 src/fabriclib/proxy/remove_apps_network.py	dfb90b2255b68c7327bd69c4bb58d10cc62a0f6c	2026-12-04	
-src/fabriclib/proxy/render_app_conf.py	6c9444e08d347570a666097210b6731dee57e78c	2026-12-04	
+src/fabriclib/proxy/render_app_conf.py	61d2f3738e112212889182bd511f0f3860408ef2	2026-12-13	
 src/fabriclib/proxy/run_apps_command.py	63c6e4deffbfda54dec61d034232153bc6de9abd	2026-12-04	
 src/fabriclib/proxy/save_app.py	c8497692d8f899957b02c262c64a462b7d830170	2026-12-04	
 src/fabriclib/proxy/save_apps_state.py	e945a047e7e3944fef4d92c79dda79ce51019000	2026-12-04	
 src/fabriclib/proxy/sync_apps_gate.py	bb0312ba08199d5cd0d81a60d72495fc602e2a0a	2026-12-04	
-src/fabriclib/proxy/test_nginx_config.py	bed2dc365a2b77db21151847794a8012f3aa5d14	2026-12-04	
+src/fabriclib/proxy/test_nginx_config.py	d280d6dcaff5fb1bd69a80f65b5127e24d32425d	2026-12-13	
 src/fabriclib/proxy/upstream_refused.py	eae6868b8c5eba7b614ff57cbbff1379dc850c09	2026-12-04	
 src/fabriclib/proxy/write_app_files.py	93d1a4f44192da3c124c7ac9d2b40a7a7f95a204	2026-12-04	
 src/fabriclib/proxy/write_gate_files.py	c4cfe080be8616a7142cd3c1fdbb90f9adc90e4d	2026-12-04	
@@ -2245,7 +2245,7 @@ templates/kea/kea-dhcp4.conf.j2	246cd58081dd849d68f14338337928d3b78d51eb	2026-10
 templates/keycloak/README.md	0f57c1ade47d7e7b01e80580c90585d37215b40a	2026-10-03	
 templates/keycloak/docker-compose.yml.j2	113aad21b7444ea74b5a326d51852a30e9958ce1	2026-10-12	
 templates/nginx/README.md	07a4d1340f60f475d05cb962bf7c3ff0c756e16e	2026-12-04	
-templates/nginx/app.conf.j2	84821be146f36d08b369f3003c0a9963d0a5c179	2026-12-04	
+templates/nginx/app.conf.j2	ccb023a789bfb08074e36e1184a17bfa285eb9fd	2026-12-13	
 templates/nginx/docker-compose.yml.j2	62817c7cb97171db812d316c74c01df9c0074556	2026-12-04	
 templates/nginx/nginx.conf.j2	a3966fa7b58f42bee7b57ec2a215851e761ad747	2026-12-04	
 templates/nginx/www/README.md	b70cc2e7bd408462271467066faced836c5abdd0	2026-12-04	
@@ -2567,12 +2567,12 @@ tests/proxy/apps_overview_test.py	9b1764e79604b896dbd681e1259f3be21c3ef293	2026-
 tests/proxy/check_apps_subnet_test.py	69446a53554bbaf6969a28e21907bcbcd93746ef	2026-12-04	
 tests/proxy/check_custom_section_test.py	06dd156ebf81ed0c2af79d4b4dbd925817d9e16f	2026-12-04	
 tests/proxy/ensure_apps_network_test.py	90511a9571ec7c164d86d49be6407b4b91179f22	2026-12-04	
-tests/proxy/nginx_apps_check.py	39ceb3ca2c7f02e0a0f4631f26364497a564202b	2026-12-04	
+tests/proxy/nginx_apps_check.py	e7a990777c3cd112b4dbbf87d109471b17957d7b	2026-12-13	
 tests/proxy/normalize_proxied_apps_test.py	750923cf57d1db8b151cbcb3e7deab7aa3e65126	2026-12-04	
 tests/proxy/prestart_apps_test.py	19da04ff405a00f65e4c984eb04e8a485a718d92	2026-12-04	
 tests/proxy/probe_apps_test.py	0a99ff7c6f6d7bdf5cb127984e137c714fe47fef	2026-12-04	
 tests/proxy/remove_app_certs_test.py	d70586155a746bfa2fc94c4a27003bcecef9e7f0	2026-12-04	
-tests/proxy/render_app_conf_test.py	659b964ac370b7e433e4f4b24b552f1819295061	2026-12-04	
+tests/proxy/render_app_conf_test.py	61710cfd6416606e9311a145b5795d9cc1aa5e76	2026-12-13	
 tests/proxy/run_apps_command_test.py	765a8a6adef67d5b99a76ec413c0f89430e3bd65	2026-12-04	
 tests/proxy/sync_apps_gate_test.py	8cedabb52be79f140d5708bbe3eb952d26fe1286	2026-12-04	
 tests/release/README.md	df2450ef1df17bc8aa5bb5bb1fd7b1c262f56f02	2026-11-09	

@@ -15,7 +15,8 @@ def test_nginx_config(v, base, apps_dir):
              of apps' files to test.
     Returns: True when nginx accepted it; None when it could not be tested (no Docker, or the image is not there yet: a
              first install, whose start then tests it, 1.8.10.11).
-    Fails:   ValidationError with nginx's own message when it refuses; subprocess.TimeoutExpired (60 s).
+    Fails:   ValidationError with nginx's own message when it refuses (a file named in apps_dir, where it is, not where
+             nginx tested it); subprocess.TimeoutExpired (60 s).
     Feeds:   proxy/apply_apps, proxy/prestart_apps.
     Notes:   a throwaway container of the same pinned image, as Kea's check (dhcp/check_kea_config): no network, no
              capabilities, a read-only root, nginx's own user, outside nginx's Compose project (1.2.4.6). Its folders
@@ -39,5 +40,8 @@ def test_nginx_config(v, base, apps_dir):
     res = subprocess.run([*args, image, "nginx", "-t"], capture_output=True, text=True, timeout=60)
     if res.returncode != 0:
         lines = [x for x in (res.stdout + res.stderr).splitlines() if "[emerg]" in x or "[crit]" in x or "failed" in x]
-        raise ValidationError("nginx refused the apps' configuration: " + (" | ".join(lines[-3:]) or res.stderr[-400:]))
+        said = " | ".join(lines[-3:]) or res.stderr[-400:]
+        # the set is tested mounted at apps.d: name the folder it really is in (apps.good, apps.next)
+        said = said.replace("/etc/nginx/apps.d/", apps_dir.rstrip("/") + "/")
+        raise ValidationError("nginx refused the apps' configuration: " + said)
     return True

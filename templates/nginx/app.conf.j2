@@ -26,7 +26,10 @@ server {
     client_max_body_size {{ app.max_body }};
     limit_req zone={{ zone }} burst={{ app.rate.burst }} nodelay;
     limit_req_status 429;
-    # through a variable and Docker's resolver: an app that is stopped answers 502, and never stops nginx starting
+    # through a variable and Docker's resolver: an app that is stopped answers 502, and never stops nginx starting.
+    # Its answers are kept 5 s here, not fabric's 30 s, and each location connects within 5 s (1.8.10.5): a container
+    # just stopped answers in seconds, never after nginx's default minute
+    resolver 127.0.0.11 valid=5s;
     set $app_upstream "{{ app.upstream.scheme }}://{{ app.upstream.host }}:{{ app.upstream.port }}";
 {% if app.sign_in %}
 
@@ -40,6 +43,7 @@ server {
     location /oauth2/ {
         auth_request off;
         proxy_pass $app_gate;
+        proxy_connect_timeout 5s;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -51,6 +55,7 @@ server {
         internal;
         auth_request off;
         proxy_pass $app_gate/oauth2/auth{{ groups_query }};
+        proxy_connect_timeout 5s;
         proxy_pass_request_body off;
         proxy_set_header Content-Length "";
         proxy_set_header Host $host;

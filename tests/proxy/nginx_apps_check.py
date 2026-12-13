@@ -70,6 +70,9 @@ st = load_apps_state(state)
 check("negative: both sets broken: nginx starts with fabric's own names alone, every app marked failed",
       chosen == "none" and os.listdir(os.path.join(cfg, "apps.run")) == []
       and sorted(st["failed"]) == ["grafana", "wiki"], (chosen, st))
+check("...each set's refusal names the file in its own folder, not where nginx tested it (apps.d)",
+      os.path.join(cfg, "apps.good", "grafana.conf") in st["why"] and os.path.join(cfg, "apps.d", "wiki.conf")
+      in st["why"] and "/etc/nginx/apps.d/" not in st["why"], st["why"])
 check("positive: ...and that configuration (no apps) is one nginx accepts",
       test_nginx_config(v, base, os.path.join(cfg, "apps.run")) is True)
 print(f"\n{'all passed' if not FAILED else f'{FAILED} failed'}")

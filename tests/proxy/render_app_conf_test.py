@@ -43,6 +43,9 @@ check("positive: its name on 80 sends to HTTPS, on 443 with its own certificate"
 check("positive: the site's web access rules hold on both servers", g.count("if ($fabric_web_denied) { return 444; }") == 2)
 check("positive: the upstream through a variable (a stopped app is a 502, never a failed start)",
       'set $app_upstream "http://grafana:3000";' in g and "proxy_pass $app_upstream;" in g)
+check("positive: a stopped app answers within seconds: Docker's answers kept 5 s, a 5 s connect to the app and the gate",
+      "resolver 127.0.0.11 valid=5s;" in g and g.count("proxy_connect_timeout 5s;") == 4
+      and w.count("proxy_connect_timeout 5s;") == 1, g)
 check("positive: the rate limit and body size per app", "rate=10r/s" in g and "burst=50" in g
       and "client_max_body_size 16m;" in g)
 check("positive: sign-in required: the gate, allowed groups URL-encoded, the person's name passed",
@@ -60,6 +63,12 @@ check("positive: a custom location proxies to the app with fabric's headers",
 check("positive: the custom section's own value wins where it sets one (no directive twice)",
       api.count("proxy_read_timeout") == 1 and "proxy_read_timeout 60s;" in api
       and api.count("proxy_set_header Host ") == 1 and "Host grafana.internal" in api, api)
+slow = render_app_conf(ENV, normalize_proxied_apps({**V, "proxied_apps": [
+    {"name": "slow", "upstream": {"host": "slow", "port": 80}, "sign_in": False,
+     "custom": "location /up/ {\n  proxy_connect_timeout 30s;\n}"}]})[0], "lab.example")
+up = slow[slow.index("location /up/ {"):]
+check("positive: a custom location's own connect timeout replaces fabric's 5 s there (never set twice)",
+      up.count("proxy_connect_timeout") == 1 and "proxy_connect_timeout 30s;" in up, up)
 
 d = tempfile.mkdtemp()
 try:
