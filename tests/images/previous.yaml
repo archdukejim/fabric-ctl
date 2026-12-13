@@ -7,14 +7,14 @@ previous:
   image_postgres:    {tag: "18.4", digest: "sha256:a02db8cac496f15b094798a38254f14d6e00741f709360e5e00bb6668ea31636"}   # 18.5 was never published
   image_fluentbit:   {tag: "5.1.1", digest: "sha256:a941bdd5ca552b2c6597fc7b3bccf2e61d30873939bab5700963de0e94ac6169"}
   image_adguard:     {tag: "v0.107.78", digest: "sha256:1ea34eafe5dc691007946e8eaab7bf46b0de9412f39213d8c06e48b53bf9a6c5"}   # new in 0.7.0
-  # fabric's own images: the previous release, 0.9.5 (its pins, published as 0.9.5-rc.344)
-  image_fabric_bind9:      {tag: "0.9.5-rc.344", digest: "sha256:f1b45c598ef0437298ca4f62cc6a01d61e6acb7f3fdb9f30c6e020bea6e3f700"}
-  image_fabric_freeradius: {tag: "0.9.5-rc.344", digest: "sha256:ce6fe1d923c14c0099aa1b423c76a3338628865c92ad7b385315478d2dd9beae"}
-  image_fabric_kea:        {tag: "0.9.5-rc.344", digest: "sha256:07bdd72cc69ea4315a0ebe1e79329d87e0c8bbf5e9b487d214ec7b4dd65d6c8a"}
-  image_fabric_keycloak:   {tag: "0.9.5-rc.344", digest: "sha256:8d0e4cdb929fa58556d5f22d1fe2b8400a1d2284a7ec616cc8c13c13339947c7"}
-  image_fabric_samba:      {tag: "0.9.5-rc.344", digest: "sha256:4090f33bd3e0f809ea9db7825f2f17bb1ca1d8402eb375e22c9f2cb860321885"}
-  image_fabric_stepca:     {tag: "0.9.5-rc.344", digest: "sha256:3759cf580045456ade3c0a92c0b83bb808370c6c4024afe5bb18e7f5f94c2573"}
-  image_fabric_webui:      {tag: "0.9.5-rc.344", digest: "sha256:ecc2257eb78b147413d3c61e9a89c0699c4b350078423bf2c020a52b128e459c"}
+  # fabric's own images: the previous release, 0.10.0 (its pins, published as 0.10.0-rc.374)
+  image_fabric_bind9:      {tag: "0.10.0-rc.374", digest: "sha256:3599f76fcd3c6e14f8249c075dc4b8ea036b30bf11fa1f99ae5edda0c7343cae"}
+  image_fabric_freeradius: {tag: "0.10.0-rc.374", digest: "sha256:c1c4e3dfcfa2d763952646c4ae85f2c27697967eacc0b45a2830ee2b6aca997a"}
+  image_fabric_kea:        {tag: "0.10.0-rc.374", digest: "sha256:a975f3ef130404fb3f27d794d7c9d7a55d39247e9c5360eac38d2d243f25ef0b"}
+  image_fabric_keycloak:   {tag: "0.10.0-rc.374", digest: "sha256:12594e1bf3b862d5da5acc357a95e98bdd569c6226c4eb4039dfde3e8c92e29e"}
+  image_fabric_samba:      {tag: "0.10.0-rc.374", digest: "sha256:d5ec1bca9bc5544eb61028266eb078f354aa9ea524edb479381ef2c837ecdef2"}
+  image_fabric_stepca:     {tag: "0.10.0-rc.374", digest: "sha256:4f266f276f6f6608191b4712d3de0b138befbe33b8b5313d19ac74d0fdf7a0b1"}
+  image_fabric_webui:      {tag: "0.10.0-rc.374", digest: "sha256:5d329d86029c1dbea269301cc92b511442d7926c37813a30cfe604c8ad2bd0da"}
 # no earlier version to go back to, with the reason (any other var: a base fabric builds a local image from, which
 # moves only with a fabric release)
 skipped:

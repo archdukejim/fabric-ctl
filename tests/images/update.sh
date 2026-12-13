@@ -14,7 +14,9 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PASS=0; FAIL=0
-check() { if eval "$2"; then PASS=$((PASS + 1)); echo "PASS $1"; else FAIL=$((FAIL + 1)); echo "FAIL $1"; fi; }
+# a failed check prints what the last fabricctl command said (out), so the log says why
+check() { if eval "$2"; then PASS=$((PASS + 1)); echo "PASS $1"; else FAIL=$((FAIL + 1)); echo "FAIL $1"
+          if [ -n "${out:-}" ]; then printf '%s\n' "$out" | tail -n 15 | sed 's/^/    /'; fi; fi; }
 
 case "${1:-}" in
   --box) BOX="$2"
