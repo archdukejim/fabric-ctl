@@ -7,6 +7,7 @@ from fabriclib.common.console import info, ok, warn
 from fabriclib.common.errors import ValidationError
 from fabriclib.images.constants import STATE as IMAGE_STATE
 from fabriclib.localadmin.remove_local_admin import remove_local_admin
+from fabriclib.proxy.remove_apps_network import remove_apps_network
 from fabriclib.setup.detach.constants import HANDOFF_DIR, UNIT as SETUP_UNIT
 from fabriclib.setup.detach.unit_running import unit_running
 from fabriclib.setup.common.service_account_name import service_account_name
@@ -20,7 +21,8 @@ from fabriclib.undo.undo_trust import undo_trust
 
 # ldap, fabric-directory-sync and dirsrv: 389-DS, gone since 0.5.0 (S7); still removed where an older install
 # left them
-UNITS = ["fabric-web", "webui", "fluentbit", "kea", "freeradius", "samba", "adguard", "adguard-auth", "bind9-resolver",
+UNITS = ["fabric-web", "webui", "fluentbit", "kea", "freeradius", "samba", "adguard", "adguard-auth",
+         "fabric-apps-auth", "bind9-resolver",
          "adguard-filter", "fabric-agent", "fabric-federation", "fabric-directory-sync", "nginx", "openbao", "keycloak",
          "postgres",
          "ldap", "stepca", "bind9", "fabric-firewall", "fabric-certs", "fabric-db-rotate", "fabric-dns-lists",
@@ -29,10 +31,11 @@ UNITS = ["fabric-web", "webui", "fluentbit", "kea", "freeradius", "samba", "adgu
          "fabric-dhcp-names", "fabric-plan-watch", "fabric-backup"]
 TARGET = "/etc/systemd/system/fabric.target"
 CONTAINERS = ["fabric-web", "webui", "fluentbit", "kea-dhcp4", "kea-ddns", "freeradius", "samba", "adguardhome",
-              "oauth2-proxy-adguard", "bind9-resolver", "adguard-filter", "nginx", "openbao", "keycloak", "postgres",
+              "oauth2-proxy-adguard", "apps-auth", "bind9-resolver", "adguard-filter", "nginx", "openbao", "keycloak",
+              "postgres",
               "dirsrv", "step-ca", "bind9"]
 DIRS = ["fabric", "nginx", "bind9", "stepca", "dirsrv", "keycloak", "postgres", "webui", "openbao", "fluentbit", "kea",
-        "freeradius", "samba", "federation", "adguard", "adguard-auth", "resolver", "dnsfilter"]
+        "freeradius", "samba", "federation", "adguard", "adguard-auth", "resolver", "dnsfilter", "apps-auth"]
 TIMERS = ("fabric-sizing", "fabric-directory-sync", "fabric-certs", "fabric-db-rotate", "fabric-dns-lists",
           "fabric-dns-log",
           "fabric-machines", "fabric-host-managed", "fabric-grants", "fabric-local-admin", "fabric-dhcp-names",
@@ -119,6 +122,10 @@ def uninstall(ctx, host_account=True):
     for c in CONTAINERS:
         subprocess.run(["docker", "rm", "-f", c], capture_output=True)
     subprocess.run(["docker", "network", "rm", "fabric_net"], capture_output=True)
+    apps_net = remove_apps_network()          # the owner's apps' network (1.8.10.4): kept while their containers use it
+    if apps_net["left"]:
+        warn(f"the other_apps network is left in place: {', '.join(apps_net['left'])} still on it (nothing of yours "
+             "was stopped); remove it with `docker network rm other_apps` once they leave it")
     subprocess.run(["docker", "rmi", *LOCAL_IMAGES], capture_output=True)
     ok("services, containers, fabric_net and local images removed")
 

@@ -45,3 +45,4 @@ The page templates (Jinja2, rendered by `views/render_page.py` with autoescape; 
 | `networks.html` | Networks · Segments (1.10.4.40.1): the list, a VLAN's, subnet's and address's page, Add VLAN, the site's number, a search |
 | `ipam_scan.html` | The scan page, a page of Networks |
 | `dhcp_options.html` | Networks · DHCP options |
+| `apps.html` | Web server · Proxied apps (1.8.10.12): the list, Add an app, an app's Edit (its custom section for Domain Admins only), Enable or Disable, Remove, and What nginx gets |

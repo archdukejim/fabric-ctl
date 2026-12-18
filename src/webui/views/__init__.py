@@ -21,6 +21,7 @@ from webui.views.kerberos import kerberos  # noqa: F401
 from webui.views.lifetimes import lifetimes  # noqa: F401
 from webui.views.devices import devices  # noqa: F401
 from webui.views.roles import roles  # noqa: F401
+from webui.views.apps import apps  # noqa: F401
 from webui.views.policies import policies  # noqa: F401
 from webui.views.dns_filter import dns_filter  # noqa: F401
 from webui.views.error_page import error_page  # noqa: F401

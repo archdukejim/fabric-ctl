@@ -18,6 +18,7 @@ AUDIT_FILE = os.path.join(INSTALL_DIR, "archive", "audit.log")
 ISSUED_CERTS_FILE = os.path.join(INSTALL_DIR, "archive", "issued-certs.jsonl")
 REVOKED_CERTS_FILE = os.path.join(INSTALL_DIR, "archive", "revoked-certs.jsonl")   # 2.1.5.10
 CERT_RENEWAL_FILE = os.path.join(INSTALL_DIR, "archive", "cert-renewal.json")   # the last run (2.1.5.4)
+APPS_STATE_FILE = os.path.join(INSTALL_DIR, "archive", "proxied-apps.json")   # what nginx was given (1.8.10.11)
 DB_ROTATION_FILE = os.path.join(INSTALL_DIR, "archive", "db-rotation.json")    # the last run (2.1.7.4)
 FEDERATION_FILE = os.path.join(INSTALL_DIR, "config", "federation.yaml")
 FEDERATION_LOCK_FILE = os.path.join(INSTALL_DIR, "config", ".federation.lock")

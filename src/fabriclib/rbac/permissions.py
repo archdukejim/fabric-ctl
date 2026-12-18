@@ -48,13 +48,16 @@ PERMISSIONS = {
     "system:admin": "services, updates and settings",
     "images:update": "update a service's container image, or roll it back (2.1.8.3)",
     "security:raise": "raise sign-in security: second factors, the web console's client certificate (2.1.6.27)",
+    "proxy:read": "see the proxied apps, their state and the nginx files they render to (1.8.10.12)",
+    "proxy:write": "add, change, turn off and remove proxied apps, and apply them (a custom nginx section also takes "
+                   "Domain Admins, 1.8.10.12)",
     "settings:admin": "change setup's choices that are not sensitive in the setup wizard, export and import its "
                       "settings file (2.1.8.7)",
 }
 
 _READ = ["status:read", "dns:read", "dhcp:read", "pki:read", "devices:read", "radius:read", "people:read",
          "domain:read", "federation:read", "vault:status",
-         "audit:read"]
+         "audit:read", "proxy:read"]
 
 # the web console's admin role (webui_admin_role, 2.1.6.33)
 ADMIN_ROLE = "fabric-console-admin"

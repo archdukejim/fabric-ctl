@@ -1,4 +1,5 @@
-// Optional: every page works without it (manual 1.3.6.5). The live log, reloading on a new phase, Copy, the finish's check.
+// Optional: every page works without it (manual 1.3.6.5, 1.4.2.7). The live log, reloading on a new phase, Copy, the finish's check;
+// a <details> opens on the device's own system (its summary, or data-os where the summary says more).
 (function () {
   "use strict";
   var body = document.body, log = document.getElementById("log");
@@ -33,7 +34,7 @@
 
   var ua = navigator.userAgent, mine = /Windows/.test(ua) ? "Windows" : /Mac OS/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Ubuntu" : "";
   document.querySelectorAll("details").forEach(function (d) {
-    if (d.querySelector("summary").textContent === mine) { d.open = true; }
+    if ((d.dataset.os || d.querySelector("summary").textContent) === mine) { d.open = true; }
   });
 
   function reach(url) {

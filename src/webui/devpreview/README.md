@@ -31,3 +31,4 @@ The dev preview (`devserver.py`): the production routes and pages over in-memory
 | `sample_networks.py` | The sample address plan: two sites of one domain, this site's leases, a scan, the scans requested, the poll's state. |
 | `fake_backup.py` | The fake agent's backups: sample bundles (one checking, one damaged), the schedule, the jobs. |
 | `fake_job.py` | A background job, done at once in the preview. |
+| `fake_apps.py` | The fake agent's proxied apps: three sample apps, each change checked by fabriclib, the nginx file rendered by the real code. |

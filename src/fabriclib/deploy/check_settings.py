@@ -9,9 +9,12 @@ from fabriclib.dns.split.split_needs_filter import split_needs_filter
 from fabriclib.dns_filter.check_filter_settings import check_filter_settings
 from fabriclib.ipam.rules.access_denied import access_denied
 from fabriclib.ipam.rules.access_sources import access_sources
+from fabriclib.ipam.kept_plan_subnets import kept_plan_subnets
 from fabriclib.ipam.rules.access_web_allow import access_web_allow
 from fabriclib.keycloak.signin_levels import signin_level
 from fabriclib.ntp.normalize_ntp import normalize_ntp
+from fabriclib.proxy.check_apps_subnet import check_apps_subnet
+from fabriclib.proxy.normalize_proxied_apps import normalize_proxied_apps
 from fabriclib.system.host_networks import host_networks
 
 
@@ -22,7 +25,8 @@ def check_settings(final_vars):
              the subnets and addresses the templates open and listen on, manual 1.10.3.3) and `dhcp_reverse_zones`
              (where Kea registers PTRs: dns/reverse_zones, BIND's grants, Kea's reverse DDNS; 2.1.10.7), and
              `access_sources` and `access_denied` (the networks each service answers and ignores under the site's
-             access rules, for the templates: manual 1.10.4.48.3) and `access_web_allow` (nginx's).
+             access rules, for the templates: manual 1.10.4.48.3) and `access_web_allow` (nginx's), and
+             `proxied_apps` normalized (1.8.10.5).
     Returns: None.
     Fails:   ValidationError from normalize_dhcp (DHCP subnets, pools, reservations, dhcp.ntp), place_subnets (an
              interface this host lacks, a subnet on no served interface and not relayed) or normalize_ntp
@@ -31,13 +35,18 @@ def check_settings(final_vars):
              filter off), from
              check_filter_settings (the BIND resolver's lists, rules and upstreams), from signin_level (a second
              factor that is not a level), or for a pki_manual_max_days that is not a whole number of days, or from
-             check_service_settings (images, fabric's container addresses).
+             check_service_settings (images, fabric's container addresses), from normalize_proxied_apps (an app's
+             settings, 1.8.10.5) or check_apps_subnet (other_apps' claims, once an app is set, 1.8.10.4).
     Feeds:   apply_deployment."""
     check_service_settings(final_vars)
     final_vars["dhcp"] = normalize_dhcp(final_vars)
     if final_vars.get("install_kea"):                 # on the host: its interfaces; elsewhere ({}) served from host_ip
         final_vars["dhcp"] = place_subnets(final_vars["dhcp"], final_vars.get("host_ip"), host_networks() or None)
     final_vars["dhcp_served"] = client_networks(final_vars)
+    served = (final_vars["dhcp_served"] or {}).get("full_addrs") or []
+    final_vars["proxied_apps"] = normalize_proxied_apps(final_vars, served)       # manual 1.8.10.5
+    if final_vars["proxied_apps"]:                    # other_apps is claimed only once an app is set (1.8.10.4)
+        check_apps_subnet(final_vars, host_networks(), kept_plan_subnets())
     final_vars["access_sources"] = access_sources(final_vars)       # the site's access rules (1.10.4.48.3)
     final_vars["access_denied"] = access_denied(final_vars)
     acls = final_vars.get("bind_acls")

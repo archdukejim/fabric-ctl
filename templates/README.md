@@ -25,3 +25,4 @@ containers in `src/containers/`.
 | [webui/](webui/) | Deploying the web UI container: compose file and `webui.json` |
 | [setup-site/](setup-site/) | Web-guided setup's pages (manual 1.3.6) |
 | [webui-app/](webui-app/) | The web UI's own page templates (installed in the app as `lib/webui/templates/`) |
+| [apps-auth/](apps-auth/) | The proxied apps' sign-in gate (oauth2-proxy), a unit of its own while an app requires sign-in (1.8.10.9) |

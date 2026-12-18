@@ -2,7 +2,8 @@
 domain controller, twice (idempotent); the admin API's view of what it made; and a real browser sign-in by the first
 admin, created by fabric with a one-time password: Keycloak makes them choose a new one (AD's pwdLastSet), which
 lands in AD, then enrol TOTP. Refusals: a disabled person, a person outside the site's groups (2.1.6.14), an unregistered
-redirect URI.
+redirect URI. The proxied apps' sign-in gate's client (1.8.10.9): its callbacks, its groups claim, an app's callback
+refused once it no longer signs in, the client deleted with the last one.
     sudo python3 tests/keycloak/run.py
 """
 import hashlib
@@ -794,6 +795,39 @@ check("fabric's own provider, put out of AD mode, is removed and made anew in AD
       "removed fabric's LDAP federation Samba AD" in run4.stdout and len(made) == 1 and made[0]["id"] != mine["id"]
       and made[0]["config"]["vendor"] == ["ad"] and [c for c in after if c["name"] == "admin-ldap"] == theirs,
       (run4.stdout[-400:], [(c["name"], c["config"].get("vendor")) for c in after]))
+
+# ---- the proxied apps' sign-in gate's client (manual 1.8.10.9): exactly the callbacks of the apps that sign in now, the
+# person's directory groups in the ID token, no fabric permission in its scope; deleted with the last such app
+from fabriclib.keycloak.ensure_apps_client import ensure_apps_client  # noqa: E402
+from fabriclib.keycloak.remove_retired_client import remove_retired_client  # noqa: E402
+APPS = [{"name": "grafana", "enabled": True, "sign_in": True}, {"name": "wiki", "enabled": True, "sign_in": False},
+        {"name": "old", "enabled": False, "sign_in": True}]
+made = ensure_apps_client(kc, REALM, {"domain": REALM, "proxied_apps": APPS}, "apps-secret-1")
+gate = kc.call("GET", f"{R}/clients?clientId=fabric-apps")[1]
+gmap = kc.call("GET", f"{R}/clients/{gate[0]['id']}/protocol-mappers/models")[1] if gate else []
+check("the gate's client: confidential, code flow only, the signing-in apps' callbacks alone, groups in the ID token, "
+      "fullScopeAllowed off", made == "created" and gate and not gate[0]["publicClient"]
+      and gate[0]["standardFlowEnabled"] and not gate[0]["directAccessGrantsEnabled"]
+      and gate[0]["redirectUris"] == [f"https://grafana.{REALM}/oauth2/callback"] and gate[0]["fullScopeAllowed"] is False
+      and [(m["protocolMapper"], m["config"].get("claim.name"), m["config"].get("id.token.claim")) for m in gmap
+           if m["name"] == "groups"] == [("oidc-group-membership-mapper", "groups", "true")], (gate, gmap))
+again = ensure_apps_client(kc, REALM, {"domain": REALM, "proxied_apps": APPS[1:] + [{"name": "gitea"}]}, "apps-secret-1")
+gate = kc.call("GET", f"{R}/clients?clientId=fabric-apps")[1]
+gmap = kc.call("GET", f"{R}/clients/{gate[0]['id']}/protocol-mappers/models")[1]
+check("converged again: the callbacks follow the apps (grafana's gone, gitea's in), one groups mapper", again == "updated"
+      and gate[0]["redirectUris"] == [f"https://gitea.{REALM}/oauth2/callback"]
+      and len([m for m in gmap if m["name"] == "groups"]) == 1, gate[0]["redirectUris"])
+GATE_AUTH = (f"https://{HOST}/realms/{REALM}/protocol/openid-connect/auth?client_id=fabric-apps&response_type=code"
+             f"&scope=openid&state=s&nonce=n&redirect_uri=https%3A%2F%2F{{}}.{REALM}%2Foauth2%2Fcallback")
+bad = start(Browser(root_ca), GATE_AUTH.format("grafana"))
+check("negative: an app taken out of sign-in has its callback refused by Keycloak", "Invalid parameter: redirect_uri"
+      in bad, bad[:200])
+good = start(Browser(root_ca), GATE_AUTH.format("gitea"))
+check("...an app that signs in is shown Keycloak's sign-in", "Invalid parameter" not in good and "username" in good,
+      good[:200])
+check("negative: with the last app that signs in gone, the client is deleted; a second removal finds nothing",
+      remove_retired_client(kc, REALM, "fabric-apps") is True and not kc.call("GET", f"{R}/clients?clientId=fabric-apps")[1]
+      and remove_retired_client(kc, REALM, "fabric-apps") is False)
 
 if not os.environ.get("KEYCLOAK_TEST_KEEP"):
     cleanup()

@@ -1,6 +1,7 @@
 import hashlib
 import json
 
+from agent.pending_apps import apps_key, apps_page_of, apps_state, describe_apps
 from agent.pending_dns import describe_dns
 from agent.pending_filter import describe_filter, filter_key, filter_page_of, filter_state
 from agent.pending_networks import (describe_networks, networks_key, networks_page_of,
@@ -15,7 +16,8 @@ PAGES = {"people": "people:read", "machines": "domain:read", "policies": "domain
          "zones": "dns:read", "account": "session",
          "networks": "dhcp:read", "options": "dhcp:read",          # the address manager (1.10.4.40.2)
          "dns-filter": "dns:filter",                                # the DNS filter tab (1.12.3.17)
-         "pki": "pki:read"}                                         # PKI → Lifetimes (2.1.5.14)
+         "pki": "pki:read",                                         # PKI → Lifetimes (2.1.5.14)
+         "apps": "proxy:read"}                                      # Proxied apps (1.8.10.12)
 # a device's and a device role's own fields, as their read has them: what a change to one is checked against (what a
 # role grants a device, its VLAN and permissions, follows from the roles and is not the device's own)
 OWN_FIELDS = {"devices": ("type", "owner", "description", "macs", "enabled", "roles"),
@@ -48,6 +50,8 @@ def pending_page_of(route):
     Fails:   never.
     Feeds:   agent/post_pending (hold)."""
     head = route[:1]
+    if apps_page_of(route):                              # Proxied apps (1.8.10.12)
+        return "apps"
     if filter_page_of(route):                            # the DNS filter tab (1.12.3.17)
         return filter_page_of(route)
     if networks_page_of(route):                          # Networks and DHCP options
@@ -100,6 +104,8 @@ def describe_change(route, body):
         return describe_filter(route, body)
     if networks_page_of(route):
         return describe_networks(route, body)
+    if apps_page_of(route):
+        return describe_apps(route, body)
     if len(route) == 1:
         what = {"people": "person", "machines": "machine", "host-groups": "machine group", "sudo": "sudo rule",
                 "groups": "group", "ous": "OU", "devices": "device", "roles": "device role"}.get(route[0], route[0])
@@ -211,6 +217,8 @@ def thing_state(route, body, v):
     from fabriclib.grants.list_grants import list_grants
     if networks_page_of(route):               # a site's plan, or the domain's option set
         return networks_state(route, body, v)
+    if apps_page_of(route):                   # the app as the settings hold it
+        return apps_state(route, body, v)
     if filter_page_of(route):                 # the lists, a client group, everyone's rules, the upstreams
         return filter_state(route, body, v)
     mine, route = as_change(route) is not route, as_change(route)
@@ -274,6 +282,8 @@ def thing_key(route, body):
     Feeds:   agent/pending_store (apply)."""
     if networks_page_of(route):
         return networks_key(route, body)
+    if apps_page_of(route):
+        return apps_key(route, body)
     if filter_page_of(route):
         return filter_key(route, body)
     route = as_change(route)

@@ -67,6 +67,13 @@ images:
     digest: sha256:aba9e3bf0613be3ba3755e1fc311b126e2c24bec25e18b6483894a88283074f0
     track: "v0.107.*"
     policy: auto
+  oauth2proxy:                       # the proxied apps' sign-in gate, apps-auth (manual 1.8.10.9); MIT
+    var: image_oauth2proxy
+    repo: quay.io/oauth2-proxy/oauth2-proxy
+    tag: "v7.15.6"
+    digest: sha256:c3415e8660af553f5e18f5d90db050614c02493c0ac6260ac59442f6d9b12048
+    track: "v7.15.*"
+    policy: auto
   cosign:                            # verifies the signatures of fabric's published images (2.1.14.6, 2.1.14.11)
     var: image_cosign
     repo: ghcr.io/sigstore/cosign/cosign
@@ -103,7 +110,7 @@ published:
     keycloak:   {var: image_fabric_keycloak, tag: "0.10.2-rc.409", digest: "sha256:a39899e6477c3383cdd33c43b7d062eb8453ec457a2ebd895f25fd7ac5e90fba", source: "sha256:959fee075a7826341979c0d03be1041f3030429677424512af8d9af92a223f2c"}
     samba:      {var: image_fabric_samba, tag: "0.10.2-rc.409", digest: "sha256:559c45b3176f7658bcf0fa2df67bade06c258d6a7a414787bc8ee77b3a972831", source: "sha256:8776a13b98656f07dcdd428d7269a8b7071d7f847611c6e1673f9de50372b80a", groups: "BIND_GID=600,RADIUS_GID=610"}
     stepca:     {var: image_fabric_stepca, tag: "0.10.2-rc.409", digest: "sha256:1991c48ca18899c801a7fd9a19e7dc3d4b390c76d6502ee4aa26633ad26629b7", source: "sha256:df4b9dd591d88b95ce9bbcf3b2d0464d39029a91add620a9b36a8d2f264fe686"}
-    webui:      {var: image_fabric_webui, tag: "0.10.2-rc.409", digest: "sha256:17be6012f88a6b522539a8b8a00bdf00f8cfb32100b094383835757feb6bcd11", source: "sha256:d7f79e84faf4c35fa1dbf51bd5c2816b8942ba42158e107b64a192ab81d27942", account: webui, ids: "606:606"}
+    webui:      {var: image_fabric_webui, tag: "", digest: "", pending: "its sources changed since 0.10.2-rc.409 (the Proxied apps page, the Overview's app tiles and the greyed controls, 0.10.3): built and published again with 0.10.3", account: webui, ids: "606:606"}
 
 # Packages installed into fabric's own images from an upstream's signed apt
 # repository (not Debian's): the exact version and the signing key's

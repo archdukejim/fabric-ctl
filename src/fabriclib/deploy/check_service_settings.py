@@ -8,6 +8,8 @@ IMAGE_RE = re.compile(r"^(?:[a-z0-9.-]+(?::[0-9]+)?/)?[a-z0-9]+(?:[._-][a-z0-9]+
                       r"(?::[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?(?:@sha256:[0-9a-f]{64})?$")
 # image_* settings that are not one image
 NOT_IMAGES = {"image_pins", "image_prune", "image_rolled_back", "image_signature_check"}
+# ip_* settings on another network than fabric_net: nginx's on other_apps (proxy/check_apps_subnet, manual 1.8.10.17)
+NOT_FABRIC_NET = {"ip_nginx_apps"}
 
 
 def check_service_settings(v):
@@ -20,6 +22,7 @@ def check_service_settings(v):
     Returns: None.
     Fails:   ValidationError naming the setting: an image that is not an image reference; an ip_ that is not an IPv4
              address inside fabric_subnet (its network or broadcast address included), or one two services share.
+             ip_nginx_apps is not on fabric_net: proxy/check_apps_subnet checks it.
     Feeds:   deploy/check_settings."""
     for key in sorted(k for k in v if k.startswith("image_") and k not in NOT_IMAGES):
         ref = v.get(key)
@@ -32,7 +35,7 @@ def check_service_settings(v):
     except ValueError:
         raise ValidationError(f"fabric_subnet is not an IPv4 network (got {v.get('fabric_subnet')!r})") from None
     taken = {}
-    for key in sorted(k for k in v if k.startswith("ip_")):
+    for key in sorted(k for k in v if k.startswith("ip_") and k not in NOT_FABRIC_NET):
         if v.get(key) in (None, ""):
             continue
         try:

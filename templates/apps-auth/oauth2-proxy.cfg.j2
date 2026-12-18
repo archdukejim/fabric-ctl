@@ -1,0 +1,37 @@
+# The proxied apps' sign-in gate (manual 1.8.10.9): oauth2-proxy, asked by nginx at /oauth2/auth before every request
+# to an app that requires sign-in. The client secret and cookie secret come from secrets.env
+# (OAUTH2_PROXY_CLIENT_SECRET, OAUTH2_PROXY_COOKIE_SECRET), never this file or argv.
+http_address = "0.0.0.0:4180"
+reverse_proxy = true
+# the X-Forwarded-* headers are taken from fabric's nginx alone
+trusted_proxy_ips = ["{{ ip_nginx }}/32"]
+upstreams = ["static://202"]
+provider = "oidc"
+provider_display_name = "fabric sign-in"
+oidc_issuer_url = "https://{{ hostname_keycloak }}/realms/{{ webui_realm }}"
+# endpoints given, no discovery: the gate then starts while Keycloak is down or still starting (it would exit
+# otherwise); Keycloak's keys are fetched when the first sign-in is checked
+skip_oidc_discovery = true
+login_url = "https://{{ hostname_keycloak }}/realms/{{ webui_realm }}/protocol/openid-connect/auth"
+redeem_url = "https://{{ hostname_keycloak }}/realms/{{ webui_realm }}/protocol/openid-connect/token"
+oidc_jwks_url = "https://{{ hostname_keycloak }}/realms/{{ webui_realm }}/protocol/openid-connect/certs"
+profile_url = "https://{{ hostname_keycloak }}/realms/{{ webui_realm }}/protocol/openid-connect/userinfo"
+provider_ca_files = ["/etc/oauth2-proxy/root_ca.crt"]
+client_id = "fabric-apps"
+# no redirect_url: each app's own https://<app>/oauth2/callback, from the request nginx passes (Keycloak's client
+# lists every one, keycloak/ensure_apps_client)
+scope = "openid profile email"
+# fabric's people may have no e-mail address: identify them by user name
+user_id_claim = "preferred_username"
+insecure_oidc_allow_unverified_email = true
+email_domains = ["*"]
+# the person's directory groups arrive in the ID token's "groups" claim; each app's allowed groups are asked per request
+# (nginx: /oauth2/auth?allowed_groups=...), so one gate serves every app
+oidc_groups_claim = "groups"
+skip_provider_button = true
+cookie_name = "_fabric_app"
+cookie_secure = true
+cookie_samesite = "lax"
+# a sign-in returns only to the domain's own names
+whitelist_domains = [".{{ domain }}"]
+set_xauthrequest = true

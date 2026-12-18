@@ -23,7 +23,9 @@ def check(name, ok, detail=""):
 
 DIGEST = "@sha256:" + "a" * 64
 GOOD = {"fabric_subnet": "10.255.0.0/24", "ip_adguard": "10.255.0.34", "ip_bind9": "10.255.0.30",
+        "ip_apps_auth": "10.255.0.100", "ip_nginx_apps": "10.255.1.10",
         "ip_fabric_gateway": "10.255.0.1", "image_adguard": "adguard/adguardhome:v0.107.79" + DIGEST,
+        "image_oauth2proxy": "quay.io/oauth2-proxy/oauth2-proxy:v7.15.6" + DIGEST,
         "image_fabric_bind9": "ghcr.io/archdukejim/open-fabric/bind9:0.7.0-rc.126" + DIGEST,
         "image_kea": "fabric/kea:local", "image_fabric_webui": "", "image_registry_port": "registry.lan:5000/x/y:1",
         "image_pins": [], "image_prune": True, "image_rolled_back": [], "image_signature_check": True}
@@ -37,16 +39,25 @@ def refused(**change):
     return None
 
 
-# covers: setting:image_adguard setting:ip_adguard +
-# covers: setting:image_kea +
+# covers: setting:image_adguard setting:ip_adguard setting:ip_apps_auth +
+# covers: setting:image_kea setting:image_oauth2proxy +
 check("the defaults pass: digests, local builds, a pending image, a registry with a port",
       refused() is None, refused())
 
-# covers: setting:image_adguard setting:image_kea -
+# covers: setting:image_adguard setting:image_kea setting:image_oauth2proxy -
 for key, bad in (("image_adguard", "AdGuard/AdGuardHome:latest"), ("image_adguard", "adguard home"),
-                 ("image_kea", "fabric/kea@sha256:short"), ("image_adguard", 7)):
+                 ("image_kea", "fabric/kea@sha256:short"), ("image_adguard", 7),
+                 ("image_oauth2proxy", "quay.io/oauth2-proxy/oauth2-proxy@sha256:short")):
     why = refused(**{key: bad})
     check(f"refused: {key} {bad!r} is not an image, the setting named", why and key in why and "image" in why, why)
+
+# covers: setting:ip_apps_auth -
+why = refused(ip_apps_auth="10.255.0.30")
+check("refused: the gate's address another service's (ip_apps_auth)", why and "ip_apps_auth" in why, why)
+why = refused(ip_apps_auth="10.255.1.100")
+check("refused: the gate's address off fabric_net (ip_apps_auth)", why and "fabric's network" in why, why)
+check("nginx's address on other_apps is not held to fabric_net (proxy/check_apps_subnet checks it)",
+      refused(ip_nginx_apps="10.255.1.10") is None)
 
 # covers: setting:ip_adguard -
 for bad, said in (("10.255.1.34", "not a host address in fabric's network"), ("10.255.0.0", "not a host address"),

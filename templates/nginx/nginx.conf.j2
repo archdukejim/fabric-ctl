@@ -98,6 +98,15 @@ http {
 
     resolver 127.0.0.11 valid=30s;
 
+    # proxied apps' WebSockets (manual 1.8.10.5): Connection: upgrade only when the browser asks for one
+    map $http_upgrade $fabric_app_connection {
+        default upgrade;
+        ''      '';
+    }
+    # the proxied apps (manual 1.8.10.6): one file each, written by fabric; the folder nginx is given is the last
+    # set that passed its checks, or none (1.8.10.11), so a broken app never stops fabric's own names
+    include /etc/nginx/apps.d/*.conf;
+
     # fabric's HTTPS services: plain HTTP to them goes to HTTPS; any other name pointing at this host that is not a
     # landing name (one the zone did not hold at the last apply, or a name only a hosts file knows) gets the landing
     # page at /info/ (2.1.4.6); the zone's aliases of the host are landing names (2.1.4.8)
@@ -132,6 +141,10 @@ http {
 {{ cert_file_types() }}        }
         location = /style.css {
             root /srv/www/shared;
+        }
+        # the setup site's look the landing and certificate pages share (manual 1.4.2.7)
+        location /shared/ {
+            root /srv/www;
         }
 {{ landing_path() }}
         # the page's manual link: HTTPS at the host's own name (this name or address may have no certificate)
@@ -216,6 +229,10 @@ http {
         location = /style.css {
             alias /srv/www/shared/style.css;
         }
+        # the setup site's look the landing and certificate pages share (manual 1.4.2.7)
+        location /shared/ {
+            root /srv/www;
+        }
         location = /certs {
             return 301 /certs/;
         }
@@ -248,6 +265,10 @@ http {
 
         location = /style.css {
             alias /srv/www/shared/style.css;
+        }
+        # the setup site's look the landing and certificate pages share (manual 1.4.2.7)
+        location /shared/ {
+            root /srv/www;
         }
 
         location / {

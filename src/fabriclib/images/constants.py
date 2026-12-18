@@ -34,6 +34,9 @@ SERVICES = [
     # the DNS filter's list matcher (manual 1.12.3): AdGuard Home's own image, behind the resolver
     {"name": "adguard", "unit": "adguard-filter", "container": "adguard-filter", "folder": "dnsfilter",
      "var": "image_adguard", "build": None},
+    # the proxied apps' sign-in gate (manual 1.8.10.9): oauth2-proxy's own image, while an app requires sign-in
+    {"name": "oauth2proxy", "unit": "fabric-apps-auth", "container": "apps-auth", "folder": "apps-auth",
+     "var": "image_oauth2proxy", "build": None},
     {"name": "fluentbit", "unit": "fluentbit", "container": "fluentbit", "folder": "fluentbit",
      "var": "image_fluentbit",
      "build": None},

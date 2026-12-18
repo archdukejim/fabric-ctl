@@ -83,6 +83,7 @@ The home chapter for security is 1.2.8 (Rule 5.8).
 - [1.8.7 Cockpit behind fabric's web server](1.8.7-cockpit-proxy.md)
 - [1.8.8 The directory browser, and the console made fast and clean (0.9.2)](1.8.8-directory-browser.md)
 - [1.8.9 Console read cache](1.8.9-console-read-cache.md)
+- [1.8.10 Proxied apps](1.8.10-proxied-apps.md)
 
 ## 1.9 Federation
 
@@ -176,6 +177,7 @@ The home chapter for security is 1.2.8 (Rule 5.8).
 - [1.17.42 fabriclib-sizing](1.17.42-fabriclib-sizing.md)
 - [1.17.43 fabriclib-readcache](1.17.43-fabriclib-readcache.md)
 - [1.17.44 fabriclib-backup](1.17.44-fabriclib-backup.md)
+- [1.17.45 fabriclib-proxy](1.17.45-fabriclib-proxy.md) — Proxied apps: the owner's web apps behind fabric's nginx, one checked file each
 <!-- end of generated 1.17 -->
 
 ## 1.18 STIG compliance

@@ -1,6 +1,7 @@
 from agent.job_store import JOBS
 from fabriclib.common.apply_intent import apply_intent
 from agent.post_account import post_account
+from agent.post_apps import post_apps
 from agent.post_backup import post_backup
 from agent.post_directory import post_directory
 from agent.post_dhcp import post_dhcp
@@ -106,6 +107,8 @@ def post_route(route, actor, data, perms, session=None):
         return post_pending(route, actor, data, perms, session)
     if area == ["backup"]:                          # Backups (1.3.7.9): Domain Admins, checked there
         return post_backup(route, actor, data, caller)
+    if area == ["apps"]:                            # Proxied apps (1.8.10.12): a custom section, Domain Admins there
+        return post_apps(route, actor, data, caller)
     if area == ["local-admin"]:                     # the DC host's break glass: the Enterprise Admin's alone
         return post_local_admin(route, actor, data, caller)
     owner = actor if perms is not None else None    # a job is read by whoever started it (root: any)

@@ -36,3 +36,4 @@ client these files use.
 | `list_app_clients.py` | `fabricctl sso list`: the registered apps, never their secrets |
 | `remove_app_client.py` | `fabricctl sso remove`: an app's client gone |
 | `run_sso_command.py` | `fabricctl sso`: routes to the above and prints |
+| `ensure_apps_client.py` | The client `fabric-apps` the proxied apps' sign-in gate uses: the signing-in apps' callbacks, groups in the ID token (1.8.10.9) |

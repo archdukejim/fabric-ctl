@@ -2,6 +2,7 @@ import urllib.parse
 
 from webui.devpreview.fabric_rules import ValidationError, required_permission, site_plan
 from webui.devpreview.fake_account import managed
+from webui.devpreview.fake_apps import apps_applied, apps_check, apps_thing
 from webui.devpreview.fake_directory import PERSON_KEYS, kerberos_policy
 from webui.devpreview.fake_groups import find_group
 from webui.devpreview.fake_ous import fake_ous
@@ -48,7 +49,7 @@ def _check(state, route, body):
              filter change, at hold and at Apply, as the agent's dry run makes it for the lists: the memory rule over
              the whole set (1.12.3.9), AdGuard Home's limit the sample's, or 150 MiB with the preview's `tight`
              toggle (so the refusal can be seen); a TSIG key's Edit names that names nothing refused as the agent's
-             check refuses it (2.1.4.13).
+             check refuses it (2.1.4.13); a Proxied apps change checked by fabriclib (fake_apps.apps_check).
     Inputs:  state — DevState (toggles); route — segments after /v1/; body — dict.
     Returns: None.
     Fails:   ValidationError naming the lists and the gap, as set_filter_lists says it; "nothing to change" for an
@@ -66,6 +67,11 @@ def _check(state, route, body):
              "cert_acme_lifetime_hours": f"{life['acme_days'] * 24}h", "pki_manual_default_days":
              life["issue_default_days"], "pki_manual_max_days": life["issue_max_days"]}
         lifetime_changes(v, {str(k): str(x) for k, x in (body.get("fields") or {}).items()})
+        return None
+    if route[:1] == ["apps"] and route[2:] == ["delete"] and apps_thing(state, route, body) is None:
+        raise ValidationError(f"no proxied app named {route[1]}")
+    if route[:1] == ["apps"] and route[2:] != ["delete"]:     # Proxied apps: fabriclib's checks (1.8.10.10)
+        apps_check(state, route, body)
         return None
     if route != ["dns-filter", "lists", "ticks"]:
         return None
@@ -97,6 +103,8 @@ def _thing(state, route, body):
         return {"plan": {k: x for k, x in site_plan(read, site).items() if k != "read"}}
     if filter_page_of(route):                        # the DNS filter tab (1.12.3.17): as the agent reads it
         return filter_state(route, body, _filter_vars())
+    if route[:1] == ["apps"]:                         # Proxied apps (1.8.10.12): the app as the settings hold it
+        return apps_thing(state, route, body)
     head, name = route[0], (route[1] if len(route) > 1 else body.get("uid") or body.get("name", ""))
     if route[:2] == ["account", "groups"]:            # a member change from My account: its managed group
         group = _find(managed(state), "name", route[2] if len(route) > 2 else "")
@@ -154,6 +162,9 @@ def _finish(state, page, routes):
              renamed alias would.
     Fails:   never.
     Feeds:   _store."""
+    if page == "apps":                                 # Proxied apps (1.8.10.10): nothing put in front of nginx
+        return "Put the apps in front of nginx (tested, reloaded, checked; nothing else restarts)", \
+            lambda actor: apps_applied(state)
     if page == "dns-filter":                           # applied once (1.12.3.17): nothing applied here
         return filter_finish(routes)[0], lambda actor: state.log("DNS_FILTER_APPLY", "dev preview: nothing applied")
     if page == "policies" and ["domain", "password-policy"] in routes:
