@@ -70,6 +70,28 @@ up = slow[slow.index("location /up/ {"):]
 check("positive: a custom location's own connect timeout replaces fabric's 5 s there (never set twice)",
       up.count("proxy_connect_timeout") == 1 and "proxy_connect_timeout 30s;" in up, up)
 
+# Domain Users by default, and the placeholder without Keycloak (owner, 2026-12-18; 1.8.10.5, 1.8.10.9)
+dflt = normalize_proxied_apps({**V, "proxied_apps": [
+    {"name": "notes", "upstream": {"host": "notes", "port": 80}, "custom": "location /api/ {\n  proxy_read_timeout 9s;\n}"},
+    {"name": "mixed", "upstream": {"host": "mixed", "port": 80}, "sign_in_groups": ["Ops team", "domain users"]}]})
+nt, mx = render_app_conf(ENV, dflt[0], "lab.example"), render_app_conf(ENV, dflt[1], "lab.example")
+check("positive: no group set is Domain Users, and the gate is asked for no group (every person who signs in)",
+      dflt[0]["sign_in_groups"] == ["Domain Users"] and "auth_request /oauth2/auth;" in nt and "allowed_groups" not in nt,
+      nt)
+check("positive: Domain Users beside another group still lets every person in", "allowed_groups" not in mx, mx)
+ph = render_app_conf(ENV, dflt[0], "lab.example", gate=False)
+check("negative: sign-in with no gate (no Keycloak): a 503 placeholder saying why, never the app or its custom section",
+      'return 503 "notes.lab.example requires sign-in' in ph and "proxy_pass" not in ph and "/api/" not in ph
+      and "auth_request" not in ph and "ssl_certificate " in ph, ph)
+check("positive: without a gate, an app that does not sign in is served as before",
+      render_app_conf(ENV, APPS[1], "lab.example", gate=False) == w)
+d2 = tempfile.mkdtemp()
+try:
+    check("positive: write_app_files passes the gate on: without it the sign-in app is a placeholder",
+          "return 503" in write_app_files(ENV, dflt, "lab.example", d2, gate=False)["notes"])
+finally:
+    shutil.rmtree(d2)
+
 d = tempfile.mkdtemp()
 try:
     with open(os.path.join(d, "stale.conf"), "w") as f:

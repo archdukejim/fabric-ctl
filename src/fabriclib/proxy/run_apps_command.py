@@ -35,7 +35,8 @@ def _options(p):
     p.add_argument("--http", dest="scheme", action="store_const", const="http")
     p.add_argument("--sign-in", dest="sign_in", action="store_true", default=None)
     p.add_argument("--no-sign-in", dest="sign_in", action="store_false")
-    p.add_argument("--groups", help="directory groups allowed in, comma-separated (empty: anyone who signs in)")
+    p.add_argument("--groups", help="directory groups allowed in, comma-separated (default: Domain Users, every "
+                                    "person in the directory)")
     p.add_argument("--websockets", dest="websockets", action="store_true", default=None)
     p.add_argument("--no-websockets", dest="websockets", action="store_false")
     p.add_argument("--max-body")

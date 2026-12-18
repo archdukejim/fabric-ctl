@@ -1,7 +1,12 @@
 """The seven sections of a backup bundle (manual 1.3.7.3, decision 2.1.3.6): what each holds, which vars.yaml keys it
-owns, and what depends on it. Constants only; section_paths and section_of_key read them."""
+owns, and what depends on it. Constants only; section_paths and section_of_key read them. REBUILT names the folders
+left out on purpose."""
 
 ORDER = ("settings", "pki", "secrets", "directory", "dns", "signin", "dhcp")
+
+# folders fabric installs that no section packs, with why: each is written again by every apply from what the
+# sections hold, so a bundle would only hold a second copy of a secret (owner, 2026-12-18)
+REBUILT = {"apps-auth": "the proxied apps' sign-in gate: its settings, and its secrets from fabric's own (1.8.10.9)"}
 
 SECTIONS = {
     "settings": {
@@ -43,8 +48,8 @@ SECTIONS = {
         "depends": ["directory"],
     },
     "signin": {
-        "what": "Keycloak and its Postgres database (second factors, sessions), the proxied apps' sign-in gate",
-        "dirs": ["keycloak", "postgres", "apps-auth"],
+        "what": "Keycloak and its Postgres database (second factors, sessions)",
+        "dirs": ["keycloak", "postgres"],
         "outside": ["keycloak_data_dir", "postgres_data_dir"],
         "keys": ["signin_"],
         "depends": [],

@@ -1,7 +1,8 @@
 {#- One proxied app (manual 1.8.10.6), rendered by proxy/render_app_conf to apps.d/<name>.conf: its rate-limit zone
     and its two servers. `app` is normalize_proxied_apps' entry; `fqdn` its full name; `proxy_lines` fabric's
     directives for every location that proxies to the app (location / and each of the custom section's); `custom` the
-    custom section, already checked and written back with proxy_lines in each of its locations. -#}
+    custom section, already checked and written back with proxy_lines in each of its locations; `placeholder` an
+    app that requires sign-in on an install with no gate (no Keycloak), served a 503 instead of the app. -#}
 # {{ fqdn }}: a proxied app (manual 1.8.10); written by fabric, never by hand: change it in the console or with
 # `fabricctl apps`
 limit_req_zone $binary_remote_addr zone={{ zone }}:1m rate={{ app.rate.per_second }}r/s;
@@ -31,6 +32,15 @@ server {
     # just stopped answers in seconds, never after nginx's default minute
     resolver 127.0.0.11 valid=5s;
     set $app_upstream "{{ app.upstream.scheme }}://{{ app.upstream.host }}:{{ app.upstream.port }}";
+{% if placeholder %}
+
+    # sign-in is required and this install has no Keycloak, so no sign-in gate (1.8.10.9): a placeholder until there
+    # is one, never the app without its sign-in
+    location / {
+        default_type text/plain;
+        return 503 "{{ fqdn }} requires sign-in, and this fabric has no Keycloak yet: install Keycloak, or turn the app's sign-in off (manual 1.8.10.9).\n";
+    }
+{% else %}
 {% if app.sign_in %}
 
     # Keycloak's sign-in through the gate (apps-auth, 1.8.10.9): a gate that does not answer refuses (500)
@@ -79,5 +89,6 @@ server {
 
     # the app's custom section (1.8.10.7), checked by fabric; fabric's own directives are in each of its locations
 {{ custom }}
+{% endif %}
 {% endif %}
 }

@@ -1389,6 +1389,10 @@ _apps_in = [{'name': 'grafana', 'upstream': {'host': 'grafana', 'port': 3000}, '
 _apps = normalize_proxied_apps({**full, 'proxied_apps': _apps_in})
 if out:
     write_app_files(env, _apps, full['domain'], os.path.join(out, 'nginx', 'apps.d'))
+    # an app that signs in on an install with no Keycloak: its placeholder, for nginx's own test (1.8.10.9)
+    write_app_files(env, normalize_proxied_apps({**full, 'proxied_apps': [
+        {'name': 'notes', 'upstream': {'host': 'notes', 'port': 80}, 'custom': 'location /api/ {\n  return 204;\n}'}]}),
+        full['domain'], os.path.join(out, 'nginx', 'apps.placeholder'), gate=False)
 assert 'include /etc/nginx/apps.d/*.conf;' in _ngx_full and '$fabric_app_connection' in _ngx_full, \
     "nginx.conf includes the apps' files once, and their WebSockets map"
 _c_none = env.get_template('nginx/docker-compose.yml.j2').render(**full)

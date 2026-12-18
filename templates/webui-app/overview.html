@@ -62,7 +62,7 @@ defaults. Review them in the setup wizard, or keep them.</p>
 <h2>Proxied apps</h2>
 <section class="tiles">
 {% for a in apps %}
-{% set light = {'up': 'ok', 'served': 'ok', 'down': 'warn', 'not applied': 'warn', 'failed': 'bad'}.get(a.state, '') %}
+{% set light = {'up': 'ok', 'served': 'ok', 'down': 'warn', 'not applied': 'warn', 'failed': 'bad', 'waiting for Keycloak': 'warn'}.get(a.state, '') %}
 <div class="tile" title="{{ a.fqdn }}: {{ a.state }}">
   <div class="tile-head">
     <span class="light{{ ' ' ~ light if light }}" role="img" aria-label="{{ a.state }}"></span>

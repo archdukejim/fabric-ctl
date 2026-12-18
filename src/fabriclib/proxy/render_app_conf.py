@@ -1,5 +1,6 @@
 from urllib.parse import quote
 
+from fabriclib.proxy.constants import EVERYONE
 from fabriclib.proxy.nginx_statements import nginx_statements
 
 
@@ -75,19 +76,34 @@ def _write(stmts, depth, inject):
     return "\n".join(out)
 
 
-def render_app_conf(jinja_env, app, domain):
+def _groups_query(app):
+    """Purpose: the groups the gate is asked to allow for an app, as its auth request's query (1.8.10.9).
+    Inputs:  app — normalize_proxied_apps' entry.
+    Returns: "?allowed_groups=a,b" or "" (any person who signs in): Domain Users listed is every person of the
+             directory, who are exactly those Keycloak admits, and never in the groups claim (constants.EVERYONE).
+    Fails:   never.
+    Feeds:   render_app_conf."""
+    groups = app.get("sign_in_groups") or []
+    if any(g.lower() == EVERYONE.lower() for g in groups):
+        return ""
+    return "?allowed_groups=" + ",".join(quote(g, safe="") for g in groups) if groups else ""
+
+
+def render_app_conf(jinja_env, app, domain, gate=True):
     """Purpose: one proxied app's nginx file (manual 1.8.10.6): its rate-limit zone, port 80 to HTTPS, and its 443
              server with the sign-in gate when required, location / to the app, and its custom section (1.8.10.7),
              whose every location is given fabric's own directives first, so it proxies to the app and passes only
-             the headers fabric sets.
+             the headers fabric sets. An app that requires sign-in on an install with no gate (no Keycloak) is
+             served a placeholder (503, saying why) instead: never the app without its sign-in (1.8.10.9).
     Inputs:  jinja_env — fabric's template environment (common/jinja_env); app — normalize_proxied_apps' entry (its
-             custom section already checked); domain — the site's domain.
+             custom section already checked); domain — the site's domain; gate — whether the sign-in gate is
+             installed (the settings' install_apps_auth).
     Returns: the file's text.
     Fails:   jinja2 errors (a template bug).
     Feeds:   proxy/write_app_files."""
     lines = _proxy_lines(app)
-    custom = _write(nginx_statements(app["custom"]), 1, lines) if app.get("custom") else ""
-    groups = ",".join(quote(g, safe="") for g in app.get("sign_in_groups") or [])
+    placeholder = bool(app["sign_in"]) and not gate
+    custom = _write(nginx_statements(app["custom"]), 1, lines) if app.get("custom") and not placeholder else ""
     return jinja_env.get_template("nginx/app.conf.j2").render(
         app=app, fqdn=f"{app['name']}.{domain}", zone="app_" + app["name"].replace("-", "_"), proxy_lines=lines,
-        custom=custom, groups_query=f"?allowed_groups={groups}" if groups else "")
+        custom=custom, groups_query=_groups_query(app), placeholder=placeholder)

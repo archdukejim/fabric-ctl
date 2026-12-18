@@ -136,7 +136,8 @@ def apply_apps(actor, source="web", probe=probe_apps, gate=sync_apps_gate):
                 fail(f"{e}; nothing of the apps was changed")
         nxt = os.path.join(cfg, "apps.next")
         live = _texts(os.path.join(cfg, "apps.d"))
-        written = write_app_files(jinja_env, apps, str(v.get("domain") or ""), nxt)
+        written = write_app_files(jinja_env, apps, str(v.get("domain") or ""), nxt,
+                                  bool(v.get("install_apps_auth")))     # no gate: sign-in apps are placeholders
         changed = sorted(n for n in set(written) | set(live) if written.get(n) != live.get(n))
         try:
             test_nginx_config(v, base, nxt)

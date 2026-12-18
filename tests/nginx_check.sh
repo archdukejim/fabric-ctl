@@ -19,6 +19,12 @@ out=$(docker run --rm -v "$R/nginx.conf:/etc/nginx/nginx.conf:ro" -v "$W/certs:/
 echo "$out" | grep -E 'nginx:'
 grep -q 'test is successful' <<<"$out" || { rm -rf "$W"; echo "FAIL nginx -t"; exit 1; }
 echo "PASS nginx -t"
+# an app that signs in with no Keycloak is a placeholder (1.8.10.9): nginx takes its file, its certificate stood in
+mkdir -p "$W/certs/apps/notes"; cp "$W/c.pem" "$W/certs/apps/notes/fullchain.pem"; cp "$W/k.pem" "$W/certs/apps/notes/privkey.pem"
+out=$(docker run --rm -v "$R/nginx.conf:/etc/nginx/nginx.conf:ro" -v "$W/certs:/etc/nginx/certs:ro" -v "$W/conf.d:/etc/nginx/conf.d:ro" \
+  -v "$R/apps.placeholder:/etc/nginx/apps.d:ro" "$IMAGE" nginx -t 2>&1)
+grep -q 'test is successful' <<<"$out" || { echo "$out"; rm -rf "$W"; echo "FAIL nginx -t: the placeholder app"; exit 1; }
+echo "PASS nginx -t: the placeholder app (sign-in without Keycloak)"
 # proxied apps through fabric's own code against this image: its test of a set, and the start's fallback (1.8.10.11)
 chmod -R a+rX "$W"
 python3 "$(dirname "$0")/proxy/nginx_apps_check.py" "$1" "$W" || { rm -rf "$W"; echo "FAIL nginx: proxied apps"; exit 1; }

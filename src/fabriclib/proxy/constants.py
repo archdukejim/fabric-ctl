@@ -5,6 +5,11 @@ nginx section may hold."""
 DEFAULTS = {"scheme": "http", "sign_in": True, "sign_in_groups": [], "websockets": True, "max_body": "16m",
             "rate": {"per_second": 10, "burst": 50}, "custom": "", "enabled": True}
 
+# the group an app that signs in allows when none is set (owner, 2026-12-18): AD's Domain Users, every person of the
+# directory. It is each person's primary group, which the groups claim never carries, and Keycloak admits exactly the
+# directory's enabled people (1.6.3.11), so the gate is asked for no group when it is listed (1.8.10.9)
+EVERYONE = "Domain Users"
+
 # fabric's own containers and the gate's: never an app's upstream (1.8.10.5)
 FABRIC_CONTAINERS = {"adguard-filter", "apps-auth", "bind9", "bind9-resolver", "fabric-web", "fluentbit",
                      "freeradius", "kea-ddns", "kea-dhcp4", "keycloak", "nginx", "openbao", "postgres", "samba",

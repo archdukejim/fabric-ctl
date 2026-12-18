@@ -39,7 +39,7 @@ def refused(apps, served=()):
 out = normalize_proxied_apps({**V, "proxied_apps": [{"name": "Grafana", "upstream": {"host": "grafana", "port": "3000"}}]})
 check("positive: one app gets the design's defaults (1.8.10.5)", out == [{
     "name": "grafana", "upstream": {"host": "grafana", "port": 3000, "scheme": "http"}, "sign_in": True,
-    "sign_in_groups": [], "websockets": True, "max_body": "16m", "rate": {"per_second": 10, "burst": 50},
+    "sign_in_groups": ["Domain Users"], "websockets": True, "max_body": "16m", "rate": {"per_second": 10, "burst": 50},
     "custom": "", "enabled": True}], out)
 out = normalize_proxied_apps({**V, "proxied_apps": [
     {"name": "wiki", "upstream": {"host": "192.168.7.20", "port": 443, "scheme": "HTTPS"}, "sign_in": "off",
@@ -50,6 +50,11 @@ check("positive: every setting given is kept, words for on and off read",
       and out[0]["enabled"] is False and out[0]["rate"] == {"per_second": 5, "burst": 10}
       and out[1]["sign_in_groups"] == ["Dev team", "Ops"], out)
 check("positive: none set is an empty list", normalize_proxied_apps(V) == [])
+out = normalize_proxied_apps({**V, "proxied_apps": [
+    {"name": "a", "upstream": {"host": "a", "port": 1}, "sign_in": False, "sign_in_groups": ["Domain Users"]},
+    {"name": "b", "upstream": {"host": "b", "port": 1}, "sign_in_groups": []}]})
+check("positive: the default group alone is dropped when sign-in is off; none set with sign-in is Domain Users",
+      out[0]["sign_in_groups"] == [] and out[1]["sign_in_groups"] == ["Domain Users"], out)
 
 # covers: setting:proxied_apps -
 for apps, want in [
@@ -91,13 +96,9 @@ except ValidationError as e:
     err = str(e)
 check("negative: proxied_apps not a list", "must be a list" in err, err)
 NOKC = {**V, "install_keycloak": False}
-try:
-    normalize_proxied_apps({**NOKC, "proxied_apps": [{"name": "x", "upstream": {"host": "x", "port": 80}}]})
-    err = ""
-except ValidationError as e:
-    err = str(e)
-check("negative: an app that signs in on an install without Keycloak: refused, saying to turn its sign-in off",
-      "no Keycloak" in err and "proxied app x" in err, err)
+check("positive: an app that signs in on an install without Keycloak is kept (served a placeholder, 1.8.10.9)",
+      normalize_proxied_apps({**NOKC, "proxied_apps": [{"name": "x", "upstream": {"host": "x", "port": 80}}]})[0]["sign_in"]
+      is True)
 check("...one without sign-in, or disabled, is fine there", len(normalize_proxied_apps({**NOKC, "proxied_apps": [
     {"name": "x", "upstream": {"host": "x", "port": 80}, "sign_in": False},
     {"name": "y", "upstream": {"host": "y", "port": 80}, "enabled": False}]})) == 2)

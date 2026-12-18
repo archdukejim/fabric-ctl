@@ -3511,6 +3511,7 @@ function	fabriclib-proxy|src/fabriclib/proxy/remove_app.py|remove_app	1
 function	fabriclib-proxy|src/fabriclib/proxy/remove_app_certs.py|_first_pem	1	
 function	fabriclib-proxy|src/fabriclib/proxy/remove_app_certs.py|remove_app_certs	2	
 function	fabriclib-proxy|src/fabriclib/proxy/remove_apps_network.py|remove_apps_network	1	
+function	fabriclib-proxy|src/fabriclib/proxy/render_app_conf.py|_groups_query	5	
 function	fabriclib-proxy|src/fabriclib/proxy/render_app_conf.py|_kept	2	
 function	fabriclib-proxy|src/fabriclib/proxy/render_app_conf.py|_proxy_lines	1	
 function	fabriclib-proxy|src/fabriclib/proxy/render_app_conf.py|_write	3	

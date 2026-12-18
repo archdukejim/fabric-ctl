@@ -3,7 +3,7 @@ import re
 from fabriclib.common.errors import ValidationError
 from fabriclib.proxy.app_name_refused import app_name_refused
 from fabriclib.proxy.check_custom_section import check_custom_section
-from fabriclib.proxy.constants import DEFAULTS
+from fabriclib.proxy.constants import DEFAULTS, EVERYONE
 from fabriclib.proxy.upstream_refused import upstream_refused
 
 SIZE_RE = re.compile(r"^[1-9][0-9]{0,5}[km]?$")
@@ -85,8 +85,12 @@ def _one(raw, v, others, served):
            "rate": {"per_second": _count(rate.get("per_second", 10), "rate per second", 10000),
                     "burst": _count(rate.get("burst", 50), "rate burst", 100000)},
            "custom": check_custom_section(raw.get("custom")), "enabled": _flag(raw, "enabled")}
-    if not out["sign_in"] and out["sign_in_groups"]:
+    if not out["sign_in"] and [g for g in out["sign_in_groups"] if g.lower() != EVERYONE.lower()]:
         raise ValidationError("sign-in groups need sign-in to be required")
+    if not out["sign_in"]:
+        out["sign_in_groups"] = []              # the default group alone, left from a form, means nothing without it
+    elif not out["sign_in_groups"]:
+        out["sign_in_groups"] = [EVERYONE]      # none set: Domain Users, every person of the directory (1.8.10.5)
     return out
 
 
@@ -95,11 +99,13 @@ def normalize_proxied_apps(v, served=()):
              settings file with a bad app is refused before anything is rendered.
     Inputs:  v — the settings: proxied_apps (list), and what the checks read (domain, hostname, cname_*, hostname_*,
              fabric_subnet, host_ip, ip_nginx_apps); served — the addresses fabric's pages are served on.
-    Returns: the list of normalized apps, in the order given.
+    Returns: the list of normalized apps, in the order given; an app that signs in with no group set allows Domain
+             Users. An app that signs in on an install without Keycloak is kept: it is served a placeholder until
+             Keycloak is there (render_app_conf, 1.8.10.9).
     Fails:   ValidationError naming the app (its name, or its place in the list) and why: a name that is not one or
              collides (app_name_refused), an upstream refused (upstream_refused), a scheme other than http or https, a
-             port, size, rate or group that is not one, sign-in groups without sign-in, sign-in on an install
-             whose settings say it has no Keycloak (install_keycloak false), a custom section refused
+             port, size, rate or group that is not one, sign-in groups other than Domain Users without sign-in, a custom
+             section refused
              (check_custom_section), an unknown setting, or proxied_apps not a list.
     Feeds:   deploy/check_settings, proxy/add_app, proxy/change_app."""
     apps = v.get("proxied_apps") or []
@@ -110,9 +116,6 @@ def normalize_proxied_apps(v, served=()):
         label = str(raw.get("name") or f"number {i}") if isinstance(raw, dict) else f"number {i}"
         try:
             out.append(_one(raw, v, [a["name"] for a in out], served))
-            if out[-1]["sign_in"] and out[-1]["enabled"] and "install_keycloak" in v and not v["install_keycloak"]:
-                raise ValidationError("sign-in is Keycloak's, and this install has no Keycloak (install_keycloak: "
-                                      "false): turn its sign-in off (1.8.10.9)")
         except ValidationError as e:
             raise ValidationError(f"proxied app {label}: {e}") from None
     return out

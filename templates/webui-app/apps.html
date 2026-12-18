@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% import "pattern.html" as p with context %}{% block body %}
 {% macro csrf() %}<input type="hidden" name="csrf" value="{{ ctx.csrf }}">{% endmacro %}
-{%- set lights = {"up": "ok", "served": "ok", "down": "warn", "not applied": "warn", "failed": "bad", "disabled": "warn"} -%}
+{%- set lights = {"up": "ok", "served": "ok", "down": "warn", "not applied": "warn", "failed": "bad", "disabled": "warn", "waiting for Keycloak": "warn"} -%}
 {#- an app's settings as a form's fields (manual 1.8.10.5); s: the stored entry ({} for a new one) -#}
 {% macro fields(s) -%}
 {%- set up = s.upstream or {} -%}
@@ -8,7 +8,7 @@
 <label>Port<input name="port" required inputmode="numeric" pattern="[0-9]{1,5}" value="{{ up.port or '' }}" placeholder="3000"></label>
 <label>Upstream speaks<select name="scheme"><option value="http"{{ ' selected' if (up.scheme or 'http') == 'http' }}>HTTP</option><option value="https"{{ ' selected' if up.scheme == 'https' }}>HTTPS (verified against fabric's CA)</option></select></label>
 <label><input type="checkbox" name="sign_in" value="on"{{ ' checked' if s.sign_in is not defined or s.sign_in not in (false, 'false', 'off', 'no') }}> Sign-in required (Keycloak)</label>
-<label>Allowed groups<input name="groups" value="{{ (s.sign_in_groups or []) | join(', ') }}" placeholder="empty: anyone who signs in"></label>
+<label>Allowed groups<input name="groups" value="{{ (s.sign_in_groups or []) | join(', ') }}" placeholder="empty: Domain Users (every person in the directory)"></label>
 <label><input type="checkbox" name="websockets" value="on"{{ ' checked' if s.websockets is not defined or s.websockets not in (false, 'false', 'off', 'no') }}> WebSockets</label>
 <label>Largest request body<input name="max_body" value="{{ s.max_body or '16m' }}" pattern="[1-9][0-9]{0,5}[kKmM]?"></label>
 <label>Requests a second per client<input name="rate" inputmode="numeric" pattern="[0-9]{1,5}" value="{{ (s.rate or {}).per_second or 10 }}"></label>
@@ -46,7 +46,7 @@
 <h1>Web server · {{ a.fqdn }}</h1>
 <section class="card facts"><h2>State</h2>
 <dl><dt>State</dt><dd>{{ p.status(lights.get(a.state, 'warn'), a.state) }}{% if a.why %}<div class="muted small">{{ a.why }}</div>{% endif %}</dd>
-<dt>Upstream</dt><dd>{{ a.upstream }}</dd><dt>Sign-in</dt><dd>{{ 'required' ~ ((': ' ~ (s.sign_in_groups | join(', '))) if s.sign_in_groups else ', anyone who signs in') if a.sign_in else 'none' }}</dd>
+<dt>Upstream</dt><dd>{{ a.upstream }}</dd><dt>Sign-in</dt><dd>{{ 'required' ~ ((': ' ~ (s.sign_in_groups | join(', '))) if s.sign_in_groups else ': Domain Users') if a.sign_in else 'none' }}</dd>
 <dt>Address</dt><dd><a href="https://{{ a.fqdn }}/">https://{{ a.fqdn }}/</a></dd></dl></section>
 <section class="card"><h2>Edit</h2>{% call p.locked('proxy:write') %}<form method="post" action="/apps/{{ a.name | urlencode }}" class="grid">{{ csrf() }}
 <label>Name<input name="name" required pattern="[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?" value="{{ a.name }}"></label>
