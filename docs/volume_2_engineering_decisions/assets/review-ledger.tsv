@@ -57,8 +57,8 @@ docs/volume_1_description_and_architecture/1.17.20-fabriclib-radius.md	6b4d2bfcc
 docs/volume_1_description_and_architecture/1.17.21-fabriclib-rbac.md	06f74c15c586706f54077fa0cf964bafad8180ab	2026-11-19	
 docs/volume_1_description_and_architecture/1.17.22-fabriclib-secrets.md	dc5f299fbdaa57147f2a2d00770407c6b35e71cd	2026-11-19	
 docs/volume_1_description_and_architecture/1.17.23-fabriclib-security.md	f0b93f4ea770fdb718e217f9128740bb5a3174f1	2026-11-19	
-docs/volume_1_description_and_architecture/1.17.24-fabriclib-setup.md	6631d7d25be2c11296b9ebd856d8631a423aaf21	2026-12-04	
-docs/volume_1_description_and_architecture/1.17.25-fabriclib-system.md	b975e7aaec9d1d11edaa9b448c75cfac40a7488b	2026-11-19	
+docs/volume_1_description_and_architecture/1.17.24-fabriclib-setup.md	e563e6b80755c2c500f590485a75c0746557558e	2026-12-19	
+docs/volume_1_description_and_architecture/1.17.25-fabriclib-system.md	5e9d5d611a9dced5b3c07023624d99bfb1f1d21b	2026-12-19	
 docs/volume_1_description_and_architecture/1.17.26-fabriclib-undo.md	b8b3320d383bce35fdc5f0e76107e3f638130d52	2026-11-19	
 docs/volume_1_description_and_architecture/1.17.27-fabriclib-vault.md	f8b7a04f759d79ab3623953719d5031f82bc4c2a	2026-11-19	
 docs/volume_1_description_and_architecture/1.17.28-installers.md	986b323d7a4ca2e8cbf71d23fdd677f464f51139	2026-11-19	
@@ -95,9 +95,9 @@ docs/volume_1_description_and_architecture/1.2.12-docker.md	11bf35d0345d80984468
 docs/volume_1_description_and_architecture/1.2.13-name-claims.md	d1be7f97a3e791b5ebf9e231219630c68bfaed21	2026-11-08	
 docs/volume_1_description_and_architecture/1.2.2-repository-layout.md	b225a13dae067d17402d305e75813caaccdc0234	2026-10-12	
 docs/volume_1_description_and_architecture/1.2.3-installed-layout.md	7bc3a2e10fcce30fa04b9341c3700df194df0d66	2026-10-24	
-docs/volume_1_description_and_architecture/1.2.4-containers.md	2486444b3911f4e9cd9596bf30525440d31c70ed	2026-12-04	
+docs/volume_1_description_and_architecture/1.2.4-containers.md	fb5a323d20a7051d090af3aead37a588d1d71b03	2026-12-19	
 docs/volume_1_description_and_architecture/1.2.5-templates.md	c45afe975df6d859aac1e18b42b791f53ad454b1	2026-10-11	
-docs/volume_1_description_and_architecture/1.2.6-targets-and-hardening.md	41a20803dc486258a8b95c163b792623889133f6	2026-12-19	
+docs/volume_1_description_and_architecture/1.2.6-targets-and-hardening.md	7fc52624355e155e2b99242a98d5155e206a5188	2026-12-19	
 docs/volume_1_description_and_architecture/1.2.7-container-inventory.md	94c4cc22f3c925ab91b4118514e934c38cc055a8	2026-12-04	
 docs/volume_1_description_and_architecture/1.2.8-security-defaults.md	51fb934f70e1688b6ae06a46d31bb5a24ca87c04	2026-10-23	
 docs/volume_1_description_and_architecture/1.2.9-host-consent.md	54cfba35093785c58a9e750d38dcee3ba4490621	2026-11-08	
@@ -202,7 +202,7 @@ docs/volume_3_installation/3.2.3-deployed-structure.md	7e6cdc8cf16bfca41ab48a5b0
 docs/volume_3_installation/3.2.4-reinstall-uninstall.md	217f43f5a7c5dda7fa120dcc24cf7c9e2cfc333e	2026-11-19	
 docs/volume_3_installation/3.3.1-running-setup.md	73edcf28301a3f4af0f8d56183ac0643b4f1a8fc	2026-11-15	
 docs/volume_3_installation/3.3.2-after-setup.md	6f77edd16680909341244bbdc48c8439a96bb0e8	2026-12-19	
-docs/volume_3_installation/3.3.3-setup-steps.md	d771fa48c1f5f81f578d4436dc659f2063d23da6	2026-12-19	
+docs/volume_3_installation/3.3.3-setup-steps.md	8e7e80cc5bb149933a557ff302826575f41e648c	2026-12-19	
 docs/volume_3_installation/3.3.4-rebuilding.md	dbb9ab09aa90bd019245465105ea530d1eaa19c1	2026-11-19	
 docs/volume_3_installation/3.3.5-moving-to-080.md	9217d74284cbc4e7d2349430c2da7cf77b8a8de6	2026-10-20	
 docs/volume_3_installation/3.3.6-web-guided-setup.md	c3bca7076866841a518c92fb57fbb6204cd7637d	2026-11-07	
@@ -219,7 +219,7 @@ docs/volume_4_operations/4.12.1-dns-filter.md	4c93159634a177d337566dead2688a3750
 docs/volume_4_operations/4.13.1-time.md	6c8f0553ab60090879e010d6463805505b645902	2026-10-08	
 docs/volume_4_operations/4.14.1-images.md	d1f7f8de2e5be0509aeac2d667e66c7b944ce52f	2026-10-08	
 docs/volume_4_operations/4.15.1-log-forwarding.md	bef17df806c5d8ff9b399a0018f6aa60f4bf4b51	2026-10-09	
-docs/volume_4_operations/4.2.1-resources.md	4ff760209445010c290ae2572123d0c7931a4dd4	2026-11-04	
+docs/volume_4_operations/4.2.1-resources.md	1e2274231bdb9c36126b818a0d7a884072f8984a	2026-12-19	
 docs/volume_4_operations/4.2.2-lifecycle.md	178ddb0e1b550742912c5c9e843342fef105c600	2026-11-19	
 docs/volume_4_operations/4.2.3-ports.md	09af31f7442f4bf43182033902f2ecb31f1d755a	2026-12-19	
 docs/volume_4_operations/4.2.4-move-rename.md	c72b56458216139348694420bbe381e13c07b32e	2026-11-23	
@@ -240,7 +240,7 @@ docs/volume_4_operations/4.6.2-single-sign-on.md	08d8f446a9e735bbd091d3404d326c3
 docs/volume_4_operations/4.6.3-first-sign-in.md	f8826b3bd6bce11d63d61c1e4eadd461cfab285e	2026-10-23	
 docs/volume_4_operations/4.6.4-sign-in-security.md	3f500dfb78dff37e8ffb9c435b340013ac383db9	2026-10-23	
 docs/volume_4_operations/4.6.5-windows-domain.md	94d53755110311b17bba870c430d47149c4d6e21	2026-10-25	
-docs/volume_4_operations/4.6.6-linux-join.md	6b4b1f020c10f94b6e1e0eb93e1a87e5339629c5	2026-12-19	
+docs/volume_4_operations/4.6.6-linux-join.md	06782524257bfcf8d2dea764d95df4e58faf9363	2026-12-19	
 docs/volume_4_operations/4.6.7-windows-join.md	bb141b31d8a22562528cd6100e18ee4b51af7fa2	2026-10-25	
 docs/volume_4_operations/4.6.8-group-policy.md	d37b8d4d4d271f8ac7ecf3f46cdd782395c18a3b	2026-10-25	
 docs/volume_4_operations/4.6.9-administrators.md	e9c90e60a4212a68cc306c04952be05aad8bd8f4	2026-10-20	
@@ -306,7 +306,7 @@ scripts/docs/call_graph.py	bc2918c0b3b2f7f2091f5e229fb18df85dc956bd	2026-10-03
 scripts/docs/draw_setup_site.py	05ae330e46df71385ba6b228c585d46396f76b18	2026-11-07	
 scripts/docs/entrypoints.py	dad36de00b3605164c5b6f5198c153bb58dfd0f1	2026-11-08	
 scripts/docs/gen_lib_doc.py	5f3de175f31399fe9c8460fa581658d37bba0114	2026-12-04	
-scripts/docs/lib_doc_numbers.tsv	45c16703bb5407233a468a91b1e15f695cc40d54	2026-12-18	
+scripts/docs/lib_doc_numbers.tsv	72bdff9febcb310c589b544b36c8228c1ca4225d	2026-12-19	
 scripts/docs/lib_doc_registry.py	a3a407c2b06b44838c4ce7a69725c4d47339f437	2026-10-17	
 scripts/docs/product_code.py	645a3bb130463028b90de64798c81694e5293131	2026-10-03	
 scripts/docs/review_ledger.py	b3f307b4dbaba54a69cc93c993287d43c747ba8f	2026-10-08	
@@ -1695,7 +1695,7 @@ src/fabriclib/setup/mint_extra_certs.py	0e23e41edec381ab688dab5b8a06f9e39eb6a39e
 src/fabriclib/setup/mint_service_certs.py	48e309492c78b6db355a198cd5626dee3175a1ec	2026-10-20	
 src/fabriclib/setup/name_dc.py	8659ac17dcba4bec2643e6b5ddd19421e88c949d	2026-10-18	
 src/fabriclib/setup/permanent_mark.py	ec19be13c7c80ebaf8406efa95d26e00b6262c0d	2026-10-18	
-src/fabriclib/setup/preflight.py	b05c4c38902fad1b9e5a27eb34d92d4d141c6c0e	2026-10-10	
+src/fabriclib/setup/preflight.py	a053f88fb30b8f229c3a87c03e55708a634c7555	2026-12-19	
 src/fabriclib/setup/print_first_steps.py	952a91f8751665914b6ff4c95064b32b1d67a406	2026-10-25	
 src/fabriclib/setup/read_join_invitation.py	6350212d176ebcbe77aeac7e73d0df606831ff49	2026-10-12	
 src/fabriclib/setup/renew_service_certs.py	5d8f3e781644ba4e45ae0357bc3d89a0d96c603d	2026-10-13	
@@ -1792,7 +1792,7 @@ src/fabriclib/system/common/__init__.py	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
 src/fabriclib/system/common/parse_mem_mb.py	8770f57a6b02669b2022de5006203d3ac9c5a9b3	2026-10-12	
 src/fabriclib/system/control_stack.py	df335d5ebbb3f3cb66d7401b50886038b353a262	2026-10-08	
 src/fabriclib/system/host_networks.py	cb28b282a9fb21f50679309ecfb22603960be035	2026-10-10	
-src/fabriclib/system/host_ram_gb.py	f17a4eba48d0e2f688987edfc40925994ce10840	2026-10-09	
+src/fabriclib/system/host_ram_gb.py	7babf181698740ec387cfeae132f309b72a8b821	2026-12-19	
 src/fabriclib/system/host_reminders.py	bc1f6f7eddfa4bc9e49326c434a42b8c205ae087	2026-10-23	
 src/fabriclib/system/memory_limit_mb.py	525aca509260b243d86fb04be67f278b96d32e9d	2026-10-20	
 src/fabriclib/system/plan_memory.py	a729a1de892e73d616a839179ee1331ada46776c	2026-12-04	
@@ -2586,7 +2586,7 @@ tests/resolver/console.py	2ec34e3522e329e0b84aab5ed00e6555ea5be5f3	2026-11-25
 tests/resolver/groups.py	5e317666ba1567ea2e4d0629061af57d292a1e4a	2026-10-25	
 tests/resolver/querylog.py	0378e80e7fa13e77534999301e31df4fea7bd779	2026-10-31	
 tests/resolver/run.py	73ed914152c7b7af09b8e0b121e422104aad32f2	2026-10-29	
-tests/run-all.sh	9dc692c337e2066734a9e04cb47c5632d5449406	2026-12-19	
+tests/run-all.sh	4f2dc4eba1bf0c53923a1a3c3a3c201d141e8bf3	2026-12-19	
 tests/samba/README.md	47553d96d83acbfaf26a9fb1a6ccfcb374ac46df	2026-12-19	
 tests/samba/acl_entries_test.py	17613db26e83d400d26c826e42a4927fe9355681	2026-11-03	
 tests/samba/dc.py	46093679af4a912e8940b2f456065ce5bbb88b70	2026-11-23	
@@ -2642,7 +2642,7 @@ tests/security/ufw_own_rule_args_test.py	0d941b594487ae236ca1f56407d21fed87636d9
 tests/settings/README.md	fe8cdeb50d57df5b0accee46d31aff967d27a9f8	2026-10-23	
 tests/settings/console.py	b196bb4978b9340b0f6e9964c4f7677f9ebc8d6b	2026-10-23	
 tests/settings/run.py	ec11335fea5da430765d9815211d9783670bad3a	2026-11-25	
-tests/setup/README.md	96f6f35bde4b0af69edacc4f42c448f3d153d2f7	2026-11-25	
+tests/setup/README.md	5e08bb5ac6a048ab9a9c131841b033a88c643d4b	2026-12-19	
 tests/setup/address_checks_test.py	f09ef3c81209216ebc42ec3b1775c2aefb78a56a	2026-11-02	
 tests/setup/ask_site_number_test.py	2a2bf012217e09d4e4fc8a88dc659b284368fb0a	2026-10-23	
 tests/setup/common/README.md	8db72da4e941414fb463bf204d7e0d6de077f5d3	2026-11-23	
@@ -2667,6 +2667,7 @@ tests/setup/detach/write_run_test.py	7df796756b2751daaf8eab8f4bff58c424508b6a	20
 tests/setup/export_install_test.py	4b0af3828aca2d95ed9dfe9184d364cffdce1248	2026-11-19	
 tests/setup/import_old_vars_test.py	d9b448d531d076315a8e4c5446ce9f3462de7bfe	2026-11-05	
 tests/setup/make_vars_071.py	a8da8a7fad9dd047a410099a8d2b60da3e6098a7	2026-10-20	
+tests/setup/preflight_test.py	248416e42bec41c164c8c3bcfc442fe2a34e8a70	2026-12-19	
 tests/setup/print_first_steps_test.py	12785bb1026c4c5cfabf318d9cd1caefe155dbfe	2026-10-25	
 tests/setup/require_terminal_test.py	1f289981cfae043c498db988c852f0b34cd1c010	2026-10-24	
 tests/setup/run_reinstall_command_test.py	f7938ec6974e5ee8bf2b90aadc5abb4fa166f5d1	2026-11-23	

@@ -3910,7 +3910,7 @@ function	fabriclib-setup|src/fabriclib/setup/move_dns_filter.py|move_dns_filter	
 function	fabriclib-setup|src/fabriclib/setup/name_dc.py|name_dc	1	
 function	fabriclib-setup|src/fabriclib/setup/permanent_mark.py|permanent_mark	1	
 function	fabriclib-setup|src/fabriclib/setup/preflight.py|_foreign_listeners	3	
-function	fabriclib-setup|src/fabriclib/setup/preflight.py|_mem_gb	2	
+function	fabriclib-setup|src/fabriclib/setup/preflight.py|_mem_gb	2	0.10.2 / 2026-12-19
 function	fabriclib-setup|src/fabriclib/setup/preflight.py|_os_release	1	
 function	fabriclib-setup|src/fabriclib/setup/preflight.py|run	4	
 function	fabriclib-setup|src/fabriclib/setup/print_first_steps.py|print_first_steps	1	
