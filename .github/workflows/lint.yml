@@ -5,10 +5,16 @@ name: lint
 on:
   push:
   pull_request:
+    branches: [main]      # any other pull request: the push's run is on it (2.1.1.113)
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# a new push cancels the branch's superseded run; a run of main, a tag or by hand has its own group, never cancelled
+concurrency:
+  group: lint-${{ github.event_name }}-${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'branch' && github.ref_name != 'main')) && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   lint:
