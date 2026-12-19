@@ -24,6 +24,6 @@ tests/docs/README.md	c76f408f572005531d764e8e6b67126e8fbe0c68	2026-12-19
 tests/docs/check_consistency.py	7e90e05d3148f51df6b749c548c02d1cf7bc655d	2026-12-19	
 tests/docs/check_numbers.py	8c254948237b700c0c962e4cbe5020eed2ec778c	2026-12-19	
 tests/docs/docs_stage_test.py	b09a2369d96d4d0399f4c40b125fd1e81cf917c9	2026-12-19	
-tests/docs/review_ledger_test.py	3cceeafe0e63267c23302a8fd52244bf4b6b3b0e	2026-12-19	
+tests/docs/review_ledger_test.py	896f92f4159312bcaaf752661f8ddb92b932a943	2026-12-19	
 tests/docs/run.py	c7b871dfc6989754c4e54005debe5c500b42dda9	2026-12-19	
 tests/run-all.sh	f4eb91a6c469828cf445a25e78baf77fedb7bd4a	2026-12-19	

@@ -42,6 +42,7 @@ def ledger(*args):
 
 try:
     subprocess.run(["git", "init", "-q", root], check=True)
+    put(".git/info/exclude", "__pycache__/\n")          # as .gitignore does: the scripts run from here
     for script in ("docs_stage.py", "product_code.py", "review_ledger.py"):
         put(f"scripts/docs/{script}", "")
         shutil.copy(os.path.join(REPO, "scripts/docs", script), os.path.join(root, "scripts/docs", script))
