@@ -5,7 +5,7 @@
 .gitattributes	f273656c60a04a693192b0bdc27eb5465842e911	2026-09-30	
 .github/workflows/images.yml	30336452659a1891e78a16481cd6c41606a7605e	2026-12-19	
 .github/workflows/lint.yml	ee3c88472f5a955bba2e03ebc061dbf959be7568	2026-12-19	
-.github/workflows/package.yml	07f36e3fccfd41a9dd6d4a343b6e745258749070	2026-12-19	
+.github/workflows/package.yml	6f77c4da974f50017c1f8fb78260971a9f1690ad	2026-12-19	
 .github/workflows/suites.yml	d4c2a3e6dbd174d9b9dc8bceaf636e8a20b2b7e2	2026-12-19	
 .gitignore	e64a8baa6ed6ded642108a90c470c3c3bcd35c9e	2026-10-09	
 AGENTS.md	1c136916d77a5eb65db37dc93dc9c206a1131761	2026-10-09	
@@ -21,7 +21,7 @@ docs/README.md	990099034a7dbf25264220fdf0c66b7a5986dc86	2026-10-23
 docs/volume_1_description_and_architecture/1.1.1-what-fabric-is.md	164fcaa938cc28be187fe5bd62a4a674ba600131	2026-10-23	
 docs/volume_1_description_and_architecture/1.1.2-history.md	135792af40665d00d1c3f64538712c388451e485	2026-10-08	
 docs/volume_1_description_and_architecture/1.1.3-phases.md	aec10eb35c9042a4fb1e99cb56e0835b0bf89793	2026-10-08	
-docs/volume_1_description_and_architecture/1.1.4-roadmap.md	efc65bf562e7e6a9686d376c8cb87fd7d55b617d	2026-12-19	
+docs/volume_1_description_and_architecture/1.1.4-roadmap.md	f744b000c3b3ba7312e7fd9e7a4e5826d189d825	2026-12-19	
 docs/volume_1_description_and_architecture/1.1.5-code-conventions.md	7cc73759f86c7ce4ca7e2d58b7d1cc0db4cb9a64	2026-10-12	
 docs/volume_1_description_and_architecture/1.1.6-must-keep-working.md	c376feda6e17998f6aa6b2d9c85823f6b00ba89e	2026-10-23	
 docs/volume_1_description_and_architecture/1.1.7-third-party-licences.md	8d0f8be59d102eaa027becbf56c4f345bc3aaf59	2026-10-08	
@@ -61,7 +61,7 @@ docs/volume_1_description_and_architecture/1.17.24-fabriclib-setup.md	e563e6b807
 docs/volume_1_description_and_architecture/1.17.25-fabriclib-system.md	5e9d5d611a9dced5b3c07023624d99bfb1f1d21b	2026-12-19	
 docs/volume_1_description_and_architecture/1.17.26-fabriclib-undo.md	b8b3320d383bce35fdc5f0e76107e3f638130d52	2026-11-19	
 docs/volume_1_description_and_architecture/1.17.27-fabriclib-vault.md	f8b7a04f759d79ab3623953719d5031f82bc4c2a	2026-11-19	
-docs/volume_1_description_and_architecture/1.17.28-installers.md	986b323d7a4ca2e8cbf71d23fdd677f464f51139	2026-11-19	
+docs/volume_1_description_and_architecture/1.17.28-installers.md	bb01f8836be28987a212b97321c27aa61b86a46a	2026-12-19	
 docs/volume_1_description_and_architecture/1.17.29-webui.md	8fce5200b95e778f3b462f14f4f5103eaf6cffee	2026-11-25	
 docs/volume_1_description_and_architecture/1.17.3-fabricctl-jinja.md	8cc13f155a1d9aec6c58857629d4146dceab02a0	2026-11-23	
 docs/volume_1_description_and_architecture/1.17.30-fabriclib-samba.md	bc3a13011c0a3ae03825e89f2db29b8b3326dcfc	2026-11-23	
@@ -101,7 +101,7 @@ docs/volume_1_description_and_architecture/1.2.6-targets-and-hardening.md	7fc526
 docs/volume_1_description_and_architecture/1.2.7-container-inventory.md	94c4cc22f3c925ab91b4118514e934c38cc055a8	2026-12-04	
 docs/volume_1_description_and_architecture/1.2.8-security-defaults.md	51fb934f70e1688b6ae06a46d31bb5a24ca87c04	2026-10-23	
 docs/volume_1_description_and_architecture/1.2.9-host-consent.md	54cfba35093785c58a9e750d38dcee3ba4490621	2026-11-08	
-docs/volume_1_description_and_architecture/1.3.1-host-package.md	572df8896a4cc26eae28da8c4c5be1efb7cc7490	2026-12-19	
+docs/volume_1_description_and_architecture/1.3.1-host-package.md	f26187d16cdd1e9583a5d4ce7a4d94aff86fd047	2026-12-19	
 docs/volume_1_description_and_architecture/1.3.2-setup-design.md	561a2a82fd1256ef185273619d844c62b0b4a298	2026-11-16	
 docs/volume_1_description_and_architecture/1.3.3-agent-api.md	6aac248544b10c33d7d5f83c1a0a64b159cb0a72	2026-12-04	
 docs/volume_1_description_and_architecture/1.3.6-web-guided-setup.md	2f1a5dabfcccdfb9bbaca3392102c65b36f02517	2026-11-23	
@@ -145,7 +145,7 @@ docs/volume_1_description_and_architecture/1.9.8-federation-on-ad.md	3affd2890c9
 docs/volume_1_description_and_architecture/README.md	90c05271a424d817c2275776457e246aa94f6fea	2026-12-04	
 docs/volume_1_description_and_architecture/assets/README.md	86d7bcef82d7904af7662fdf5684924b409f9a9c	2026-10-23	
 docs/volume_1_description_and_architecture/assets/stig-checklist.tsv	cbad7e90c2ac64a84d6f8fd4f573fa54ab739022	2026-10-25	
-docs/volume_2_engineering_decisions/2.1.1-product.md	c81d4c1c70ac958dccef473a04e1683a623e9d23	2026-12-19	
+docs/volume_2_engineering_decisions/2.1.1-product.md	8199187ee9090a5806b0007ac75a258a584192e8	2026-12-19	
 docs/volume_2_engineering_decisions/2.1.10-dhcp.md	88fb812a2241df9161cc991f734b990a9d579daa	2026-11-15	
 docs/volume_2_engineering_decisions/2.1.11-radius.md	8f94bcd73622620a43391e1983e634c13bfdc272	2026-11-23	
 docs/volume_2_engineering_decisions/2.1.12-dns-filter.md	515f4b543f91a0cf387eba583d2b143ec8458d85	2026-11-08	
@@ -155,7 +155,7 @@ docs/volume_2_engineering_decisions/2.1.15-logs.md	b3fb9286ea0a6760a0ab597950d77
 docs/volume_2_engineering_decisions/2.1.16-disk-encryption.md	2c5f6832b676ea44d7f5e8a76a4717b35f4d3cd6	2026-10-08	
 docs/volume_2_engineering_decisions/2.1.18-stig.md	1c83b035548437109b09db17fa962aaa8649aa2a	2026-10-25	
 docs/volume_2_engineering_decisions/2.1.2-architecture.md	b3fc48f58555f663fe1621edb6ffa833b525bb68	2026-12-19	
-docs/volume_2_engineering_decisions/2.1.3-fabricctl.md	5132d4423befb4c5b7a639fc263b03f357a63cd3	2026-12-19	
+docs/volume_2_engineering_decisions/2.1.3-fabricctl.md	5d3d152dcbfd83758a7207df666dfebdebc7e8c4	2026-12-19	
 docs/volume_2_engineering_decisions/2.1.4-dns.md	44b67adf27fd4d9ad757accb414502c61c5efad4	2026-12-19	
 docs/volume_2_engineering_decisions/2.1.5-certificates.md	7e0829b303df6f0f0ec3c9cc0d5bf70d96794605	2026-11-11	
 docs/volume_2_engineering_decisions/2.1.6-identity.md	1f9590f5f470fec376a3d7bbadf001bc7e8167f8	2026-12-19	
@@ -194,13 +194,13 @@ docs/volume_3_installation/3.1.2-automated-tests.md	b13b81ec8c3ecaca5a2ea82173e1
 docs/volume_3_installation/3.1.3-dev-preview.md	f913e6ed5b5f0e0428479a417dc655071b3b2f42	2026-10-08	
 docs/volume_3_installation/3.1.4-working-on-fabric.md	f0aa02dae628fc02838839f4887bb5d6baa1e857	2026-10-08	
 docs/volume_3_installation/3.1.5-hyperv-lab.md	68b574a5f8e8bae12a024ca14088b3ebf3c72f83	2026-11-19	
-docs/volume_3_installation/3.14.1-building-images.md	862c18c9dc7d1a343fa09f21f1e614a84d4c4c4d	2026-12-19	
+docs/volume_3_installation/3.14.1-building-images.md	f5e2a9039c8b6e889faa641abfbe99b8edcae600	2026-12-19	
 docs/volume_3_installation/3.16.1-disk-encryption.md	38412895ddd52b006c1ef22dc7d67ce16973e4ae	2026-11-19	
 docs/volume_3_installation/3.2.1-requirements.md	8c38261f7dd6f35443c886d77a111089b7db6e34	2026-12-19	
 docs/volume_3_installation/3.2.2-docker-from-ubuntu.md	2d7250a68efefe0413b077ee659fa444d40a325a	2026-10-08	
 docs/volume_3_installation/3.2.3-deployed-structure.md	7e6cdc8cf16bfca41ab48a5b0e0dd7d69d0c29a2	2026-10-08	
 docs/volume_3_installation/3.2.4-reinstall-uninstall.md	217f43f5a7c5dda7fa120dcc24cf7c9e2cfc333e	2026-11-19	
-docs/volume_3_installation/3.3.1-running-setup.md	73edcf28301a3f4af0f8d56183ac0643b4f1a8fc	2026-11-15	
+docs/volume_3_installation/3.3.1-running-setup.md	713f4fe04c41df51497efb48bd9ef70e693a87ca	2026-12-19	
 docs/volume_3_installation/3.3.2-after-setup.md	6f77edd16680909341244bbdc48c8439a96bb0e8	2026-12-19	
 docs/volume_3_installation/3.3.3-setup-steps.md	8e7e80cc5bb149933a557ff302826575f41e648c	2026-12-19	
 docs/volume_3_installation/3.3.4-rebuilding.md	dbb9ab09aa90bd019245465105ea530d1eaa19c1	2026-11-19	
@@ -258,9 +258,10 @@ docs/volume_4_operations/README.md	ba3b106fd9ad55af1f9edc8d86efc0b66231e192	2026
 examples/README.md	8350c988c36d9098f3a1ae7945d585541264ea22	2026-10-03	
 examples/vars.yaml	d75182702ec5ab64aa29362d8703ce3b22a03cce	2026-10-12	
 packaging/README.md	f76df13474fd5f9ac5f058f26ec7b5f525952cc2	2026-10-08	
-packaging/apt/README.md	de5eb612b3aaa51cb82a16534249cb53577560ad	2026-10-08	
-packaging/apt/build-repo.sh	585824bb6de697385d181d72d233cedce7e91c9b	2026-10-23	
-packaging/apt/distributions	45650b9be6f1ec092ce622a4d685cfe8e9ef863b	2026-10-08	
+packaging/apt/README.md	d784a93410adde86ac25fd2bc451b8ab191694f0	2026-12-19	
+packaging/apt/build-repo.sh	a9357564fb2f4efa3ece04cd1e830a8761f7522a	2026-12-19	
+packaging/apt/distributions	b0867955ac84280c9aeff5dc9c888280a21b5789	2026-12-19	
+packaging/apt/fetch-releases.sh	88811ec768ec55b3639bb77b2c226c23f8c1f0e3	2026-12-19	
 packaging/deb/README.md	b8173d322ac098e5550d3f32e99135d36fdd7ae1	2026-11-16	
 packaging/deb/assemble-tree.sh	67ca904b8a02e202965d3bf5c2752a00e1825a0c	2026-12-04	
 packaging/deb/build-deb.sh	27fcc8813bce38e88ec4abccec7af26ba98c187e	2026-11-16	
@@ -308,7 +309,7 @@ scripts/docs/call_graph.py	bc2918c0b3b2f7f2091f5e229fb18df85dc956bd	2026-10-03
 scripts/docs/draw_setup_site.py	05ae330e46df71385ba6b228c585d46396f76b18	2026-11-07	
 scripts/docs/entrypoints.py	dad36de00b3605164c5b6f5198c153bb58dfd0f1	2026-11-08	
 scripts/docs/gen_lib_doc.py	5f3de175f31399fe9c8460fa581658d37bba0114	2026-12-04	
-scripts/docs/lib_doc_numbers.tsv	f28fa1d40839b3d5fd5be1907289dc037c908b23	2026-12-19	
+scripts/docs/lib_doc_numbers.tsv	6916d1ff130a607c08eb14de245e92beed8793ce	2026-12-19	
 scripts/docs/lib_doc_registry.py	a3a407c2b06b44838c4ce7a69725c4d47339f437	2026-10-17	
 scripts/docs/product_code.py	645a3bb130463028b90de64798c81694e5293131	2026-10-03	
 scripts/docs/review_ledger.py	b3f307b4dbaba54a69cc93c993287d43c747ba8f	2026-10-08	
@@ -2355,7 +2356,7 @@ templates/webui-app/tsig_result.html	94273d155f059266137590a671dc1b14dce6c60b	20
 templates/webui/README.md	18afb94efe023f28a4367b553e784c19970a9355	2026-10-03	
 templates/webui/docker-compose.yml.j2	2cef615a03ee1e58167c9dede4a3f06ca3291bcb	2026-10-12	
 templates/webui/webui.json.j2	1161c507f612f4f256b7208bf12db143692a175d	2026-10-07	
-tests/README.md	9a4e62402c8ecc94ae9cae10219e94d15db90f1f	2026-12-19	
+tests/README.md	0ccc8a8597aaee6754504745d25fbd3e8c2112d0	2026-12-19	
 tests/agent/README.md	366a7e3b63d580ea4db6176d576a8be4d84fea6f	2026-12-04	
 tests/agent/check_app_change_test.py	5b18aaee9514d1dcefa516c13f2af67cb09a3d51	2026-12-04	
 tests/agent/pending_apps_test.py	1468a770eff51c38d07c27b5d7f0d7d475ce3366	2026-12-04	
@@ -2556,8 +2557,10 @@ tests/proxy/remove_app_certs_test.py	d70586155a746bfa2fc94c4a27003bcecef9e7f0	20
 tests/proxy/render_app_conf_test.py	854fa19e53b9edba8b933cddc9ce3a33916eb4d2	2026-12-18	
 tests/proxy/run_apps_command_test.py	765a8a6adef67d5b99a76ec413c0f89430e3bd65	2026-12-04	
 tests/proxy/sync_apps_gate_test.py	8cedabb52be79f140d5708bbe3eb952d26fe1286	2026-12-04	
-tests/release/README.md	df2450ef1df17bc8aa5bb5bb1fd7b1c262f56f02	2026-11-09	
+tests/release/README.md	180140d81e5af075dc07a031ba692ff348928245	2026-12-19	
 tests/release/apt_key_test.sh	b8d05fcd45ead6b86272520c4af430e3af5d8bd9	2026-10-31	
+tests/release/apt_repo_client.sh	3eb25998bf3ce51ed66d3e02c02953cdb1b82110	2026-12-19	
+tests/release/apt_repo_test.sh	75defe7da998a1bdba501199fddd8699fc95f3aa	2026-12-19	
 tests/render.py	3195ffbcc9b9228da2e6d35eed18dd2f985e7765	2026-12-18	
 tests/resolver/README.md	9d0451677cd3faf2d80956d33d6344c85e7e2b74	2026-10-31	
 tests/resolver/console.py	2ec34e3522e329e0b84aab5ed00e6555ea5be5f3	2026-11-25	

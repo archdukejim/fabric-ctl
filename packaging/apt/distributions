@@ -4,8 +4,7 @@ Suite: stable
 Codename: stable
 Architectures: amd64 arm64
 Components: main
-Description: fabric releases (manual 1.3.1.1, 2.1.1.2)
-SignWith: default
+Description: fabric releases (manual 1.3.1.2, 2.1.1.2)
 
 Origin: open-fabric
 Label: fabric
@@ -14,4 +13,3 @@ Codename: testing
 Architectures: amd64 arm64
 Components: main
 Description: fabric release candidates, for testing before a release (manual 3.14.1)
-SignWith: default
