@@ -1,5 +1,5 @@
 # Build the fabricctl .deb (Architecture: all — amd64 and arm64).
-# Every push (any branch) and PR: downloadable build artifact. A tag v<VERSION>: attached to
+# Every push (any branch) and PR into main: downloadable build artifact. A tag v<VERSION>: attached to
 # the GitHub Release, so hosts install it with `apt install ./fabricctl_*.deb`, and the signed apt
 # repository on GitHub Pages rebuilt (manual 1.3.1.1, 2.1.1.2): suite `stable` from every Release's .deb.
 # Run by hand with `apt_testing` on an rc/<version> branch: that branch's .deb goes to suite
@@ -11,6 +11,7 @@ on:
     branches: ["**"]
     tags: ["v*"]
   pull_request:
+    branches: [main]      # any other pull request: the push's run is on it (2.1.1.113)
   workflow_dispatch:
     inputs:
       apt_testing:
@@ -20,6 +21,11 @@ on:
 
 permissions:
   contents: read
+
+# a new push cancels the branch's superseded run; a run of main, a tag or by hand has its own group, never cancelled
+concurrency:
+  group: package-${{ github.event_name }}-${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'branch' && github.ref_name != 'main')) && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   deb:
