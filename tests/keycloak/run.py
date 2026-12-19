@@ -695,6 +695,18 @@ check("remove: the directory account and Keycloak's copy are gone, sign-in refus
       and not ntlm_signs_in("fred", fred_pw), gone)
 check("each change audited", PEOPLE_AUDIT == ["PERSON_DISABLE", "PERSON_ENABLE", "PERSON_REMOVE"], PEOPLE_AUDIT)
 
+# ---- fabricctl sso as a program runs it, in its own process: --json and the text (manual 1.6.2.7, 2.1.6.122)
+import sso_command  # noqa: E402
+
+hana_pw = "Ha-" + random_password(20)
+person("hana")
+sh(["docker", "exec", DC, "samba-tool", "user", "setpassword", "hana", f"--newpassword={hana_pw}", "-s",
+    "/data/etc/smb.conf"])
+sso = sso_command.SsoCommand(W, {**pv, "install_keycloak": True, "ip_keycloak": KC_IP, "hostname_keycloak": HOST,
+                                 "webui_realm": REALM}, ps)
+sso_command.check_answers(check, sso, oidc, f"https://{HOST}/realms/{REALM}", token_path,
+                          lambda url: sign_in(Browser(root_ca), url, "hana", hana_pw)[1])
+
 # ---- a person's own password (manual 1.6.12.17.9, 2.1.1.62): through fabric-agent to the DC as the person, with the
 # current password, at once; their sessions elsewhere end, the one they changed it from stays
 import agent.post_account as account_mod  # noqa: E402
@@ -828,6 +840,10 @@ check("...an app that signs in is shown Keycloak's sign-in", "Invalid parameter"
 check("negative: with the last app that signs in gone, the client is deleted; a second removal finds nothing",
       remove_retired_client(kc, REALM, "fabric-apps") is True and not kc.call("GET", f"{R}/clients?clientId=fabric-apps")[1]
       and remove_retired_client(kc, REALM, "fabric-apps") is False)
+
+# last: it stops Keycloak
+sh(["docker", "stop", KC])
+sso_command.check_stopped(check, sso)
 
 if not os.environ.get("KEYCLOAK_TEST_KEEP"):
     cleanup()

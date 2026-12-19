@@ -35,5 +35,5 @@ client these files use.
 | `add_app_client.py` | `fabricctl sso add`: an app's confidential OIDC client (exact redirects, fabric's TOTP sign-in, a groups claim); its secret returned once |
 | `list_app_clients.py` | `fabricctl sso list`: the registered apps, never their secrets |
 | `remove_app_client.py` | `fabricctl sso remove`: an app's client gone |
-| `run_sso_command.py` | `fabricctl sso`: routes to the above and prints |
+| `run_sso_command.py` | `fabricctl sso`: routes to the above and prints, as text or as JSON (`--json`) |
 | `ensure_apps_client.py` | The client `fabric-apps` the proxied apps' sign-in gate uses: the signing-in apps' callbacks, groups in the ID token (1.8.10.9) |
