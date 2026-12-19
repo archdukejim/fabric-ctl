@@ -21,7 +21,7 @@ docs/README.md	990099034a7dbf25264220fdf0c66b7a5986dc86	2026-10-23
 docs/volume_1_description_and_architecture/1.1.1-what-fabric-is.md	164fcaa938cc28be187fe5bd62a4a674ba600131	2026-10-23	
 docs/volume_1_description_and_architecture/1.1.2-history.md	135792af40665d00d1c3f64538712c388451e485	2026-10-08	
 docs/volume_1_description_and_architecture/1.1.3-phases.md	aec10eb35c9042a4fb1e99cb56e0835b0bf89793	2026-10-08	
-docs/volume_1_description_and_architecture/1.1.4-roadmap.md	9998c1c91529eead6a28e7bfc1d2712ff780213b	2026-12-19	
+docs/volume_1_description_and_architecture/1.1.4-roadmap.md	efc65bf562e7e6a9686d376c8cb87fd7d55b617d	2026-12-19	
 docs/volume_1_description_and_architecture/1.1.5-code-conventions.md	7cc73759f86c7ce4ca7e2d58b7d1cc0db4cb9a64	2026-10-12	
 docs/volume_1_description_and_architecture/1.1.6-must-keep-working.md	c376feda6e17998f6aa6b2d9c85823f6b00ba89e	2026-10-23	
 docs/volume_1_description_and_architecture/1.1.7-third-party-licences.md	8d0f8be59d102eaa027becbf56c4f345bc3aaf59	2026-10-08	
@@ -46,7 +46,7 @@ docs/volume_1_description_and_architecture/1.17.10-fabriclib-dns.md	34d80b6f5056
 docs/volume_1_description_and_architecture/1.17.11-fabriclib-dns_filter.md	a4ea6f882c8a1aa1a626664afc5ae31eb3f9f1a5	2026-11-24	
 docs/volume_1_description_and_architecture/1.17.12-fabriclib-federation.md	fc1b7d78458644d32efbb405e4ee72f44615e946	2026-11-19	
 docs/volume_1_description_and_architecture/1.17.13-fabriclib-images.md	55edab326e928fc63e002e58781fc0bc6984535b	2026-11-19	
-docs/volume_1_description_and_architecture/1.17.14-fabriclib-keycloak.md	259c4ef354bb8bf0a8d41fa2df7eea99b525c3a4	2026-11-19	
+docs/volume_1_description_and_architecture/1.17.14-fabriclib-keycloak.md	b7e7ea046019a0c252fb31b06570ba82ce6a2aa9	2026-12-19	
 docs/volume_1_description_and_architecture/1.17.15-fabriclib-ldap.md	b418f2836a0b1c7a8d6f591eb39a697a5b34fadb	2026-11-19	
 docs/volume_1_description_and_architecture/1.17.16-fabriclib-logs.md	1d09ba3f340ccde109a2622ae98555f704124abe	2026-11-19	
 docs/volume_1_description_and_architecture/1.17.17-fabriclib-menu.md	5e33109a0d494c97af5c35af5cfd78756e188d50	2026-11-24	
@@ -115,7 +115,7 @@ docs/volume_1_description_and_architecture/1.6.10-security.md	8d627ab12c234c4d60
 docs/volume_1_description_and_architecture/1.6.11-host-access.md	e659a1c5370235909d5ff30d657c5588bf5e1592	2026-11-06	
 docs/volume_1_description_and_architecture/1.6.12-domain-management.md	f4d55e09bd438e2be4694ce137c1dcff38580283	2026-11-07	
 docs/volume_1_description_and_architecture/1.6.13-access-by-grants.md	8f01c1358693358083775c84b8db84875cf0fa35	2026-11-14	
-docs/volume_1_description_and_architecture/1.6.2-keycloak.md	5eb0caa6fddb4c3f502f17d62b0ee88def24ba89	2026-12-19	
+docs/volume_1_description_and_architecture/1.6.2-keycloak.md	692cea469a6be026079ca031cc9049abb6aa72cf	2026-12-19	
 docs/volume_1_description_and_architecture/1.6.3-samba-directory.md	3933cfd116ae5bc8972526ce0b10c1afe33ed336	2026-11-04	
 docs/volume_1_description_and_architecture/1.6.4-samba-ad.md	a0962a724db0ba9c74a562d70d742c061e9f9db4	2026-10-20	
 docs/volume_1_description_and_architecture/1.6.5-samba-dc.md	222850f5f8387d85c675922958a0e99dcbfb65f6	2026-11-04	
@@ -158,7 +158,7 @@ docs/volume_2_engineering_decisions/2.1.2-architecture.md	b3fc48f58555f663fe1621
 docs/volume_2_engineering_decisions/2.1.3-fabricctl.md	5132d4423befb4c5b7a639fc263b03f357a63cd3	2026-12-19	
 docs/volume_2_engineering_decisions/2.1.4-dns.md	44b67adf27fd4d9ad757accb414502c61c5efad4	2026-12-19	
 docs/volume_2_engineering_decisions/2.1.5-certificates.md	7e0829b303df6f0f0ec3c9cc0d5bf70d96794605	2026-11-11	
-docs/volume_2_engineering_decisions/2.1.6-identity.md	e5bfa8a3ae07a467231f33404caa6cbdc1e03ee0	2026-12-19	
+docs/volume_2_engineering_decisions/2.1.6-identity.md	1f9590f5f470fec376a3d7bbadf001bc7e8167f8	2026-12-19	
 docs/volume_2_engineering_decisions/2.1.7-openbao.md	218e51876744ca23501bdd9127c21e6f72f09576	2026-10-23	
 docs/volume_2_engineering_decisions/2.1.8-webui.md	6532886ecf1a1b108e383c4eb5048044529fe5e8	2026-12-04	
 docs/volume_2_engineering_decisions/2.1.9-federation.md	2b10e1047ed274e9e0fde35a0b7a28c6186eac21	2026-12-19	
@@ -236,7 +236,7 @@ docs/volume_4_operations/4.5.2-manual-certificates.md	814555e7a894cd8f4eb7a662f5
 docs/volume_4_operations/4.6.1-people.md	b712adcbad4034e12e7b986f3239d0a825e1d6f6	2026-10-09	
 docs/volume_4_operations/4.6.10-grants.md	075d891507b6df32fe544502b38175825506cf42	2026-10-23	
 docs/volume_4_operations/4.6.11-domain-management.md	fe70ea33773b83a1f8ea5d10c8decd666aefcd86	2026-11-05	
-docs/volume_4_operations/4.6.2-single-sign-on.md	08d8f446a9e735bbd091d3404d326c397a6d6d46	2026-11-10	
+docs/volume_4_operations/4.6.2-single-sign-on.md	5b27151eee7f69729cad7fbf7b10a75da9e1a0be	2026-12-19	
 docs/volume_4_operations/4.6.3-first-sign-in.md	f8826b3bd6bce11d63d61c1e4eadd461cfab285e	2026-10-23	
 docs/volume_4_operations/4.6.4-sign-in-security.md	3f500dfb78dff37e8ffb9c435b340013ac383db9	2026-10-23	
 docs/volume_4_operations/4.6.5-windows-domain.md	94d53755110311b17bba870c430d47149c4d6e21	2026-10-25	
@@ -308,7 +308,7 @@ scripts/docs/call_graph.py	bc2918c0b3b2f7f2091f5e229fb18df85dc956bd	2026-10-03
 scripts/docs/draw_setup_site.py	05ae330e46df71385ba6b228c585d46396f76b18	2026-11-07	
 scripts/docs/entrypoints.py	dad36de00b3605164c5b6f5198c153bb58dfd0f1	2026-11-08	
 scripts/docs/gen_lib_doc.py	5f3de175f31399fe9c8460fa581658d37bba0114	2026-12-04	
-scripts/docs/lib_doc_numbers.tsv	72bdff9febcb310c589b544b36c8228c1ca4225d	2026-12-19	
+scripts/docs/lib_doc_numbers.tsv	f28fa1d40839b3d5fd5be1907289dc037c908b23	2026-12-19	
 scripts/docs/lib_doc_registry.py	a3a407c2b06b44838c4ce7a69725c4d47339f437	2026-10-17	
 scripts/docs/product_code.py	645a3bb130463028b90de64798c81694e5293131	2026-10-03	
 scripts/docs/review_ledger.py	b3f307b4dbaba54a69cc93c993287d43c747ba8f	2026-10-08	
@@ -1278,7 +1278,7 @@ src/fabriclib/ipam/sync/__init__.py	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	202
 src/fabriclib/ipam/sync/sync_plan.py	76c76e93e2d136986d7f829be4d5d16310467d18	2026-10-24	
 src/fabriclib/ipam/sync/sync_status.py	dc9d3e039cbad5179739567ed854147705b096a6	2026-10-23	
 src/fabriclib/ipam/write_plan.py	d6b282deb935308c5ead855f452acbf21d5f0b01	2026-10-23	
-src/fabriclib/keycloak/README.md	0f91f332539d1d74bee7cd1f561bd8595dd56a83	2026-12-04	
+src/fabriclib/keycloak/README.md	c4f85cfa81b5bddbe30a2b9b8fb8a1b8bbf8466a	2026-12-19	
 src/fabriclib/keycloak/__init__.py	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	2026-09-30	
 src/fabriclib/keycloak/add_app_client.py	c9b95794f57a0cb6d92b577c50c489cfb02dea6f	2026-10-08	
 src/fabriclib/keycloak/admin_client.py	36ccae0e439d31a536c8efd02f0f669d4ee0d798	2026-10-05	
@@ -1303,7 +1303,7 @@ src/fabriclib/keycloak/list_app_clients.py	f5407e33e60b08b2a80523cf18b78ec1bf82a
 src/fabriclib/keycloak/quote.py	a36d6cebc19c9f0db56bf597f61d7bbeb46dd190	2026-10-02	
 src/fabriclib/keycloak/remove_app_client.py	e01694180f66797e2b3ddfe851fbd10c6cdc118a	2026-10-08	
 src/fabriclib/keycloak/remove_retired_client.py	3ca5171a8bd27f98012100004691e0b50b6a6ba8	2026-12-04	
-src/fabriclib/keycloak/run_sso_command.py	fb5cb4ec3e6871128c1698a402899fcec415624f	2026-10-12	
+src/fabriclib/keycloak/run_sso_command.py	8bd369c330bf067571ca7030b0552e70a1d0da85	2026-12-19	
 src/fabriclib/keycloak/sign_out_person.py	24317323f1854be001d99c71fcb264f27fe408a2	2026-10-09	
 src/fabriclib/keycloak/signin_levels.py	e1e33cf07c172b5fedcaa14182196a41d16e005e	2026-10-08	
 src/fabriclib/keycloak/step.py	75f102ba525f6c9297a649f19bc3df9aec6df3dc	2026-10-02	
@@ -2442,7 +2442,7 @@ tests/docs/check_join_fetch.py	7c2b10737427df1277e1877007ed14d3fb1625c5	2026-11-
 tests/docs/docstring_only_diff.py	89dc777682c5db59760752f3d3dab245513f9163	2026-10-03	
 tests/docs/lib_doc_registry_test.py	514b55f65bf11ec7f26273399f569be160ee74f6	2026-10-17	
 tests/docs/run.py	3b57194608ffcc9201f57f3c8cb2e5e3ca48a94b	2026-11-06	
-tests/entrypoints-gaps.txt	c5f60d48f829828ab9f4b49c542bc952b4a2c03b	2026-12-19	
+tests/entrypoints-gaps.txt	e444b2078303171442c0b155b4c625a982fe23a7	2026-12-19	
 tests/entrypoints-reasons.yaml	fd19dcae1f8c4708e37dbe8a3cc43e366d9c08d1	2026-10-12	
 tests/entrypoints.yaml	1921c903562be424e9fc01b0b6294739f2827c2a	2026-12-04	
 tests/federation/README.md	44bdd3de62c06bb34e0d5766ed90dcb537fb0ddb	2026-10-25	
@@ -2499,9 +2499,10 @@ tests/kea/README.md	9f947f4ea6cc7ec50494be9b7e6c9e812438208e	2026-10-24
 tests/kea/reload.py	e7cc86840cd099792826737de9218b839b24c6c7	2026-10-25	
 tests/kea/run.py	560c5ef3206d278d20b049ae7b3331eec9a3ce5e	2026-11-08	
 tests/kea/scan.py	a2886cb628f60b0443b8e5b49c20e4474b834d5b	2026-10-25	
-tests/keycloak/README.md	55bf0779666050bc9febb2d9c86957665c1d3d0d	2026-10-08	
-tests/keycloak/run.py	7dbc3bc3a4bd424fad4e07de9f504b604d6b10a3	2026-12-04	
+tests/keycloak/README.md	9ac5b5b6591414d41ec622c2418cbad345df4e0d	2026-12-19	
+tests/keycloak/run.py	e55fa96c59a8d609cac15b8b352e6172aa3b8a12	2026-12-19	
 tests/keycloak/soft_passkey.py	51ec49de47ee87f347e246b14acf0eb5f20cb512	2026-10-08	
+tests/keycloak/sso_command.py	9b17e410ba2d39739455384107cb8bba5f3e467c	2026-12-19	
 tests/lab/README.md	413e89a175759b2cd14d387f37f282ba558e9cae	2026-11-11	
 tests/lab/console_session.py	fc724414d441c7ffcb843cf3ef94cffbf0d08af4	2026-10-24	
 tests/lab/dhcp.sh	30bfd8a0fd670dd228cdf1c1e6c303cd4a31fe6a	2026-10-25	

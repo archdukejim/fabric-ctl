@@ -242,14 +242,6 @@ cli:security -
 cli:security.kerberos +
 cli:security.kerberos -
 cli:security.raise -
-cli:sso +
-cli:sso -
-cli:sso.add +
-cli:sso.add -
-cli:sso.list +
-cli:sso.list -
-cli:sso.remove +
-cli:sso.remove -
 cli:start -
 cli:stop -
 cli:vault.add-usb +
