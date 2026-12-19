@@ -8,6 +8,7 @@ from webui.devpreview.fake_groups import find_group
 from webui.devpreview.fake_ous import fake_ous
 from webui.devpreview.fake_grants import fake_grants
 from webui.devpreview.fake_ipam import HERE, network_read
+from webui.devpreview.fake_links import links_check
 from webui.devpreview.sample_data import SAMPLE_ACCESS, SAMPLE_DNS_FILTER, SAMPLE_DOMAIN, SAMPLE_GPO, SAMPLE_RADIUS
 
 try:                                       # the agent's own store and its words, from a checkout (as fabric_rules)
@@ -49,7 +50,8 @@ def _check(state, route, body):
              filter change, at hold and at Apply, as the agent's dry run makes it for the lists: the memory rule over
              the whole set (1.12.3.9), AdGuard Home's limit the sample's, or 150 MiB with the preview's `tight`
              toggle (so the refusal can be seen); a TSIG key's Edit names that names nothing refused as the agent's
-             check refuses it (2.1.4.13); a Proxied apps change checked by fabriclib (fake_apps.apps_check).
+             check refuses it (2.1.4.13); a Proxied apps change checked by fabriclib (fake_apps.apps_check),
+             and a linked zone (fake_links.links_check).
     Inputs:  state — DevState (toggles); route — segments after /v1/; body — dict.
     Returns: None.
     Fails:   ValidationError naming the lists and the gap, as set_filter_lists says it; "nothing to change" for an
@@ -57,6 +59,9 @@ def _check(state, route, body):
     Feeds:   _store."""
     if len(route) == 3 and route[0] == "tsig" and route[2] == "update" and not body:
         raise ValidationError("nothing to change: add or remove a name")      # as edit_tsig_names says it
+    if route == ["zone-links"]:                   # a linked zone: fabriclib's checks (1.4.1.14)
+        links_check(state, body)
+        return None
     if route == ["pki", "lifetimes"]:             # the real limits (2.1.5.14), as the agent checks them at hold
         try:
             from fabriclib.pki.set_lifetimes import lifetime_changes
@@ -146,6 +151,10 @@ def _thing(state, route, body):
     if head == "zones":                               # the zone as the preview keeps it; None for one not there
         key = route[1] if len(route) > 1 else str(body.get("name") or "").strip().rstrip(".").lower()
         return state.data["zones"].get(key)
+    if head == "zone-links":                          # the link as its form has it; None for a zone not linked
+        zone = route[1] if len(route) > 1 else str(body.get("zone") or "").strip().rstrip(".").lower()
+        link = _find(state.data["links"], "zone", zone)
+        return {**link, "addresses": ", ".join(link["addresses"]), "port": str(link["port"])} if link else None
     if head == "tsig":
         return _find(state.data["tsig"], "name", route[1])
     if route == ["pki", "lifetimes"]:                 # the lifetimes as set (2.1.5.14)
@@ -172,13 +181,17 @@ def _finish(state, page, routes):
     if page in ("networks", "options"):                # this site's plan applied once (1.10.4.40.3)
         return ("Apply this site's plan to Kea and the firewall (restarts only what changed)",
                 lambda actor: state.log("IPAM_APPLY", "dev preview: nothing applied"))
-    if page == "zones" and any(list(r) != ["zones"] and list(r)[2:] != ["delete"] or r[0] == "tsig" for r in routes):
+    if page == "zones" and any(list(r) != ["zones"] and list(r)[2:] != ["delete"] or r[0] in ("tsig", "zone-links")
+                             for r in routes):
         site = any(list(r)[:2] == ["zones", "dynamic_zone_var"] for r in routes)
 
         def publish(actor):
             state.log("APPLY_DNS", "dev preview: nothing reloaded")
             return landing_note({"missing": [], "extra": ["(dev preview) a name it held"]}) if site else ""
 
+        if any(r[0] == "zone-links" for r in routes):
+            return ("Publish to BIND, the DNS filter's resolver and the landing page (reloads only the first two)",
+                    publish)
         return "Publish to BIND and the landing page (reloads only BIND)", publish
     return None
 

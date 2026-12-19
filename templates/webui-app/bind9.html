@@ -1,4 +1,6 @@
 {% extends "base.html" %}{% import "pattern.html" as p with context %}{% block body %}
+{% macro pencil() %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16z M14 6l4 4"/></svg>{% endmacro %}
+{% macro bin() %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6"/></svg>{% endmacro %}
 <h1>DNS · Zones</h1>
 <nav class="sections">
 {% for id, label in bind9_sections if id != 'dhcp' or can('dhcp:read') %}<a href="/dns/zones{{ '' if id == 'forward' else '?view=' ~ id }}" class="section{{ ' active' if id == section or (id == 'forward' and section == 'new') or (id == 'tsig' and section in ('key', 'newkey')) }}"{{ ' aria-current="page"' if id == section }}>{{ label }}</a>{% endfor %}
@@ -21,8 +23,6 @@
 {% macro tabfield() %}{% if st %}<input type="hidden" name="split" value="{{ tab }}">{% endif %}{% endmacro %}
 {% macro netbox(prefix, cur, allow_all) %}<span class="checks" role="group" aria-label="Networks">{% if allow_all %}<label><input type="checkbox" name="{{ prefix }}_all" value="all"{{ ' checked' if cur == 'all' }}> every network</label>{% endif %}{% for x in zone.offered %}<label><input type="checkbox" name="{{ prefix }}_{{ loop.index }}" value="{{ x.cidr }}"{{ ' checked' if cur != 'all' and x.cidr in cur }}> {{ x.label }}</label>{% endfor %}{% if cur != 'all' %}{% for c in cur if c not in zone.offered | map(attribute='cidr') %}<label><input type="checkbox" name="{{ prefix }}_k{{ loop.index }}" value="{{ c }}" checked> {{ c }} (no longer offered)</label>{% endfor %}{% endif %}</span>{% endmacro %}
 {% macro netshow(cur) %}{% if cur == 'all' %}every network{% else %}{% for c in cur %}<span class="pill">{{ c }}</span> {% endfor %}{% endif %}{% endmacro %}
-{% macro pencil() %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16z M14 6l4 4"/></svg>{% endmacro %}
-{% macro bin() %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6"/></svg>{% endmacro %}
 <section class="card"><h2>{{ zone.name }} <span class="muted">{{ zone.records | length }}</span></h2>
 <p class="muted">{{ zone.status }}</p>
 {% if zone.offered %}<div class="networks"><span class="muted">Networks</span>
@@ -121,6 +121,46 @@ under a public top-level domain (.com, .net, …): every client of this site the
 forwards it to BIND, never filtered. Names for private use need no tick: <code>home.arpa</code>, <code>.internal</code>, <code>.lan</code>,
 <code>.local</code>, <code>.test</code>, <code>.example</code>. Refused: the site's own domain, the DHCP and Windows
 domain zones, another site's zone, reverse zones (generated) and a zone that exists.</p></section>
+
+{% elif section == 'links' %}
+{#- zones another DNS server answers (manual 1.4.1.14, decision 2.1.4.19) #}
+{% set w = can('dns:write') %}{% set open = links | selectattr('zone', 'equalto', edit) | first if w and edit else none %}
+<section class="card"><h2>Linked zones <span class="muted">{{ links | length }}</span></h2>
+<p class="muted">A linked zone is another DNS server's: every name at or under it is asked of that server, for every
+client of this fabric. No federation is needed. The other server may be another fabric, or any DNS server this host
+reaches.</p>
+{% if w %}<form id="link-add" method="post" action="/bind9/links/add"><input type="hidden" name="csrf" value="{{ ctx.csrf }}"></form>
+{% for e in links %}<form id="link-del-{{ loop.index }}" method="post" action="/bind9/links/{{ e.zone | urlencode }}/delete"><input type="hidden" name="csrf" value="{{ ctx.csrf }}"></form>{% endfor %}
+{% if open %}<form id="link-edit" method="post" action="/bind9/links/{{ open.zone | urlencode }}/update"><input type="hidden" name="csrf" value="{{ ctx.csrf }}"></form>{% endif %}{% endif %}
+{% call p.list(["Zone", "DNS server", "Port", "Resolved by", ""], "records") %}{% for e in links %}{% set n = loop.index %}
+{% if open and e.zone == open.zone %}<tr class="editing">
+<td data-label="Zone">{{ e.zone }}</td>
+<td data-label="DNS server"><span class="inline"><input form="link-edit" name="addresses" size="16" value="{{ e.addresses | join(', ') }}" required aria-label="The server's address, or two"></span></td>
+<td data-label="Port"><span class="inline"><input form="link-edit" name="port" size="4" value="{{ e.port }}" inputmode="numeric" class="num" aria-label="Port"></span></td>
+<td data-label="Resolved by"></td>
+<td class="rowact"><button form="link-edit">Save</button> <a class="btn ghost" href="/dns/zones?view=links">Cancel</a></td></tr>
+{% else %}<tr>
+<td data-label="Zone">{{ e.zone }}</td><td data-label="DNS server">{% for a in e.addresses %}<code>{{ a }}</code>{{ ' ' if not loop.last }}{% endfor %}</td><td data-label="Port">{{ e.port }}</td>
+<td data-label="Resolved by">{% if e.parent %}everyone, through <code>{{ e.parent }}</code>{% else %}<span title="{{ e.note }}">this fabric's clients only</span>{% endif %}</td>
+<td class="rowact">{% if w %}<a class="iconbtn" href="/dns/zones?view=links&amp;edit={{ e.zone | urlencode }}" aria-label="Edit {{ e.zone }}" title="Edit">{{ pencil() }}</a><button class="iconbtn danger" form="link-del-{{ n }}" aria-label="Remove {{ e.zone }}" title="Remove">{{ bin() }}</button>{% else %}<button class="iconbtn" type="button" aria-label="Edit {{ e.zone }}"{{ lock('dns:write') }}>{{ pencil() }}</button><button class="iconbtn danger" type="button" aria-label="Remove {{ e.zone }}"{{ lock('dns:write') }}>{{ bin() }}</button>{% endif %}</td></tr>
+{% endif %}{% endfor %}
+<tr class="addrow">
+<td data-label="Zone"><span class="inline"><input form="link-add" name="zone" size="14" required placeholder="lab.home.lan" aria-label="New link's zone"{{ lock('dns:write') }}></span></td>
+<td data-label="DNS server"><span class="inline"><input form="link-add" name="addresses" size="16" required placeholder="192.168.1.9, or two" aria-label="New link's server address, or two"{{ lock('dns:write') }}></span></td>
+<td data-label="Port"><span class="inline"><input form="link-add" name="port" size="4" inputmode="numeric" class="num" placeholder="53" aria-label="New link's port"{{ lock('dns:write') }}></span></td>
+<td data-label="Resolved by"><label class="check"><input form="link-add" type="checkbox" name="hide_public" value="on"{{ lock('dns:write') }}> Hide the public name</label></td>
+<td class="rowact"><button form="link-add"{{ lock('dns:write') }}>Add</button></td></tr>
+{% endcall %}
+<p class="muted">A change waits for <strong>Apply</strong> in the top bar, which reloads BIND and the DNS filter's
+resolver. A second address is asked when the first does not answer. A link on another port than 53, or with no zone of
+this fabric above it, is resolved by this fabric's clients only: no delegation can name it. <strong>Hide the public name</strong> is needed for
+a name under a public top-level domain with no zone of this fabric above it: this site's clients then get the linked
+server's answers instead of the real ones.</p>
+<p class="muted">The other server must let this host ask it: on another fabric, its LAN or its
+<code>security.firewall_allow</code>. A server that does not answer is a warning, not a refusal: the Review and
+<code>fabricctl doctor</code> say it. A network's reverse zone (<code>1.168.192.in-addr.arpa</code>) may be linked too.
+Linked zones need the DNS filter on.</p>
+</section>
 
 {% elif section == 'landing' %}
 <section class="card"><h2>Landing page</h2>
