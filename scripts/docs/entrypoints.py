@@ -15,6 +15,7 @@ import os
 import re
 import sys
 
+from docs_stage import docs_stage
 from product_code import REPO
 
 INVENTORY = "tests/entrypoints.yaml"
@@ -282,7 +283,7 @@ def gaps(found=None):
 def main(argv):
     """Purpose: write, check or print gaps (module docstring).
     Inputs:  argv — the arguments.
-    Returns: exit status: 0, or 1 when --check finds the inventory stale.
+    Returns: exit status: 0, or 1 when --check finds the inventory stale (never on a feature branch).
     Fails:   as collect.
     Feeds:   tests/docs/check_entrypoints.py (--check through it), the owner and agents."""
     found = collect()
@@ -290,6 +291,9 @@ def main(argv):
     path = os.path.join(REPO, *INVENTORY.split("/"))
     if argv[:1] == ["--gaps"]:
         print("\n".join(gaps(found)))
+        return 0
+    if argv[:1] == ["--check"] and docs_stage() == "branch":
+        print(f"{INVENTORY}: {len(found)} entry points; a feature branch leaves the file to the landing (2.1.1.114)")
         return 0
     if argv[:1] == ["--check"]:
         try:

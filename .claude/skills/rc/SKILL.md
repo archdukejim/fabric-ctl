@@ -38,5 +38,7 @@ Arguments: the version (e.g. `0.6.4`); without one, ask.
 7. **Fix what they find**: each fix with its test and docs, through the gate, committed and pushed. Re-run what it
    touches (a new `.deb` to apt testing first when host code changed; images only when an image's sources did:
    `source_hash.py --check` says). Record every run and finding in the release's notes.
-8. **Open the pull request** `rc/<version>` → main with what is in it, what the tests found and the results; bind it
+8. **Fold the review ledger** (2.1.1.114): `python3 scripts/docs/review_ledger.py --fold`, commit the ledger and the
+   deleted `review-ledger.d/` files. Again after any later fix: the pull request's docs suite fails until it is done.
+9. **Open the pull request** `rc/<version>` → main with what is in it, what the tests found and the results; bind it
    in the app. **Never merge it**; tell the owner it is ready and that `/tag` follows the merge.
