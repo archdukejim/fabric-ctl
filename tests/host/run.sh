@@ -2,7 +2,8 @@
 # -----------------------------------------------------------------------
 # End-to-end test on a REAL host (e.g. a Raspberry Pi) over SSH, from the
 # package, as users install it:
-#   apt install ./fabricctl_<v>_all.deb -> fabricctl setup --file vars.yaml
+#   wait for the host's own apt upgrades (wait_for_apt.sh)
+#   -> apt install ./fabricctl_<v>_all.deb -> fabricctl setup --file vars.yaml
 #   -> doctor, fabric.target, info.<domain>/certs/ (HTTP + HTTPS), RFC2136 with an
 #   embedded TSIG key, restricted sign-in (real Keycloak), re-run, stop/start.
 #
@@ -26,10 +27,14 @@ PASS=0; FAIL=0
 check() { if (set +o pipefail; eval "$2"); then echo "PASS $1"; PASS=$((PASS+1)); else echo "FAIL $1"; FAIL=$((FAIL+1)); fi; }
 R() { "${SSH[@]}" "sudo bash -lc $(printf '%q' "$*")"; }          # run as root on the host
 put() { scp -q -o BatchMode=yes -i "$KEY" "$1" "$TARGET:/tmp/$(basename "$1")"; }
+# shellcheck source=tests/host/wait_for_apt.sh
+. "$REPO/tests/host/wait_for_apt.sh"
 rm -rf "$OUT"; mkdir -p "$OUT"
 
 LOGIN=$("${SSH[@]}" whoami); HOSTNAME_=$("${SSH[@]}" 'hostname -s')
 echo "--- target: $TARGET ($("${SSH[@]}" 'uname -m; . /etc/os-release; echo $PRETTY_NAME' | tr '\n' ' '))"
+
+wait_for_apt || { echo "FAIL the host's own apt upgrades finish before the test; nothing was installed"; exit 1; }
 
 if [ -n "${APT_SUITE:-}" ]; then
     # as users install it (manual 3.3.1): fabric's signed apt repository on GitHub Pages, suite stable or testing
