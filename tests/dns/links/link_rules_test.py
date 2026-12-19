@@ -15,6 +15,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 sys.path.insert(0, os.path.join(REPO, "src"))
 import fabriclib.dns.links.list_links as list_module  # noqa: E402
 from fabriclib.common.errors import ValidationError  # noqa: E402
+from fabriclib.dns.constants import ZONE_RE  # noqa: E402
 from fabriclib.dns.links.check_links import check_links  # noqa: E402
 from fabriclib.dns.links.link_delegations import link_delegations  # noqa: E402
 from fabriclib.dns.links.link_for_name import link_for_name  # noqa: E402
@@ -59,6 +60,17 @@ for zone, addresses, port, word in (
         ("lab.lan", "1.1.1.1", "-1", "between 1 and 65535"), ("lab.lan", "1.1.1.1", "٥٣", "between 1 and 65535")):
     check(f"negative: {zone!r} at {addresses!r} port {port!r}: {word}", word in why(read_link, zone, addresses, port),
           why(read_link, zone, addresses, port))
+# what BIND does not load, though it looks like a name: the resolver would not start again (BIND 9.20, named-checkconf)
+LONG = ".".join(["a" * 60] * 3 + ["b" * 57])                                                          # 240 characters
+check("positive: the longest name the DNS filter's rules zone takes (240 characters)",
+      len(LONG) == 240 and read_link(LONG, "1.1.1.1")["zone"] == LONG)
+for zone, word in ((LONG + "b", "longer than 240"), ("fabric.rpz", "DNS filter's own"), ("owner.rpz", "DNS filter's own"),
+                   ("split-rest.rpz", "DNS filter's own"), ("lab.home.lan\n.", "two labels"),
+                   ("1.168.192.in-addr.arpa\n.", "two labels")):
+    check(f"negative: {zone[:30]!r}: {word}", word in why(read_link, zone, "1.1.1.1"), why(read_link, zone, "1.1.1.1"))
+check("negative: a port of 5000 digits is refused, not an error", "between 1 and 65535" in
+      why(read_link, "lab.lan", "1.1.1.1", "9" * 5000))
+check("negative: a zone's name ends at its end: a line break after it is none of it", not ZONE_RE.match("home.lan\n"))
 check("positive: no links: none, whatever the key holds that means none",
       linked_zones({}) == linked_zones({"linked_zones": None}) == linked_zones({"linked_zones": []}) == [])
 for value, word in (("lab.lan", "must be a list"), (["lab.lan"], "must be a list"), ([{"addresses": ["1.1.1.1"]}], "not a DNS"),
