@@ -8,7 +8,7 @@ def host_ram_gb(meminfo="/proc/meminfo", crash_size=CRASH_SIZE):
     Inputs:  meminfo, crash_size — the files read (tests give their own).
     Returns: int, or 0 when MemTotal cannot be read (no crash file: nothing added).
     Fails:   never.
-    Feeds:   setup/set_ram_capacity, deploy/render_vars (an install from before setup recorded it)."""
+    Feeds:   setup/set_ram_capacity, setup/preflight, deploy/render_vars (an install from before setup recorded it)."""
     try:
         with open(meminfo) as f:
             kb = next(int(line.split()[1]) for line in f if line.startswith("MemTotal:"))
