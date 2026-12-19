@@ -4,14 +4,15 @@ import subprocess
 from product_code import REPO
 
 PASSED = ("success", "neutral", "skipped")
-SUITES_RAN = "docs (amd64)"         # a job of every run of suites.yml, light or full: without it the suites did not run
+# a job of every run of suites.yml, light or full, and lint.yml's: without both, CI did not check the commit
+MUST_PASS = ("docs (amd64)", "lint")
 
 
 def verdict(runs):
     """Purpose: one word for a commit's checks.
     Inputs:  runs — (name, status, conclusion) each, as GitHub gives them.
-    Returns: "failed" (any check failed), "pending" (one is not finished), "none" (the suites did not run, or were
-             cancelled) or "green".
+    Returns: "failed" (any check failed), "pending" (one is not finished), "none" (the suites or lint did not run,
+             or were cancelled) or "green".
     Fails:   never.
     Feeds:   branch_ci."""
     done = [(name, conclusion) for name, status, conclusion in runs if status == "completed"]
@@ -19,7 +20,7 @@ def verdict(runs):
         return "failed"
     if len(done) < len(runs):
         return "pending"
-    if any(conclusion == "cancelled" for _, conclusion in done) or (SUITES_RAN, "success") not in done:
+    if any(conclusion == "cancelled" for _, conclusion in done) or any((m, "success") not in done for m in MUST_PASS):
         return "none"
     return "green"
 

@@ -2,14 +2,14 @@
 .claude/skills/rc/SKILL.md	26a8f907e3009e7265dc43eb787f01fc1c1b257d	2026-12-19	
 docs/volume_1_description_and_architecture/1.17.1-about-the-reference.md	730f796d5055628f548e1aea69b5b13aa08fe600	2026-12-19	
 docs/volume_1_description_and_architecture/1.2.2-repository-layout.md	11e7f6342fc36a2af828bcbb3978b567d0c82c66	2026-12-19	
-docs/volume_2_engineering_decisions/2.1.1-product.md	e3d680ade5c9f73f7d0f57e6dc039605c07386ed	2026-12-19	
+docs/volume_2_engineering_decisions/2.1.1-product.md	706b43f4d24bd848a3ec6845fef70c26a41becc8	2026-12-19	
 docs/volume_3_installation/3.1.2-automated-tests.md	61adee541e21c2fc4ed5909d7f1fb706f1626f3a	2026-12-19	
-docs/volume_3_installation/3.1.4-working-on-fabric.md	ba0cc22bd214205ece2d28aaa13cf0668c4a48fe	2026-12-19	
+docs/volume_3_installation/3.1.4-working-on-fabric.md	859cdb1a241b50b6d594fd6463947cb86992caf9	2026-12-19	
 docs/volume_3_installation/3.14.1-building-images.md	6bd0e1ddefee8ff79d2d8c24f252324d53603f68	2026-12-19	
 scripts/README.md	92443ac3124703ec0074e8e0417c73179fc97496	2026-12-19	
 scripts/dev/README.md	3334451717aa5b28794741467e2fa81f5aba4d32	2026-12-19	
-scripts/dev/branch_ci.py	10112eb4c0c0fca3b93f36c8bb695557938cb702	2026-12-19	
-scripts/dev/land.py	7d316fa48e82e6e45fcb603e233686f290ea40eb	2026-12-19	
+scripts/dev/branch_ci.py	9b5dfd7ebdfab8e11535d664dfce2aba053295c5	2026-12-19	
+scripts/dev/land.py	87fdec176a186738d2d46f01d0ff72684ee9f4d1	2026-12-19	
 scripts/dev/number_topics.py	b619e75f30213382a0d80c8c16dffd48cf2e8d9d	2026-12-19	
 scripts/docs/README.md	17fcc2c249dbd98ff782d1993872c70721c243de	2026-12-19	
 scripts/docs/docs_stage.py	354dea588252d2985c862a25d46555380820b4bd	2026-12-19	
@@ -19,7 +19,7 @@ scripts/docs/pending_topics.py	7d7732307661bf9ed28187073b3313270fb07148	2026-12-
 scripts/docs/review_ledger.py	f7b50fb97c701566c0b8d26c96a43fa1c97540c8	2026-12-19	
 tests/README.md	2acfe82cf811ed3bc6983c966c2ac64c8f9719fb	2026-12-19	
 tests/dev/README.md	61ee40ee83996c11266833606b18b72da688bfc8	2026-12-19	
-tests/dev/land_test.py	66885a35f92702cf8cca3b0b81bcce748c896ec8	2026-12-19	
+tests/dev/land_test.py	6930c2441851aabf9f20403e847928ab68e869af	2026-12-19	
 tests/docs/README.md	c76f408f572005531d764e8e6b67126e8fbe0c68	2026-12-19	
 tests/docs/check_consistency.py	7e90e05d3148f51df6b749c548c02d1cf7bc655d	2026-12-19	
 tests/docs/check_numbers.py	8c254948237b700c0c962e4cbe5020eed2ec778c	2026-12-19	

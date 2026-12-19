@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Land a finished feature branch on the release's branch (decision 2.1.1.114, manual 3.1.4.3): merge it, number its new
-topics, regenerate the generated files, run the docs and lint suites on the result, push. The push is the lock: if
-another branch landed first it is refused, and this starts again from what is there now. Nothing is pushed unless all
-of it passed, and the checkout is then as it was.
+topics, regenerate the generated files, run the docs suite on the result (and lint, where there is Docker), push. The
+push is the lock: if another branch landed first it is refused, and this starts again from what is there now. Nothing is
+pushed unless all of it passed, and the checkout is then as it was.
 
     python3 scripts/dev/land.py <branch>          in a clean checkout of dev/<x.y.z>
     python3 scripts/dev/land.py <branch> --fix    the branch repairs the release's branch, whose own CI is red
@@ -24,7 +24,8 @@ from review_ledger import UNTRACKED, blobs, check, mark, reviewable, rows  # noq
 REMOTE = "origin"
 TRIES = 5
 GENERATORS = ("gen_lib_doc.py", "entrypoints.py")
-SUITES = ([sys.executable, "tests/docs/run.py"], [shutil.which("bash") or "bash", "tests/lint/run.sh"])
+DOCS = [sys.executable, "tests/docs/run.py"]
+LINT = [shutil.which("bash") or "bash", "tests/lint/run.sh"]
 
 
 class Refused(Exception):
@@ -110,13 +111,25 @@ def finish(release):
     return numbers
 
 
+def has_docker():
+    """Purpose: whether the lint suite can run here: its tools are container images.
+    Inputs:  none.
+    Returns: bool: a docker command is installed (one that does not work fails the lint suite, and so the landing).
+    Fails:   never.
+    Feeds:   run_suites."""
+    return shutil.which("docker") is not None
+
+
 def run_suites():
-    """Purpose: the docs and lint suites on the merged result.
+    """Purpose: the docs and lint suites on the merged result; without Docker, lint is left to CI, said in the output.
     Inputs:  none.
     Returns: None.
     Fails:   Refused when one fails, with the end of its output.
     Feeds:   land."""
-    for cmd in SUITES:
+    docker = has_docker()
+    if not docker:
+        print("no Docker here: lint was not run on the merged result. CI runs it after the push: watch it")
+    for cmd in (DOCS, LINT) if docker else (DOCS,):
         done = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if done.returncode:
             raise Refused(f"{cmd[-1]} fails on the merged result:\n{(done.stdout + done.stderr).strip()[-3000:]}")

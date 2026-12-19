@@ -60,14 +60,16 @@ def read(where, path):
         return f.read()
 
 
-def land(where, branch, *flags, ci="lambda commit: 'green'"):
+def land(where, branch, *flags, ci="lambda commit: 'green'", docker=True):
     """Purpose: run the command, with GitHub's verdict given.
-    Inputs:  where — the checkout; branch, flags — its arguments; ci — Python source of commit -> verdict.
+    Inputs:  where — the checkout; branch, flags — its arguments; ci — Python source of commit -> verdict;
+             docker — whether the command finds Docker.
     Returns: the finished process.
     Fails:   never.
     Feeds:   the checks."""
     code = (f"import sys; sys.path.insert(0, 'scripts/dev'); import land; real = land.land; ci = {ci}; "
-            "land.land = lambda b, f: real(b, f, ci); sys.exit(land.main(sys.argv[1:]))")
+            "land.land = lambda b, f: real(b, f, ci); "
+            f"land.has_docker = lambda: {docker}; sys.exit(land.main(sys.argv[1:]))")
     return run(where, sys.executable, "-c", code, branch, *flags, ok=False)
 
 
@@ -104,10 +106,11 @@ def unchanged(where, before):
 def pure():
     good = [("docs (amd64)", "completed", "success"), ("lint", "completed", "success"), ("x", "completed", "skipped")]
     check("CI: every check passed or was skipped, and the suites ran: green", verdict(good) == "green")
-    check("negative: CI: a failed, timed out, unfinished, cancelled or light-only run is not green",
+    check("negative: CI: a failed, timed out, unfinished or cancelled run, or one without the suites or lint, is not green",
           [verdict(good + [("y", "completed", "failure")]), verdict(good + [("y", "completed", "timed_out")]),
            verdict(good + [("y", "queued", "")]), verdict(good + [("y", "completed", "cancelled")]),
-           verdict(good[1:]), verdict([])] == ["failed", "failed", "pending", "none", "none", "none"])
+           verdict(good[1:]), verdict(good[:1]), verdict([])]
+          == ["failed", "failed", "pending", "none", "none", "none", "none"])
 
 
 def main():
@@ -251,6 +254,14 @@ def main():
         os.remove(os.path.join(remote, "hooks/pre-receive"))
         done = land(lander, "claude/rival", "--fix", ci=f"lambda commit: 'failed' if commit == '{before}' else 'green'")
         check("--fix lands the branch that repairs a red release branch", done.returncode == 0, done.stderr)
+        before = git(lander, "rev-parse", "HEAD")
+        branch(author, "claude/unlinted", {"tests/lint/run.sh": "#!/bin/bash\necho lint says no\nexit 1\n"})
+        done = land(lander, "claude/unlinted")
+        check("negative: lint fails on the merged result: refused", done.returncode == 1 and "lint says no" in done.stderr
+              and unchanged(lander, before), done.stdout + done.stderr)
+        done = land(lander, "claude/unlinted", docker=False)
+        check("without Docker lint is left to CI, and the output says so", done.returncode == 0
+              and "lint was not run" in done.stdout, done.stdout + done.stderr)
         before = git(lander, "rev-parse", "HEAD")
         done = land(lander, "claude/conflict")
         check("negative: a conflict: refused, naming the file", done.returncode == 1 and "tests/dev/README.md" in done.stderr
