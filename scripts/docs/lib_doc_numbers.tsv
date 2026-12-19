@@ -1396,6 +1396,7 @@ file	fabriclib-vault|src/fabriclib/vault/vault_device_event.py	40
 file	fabriclib-vault|src/fabriclib/vault/vault_status.py	41	
 file	fabriclib-vault|src/fabriclib/vault/wipe_runtime_keys.py	42	
 file	fabriclib-vault|src/fabriclib/vault/write_device_rules.py	43	
+file	installers|packaging/apt/build-repo.sh	2	
 file	installers|packaging/deb/assemble-tree.sh	1	
 file	webui|src/ux/web/devserver.py	70	
 file	webui|src/ux/web/server.py	95	
@@ -4249,6 +4250,8 @@ function	fabriclib-vault|src/fabriclib/vault/vault_status.py|_key_state	1
 function	fabriclib-vault|src/fabriclib/vault/vault_status.py|vault_status	2	
 function	fabriclib-vault|src/fabriclib/vault/wipe_runtime_keys.py|wipe_runtime_keys	1	
 function	fabriclib-vault|src/fabriclib/vault/write_device_rules.py|write_device_rules	1	
+function	installers|packaging/apt/build-repo.sh|build_suite	2	
+function	installers|packaging/apt/build-repo.sh|suite_field	1	
 function	installers|packaging/deb/assemble-tree.sh|copy	2	
 function	installers|packaging/deb/assemble-tree.sh|files	1	
 function	webui|src/ux/web/devserver.py|main	1	
