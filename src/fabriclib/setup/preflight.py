@@ -5,11 +5,12 @@ import subprocess
 
 from fabriclib.common.console import ok, warn
 from fabriclib.setup.errors import SetupError
+from fabriclib.setup.set_ram_capacity import MIN_RAM_GB
+from fabriclib.system.host_ram_gb import host_ram_gb
 
 SUPPORTED_ARCH = {"x86_64": "amd64", "aarch64": "arm64"}
 SUPPORTED_UBUNTU = ("22.04", "24.04", "26.04")  # host targets (2.1.1.1, 2.1.1.10; 22.04: 2.1.1.43)
 PUBLISHED_PORTS = (53, 80, 443, 389, 636, 853)
-MIN_RAM_GB_WITH_KEYCLOAK = 3
 
 
 def _os_release():
@@ -27,19 +28,6 @@ def _os_release():
     except FileNotFoundError:
         pass
     return info
-
-
-def _mem_gb():
-    """Purpose: total RAM in GiB.
-    Inputs:  none (reads /proc/meminfo).
-    Returns: MemTotal as float GiB; 0.0 if the line is absent.
-    Fails:   FileNotFoundError without /proc/meminfo.
-    Feeds:   run."""
-    with open("/proc/meminfo") as f:
-        for line in f:
-            if line.startswith("MemTotal:"):
-                return int(line.split()[1]) / 1024 / 1024
-    return 0.0
 
 
 def _foreign_listeners():
@@ -67,13 +55,13 @@ def _foreign_listeners():
 
 def run(ctx):
     """Purpose: refuse to install on a host that cannot run fabric correctly.
-    Inputs:  ctx — SetupContext: vars.install_keycloak (default True; RAM check), offline (Docker must exist).
-             Reads euid, platform, /etc/os-release, /proc/meminfo, /sys/fs/cgroup/cgroup.controllers, ss.
-    Returns: None; prints what passed. Nothing on the host is changed. An untested OS and ports in use by
-             other programs are warnings only.
+    Inputs:  ctx — SetupContext: offline (Docker must exist). Reads euid, platform, /etc/os-release, the host's
+             memory (system/host_ram_gb), /sys/fs/cgroup/cgroup.controllers, ss.
+    Returns: None; prints what passed. Nothing on the host is changed. An untested OS, memory that cannot be read
+             and ports in use by other programs are warnings only.
     Fails:   SetupError when not root; SetupError listing every problem: unsupported architecture (not
-             amd64/arm64), under MIN_RAM_GB_WITH_KEYCLOAK (less 0.3) with Keycloak, no cgroup v2 memory
-             controller, offline without Docker.
+             amd64/arm64), less than MIN_RAM_GB (4, 2.1.2.3: the same minimum setup's settings check has), no
+             cgroup v2 memory controller, offline without Docker.
     Feeds:   setup step `preflight`, run by run_setup via STEPS."""
     problems = []
     if os.geteuid() != 0:
@@ -92,12 +80,13 @@ def run(ctx):
     else:
         ok(rel.get("PRETTY_NAME", rel.get("ID")))
 
-    mem = _mem_gb()
-    want_kc = ctx.vars.get("install_keycloak", True)
-    if want_kc and mem < MIN_RAM_GB_WITH_KEYCLOAK - 0.3:
-        problems.append(f"{mem:.1f} GB RAM; Keycloak needs at least {MIN_RAM_GB_WITH_KEYCLOAK} GB")
+    mem = host_ram_gb()
+    if not mem:
+        warn("this host's memory could not be read: not checked")
+    elif mem < MIN_RAM_GB:
+        problems.append(f"this host has {mem} GB of memory: fabric needs at least {MIN_RAM_GB} GB (2.1.2.3)")
     else:
-        ok(f"{mem:.1f} GB RAM")
+        ok(f"{mem} GB of memory")
 
     try:
         with open("/sys/fs/cgroup/cgroup.controllers") as f:
