@@ -17,6 +17,8 @@ from fabriclib.consent.plan_local_admin import plan_local_admin
 from fabriclib.consent.plan_trust import plan_trust
 from fabriclib.dhcp.kea_key.key_reminders import key_reminders
 from fabriclib.dns.common.landing_names import landing_names
+from fabriclib.dns.links.link_warnings import link_warnings
+from fabriclib.dns.links.linked_zones import linked_zones
 from fabriclib.federation.common.load_registry import load_registry
 from fabriclib.keycloak.user_has_role import user_has_role
 from fabriclib.ntp.chrony_settings import chrony_settings
@@ -271,7 +273,8 @@ def run(ctx):
              it had, for what is coming with the certificates (cert_warnings) and, while it is on the host, for the
              break-glass password's file (break_glass_reminder, 2.1.6.69) and for each local administrator account
              neither managed nor approved (local_account_reminders, 2.1.6.78), and for Kea's DNS key from day 300
-             (key_reminders, 2.1.10.42).
+             (key_reminders, 2.1.10.42), and for each linked zone's server that does not answer for it
+             (link_warnings, 1.4.1.14).
     Fails:   SetupError("<n> check(s) failed"); with OpenBao locked (checks' ValidationError) that one failed check
              is printed instead and the warnings still follow (a rotation waiting for OpenBao, 2.1.7.20); other
              exceptions from checks propagate.
@@ -305,5 +308,10 @@ def run(ctx):
             warn(text)
     except ValidationError:             # OpenBao locked: said above
         pass
+    try:
+        for text in link_warnings(linked_zones(ctx.vars)):     # each linked zone's servers asked for it (1.4.1.14)
+            warn(f"linked zone {text}")
+    except ValidationError as e:                # a vars file written by hand: the next apply refuses it too
+        warn(f"linked zones: {e}")
     if failed:
         raise SetupError(f"{failed} check(s) failed")

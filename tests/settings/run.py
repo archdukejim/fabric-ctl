@@ -156,6 +156,9 @@ SPLIT_V = {**V, "dns": {"dynamic_zone_var": {"A": [{"name": "nas", "ip": "10.1.2
                                              "splits": [{"subnets": ["10.1.20.0/24"]}]}}}
 check("negative: the DNS filter turned off while a zone is split: refused, naming it (2.1.4.18)",
       refused(lambda: plan({"dns_filter": "none"}, SPLIT_V), "dns_filter: split DNS needs the DNS filter on") is True)
+check("the DNS filter off with a zone linked: refused, naming it (1.4.1.14)",
+      refused(lambda: plan({"dns_filter": "none"}, {**V, "linked_zones": [{"zone": "lab.test", "addresses": ["192.0.2.9"],
+                                                                          "port": 53}]}), "lab.test") is True)
 check("positive: the DNS filter turned off with no zone mapped or split: planned",
       plan({"dns_filter": "none"})["keys"] == ["dns_filter"])
 # the grants' open fallback (2.1.6.88): off unless set; a settings file may turn it on, a relaxation shown while on

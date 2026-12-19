@@ -4,6 +4,7 @@ import ipaddress
 
 from fabriclib.dns.common.fabric_record import fabric_record
 from fabriclib.dns.constants import RECORD_TYPES
+from fabriclib.dns.links.link_for_name import link_for_name
 from fabriclib.dns.ptr_for_ip import ptr_for_ip
 from fabriclib.dns.split.offered_subnets import offered_subnets
 from fabriclib.dns.split.zone_networks import ALL, zone_networks
@@ -60,7 +61,7 @@ def _tab(v, key, home, name, own):
             out.setdefault(owner, set()).add(_rdata(rtype, rec, name))
             if rtype in ("A", "AAAA"):
                 zone_of, label = ptr_for_ip(rec.get("ip"))
-                if zone_of is not None:
+                if zone_of is not None and not link_for_name(v, zone_of):    # a linked one answers itself (1.4.1.14)
                     out.setdefault(f"{label}.{zone_of}", set()).add(f"PTR {owner}.")
     return out
 

@@ -16,6 +16,8 @@
   fabricctl tsig list|add|update|set-secret|rotate|remove
                                  TSIG keys for RFC2136 updates (fabricctl tsig --help)
   fabricctl acl list|add|remove  BIND ACLs (who may query the zones)
+  fabricctl zone-link list|add|remove
+                                 zones another DNS server answers (fabricctl zone-link --help)
   fabricctl dns-filter lists|apply|status|log|stats|ingest
                                  the DNS filter's BIND resolver: its lists, their state, the query log
   fabricctl dhcp status|leases|reserve|unreserve|add-subnet|set-subnet|remove-subnet|option|class|clean-names
@@ -97,6 +99,7 @@ from fabriclib.backup.run_backup_command import run_backup_command  # noqa: E402
 from fabriclib.consent.show_consent_status import show_consent_status  # noqa: E402
 from fabriclib.dhcp.run_dhcp_command import run_dhcp_command  # noqa: E402
 from fabriclib.ipam.run_ipam_command import run_ipam_command  # noqa: E402
+from fabriclib.dns.links.run_zone_link_command import run_zone_link_command  # noqa: E402
 from fabriclib.dns.run_acl_command import run_acl_command  # noqa: E402
 from fabriclib.dns_filter.run_dns_filter_command import run_dns_filter_command  # noqa: E402
 from fabriclib.radius.run_radius_command import run_radius_command  # noqa: E402
@@ -324,6 +327,8 @@ def main(argv):
         return run_settings_command(_without_base(args))
     if cmd == "acl":
         return run_acl_command(args)
+    if cmd == "zone-link":
+        return run_zone_link_command(args)
     if cmd == "restore":
         return run_restore_command(args, _base(args), os.path.abspath(__file__))
     if cmd == "uninstall":

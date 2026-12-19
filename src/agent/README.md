@@ -23,6 +23,8 @@ arbitrary commands.
 | `pending_tsig.py` | A TSIG key's Edit names checked when it is held, so a refusal is said at once (1.4.1.9.3) |
 | `pending_filter.py` | The DNS filter tab's held changes (1.12.3.17): their page, sentence, thing and key, the check of each as fabriclib makes it, the lists form's ticks (refused when the page is stale), and the one apply at the end |
 | `pending_networks.py` | The address manager's held changes (1.10.4.40.2): their page (Networks, DHCP options), sentence, thing and key, and the grant's networks right at their site |
+| `post_zone_links.py` | Zones another DNS server answers (1.4.1.14): add, change, remove |
+| `links_check.py` | A linked zone's add or change checked when it is held, so a refusal is said at once (1.4.1.14) |
 | `post_dns.py` | Zones (add, remove), their records, TSIG keys (a new key or secret given to BIND at once, 2.1.8.24) |
 | `post_dns_filter.py` | The DNS filter's lists, rules and upstreams called directly (saved and applied), the lists job, the query-log search |
 | `post_zone_splits.py` | A zone's networks and its splits (2.1.4.18): mapped to some networks, a split added, changed or removed |

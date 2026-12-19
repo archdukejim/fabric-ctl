@@ -45,11 +45,18 @@ def _split_name(key, split):
 def describe_dns(route, body):
     """Purpose: A DNS change in a sentence ("Add A record www to home.lan", "Remove TSIG key npm", "Change TSIG key
              npm: add web, remove nas").
-    Inputs:  route — segments after /v1/ (zones/..., tsig/<name>/delete, tsig/<name>/update); body — the change's
-             body.
+    Inputs:  route — segments after /v1/ (zones/..., tsig/<name>/delete, tsig/<name>/update,
+             zone-links, zone-links/<zone>/delete); body — the change's body.
     Returns: str.
     Fails:   never.
     Feeds:   agent/pending_thing.describe_change."""
+    if route[0] == "zone-links":                                # a zone another server answers (1.4.1.14)
+        if route[2:] == ["delete"]:
+            return f"Remove the linked zone {route[1]}"
+        port = str(body.get("port") or "53")
+        to = f"{body.get('addresses', '')}" + ("" if port == "53" else f" port {port}")
+        return (f"Change the linked zone {body.get('zone', '')} to {to}" if body.get("edit")
+                else f"Link zone {body.get('zone', '')} to {to}")
     if route[0] == "tsig" and route[2:] == ["update"]:          # Edit names (2.1.4.13, manual 1.4.1.9.2)
         def names(field):
             value = body.get(field)

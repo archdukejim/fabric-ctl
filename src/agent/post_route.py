@@ -25,6 +25,7 @@ from agent.post_security import post_security
 from agent.post_settings import post_settings
 from agent.post_sizing import post_sizing
 from agent.post_vault import post_vault
+from agent.post_zone_links import post_zone_links
 from agent.read_text import read_text
 from agent.route_not_found import RouteNotFound
 from fabriclib.common.errors import ValidationError
@@ -49,7 +50,8 @@ def post_route(route, actor, data, perms, session=None):
              post_pending's (a change held on its page, dropped, discarded, or the page applied as a job);
              jobs/doctor and jobs/images (body: action update|rollback, service): {"id"} of a job read with GET
              /v1/jobs/<id> by the person who started it;
-             events: {} after the login audit line; dns-filter/...: post_dns_filter's result; networks/<site>/...:
+             events: {} after the login audit line; dns-filter/...: post_dns_filter's result;
+             zone-links/...: post_zone_links' (1.4.1.14); networks/<site>/...:
              post_networks' result (the address plan, 1.10.4.21.5); ipam/scan[/record|/request]: post_ipam_scan's
              (1.10.4.36); ipam/sync: post_ipam_sync's (Sync now, 1.10.4.28); ipam/options, classes, option-defs,
              netboot: post_options' (1.10.4.24.6); settings/plan,
@@ -63,6 +65,8 @@ def post_route(route, actor, data, perms, session=None):
     caller = actor if perms is not None else None       # the signed-in person; None: a root peer (the host)
     if area in (["zones"], ["tsig"]):
         return post_dns(route, actor, data)
+    if area == ["zone-links"]:
+        return post_zone_links(route, actor, data)
     if area == ["dhcp"]:
         return post_dhcp(route, actor, data)
     if route[:2] == ["ipam", "scan"] and route[2:] != ["record"]:   # the address manager (1.10.4.35): each checks

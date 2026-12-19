@@ -12,6 +12,7 @@ from fabriclib.common.read_audit import read_audit
 from fabriclib.consent.consent_status import consent_status
 from fabriclib.dhcp.dhcp_overview import dhcp_overview
 from fabriclib.dns.key_record_choices import key_record_choices
+from fabriclib.dns.links.list_links import list_links
 from fabriclib.dns.list_tsig_keys import list_tsig_keys
 from fabriclib.dns.list_zones import list_zones
 from fabriclib.dns.reverse_zones import reverse_zones
@@ -114,6 +115,7 @@ READS = {
     ("reminders",): lambda: host_reminders(load_vars()["deploy_base_dir"]),
     ("security",): lambda: signin_rows(load_vars(), read_lowered(os.path.dirname(VARS_FILE))),
     ("zones",): lambda: list_zones(),
+    ("zone-links",): lambda: list_links(load_vars()),                      # zones another server answers (1.4.1.14)
     ("apps",): lambda: apps_overview(load_vars()),                         # Proxied apps (1.8.10.12)
     ("audit",): lambda: read_audit(),
     ("pki", "ca"): lambda: ca_summary(load_vars()),

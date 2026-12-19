@@ -1,6 +1,7 @@
 import re
 
 from fabriclib.dns.common.own_names import own_names
+from fabriclib.dns.links.link_for_name import link_for_name
 
 LABEL = re.compile(r"^(?!-)[a-z0-9-]{1,63}(?<!-)$")
 # names fabric's other services answer at, by the setting that holds the full name
@@ -11,8 +12,8 @@ SERVICE_KEYS = ("hostname_nginx", "hostname_bind9", "hostname_stepca", "hostname
 
 def app_name_refused(name, v, others=()):
     """Purpose: what a proxied app's name collides with (manual 1.8.10.10 step 1, 1.2.13; global Rule 9): it is one
-             label of the site's zone, and never the host's name, one of fabric's own names or its services', or
-             another app's. (Cockpit's name, 1.8.7, joins these when Cockpit is built.)
+             label of the site's zone, and never the host's name, one of fabric's own names or its services', a
+             linked zone's (1.4.1.14), or another app's. (Cockpit's name, 1.8.7, joins these when Cockpit is built.)
     Inputs:  name — the app's name as given; v — the settings (domain, hostname, cname_*, hostname_*); others — the
              other apps' names.
     Returns: str, why it is refused; "" when it is free. An admin's own record of the name is checked where a person
@@ -35,6 +36,8 @@ def app_name_refused(name, v, others=()):
             return f"{fqdn} is fabric's name for one of its services ({key})"
     if name in ("ns", "filter"):
         return f"{name} is kept for fabric's own use"
+    if link_for_name(v, fqdn):
+        return f"{fqdn} is a linked zone, which another DNS server answers"
     if name in {str(o).strip().lower() for o in others}:
         return f"{name} is already another app's name"
     return ""
