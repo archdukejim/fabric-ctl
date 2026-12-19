@@ -2,6 +2,7 @@ import json
 
 from fabriclib.common.errors import ValidationError
 from fabriclib.dhcp.common.turn_dhcp_on import turn_dhcp_on
+from fabriclib.dns.links.links_need_filter import links_need_filter
 from fabriclib.dns.split.split_needs_filter import split_needs_filter
 from fabriclib.settings.check_wizard_value import check_wizard_value
 from fabriclib.settings.constants import WIZARD_KEYS
@@ -53,8 +54,8 @@ def plan_settings(v, given, ignored=(), source="web", have_gb=None, networks=Non
              the console or `fabricctl settings import`; nothing changes. Each value is checked as setup checks it
              (check_wizard_value); then together: log forwarding on needs a destination, DHCP turned on its first
              subnet (turn_dhcp_on: the host's interfaces), the DNS filter kept on while a zone is mapped or split
-             (split_needs_filter, 2.1.4.18), and the parts that run must fit the memory (plan_memory).
-             One invalid value refuses the whole change.
+             (split_needs_filter, 2.1.4.18) or linked (links_need_filter, 1.4.1.14), and the parts that run must fit the
+             memory (plan_memory). One invalid value refuses the whole change.
     Inputs:  v — the settings as saved (vars.yaml); given — {wizard key: value}, any subset (other keys are a caller's
              error); ignored — [{"key", "reason"}] a file's ignored keys, carried into the plan; source — "web",
              "file" or "cli" (audited as where it came from); have_gb — the host's GB (None: measured); networks —
@@ -77,6 +78,7 @@ def plan_settings(v, given, ignored=(), source="web", have_gb=None, networks=Non
                               "a syslog server or an Elasticsearch URL)")
     try:                                              # split DNS keeps the filter on (2.1.4.16)
         split_needs_filter(v, new["dns_filter"])
+        links_need_filter(v, new["dns_filter"])       # a linked zone too (1.4.1.14)
     except ValidationError as e:
         raise ValidationError(f"dns_filter: {e}") from None
     turning_on = new["install_kea"] and not base["install_kea"]

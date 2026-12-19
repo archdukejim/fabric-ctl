@@ -8,6 +8,7 @@ from fabriclib.common.write_audit import write_audit
 from fabriclib.dns.common.fabric_record import fabric_record
 from fabriclib.dns.constants import RECORD_TYPES
 from fabriclib.dns.drop_removed_names import drop_removed_names
+from fabriclib.dns.links.refuse_linked_name import refuse_linked_name
 from fabriclib.dns.split.own_in_split import own_in_split
 from fabriclib.dns.split.split_home import split_home
 from fabriclib.dns.tsig_record_notice import tsig_record_notice
@@ -32,7 +33,8 @@ def update_record(actor, key, rtype, index, expected_name, form, source="cli", s
     Fails:   ValidationError "unsupported record type"; "record changed since it was shown; reload and try again"
              (unknown zone or type, index out of range, another name); "<name> is provided by fabric (…)" for one
              of fabric's own names (or, in a split, own_in_split's); "a CNAME with that name already exists";
-             "nothing to change"; split_home's (a stale split); validate_record's;
+             "nothing to change"; split_home's (a stale split); refuse_linked_name's (a
+             name in a linked zone); validate_record's;
              OSError or yaml.YAMLError from vars_lock, load_vars, save_vars, write_audit.
     Feeds:   agent route POST /v1/zones/<key>/records/update (fabric-agent, src/agent/post_dns)."""
     if rtype not in RECORD_TYPES:
@@ -55,6 +57,7 @@ def update_record(actor, key, rtype, index, expected_name, form, source="cli", s
                                   f"{own['setting']}): every apply adds it back, so it cannot be changed here")
         if home is not zone:
             own_in_split(data, key, new["name"])
+        refuse_linked_name(data, key, new["name"])              # another server answers it (1.4.1.14)
         new = {**new, **{k: old[k] for k in KEPT if k in old and k not in new}}
         if new == old:
             raise ValidationError("nothing to change: the record is already so")

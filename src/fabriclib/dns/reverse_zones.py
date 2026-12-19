@@ -1,3 +1,4 @@
+from fabriclib.dns.links.link_for_name import link_for_name
 from fabriclib.dns.ptr_for_ip import ptr_for_ip
 from fabriclib.dns.zone_name import zone_name
 
@@ -7,6 +8,7 @@ REVERSE_SUFFIXES = (".in-addr.arpa", ".ip6.arpa")
 def reverse_zones(v):
     """Purpose: The reverse zones generated from every A and AAAA record in the forward zones.
     Inputs:  v — the vars dict; reads dns, domain (via zone_name), host_ip, each zone's zone_authority, and
+             linked_zones (a reverse zone in one is another server's, 1.4.1.14: none is generated), and
              dhcp_reverse_zones (zones DHCP registers in: present even with no static record, 2.1.10.7).
     Returns: {"zones": {zone: [{"label", "target" (FQDN with trailing dot), "ip", "source"}]} sorted by zone and label,
              "skipped": [{"name", "ip", "reason"}] for addresses that get no PTR}.
@@ -42,6 +44,12 @@ def reverse_zones(v):
                 continue
             if zone in manual:
                 continue
+            link = link_for_name(v, zone)
+            if link:                       # the linked server's to answer (1.4.1.14)
+                if not rec.get("_ns"):
+                    skipped.append({"name": fqdn.rstrip("."), "ip": rec.get("ip"),
+                                    "reason": f"its PTR is the linked server's ({link})"})
+                continue
             priority = 2 if rec.get("_ns") else (1 if name in ("", "@") else 0)
             candidates.append((priority, order, zone, label, fqdn, rec.get("ip"), f"{rtype} {name or '@'} in {fwd}"))
     zones, taken = {}, set()
@@ -52,7 +60,7 @@ def reverse_zones(v):
         taken.add((zone, label))
         zones[zone].append({"label": label, "target": target, "ip": ip, "source": source})
     for zone in v.get("dhcp_reverse_zones") or []:
-        if zone not in manual:
+        if zone not in manual and not link_for_name(v, zone):
             zones.setdefault(zone, [])
     for recs in zones.values():
         recs.sort(key=lambda r: (0, int(r["label"]), "") if r["label"].isdigit() else (1, 0, r["label"]))

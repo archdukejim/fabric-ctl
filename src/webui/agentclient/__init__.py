@@ -53,6 +53,7 @@ from webui.agentclient.explain_grants import explain_grants  # noqa: F401
 from webui.agentclient.machine_overview import machine_overview  # noqa: F401
 from webui.agentclient.machine_keytab import machine_keytab  # noqa: F401
 from webui.agentclient.list_tsig_keys import list_tsig_keys  # noqa: F401
+from webui.agentclient.list_links import list_links  # noqa: F401
 from webui.agentclient.list_zones import list_zones  # noqa: F401
 from webui.agentclient.query_log import query_log  # noqa: F401
 from webui.agentclient.radius_guides import radius_guides  # noqa: F401

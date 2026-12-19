@@ -4,6 +4,7 @@ from fabriclib.common.save_vars import save_vars
 from fabriclib.common.vars_lock import vars_lock
 from fabriclib.common.write_audit import write_audit
 from fabriclib.dns.constants import RECORD_TYPES
+from fabriclib.dns.links.refuse_linked_name import refuse_linked_name
 from fabriclib.dns.split.own_in_split import own_in_split
 from fabriclib.dns.split.split_home import split_home
 from fabriclib.dns.tsig_record_notice import tsig_record_notice
@@ -21,9 +22,9 @@ def add_record(actor, key, rtype, form, source="cli", split=None):
              split — the tab (decision 2.1.4.18): a split's index, or None for All networks (the zone's own).
     Returns: the stored record dict, shaped per validate_record (e.g. {"name", "ip"} for A).
     Fails:   ValidationError "unsupported record type", "unknown zone", "a CNAME with that name already exists" (in
-             the same tab), split_home's (a stale split), own_in_split's (one of fabric's own names in a split), or
-             one from validate_record; OSError or yaml.YAMLError from vars_lock / load_vars / save_vars /
-             write_audit.
+             the same tab), split_home's (a stale split), own_in_split's (one of fabric's own names in a split),
+             refuse_linked_name's (a name in a linked zone), or one from validate_record; OSError or
+             yaml.YAMLError from vars_lock / load_vars / save_vars / write_audit.
     Feeds:   agent route POST /v1/zones/<key>/records (fabric-agent, src/agent/, called by the web UI); the
              zone editor (menu/edit_dns_zone).
     Notes:   a CNAME that gives a TSIG key a right (tsig_record_notice, 2.1.4.14) is audited naming the key.
@@ -37,6 +38,7 @@ def add_record(actor, key, rtype, form, source="cli", split=None):
         zone = (data.get("dns") or {}).get(key)
         if zone is None:
             raise ValidationError("unknown zone")
+        refuse_linked_name(data, key, record["name"])           # another server answers it (1.4.1.14)
         home = split_home(zone, split)                          # the tab: the zone, or a split (2.1.4.18)
         if home is not zone:
             own_in_split(data, key, record["name"])

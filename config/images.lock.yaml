@@ -110,7 +110,7 @@ published:
     keycloak:   {var: image_fabric_keycloak, tag: "0.10.3-rc.420", digest: "sha256:8718a2c7b9b0270d4786867d41e6cd007b8b81faf22f9cc8745191d0afd20dff", source: "sha256:959fee075a7826341979c0d03be1041f3030429677424512af8d9af92a223f2c"}
     samba:      {var: image_fabric_samba, tag: "0.10.3-rc.420", digest: "sha256:ff58f3b00cf55819cf4e0ac9275f98ad7a5d5d203f6d72db3210819232a677fc", source: "sha256:8776a13b98656f07dcdd428d7269a8b7071d7f847611c6e1673f9de50372b80a", groups: "BIND_GID=600,RADIUS_GID=610"}
     stepca:     {var: image_fabric_stepca, tag: "0.10.3-rc.420", digest: "sha256:df96542314cfa86394653d81b9e616c599661a40fbba37e1313f8495a0e2cccc", source: "sha256:df4b9dd591d88b95ce9bbcf3b2d0464d39029a91add620a9b36a8d2f264fe686"}
-    webui:      {var: image_fabric_webui, tag: "0.10.3-rc.420", digest: "sha256:b559c698b423d7f670b6caf626d4292013eb17f8ef9401d58c02b1be216ef8dd", source: "sha256:33906ef89ea1c36aa94f1da4abe80af66c3840b28cf2b2ad1667bba12ab06445", account: webui, ids: "606:606"}
+    webui:      {var: image_fabric_webui, tag: "", digest: "", pending: "its sources changed since 0.10.3-rc.420 (the DNS page's Linked zones, 0.10.4): built and published again with 0.10.4", account: webui, ids: "606:606"}
 
 # Packages installed into fabric's own images from an upstream's signed apt
 # repository (not Debian's): the exact version and the signing key's

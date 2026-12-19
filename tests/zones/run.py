@@ -19,6 +19,7 @@ import socket
 import subprocess
 import sys
 import time
+import types
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(REPO, "tests", "common"))
@@ -197,11 +198,12 @@ try:
     lacking = zones_bind_lacks(lack_dir)
     check("a zone with a file that the running BIND does not know is found (the next apply reconfigures BIND); "
           "one it serves is not", lacking == ["not-listed.test"], lacking)
-    r = lib("import json\nfrom fabriclib.common.jinja_env import jinja_env\nfrom fabriclib.common.load_vars import "
-            "load_vars\nfrom fabriclib.secrets.load_secrets import load_secrets\nfrom fabriclib.deploy.render_vars "
-            "import render_vars\nfrom fabriclib.dns_filter.deploy_resolver import deploy_resolver\n"
-            f"env = jinja_env({W + '/fabric/jinja'!r})\ns = load_secrets()\nv, _ = render_vars(env, s, load_vars())\n"
-            "deploy_resolver(v, s, {'children': [], 'upstream': None}, env)\nprint('rendered')")
+    DEPLOY_RESOLVER = ("import json\nfrom fabriclib.common.jinja_env import jinja_env\nfrom fabriclib.common.load_vars import "
+                       "load_vars\nfrom fabriclib.secrets.load_secrets import load_secrets\nfrom fabriclib.deploy.render_vars "
+                       "import render_vars\nfrom fabriclib.dns_filter.deploy_resolver import deploy_resolver\n"
+                       f"env = jinja_env({W + '/fabric/jinja'!r})\ns = load_secrets()\nv, _ = render_vars(env, s, load_vars())\n"
+                       "deploy_resolver(v, s, {'children': [], 'upstream': None}, env)\nprint('rendered')")
+    r = lib(DEPLOY_RESOLVER)
     check("the resolver's configuration rendered", "rendered" in r.stdout, r.stderr[-600:])
     sh(["docker", "run", "-d", "--name", "bind9-resolver", *testrun.labels(), "--network", NET, "--ip", RES_IP, "--user", "913:913",
         "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
@@ -749,11 +751,20 @@ try:
         agent(f"/v1/tsig/{name}/delete", {})
     ok, said = apply_now()
     check("BIND refuses the removed key", ok and not challenge(kf, "proxy"), said)
+
+    # ---- linked zones (1.4.1.14, 2.1.4.19): tests/zones/links.py, with this harness
+    sys.path.insert(0, os.path.join(REPO, "tests", "zones"))
+    import links as linked  # noqa: E402
+    h = types.SimpleNamespace(check=check, agent=agent, lib=lib, short=short, status=status, dig=dig, until=until, sh=sh,
+                              edit_vars=edit_vars, testrun=testrun, W=W, LIB=LIB, IMAGE=IMAGE, BIND_IP=BIND_IP, RES_IP=RES_IP,
+                              deploy_resolver=lambda: lib(DEPLOY_RESOLVER))
+    linked.link_checks(h)
 finally:
     if agent_proc:
         agent_proc.terminate()
-    testrun.remove("container", "bind9", "bind9-resolver")
-    testrun.remove("network", NET)
+    testrun.remove("container", "bind9", "bind9-resolver",
+                   *(testrun.name(n) for n in ("linked-a", "linked-b", "linked-shut")))        # links.py's servers
+    testrun.remove("network", NET, testrun.name("links_test_net"), testrun.name("linkcli_test_net"))
 
 print(f"\n{'all passed' if not FAILED else f'{FAILED} failed'}")
 sys.exit(1 if FAILED else 0)

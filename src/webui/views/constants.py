@@ -55,7 +55,8 @@ DNS_FILTER_SECTIONS = [("overview", "Overview"), ("lists", "Lists"), ("rules", "
                        ("querylog", "Query log"), ("settings", "Settings")]
 # BIND9 tab sections: (view, label)
 FREERADIUS_SECTIONS = [("switches", "Connect a switch"), ("windows", "Connect Windows")]   # 802.1X → Setup guides
-BIND9_SECTIONS = [("forward", "Forward zones"), ("landing", "Landing page"), ("reverse", "Reverse zones"),
+BIND9_SECTIONS = [("forward", "Forward zones"), ("links", "Linked zones"), ("landing", "Landing page"),
+                  ("reverse", "Reverse zones"),
                   ("dhcp", "DHCP names"),
                   ("tsig", "TSIG keys")]
 # OpenBao tab sections and unlock-method (key slot) types

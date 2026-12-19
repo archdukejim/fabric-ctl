@@ -243,6 +243,11 @@ check("join: the upstream's own domain is refused for a site",
 check("join: an invitation for another site refused (branch1's used as branch9)",
       refused(accept_join, HQ, {"id": body["id"], "secret": body["secret"], "site": "branch9", "csr": "x",
                                 "domain": "b9.hq.test", "address": "127.0.0.9"}, match="made for site branch1"))
+HQ_LINKED = {**HQ, "linked_zones": [{"zone": "lab.hq.test", "addresses": ["192.0.2.9"], "port": 53}]}
+check("join: a site whose domain is at or under a linked zone here is refused, naming the link (1.4.1.14)",
+      all(refused(accept_join, HQ_LINKED, {"id": body["id"], "secret": body["secret"], "site": "branch1", "csr": "x",
+                                           "domain": d, "address": "127.0.0.2"}, match="linked zone lab.hq.test")
+          for d in ("lab.hq.test", "b1.lab.hq.test")))
 check("join: an expired invitation is refused",
       refused(accept_join, HQ, {**{k: decode_invitation(old["invitation"])[k] for k in ("id", "secret", "site")},
                                 "csr": "x", "domain": "b3.hq.test", "address": "127.0.0.3"}, match="not valid"))

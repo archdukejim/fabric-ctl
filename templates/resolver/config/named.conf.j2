@@ -65,9 +65,10 @@ logging {
     category lame-servers { null; };
 };
 
+{# every zone here goes to this site's BIND, but a linked zone (1.4.1.14), which goes to its own servers #}
 {% macro own_zones() %}
 {% for z in zones %}
-    zone "{{ z }}" { type forward; forward only; forwarders { {{ ip_bind9 }} port 53; }; };
+    zone "{{ z }}" { type forward; forward only; forwarders { {{ (linked | default({})).get(z, [ip_bind9 ~ " port 53"]) | join("; ") }}; }; };
 {% endfor %}
     zone "fabric.rpz" { type primary; file "/etc/bind/fabric.rpz"; };
     zone "owner.rpz" { type primary; file "/etc/bind/owner.rpz"; };
