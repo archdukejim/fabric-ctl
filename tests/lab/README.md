@@ -18,3 +18,5 @@ lab of campaigns (manual 3.1.5).
 | `dot1x_scripts.sh` | The generated 802.1X scripts on a Windows VM's PowerShell 5.1 (manual 3.1.5.12, decision 2.1.11.4), from Git Bash: syntax and import only, never run |
 | `dot1x_scripts_make.py` | Generates both scripts by the console's own function, and the three broken ones the check must catch |
 | `dot1x_scripts_check.ps1` | Runs on the VM: the version is 5.1, both parse, each command, parameter and module resolves |
+| `linked_zones.sh` | Two whole fabrics that are not federated, each linking a zone of the other (2.1.4.19): names through the links from a machine without fabric, BIND's referral, `doctor`, the refusals, the other fabric stopped, a restart, the links removed (3.1.5.15) |
+| `linked_vars.yaml` | The second fabric's settings for `linked_zones.sh`, no secret in them |
