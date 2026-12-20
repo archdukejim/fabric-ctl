@@ -1,7 +1,7 @@
 #!/bin/bash
 # -----------------------------------------------------------------------
 # Upgrade in place from the floor (0.8.0 until 1.0, 2.1.1.61) or the previous release (2.1.1.36), on a REAL host:
-#   wait for the host's own apt upgrades (wait_for_apt.sh) -> purge fabric -> install release FROM (its .deb from
+#   wait for the host's own apt upgrades (wait_for_apt.sh) -> wipe fabric (wipe_host.sh) -> install release FROM (its .deb from
 #   the GitHub release) -> setup -> seed state (upgrade_state.py) and raise a sign-in layer -> snapshot -> upgrade to the candidate from fabric's apt
 #   repository (TO_SUITE) -> fabricctl setup, as an operator would -> the same snapshot -> doctor, status.
 #
@@ -42,15 +42,19 @@ R() { "${SSH[@]}" "sudo bash -lc $(printf '%q' "$*")"; }          # run as root 
 put() { scp -q -o BatchMode=yes -i "$KEY" "$1" "$TARGET:/tmp/$(basename "$1")"; }
 # shellcheck source=tests/host/wait_for_apt.sh
 . "$REPO/tests/host/wait_for_apt.sh"
+# shellcheck source=tests/host/wipe_host.sh
+. "$REPO/tests/host/wipe_host.sh"
 rm -rf "$OUT"; mkdir -p "$OUT"
 HOSTNAME_=$("${SSH[@]}" 'hostname -s')
 
 wait_for_apt || { echo "FAIL the host's own apt upgrades finish before the test; nothing was changed"; exit 1; }
 
-echo "--- wipe: apt purge (its export goes to /var/backups/fabric)"
-R 'DEBIAN_FRONTEND=noninteractive apt-get purge -y -q fabricctl; rm -f /etc/apt/sources.list.d/fabric.list' \
-    > "$OUT/purge.log" 2>&1
-check "the host starts without fabric" "! R 'dpkg -s fabricctl' >/dev/null 2>&1 && ! R 'test -e /opt/fabric'"
+echo "--- wipe: fabric and its data, with no backup"
+wipe_host > "$OUT/wipe.log" 2>&1
+check "the host starts without fabric" "tail -n 1 '$OUT/wipe.log' | grep -qx 'wiped: nothing of fabric is left'"
+if [ "$FAIL" != 0 ]; then
+    echo "nothing was installed: $(tail -n 1 "$OUT/wipe.log")   (log: $OUT/wipe.log)"; exit 1
+fi
 
 echo "--- install the previous release, $FROM, from its GitHub release"
 R "cd /tmp && rm -f fabricctl_${FROM}_all.deb && wget -q $RELEASES/v$FROM/fabricctl_${FROM}_all.deb && \

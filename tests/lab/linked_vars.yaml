@@ -1,0 +1,15 @@
+# The second fabric of tests/lab/linked_zones.sh: its domain is under the first one's (pitest.home.arpa, as upgrade.sh sets it up),
+# and the two are not federated. No secret here: the admin's password is generated on the VM (install_dev_build.sh).
+domain: lab.pitest.home.arpa
+hostname: g23-vm-ub24-2
+host_ip: 10.88.0.12
+lan_cidr: 10.88.0.0/24
+lan_gateway: 10.88.0.2
+friendly_name: Linked fabric
+ad_domain: ad.lab.pitest.home.arpa
+ad_password_policy: {minimum_length: 14, complexity: true, history: 24, minimum_age_days: 0, maximum_age_days: 0, lockout_threshold: 10, lockout_minutes: 15, lockout_window_minutes: 15}
+install_keycloak: true
+install_webui: true
+webui_admin_user: linkadmin
+webui_admin_first_name: Link
+webui_admin_last_name: Admin
