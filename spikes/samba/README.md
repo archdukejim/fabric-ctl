@@ -26,6 +26,8 @@ network `s0net`, images `s0/*`) and kept in `/var/tmp/s0`; nothing else is touch
 | `q16.sh` | Q16 (per-site log-on rights from a GPO, enforced by SSSD; explicit and blanket overrides) |
 | `admx.py`, `q13.sh` | Q13 (an ADMX/ADML parser and Registry.pol writer; a member applies the policy) |
 | `q3-q6.sh` | Q3 (fabric's schema, a device and a network in AD) and Q6 (an RODC: replication, cached sign-in with the root DC down, refusals) |
+| `q17.sh`, `upn-pass.py` | Q17 (a sign-in suffix on a domain that exists: Kerberos, SMB, a Linux member, Keycloak, PEAP; the pass over people run twice; manual 2.1.6.123.6) |
+| `q18.sh`, `bind-trust/` | Q18 (two domains under a shared root, the lab trusting the LAN one way: what crosses the trust, and its removal; manual 2.1.6.123.8) |
 
 ```bash
 sudo bash spikes/samba/q1-q2.sh
@@ -53,6 +55,14 @@ sudo bash spikes/samba/q9.sh
 
 ```bash
 sudo bash spikes/samba/q11.sh
+```
+
+```bash
+sudo bash spikes/samba/q17.sh
+```
+
+```bash
+sudo bash spikes/samba/q18.sh
 ```
 
 Keep the WSL distribution running for the whole run (a background `sleep`): if it idles out, Docker restarts

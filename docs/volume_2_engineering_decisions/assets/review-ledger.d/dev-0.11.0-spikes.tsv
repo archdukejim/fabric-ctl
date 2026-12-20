@@ -1,0 +1,8 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+docs/pending/dev-0.11.0-spikes/2.3.6.NEW-names-spikes.md	b38e7b3b0e6e95334dab291040b3b294275da5c9	2026-12-20	
+spikes/samba/README.md	95f7b70bbca810d7aaf7630327366889fe9ed6ad	2026-12-20	
+spikes/samba/bind-trust/README.md	4f1298d4bc52f50a31e5f5bc6e60243c86033aa7	2026-12-20	
+spikes/samba/bind-trust/named.conf	654565d7d72cdd2c86f348f0efb0d0e4df3ffb43	2026-12-20	
+spikes/samba/q17.sh	a99183d73a8d345cf512c9eb6fc080f19d09b58b	2026-12-20	
+spikes/samba/q18.sh	8b32f3814dd96fc7e83c2fea583962ad212860aa	2026-12-20	
+spikes/samba/upn-pass.py	1cad657549307f87196ce189f1a65a2715521d66	2026-12-20	
