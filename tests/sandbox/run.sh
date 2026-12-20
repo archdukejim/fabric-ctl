@@ -1106,6 +1106,8 @@ check "the install runs the upgraded build" "in_box 'cmp /usr/lib/fabricctl/fabr
 in_box 'DEBIAN_FRONTEND=noninteractive apt-get remove -y -qq fabricctl' > "$OUT/apt-remove.log" 2>&1
 check "apt remove removes the command but not the running install" \
     "! in_box 'test -e /usr/bin/fabricctl' && in_box 'systemctl is-active fabric.target' | grep -qx active && in_box 'dig +short @$IP ns.lan.test' | grep -qx $IP"
+check "apt remove says how to remove fabric too, and that apt purge would leave it running (1.3.7.13)" \
+    "grep -q 'cli.py uninstall .*apt purge leaves it running' '$OUT/apt-remove.log'"
 in_box 'DEBIAN_FRONTEND=noninteractive apt-get install -y -qq /root/fabricctl-new.deb' > /dev/null 2>&1
 check "reinstalling the package gives the command back" "in_box 'fabricctl status' | grep -qE '^fabric.target +active'"
 
