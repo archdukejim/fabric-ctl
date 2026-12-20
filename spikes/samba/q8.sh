@@ -19,7 +19,7 @@ docker exec -i s0-dc sh -c "umask 077; cat > /tmp/pw" < "$W/secrets/ws1"
 dx python3 /usr/local/bin/setpass.py /data/etc/smb.conf 'ws1$' /tmp/pw >/dev/null 2>&1; dx rm -f /tmp/pw
 new_password "$W/secrets/radius_secret"; sudo chown 610:610 "$W/secrets/radius_secret"
 docker rm -f s0-radius >/dev/null 2>&1
-docker run -d --name s0-radius --network s0net --ip 10.88.0.70 --user 610:610 --group-add "$sslcert" --cap-drop ALL \
+docker run -d --name s0-radius --network s0net --ip 10.97.0.70 --user 610:610 --group-add "$sslcert" --cap-drop ALL \
     --security-opt no-new-privileges:true --read-only --tmpfs /tmp:size=8m \
     --tmpfs /run/freeradius:size=8m,uid=610,gid=610 --memory 128m \
     -v "$W/winbindd:/run/samba/winbindd:ro" -v "$W/data/state/winbindd_privileged:/data/state/winbindd_privileged:ro" \
@@ -33,7 +33,7 @@ peap() {  # identity password-file -> 0 when eapol_test gets Access-Accept
     (umask 077; printf 'network={\n key_mgmt=WPA-EAP\n eap=PEAP\n identity="%s"\n password="%s"\n phase2="auth=MSCHAPV2"\n}\n' \
         "$1" "$(cat "$2")" > "$W/eap.conf")
     docker run --rm --network s0net -v "$W/eap.conf:/eap.conf:ro" --entrypoint eapol_test s0/radius \
-        -c /eap.conf -a 10.88.0.70 -s "$(cat "$W/secrets/radius_secret")" > "$W/eapol.log" 2>&1
+        -c /eap.conf -a 10.97.0.70 -s "$(cat "$W/secrets/radius_secret")" > "$W/eapol.log" 2>&1
     grep -q "^SUCCESS" "$W/eapol.log"
 }
 peap alice "$W/secrets/alice2" && echo "PASS PEAP-MSCHAPv2 for a person (password checked by AD)" \

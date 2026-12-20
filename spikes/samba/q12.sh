@@ -11,11 +11,11 @@ auth_file Administrator "$W/secrets/admin_password" "$W/admin.auth"
 auth_file h2admin "$W/secrets/h2admin" "$W/h2.auth"
 docker network inspect s0site2 >/dev/null 2>&1 || docker network create --subnet 10.89.0.0/24 s0site2 >/dev/null
 docker rm -f s0-dc2 >/dev/null 2>&1; rm -rf "$W/data2"
-docker run -d --name s0-dc2 --hostname dc2.ad.lan.test --network s0net --ip 10.88.0.11 --dns "$DC_IP" \
+docker run -d --name s0-dc2 --hostname dc2.ad.lan.test --network s0net --ip 10.97.0.11 --dns "$DC_IP" \
     --cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --cap-add SETUID --cap-add SETGID \
     --security-opt no-new-privileges:true --read-only --tmpfs /run:size=16m --tmpfs /tmp:size=64m \
     --tmpfs /var/log/samba:size=16m --memory 512m \
-    -e REALM="$REALM" -e DOMAIN="$DOMAIN" -e HOST_IP=10.88.0.11 -e JOIN_ROLE=DC -e JOIN_SERVER=dc1.ad.lan.test \
+    -e REALM="$REALM" -e DOMAIN="$DOMAIN" -e HOST_IP=10.97.0.11 -e JOIN_ROLE=DC -e JOIN_SERVER=dc1.ad.lan.test \
     -v "$W/data2:/data" -v "$W/admin.auth:/run/secrets/join.auth:ro" s0/dc >/dev/null
 for _ in $(seq 1 90); do docker logs s0-dc2 2>&1 | grep -qE "Starting process|^ERROR" && break; sleep 2; done; sleep 15
 docker logs s0-dc2 2>&1 | grep -q "^joined" && echo "PASS a writable DC joins for site house2" \
@@ -53,7 +53,7 @@ TOOL=ldbmodify mk "$DC_IP" "$W/admin.auth" "dn: CN=shared,$O2\nchangetype: modif
 mk 10.89.0.11 "$W/h2.auth" "$(user clash "$O2")" >/dev/null
 mk "$DC_IP" "$W/admin.auth" "dn: CN=clash,$O2\nobjectClass: user\nsAMAccountName: clash-root\n" >/dev/null
 
-docker network connect --ip 10.88.0.11 s0net s0-dc2; echo "(reconnected)"
+docker network connect --ip 10.97.0.11 s0net s0-dc2; echo "(reconnected)"
 sleep 5
 # replicate now in both directions (AD would on its own within its replication interval)
 docker exec s0-dc2 samba-tool drs replicate dc2 dc1 "$NC" "${C[@]}" >/dev/null 2>&1

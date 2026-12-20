@@ -17,4 +17,4 @@ RUN cp /tmp/mschap /etc/freeradius/3.0/mods-available/mschap \
  && sed -i 's/default_eap_type = md5/default_eap_type = peap/' /etc/freeradius/3.0/mods-available/eap \
  # the client list is written at start (its secret from a file) on the /run tmpfs: the root is read-only
  && sed -i 's#^\$INCLUDE clients.conf#$INCLUDE /run/freeradius/clients.conf#' /etc/freeradius/3.0/radiusd.conf
-COPY radius.sh /usr/local/bin/
+COPY --chmod=755 radius.sh /usr/local/bin/

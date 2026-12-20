@@ -29,7 +29,7 @@ printf 'dn: OU=sudoers,%s,%s\nobjectClass: organizationalUnit\n\ndn: CN=linux-ad
 dx ldbadd -H /data/private/sam.ldb /tmp/sudo.ldif >/dev/null 2>&1
 # the machine
 docker rm -f s0-linux >/dev/null 2>&1
-docker run -d --name s0-linux --hostname linux1.ad.lan.test --network s0net --ip 10.88.0.90 --dns "$DC_IP" \
+docker run -d --name s0-linux --hostname linux1.ad.lan.test --network s0net --ip 10.97.0.90 --dns "$DC_IP" \
     s0/client sleep infinity >/dev/null
 lx() { docker exec s0-linux "$@"; }
 lx sh -c 'printf "[libdefaults]\n default_realm = AD.LAN.TEST\n dns_lookup_kdc = true\n rdns = false\n" > /etc/krb5.conf'

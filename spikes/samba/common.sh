@@ -4,7 +4,7 @@
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 W=${S0_WORK:-/var/tmp/s0}
-REALM=AD.LAN.TEST; DOMAIN=LAN; DC_IP=10.88.0.10; B="DC=ad,DC=lan,DC=test"
+REALM=AD.LAN.TEST; DOMAIN=LAN; DC_IP=10.97.0.10; B="DC=ad,DC=lan,DC=test"
 mkdir -p "$W/secrets"
 
 # Purpose: a random password that meets AD's complexity rules, written to a 0600 file (never on argv).
@@ -28,7 +28,7 @@ auth_file() {
 start_dc() {
     local caps=${CAPS:-CHOWN DAC_OVERRIDE FOWNER SETUID SETGID} add=() c
     for c in $caps; do add+=(--cap-add "$c"); done
-    docker network inspect s0net >/dev/null 2>&1 || docker network create --subnet 10.88.0.0/24 s0net >/dev/null
+    docker network inspect s0net >/dev/null 2>&1 || docker network create --subnet 10.97.0.0/24 s0net >/dev/null
     [ -s "$W/secrets/admin_password" ] || new_password "$W/secrets/admin_password"
     docker rm -f s0-dc >/dev/null 2>&1
     docker run -d --name s0-dc --hostname dc1.ad.lan.test --network s0net --ip "$DC_IP" --dns "$DC_IP" \

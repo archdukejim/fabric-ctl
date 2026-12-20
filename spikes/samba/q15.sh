@@ -17,11 +17,11 @@ rejoin() {  # role
     docker exec s0-dc2 samba-tool domain demote "${C[@]}" -A /run/secrets/join.auth --server=dc1.ad.lan.test \
         > "$W/demote.log" 2>&1 || { echo "FAIL demote"; tail -5 "$W/demote.log"; return 1; }
     docker rm -f s0-dc2 >/dev/null; sudo rm -rf "$W/data2"
-    docker run -d --name s0-dc2 --hostname dc2.ad.lan.test --network s0net --ip 10.88.0.11 --dns "$DC_IP" \
+    docker run -d --name s0-dc2 --hostname dc2.ad.lan.test --network s0net --ip 10.97.0.11 --dns "$DC_IP" \
         --cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --cap-add SETUID --cap-add SETGID \
         --security-opt no-new-privileges:true --read-only --tmpfs /run:size=16m --tmpfs /tmp:size=64m \
         --tmpfs /var/log/samba:size=16m --memory 512m \
-        -e REALM="$REALM" -e DOMAIN="$DOMAIN" -e HOST_IP=10.88.0.11 -e JOIN_ROLE="$1" -e JOIN_SERVER=dc1.ad.lan.test \
+        -e REALM="$REALM" -e DOMAIN="$DOMAIN" -e HOST_IP=10.97.0.11 -e JOIN_ROLE="$1" -e JOIN_SERVER=dc1.ad.lan.test \
         -v "$W/data2:/data" -v "$W/admin.auth:/run/secrets/join.auth:ro" s0/dc >/dev/null
     for _ in $(seq 1 90); do docker logs s0-dc2 2>&1 | grep -qE "Starting process|^ERROR" && break; sleep 2; done; sleep 10
     docker logs s0-dc2 2>&1 | grep -q "^joined" || { echo "FAIL join as $1"; docker logs s0-dc2 2>&1 | tail -6; return 1; }

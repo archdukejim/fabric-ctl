@@ -11,5 +11,5 @@ RUN apt-get update \
  && groupadd -g 600 bind \
  # FreeRADIUS (gid 610) reaches winbind's privileged pipe for ntlm_auth (PEAP-MSCHAPv2) through this group
  && groupmod -g 610 winbindd_priv
-COPY entrypoint.sh setpass.py /usr/local/bin/
+COPY --chmod=755 entrypoint.sh setpass.py /usr/local/bin/
 ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/entrypoint.sh"]

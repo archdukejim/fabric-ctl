@@ -41,11 +41,11 @@ else echo "FAIL schema not enforced: $r"; fi
 
 echo "--- Q6"
 docker rm -f s0-dc2 >/dev/null 2>&1; sudo rm -rf "$W/data2"
-docker run -d --name s0-dc2 --hostname dc2.ad.lan.test --network s0net --ip 10.88.0.11 --dns "$DC_IP" \
+docker run -d --name s0-dc2 --hostname dc2.ad.lan.test --network s0net --ip 10.97.0.11 --dns "$DC_IP" \
     --cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --cap-add SETUID --cap-add SETGID \
     --security-opt no-new-privileges:true --read-only --tmpfs /run:size=16m --tmpfs /tmp:size=64m \
     --tmpfs /var/log/samba:size=16m --memory 512m \
-    -e REALM="$REALM" -e DOMAIN="$DOMAIN" -e HOST_IP=10.88.0.11 -e JOIN_ROLE=RODC -e JOIN_SERVER=dc1.ad.lan.test \
+    -e REALM="$REALM" -e DOMAIN="$DOMAIN" -e HOST_IP=10.97.0.11 -e JOIN_ROLE=RODC -e JOIN_SERVER=dc1.ad.lan.test \
     -v "$W/data2:/data" -v "$W/admin.auth:/run/secrets/join.auth:ro" s0/dc >/dev/null
 for _ in $(seq 1 90); do docker logs s0-dc2 2>&1 | grep -qE "Starting process|^ERROR|Exited" && break; sleep 2; done; sleep 10
 docker logs s0-dc2 2>&1 | grep -q "^joined" && echo "PASS an RODC joins the domain (hardened like the DC)" \
@@ -56,7 +56,7 @@ docker exec s0-dc2 ldbsearch -H /data/private/sam.ldb -b "$B" "(cn=printer1)" fa
 dx samba-tool group addmembers "Allowed RODC Password Replication Group" h2admin -s /data/etc/smb.conf >/dev/null
 docker exec s0-dc2 samba-tool rodc preload h2admin -s /data/etc/smb.conf --server=dc1.ad.lan.test >/dev/null 2>&1
 # Kerberos against the RODC's KDC only (MIT kinit; password on stdin from its file)
-printf '[libdefaults]\n default_realm = %s\n dns_lookup_kdc = false\n rdns = false\n[realms]\n %s = {\n  kdc = 10.88.0.11\n }\n' \
+printf '[libdefaults]\n default_realm = %s\n dns_lookup_kdc = false\n rdns = false\n[realms]\n %s = {\n  kdc = 10.97.0.11\n }\n' \
     "$REALM" "$REALM" > "$W/krb5-rodc.conf"
 kinit_rodc() {  # user password-file -> 0 when the RODC's KDC hands out a ticket
     client -e KRB5_CONFIG=/krb5.conf -v "$W/krb5-rodc.conf:/krb5.conf:ro" -v "$2:/pw:ro" -- \
@@ -65,7 +65,7 @@ kinit_rodc() {  # user password-file -> 0 when the RODC's KDC hands out a ticket
 kinit_rodc Administrator "$W/secrets/admin_password" \
     && echo "PASS Kerberos at the RODC for an account it does not cache (forwarded to the root DC)" \
     || echo "FAIL Kerberos forwarding at the RODC"
-client -v "$W/admin.auth:/auth:ro" -- ldbsearch -H ldap://10.88.0.11 -A /auth -b "$B" "(sAMAccountName=h2admin)" cn \
+client -v "$W/admin.auth:/auth:ro" -- ldbsearch -H ldap://10.97.0.11 -A /auth -b "$B" "(sAMAccountName=h2admin)" cn \
     2>/dev/null | grep -q "^cn: h2admin" && echo "NOTE NTLM at the RODC is forwarded for uncached accounts" \
     || echo "NOTE NTLM at the RODC is not forwarded for an account it does not cache (finding for Q8, PEAP)"
 docker stop s0-dc >/dev/null; echo "(the root DC is stopped)"
@@ -74,13 +74,13 @@ kinit_rodc h2admin "$W/secrets/h2admin" && echo "PASS Kerberos for a cached site
 kinit_rodc Administrator "$W/secrets/admin_password" \
     && echo "FAIL Kerberos for the administrator with the root DC down (must never be cached)" \
     || echo "PASS Kerberos for the administrator refused with the root DC down"
-client -v "$W/h2.auth:/auth:ro" -- ldbsearch -H ldap://10.88.0.11 -A /auth -b "$B" "(sAMAccountName=h2admin)" cn 2>/dev/null \
+client -v "$W/h2.auth:/auth:ro" -- ldbsearch -H ldap://10.97.0.11 -A /auth -b "$B" "(sAMAccountName=h2admin)" cn 2>/dev/null \
     | grep -q "^cn: h2admin" && echo "PASS a site user signs in at the RODC with the root DC down (cached password)" \
     || echo "FAIL cached sign-in at the RODC"
-client -v "$W/admin.auth:/auth:ro" -- ldbsearch -H ldap://10.88.0.11 -A /auth -b "$B" "(sAMAccountName=h2admin)" cn 2>/dev/null | grep -q "^cn: h2admin" \
+client -v "$W/admin.auth:/auth:ro" -- ldbsearch -H ldap://10.97.0.11 -A /auth -b "$B" "(sAMAccountName=h2admin)" cn 2>/dev/null | grep -q "^cn: h2admin" \
     && echo "FAIL the administrator signed in at the RODC (its password must never be cached)" \
     || echo "PASS the administrator's password is not on the RODC: refused with the root DC down"
-r=$(ldap ldbmodify 10.88.0.11 "dn: CN=printer1,OU=devices,OU=house2,OU=sites,$B\nchangetype: modify\nreplace: fabricEnabled\nfabricEnabled: FALSE\n" "$W/h2.auth")
+r=$(ldap ldbmodify 10.97.0.11 "dn: CN=printer1,OU=devices,OU=house2,OU=sites,$B\nchangetype: modify\nreplace: fabricEnabled\nfabricEnabled: FALSE\n" "$W/h2.auth")
 echo "$r" | grep -q successfully && echo "FAIL a write was accepted at the RODC" || echo "PASS the RODC refuses writes"
 docker start s0-dc >/dev/null; sleep 15; start_bind; echo "(the root DC and BIND are back)"
 echo "RODC memory: $(docker stats --no-stream --format '{{.MemUsage}}' s0-dc2)"
