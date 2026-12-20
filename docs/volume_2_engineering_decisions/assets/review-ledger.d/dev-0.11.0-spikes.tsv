@@ -3,8 +3,10 @@ docs/pending/dev-0.11.0-spikes/2.3.6.NEW-names-spikes.md	7f25fb60a7acffb489287cd
 spikes/samba/README.md	3a2ea55914204c83dfd31b36ab9c083531d934d0	2026-12-20	
 spikes/samba/bind-trust/README.md	4f1298d4bc52f50a31e5f5bc6e60243c86033aa7	2026-12-20	
 spikes/samba/bind-trust/named.conf	654565d7d72cdd2c86f348f0efb0d0e4df3ffb43	2026-12-20	
+spikes/samba/bind/Dockerfile	e5c2a5b3d80621b7ecf058e1241f74c44c117cd8	2026-12-20	
 spikes/samba/bind/db.lan.test	02dbab8abed3ee18077d16ff045e6e2a2c3f71aa	2026-12-20	
 spikes/samba/common.sh	664a371ac3d664404f8e4206394951e9d57a47b1	2026-12-20	
+spikes/samba/dc/Dockerfile	2ca1106eae94a10f0ae992b537237736d766cedb	2026-12-20	
 spikes/samba/q1-q2.sh	8f6352fb672ddab1527e369547e9c6440bfc4c81	2026-12-20	
 spikes/samba/q12.sh	3da595f47daf395adbbcf522768de0b9ae1058b0	2026-12-20	
 spikes/samba/q13.sh	20d0b254c8eb2032132bde76be0927802a7e32b7	2026-12-20	
@@ -17,5 +19,6 @@ spikes/samba/q3-q6.sh	9a76f9b746265c4079a9f5f27fd6a6ca8287c942	2026-12-20
 spikes/samba/q7.sh	3aa3300dfe8f9a062d72384744d4488fea19ec5b	2026-12-20	
 spikes/samba/q8.sh	1a72a654996592a6ab1888b9e13b0e236a886a11	2026-12-20	
 spikes/samba/q9.sh	a97b3adcca44ac97906e08eeb71087e6aba32f5f	2026-12-20	
+spikes/samba/radius/Dockerfile	4221316abdcfcc3dda98a9347b8e51beec2fc469	2026-12-20	
 spikes/samba/radius/radius.sh	99d1ce3895dc2c25d9a84bd6932b88993fd41596	2026-12-20	
 spikes/samba/upn-pass.py	1cad657549307f87196ce189f1a65a2715521d66	2026-12-20	
