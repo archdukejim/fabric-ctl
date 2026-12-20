@@ -14,6 +14,7 @@ docs/volume_4_operations/4.7.1-openbao.md	b0d63aa93c27bf6eb1cca8c9c3a27b75e5f704
 packaging/deb/README.md	472c6c13fd53c2a8c10a3c51c39f2244a390e81d	2026-12-20	
 packaging/deb/control.in	fed83901dfd0f943d0f35964c0af5336feb0088e	2026-12-20	
 packaging/deb/postrm	cc0f553fb462cf53019037cba3636b84c1aaaa71	2026-12-20	
+tests/dev/land_test.py	e39e2250bb02df10ff609bcf2087307d58d5617e	2026-12-20	
 tests/host/README.md	55a03ec67770dd67e5cfd4a1aace1be7c9600a40	2026-12-20	
 tests/host/upgrade.sh	8543d9264151211818eb7c1fb151ce8468910930	2026-12-20	
 tests/host/wipe_host.sh	3cf4f4d5805fad55b768e4ff2b0c25ddab76cb16	2026-12-20	
