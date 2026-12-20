@@ -3,11 +3,11 @@
 # zone; ACME DNS-01 with TSIG keys is tried straight into that zone and through a CNAME into a zone of BIND's own.
 # A separate domain and containers (s0-dcx, s0-bindx); needs only the images.   sudo bash spikes/samba/q14.sh
 . "$(dirname "$0")/common.sh"
-X=$W/same; XIP=10.88.0.20
+X=$W/same; XIP=10.97.0.20
 echo "--- Q14"
 docker rm -f s0-dcx s0-bindx >/dev/null 2>&1; sudo rm -rf "$X"; mkdir -p "$X"
 new_password "$X/admin_password"
-docker network inspect s0net >/dev/null 2>&1 || docker network create --subnet 10.88.0.0/24 s0net >/dev/null
+docker network inspect s0net >/dev/null 2>&1 || docker network create --subnet 10.97.0.0/24 s0net >/dev/null
 docker run -d --name s0-dcx --hostname dc1.lan.test --network s0net --ip "$XIP" --dns "$XIP" \
     --cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --cap-add SETUID --cap-add SETGID \
     --security-opt no-new-privileges:true --read-only --tmpfs /run:size=16m --tmpfs /tmp:size=64m \
@@ -30,11 +30,11 @@ docker logs s0-bindx 2>&1 | grep -q "configured writeable zone 'lan.test'" \
     || { echo "FAIL BIND"; docker logs s0-bindx 2>&1 | grep -iE "error|fail" | tail -5; }
 dig1() { docker run --rm --network s0net --entrypoint dig s0/dc +short @"$XIP" "$@"; }
 # fabric's records go into AD's zone (as fabric's deploy would, on the DC as root)
-for rec in "www A 10.88.0.80" "ns A $XIP" "_acme-challenge.www CNAME www.acme.lan.test."; do
+for rec in "www A 10.97.0.80" "ns A $XIP" "_acme-challenge.www CNAME www.acme.lan.test."; do
     set -- $rec
     docker exec s0-dcx samba-tool dns add 127.0.0.1 lan.test "$1" "$2" "$3" -s /data/etc/smb.conf -P >/dev/null 2>&1
 done
-[ "$(dig1 www.lan.test)" = 10.88.0.80 ] && echo "PASS fabric's records live in AD's zone (www.lan.test)" \
+[ "$(dig1 www.lan.test)" = 10.97.0.80 ] && echo "PASS fabric's records live in AD's zone (www.lan.test)" \
     || echo "FAIL fabric's record: $(dig1 www.lan.test)"
 upd() {  # nsupdate commands -> nsupdate's output
     printf "server %s\n%s\nsend\n" "$XIP" "$1" > "$X/upd"

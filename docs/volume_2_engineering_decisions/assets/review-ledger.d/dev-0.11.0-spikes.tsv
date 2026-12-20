@@ -1,8 +1,21 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
-docs/pending/dev-0.11.0-spikes/2.3.6.NEW-names-spikes.md	b38e7b3b0e6e95334dab291040b3b294275da5c9	2026-12-20	
-spikes/samba/README.md	95f7b70bbca810d7aaf7630327366889fe9ed6ad	2026-12-20	
+docs/pending/dev-0.11.0-spikes/2.3.6.NEW-names-spikes.md	7f25fb60a7acffb489287cdb2987228bfc70e825	2026-12-20	
+spikes/samba/README.md	3a2ea55914204c83dfd31b36ab9c083531d934d0	2026-12-20	
 spikes/samba/bind-trust/README.md	4f1298d4bc52f50a31e5f5bc6e60243c86033aa7	2026-12-20	
 spikes/samba/bind-trust/named.conf	654565d7d72cdd2c86f348f0efb0d0e4df3ffb43	2026-12-20	
-spikes/samba/q17.sh	a99183d73a8d345cf512c9eb6fc080f19d09b58b	2026-12-20	
-spikes/samba/q18.sh	8b32f3814dd96fc7e83c2fea583962ad212860aa	2026-12-20	
+spikes/samba/bind/db.lan.test	02dbab8abed3ee18077d16ff045e6e2a2c3f71aa	2026-12-20	
+spikes/samba/common.sh	664a371ac3d664404f8e4206394951e9d57a47b1	2026-12-20	
+spikes/samba/q1-q2.sh	8f6352fb672ddab1527e369547e9c6440bfc4c81	2026-12-20	
+spikes/samba/q12.sh	3da595f47daf395adbbcf522768de0b9ae1058b0	2026-12-20	
+spikes/samba/q13.sh	20d0b254c8eb2032132bde76be0927802a7e32b7	2026-12-20	
+spikes/samba/q14.sh	eef46b20661f52abcc9a5c3f30153be09ed0fe9d	2026-12-20	
+spikes/samba/q15.sh	cb92fd1352b228a68873383b11bfdb58041c2687	2026-12-20	
+spikes/samba/q16.sh	22669021ab98f83207eb698c11eb53d6be00db57	2026-12-20	
+spikes/samba/q17.sh	f7fbce2c9e98ea55dcf051198bc0a4b70f903c51	2026-12-20	
+spikes/samba/q18.sh	c5418cd292be64a20a25124e10f585934b08d7ce	2026-12-20	
+spikes/samba/q3-q6.sh	9a76f9b746265c4079a9f5f27fd6a6ca8287c942	2026-12-20	
+spikes/samba/q7.sh	3aa3300dfe8f9a062d72384744d4488fea19ec5b	2026-12-20	
+spikes/samba/q8.sh	1a72a654996592a6ab1888b9e13b0e236a886a11	2026-12-20	
+spikes/samba/q9.sh	a97b3adcca44ac97906e08eeb71087e6aba32f5f	2026-12-20	
+spikes/samba/radius/radius.sh	99d1ce3895dc2c25d9a84bd6932b88993fd41596	2026-12-20	
 spikes/samba/upn-pass.py	1cad657549307f87196ce189f1a65a2715521d66	2026-12-20	

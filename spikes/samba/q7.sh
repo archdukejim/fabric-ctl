@@ -15,7 +15,7 @@ new_password "$W/secrets/alice"; setpw alice "$W/secrets/alice"
 new_password "$W/secrets/kc_admin"
 sudo cp "$W/data/private/tls/ca.pem" "$W/dc-ca.pem"; sudo chmod 644 "$W/dc-ca.pem"
 docker rm -f s0-kc >/dev/null 2>&1
-docker run -d --name s0-kc --network s0net --ip 10.88.0.60 --add-host dc1.ad.lan.test:"$DC_IP" --memory 1200m \
+docker run -d --name s0-kc --network s0net --ip 10.97.0.60 --add-host dc1.ad.lan.test:"$DC_IP" --memory 1200m \
     --cap-drop ALL --security-opt no-new-privileges:true \
     -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD="$(cat "$W/secrets/kc_admin")" \
     -e KC_TRUSTSTORE_PATHS=/dc-ca.pem -v "$W/dc-ca.pem:/dc-ca.pem:ro" "$KC_IMAGE" start-dev >/dev/null
@@ -42,7 +42,7 @@ docker exec s0-kc rm -f /tmp/ldap.json
 token() {  # user password-file -> HTTP status of a password grant
     docker run --rm --network s0net --user 0 -v "$2:/pw:ro" --entrypoint sh \
         curlimages/curl:8.11.1@sha256:c1fe1679c34d9784c1b0d1e5f62ac0a79fca01fb6377cdd33e90473c6f9f9a69 -c \
-        "curl -s -o /dev/null -w '%{http_code}' http://10.88.0.60:8080/realms/spike/protocol/openid-connect/token \
+        "curl -s -o /dev/null -w '%{http_code}' http://10.97.0.60:8080/realms/spike/protocol/openid-connect/token \
          -d grant_type=password -d client_id=probe -d username=$1 --data-urlencode password@/pw"
 }
 [ "$(token alice "$W/secrets/alice")" = 200 ] && echo "PASS an AD user signs in through Keycloak (password checked by AD)" \

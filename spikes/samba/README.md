@@ -3,8 +3,10 @@
 Answers the questions of manual 2.3.6.1.5 (Samba AD replacing 389-DS) with real containers. Never merged into
 `src/` (global Rule 4); results are recorded in the manual (2.3.6.1.7).
 
-Run in a Linux/WSL shell with Docker, from the repository root. Everything is named `s0-*` (containers, the
-network `s0net`, images `s0/*`) and kept in `/var/tmp/s0`; nothing else is touched.
+Run in a Linux shell with Docker, from the repository root: since 2.1.1.99 on the build VM (manual 3.1.5.14).
+Everything is named `s0-*` (containers, the network `s0net`, images `s0/*`) and kept in `/var/tmp/s0`; nothing else
+is touched. `s0net` is `10.97.0.0/24` (`10.88.0.0/24` until 2026-12-20: that is the lab's own network, which the
+build VM sits on).
 
 | File | What |
 |---|---|
@@ -64,6 +66,3 @@ sudo bash spikes/samba/q17.sh
 ```bash
 sudo bash spikes/samba/q18.sh
 ```
-
-Keep the WSL distribution running for the whole run (a background `sleep`): if it idles out, Docker restarts
-and every container stops.

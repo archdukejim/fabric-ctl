@@ -6,12 +6,12 @@
 # trust follow once this part has run. Separate containers (s0-lan, s0-lab); needs only the images.
 #   sudo bash spikes/samba/q18.sh
 . "$(dirname "$0")/common.sh"
-T=$W/trust; LAN_IP=10.88.0.110; LAB_IP=10.88.0.120
+T=$W/trust; LAN_IP=10.97.0.110; LAB_IP=10.97.0.120
 C=(-s /data/etc/smb.conf)
 echo "--- Q18"
 build_images && docker build -q -t s0/client "$HERE/client" >/dev/null && echo "images built"
 docker rm -f s0-lan s0-lan-bind s0-lab s0-lab-bind s0-lablinux >/dev/null 2>&1; sudo rm -rf "${T:?}"; mkdir -p "$T"
-docker network inspect s0net >/dev/null 2>&1 || docker network create --subnet 10.88.0.0/24 s0net >/dev/null
+docker network inspect s0net >/dev/null 2>&1 || docker network create --subnet 10.97.0.0/24 s0net >/dev/null
 
 # Purpose: one domain of the pair: a DC provisioned fresh, and its BIND forwarding the other domain's zone.
 # Inputs:  $1 — lan or lab; $2 — its address; $3 — the other's name; $4 — the other's address.
@@ -94,7 +94,7 @@ lab wbinfo --name-to-sid 'LAN\alice' >/dev/null 2>&1 && echo "PASS the lab's win
 echo "--- Q18.3 a lab Linux machine (SSSD)"
 lan samba-tool user addunixattrs alice 20101 --gid-number=20000 --unix-home=/home/alice --login-shell=/bin/bash \
     "${C[@]}" >/dev/null 2>&1
-docker run -d --name s0-lablinux --hostname linux1.lab.root.test --network s0net --ip 10.88.0.121 --dns "$LAB_IP" \
+docker run -d --name s0-lablinux --hostname linux1.lab.root.test --network s0net --ip 10.97.0.121 --dns "$LAB_IP" \
     s0/client sleep infinity >/dev/null
 lx() { docker exec s0-lablinux "$@"; }
 docker cp "$(krb LAB.ROOT.TEST)" s0-lablinux:/etc/krb5.conf >/dev/null

@@ -70,7 +70,7 @@ printf 'dn: OU=sudoers,%s\nobjectClass: organizationalUnit\n\ndn: CN=linux-admin
     "$B" "$B" | docker exec -i s0-dc sh -c "cat > /tmp/sudo.ldif"
 dx ldbadd -H /data/private/sam.ldb /tmp/sudo.ldif >/dev/null 2>&1
 docker rm -f s0-linux >/dev/null 2>&1
-docker run -d --name s0-linux --hostname linux1.ad.lan.test --network s0net --ip 10.88.0.90 --dns "$DC_IP" \
+docker run -d --name s0-linux --hostname linux1.ad.lan.test --network s0net --ip 10.97.0.90 --dns "$DC_IP" \
     s0/client sleep infinity >/dev/null
 lx() { docker exec s0-linux "$@"; }
 docker cp "$W/krb5.conf" s0-linux:/etc/krb5.conf >/dev/null
@@ -112,7 +112,7 @@ echo "--- Q17.4 Keycloak (step 4)"
 new_password "$W/secrets/kc_admin"
 sudo cp "$W/data/private/tls/ca.pem" "$W/dc-ca.pem"; sudo chmod 644 "$W/dc-ca.pem"
 docker rm -f s0-kc >/dev/null 2>&1
-docker run -d --name s0-kc --network s0net --ip 10.88.0.60 --add-host dc1.ad.lan.test:"$DC_IP" --memory 1200m \
+docker run -d --name s0-kc --network s0net --ip 10.97.0.60 --add-host dc1.ad.lan.test:"$DC_IP" --memory 1200m \
     --cap-drop ALL --security-opt no-new-privileges:true \
     -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD="$(cat "$W/secrets/kc_admin")" \
     -e KC_TRUSTSTORE_PATHS=/dc-ca.pem -v "$W/dc-ca.pem:/dc-ca.pem:ro" "$KC_IMAGE" start-dev >/dev/null
@@ -136,7 +136,7 @@ kc create components -r spike -f /tmp/ldap.json >/dev/null 2>&1 || echo "FAIL AD
 docker exec s0-kc rm -f /tmp/ldap.json
 token() {  # user -> HTTP status of a password grant with alice's password
     docker run --rm --network s0net --user 0 -v "$W/secrets/alice:/pw:ro" --entrypoint sh "$CURL" -c \
-        "curl -s -o /dev/null -w '%{http_code}' http://10.88.0.60:8080/realms/spike/protocol/openid-connect/token \
+        "curl -s -o /dev/null -w '%{http_code}' http://10.97.0.60:8080/realms/spike/protocol/openid-connect/token \
          -d grant_type=password -d client_id=probe --data-urlencode username=$1 --data-urlencode password@/pw"
 }
 [ "$(token alice)" = 200 ] && echo "PASS the short name signs in through Keycloak" || echo "FAIL alice through Keycloak"
@@ -157,7 +157,7 @@ echo "--- Q17.5 Wi-Fi: PEAP through FreeRADIUS (step 5)"
 sslcert=$(docker run --rm --entrypoint getent s0/radius group ssl-cert | cut -d: -f3)
 new_password "$W/secrets/radius_secret"; sudo chown 610:610 "$W/secrets/radius_secret"
 docker rm -f s0-radius >/dev/null 2>&1
-docker run -d --name s0-radius --network s0net --ip 10.88.0.70 --user 610:610 --group-add "$sslcert" --cap-drop ALL \
+docker run -d --name s0-radius --network s0net --ip 10.97.0.70 --user 610:610 --group-add "$sslcert" --cap-drop ALL \
     --security-opt no-new-privileges:true --read-only --tmpfs /tmp:size=8m \
     --tmpfs /run/freeradius:size=8m,uid=610,gid=610 --memory 128m \
     -v "$W/winbindd:/run/samba/winbindd:ro" -v "$W/data/state/winbindd_privileged:/data/state/winbindd_privileged:ro" \
@@ -168,7 +168,7 @@ peap() {  # identity -> 0 when eapol_test gets Access-Accept with alice's passwo
     (umask 077; printf 'network={\n key_mgmt=WPA-EAP\n eap=PEAP\n identity="%s"\n password="%s"\n phase2="auth=MSCHAPV2"\n}\n' \
         "$1" "$(cat "$W/secrets/alice")" > "$W/eap.conf")
     docker run --rm --network s0net -v "$W/eap.conf:/eap.conf:ro" --entrypoint eapol_test s0/radius \
-        -c /eap.conf -a 10.88.0.70 -s "$(cat "$W/secrets/radius_secret")" > "$W/eapol.log" 2>&1
+        -c /eap.conf -a 10.97.0.70 -s "$(cat "$W/secrets/radius_secret")" > "$W/eapol.log" 2>&1
     grep -q "^SUCCESS" "$W/eapol.log"
 }
 peap alice && echo "PASS PEAP by the short name" \
