@@ -8,6 +8,7 @@
     setup steps, READMEs and links (check_consistency.py)
   - every entry point has a positive and a negative test, or is a listed gap (check_entrypoints.py)
   - every file in the repository has been reviewed (scripts/docs/review_ledger.py)
+  - each topic number is used once, and none is still pending on a release's branch (check_numbers.py)
 
     python3 tests/docs/run.py        (no Docker, no root)
 """
@@ -24,11 +25,12 @@ STEPS = [("every function has a structured docstring", [os.path.join(HERE, "chec
          ("the join's script is never fetched by HTTP", [os.path.join(HERE, "check_join_fetch.py")]),
          ("every suite of run-all runs in CI", [os.path.join(HERE, "check_ci_suites.py")]),
          ("every entry point is tested both ways, or a listed gap", [os.path.join(HERE, "check_entrypoints.py")]),
-         ("every file has been reviewed", [os.path.join(TOOLS, "review_ledger.py")])]
+         ("every file has been reviewed", [os.path.join(TOOLS, "review_ledger.py")]),
+         ("each topic number is given once, none left pending", [os.path.join(HERE, "check_numbers.py")])]
 
 
 def main():
-    """Purpose: run the six checks and report each as PASS/FAIL.
+    """Purpose: run the checks and report each as PASS/FAIL.
     Inputs:  none.
     Returns: exit status: 0 all passed, 1 any failed.
     Fails:   never raises; a check that crashes counts as FAIL (its output is shown).
