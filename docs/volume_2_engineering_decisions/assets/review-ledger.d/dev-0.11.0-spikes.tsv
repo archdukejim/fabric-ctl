@@ -1,5 +1,5 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
-docs/pending/dev-0.11.0-spikes/2.3.6.NEW-names-spikes.md	7f25fb60a7acffb489287cdb2987228bfc70e825	2026-12-20	
+docs/pending/dev-0.11.0-spikes/2.3.6.NEW-names-spikes.md	ccdd9d71600ec757d559cbec35a3f36ea74d9833	2026-12-20	
 spikes/samba/README.md	3a2ea55914204c83dfd31b36ab9c083531d934d0	2026-12-20	
 spikes/samba/bind-trust/README.md	4f1298d4bc52f50a31e5f5bc6e60243c86033aa7	2026-12-20	
 spikes/samba/bind-trust/named.conf	654565d7d72cdd2c86f348f0efb0d0e4df3ffb43	2026-12-20	
@@ -14,7 +14,7 @@ spikes/samba/q14.sh	eef46b20661f52abcc9a5c3f30153be09ed0fe9d	2026-12-20
 spikes/samba/q15.sh	cb92fd1352b228a68873383b11bfdb58041c2687	2026-12-20	
 spikes/samba/q16.sh	22669021ab98f83207eb698c11eb53d6be00db57	2026-12-20	
 spikes/samba/q17.sh	1e812ce40cdddf0ea98fcf19180353e1beb0a399	2026-12-20	
-spikes/samba/q18.sh	c5418cd292be64a20a25124e10f585934b08d7ce	2026-12-20	
+spikes/samba/q18.sh	aee0e87463cb7db0632d443a6646a55d45a699f7	2026-12-20	
 spikes/samba/q3-q6.sh	9a76f9b746265c4079a9f5f27fd6a6ca8287c942	2026-12-20	
 spikes/samba/q7.sh	3aa3300dfe8f9a062d72384744d4488fea19ec5b	2026-12-20	
 spikes/samba/q8.sh	1a72a654996592a6ab1888b9e13b0e236a886a11	2026-12-20	
