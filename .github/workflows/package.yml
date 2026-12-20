@@ -53,6 +53,8 @@ jobs:
           if dpkg-deb -c "${{ steps.build.outputs.deb }}" | grep -E 'fabric-secrets\.yml|custom-vars\.yaml|__pycache__'; then
             echo "::error::secrets or local files in the package"; exit 1
           fi
+      - name: apt takes it on each Ubuntu, its updates waiting or not
+        run: bash tests/release/install_deb_test.sh "${{ steps.build.outputs.deb }}"
       - uses: actions/upload-artifact@v4
         with:
           name: fabricctl-deb
