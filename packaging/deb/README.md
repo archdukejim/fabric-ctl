@@ -10,7 +10,7 @@ depend on the repository's layout (decision 2.1.2.5).
 | `control.in` | Package metadata; `@VERSION@` is filled in by `build-deb.sh` |
 | `postinst` | Prints the next step; never starts services or touches the network |
 | `needrestart.conf` | Installed as `/etc/needrestart/conf.d/fabric.conf` (a conffile): needrestart never restarts `fabric-setup.service` while it works (2.1.2.28) |
-| `postrm` | `remove`: leaves the install running and untouched; `purge`: export to `/var/backups/fabric/`, then uninstall |
+| `postrm` | `remove`: leaves the install running and untouched; `purge`: the same, unless a backup schedule's public key is set: then a backup bundle sealed to it in `/var/backups/fabric/`, and fabric uninstalled (1.3.7.13) |
 
 Repository → host:
 
@@ -35,7 +35,8 @@ The CLI command is `src/ux/cli/fabricctl`; installing from a checkout is
 
 Upgrade: install the newer `.deb`, then `sudo fabricctl setup` (every other
 command warns until you do). To remove fabric use `sudo fabricctl uninstall`:
-it offers to export all data to a folder you choose and to purge the package.
+it offers an encrypted backup bundle first, and to purge the package.
 `sudo apt remove fabricctl` removes only the tool (fabric keeps running);
-`sudo apt purge fabricctl` removes fabric too, after exporting its data to
-`/var/backups/fabric/` because apt cannot ask where.
+`sudo apt purge fabricctl` leaves fabric running too, because apt cannot ask for a
+backup's passphrase; only with a backup schedule's public key set does it remove
+fabric, after a bundle sealed to that key in `/var/backups/fabric/` (1.3.7.13).
