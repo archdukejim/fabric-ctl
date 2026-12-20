@@ -10,3 +10,4 @@
 | `record_aliases_test.py` | An A or AAAA record's aliases (`dns/record_aliases`, 2.1.4.14): chains, relative and absolute targets; another zone's name, a loop, a wildcard not; what `records_with_aliases` grants at a render (`dns/alias_grants`), the choices a key's names are picked from and the mode a key shows. In the `zone` suite |
 | `edit_tsig_names_test.py` | A key's names edited (`dns/edit_tsig_names`, 2.1.4.13): added and removed one at a time, a record with its aliases whole, a Custom key's scope and types; every refusal of 1.4.1.9.3, nothing changed; a removed record dropped from an ACME key and a rename followed (2.1.4.12). In the `zone` suite |
 | `split/` | Split DNS's tests (2.1.4.16): its own README |
+| `links/` | Linked zones' tests (2.1.4.19): its own README |

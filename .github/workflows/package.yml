@@ -1,7 +1,7 @@
 # Build the fabricctl .deb (Architecture: all — amd64 and arm64).
-# Every push (any branch) and PR: downloadable build artifact. A tag v<VERSION>: attached to
+# Every push (any branch) and PR into main: downloadable build artifact. A tag v<VERSION>: attached to
 # the GitHub Release, so hosts install it with `apt install ./fabricctl_*.deb`, and the signed apt
-# repository on GitHub Pages rebuilt (manual 1.3.1.1, 2.1.1.2): suite `stable` from every Release's .deb.
+# repository on GitHub Pages rebuilt (manual 1.3.1.2, 2.1.1.2): suite `stable` from every full Release's .deb from 0.8.0.
 # Run by hand with `apt_testing` on an rc/<version> branch: that branch's .deb goes to suite
 # `testing`, to try the apt path before the release.
 name: package
@@ -11,6 +11,7 @@ on:
     branches: ["**"]
     tags: ["v*"]
   pull_request:
+    branches: [main]      # any other pull request: the push's run is on it (2.1.1.113)
   workflow_dispatch:
     inputs:
       apt_testing:
@@ -20,6 +21,11 @@ on:
 
 permissions:
   contents: read
+
+# a new push cancels the branch's superseded run; a run of main, a tag or by hand has its own group, never cancelled
+concurrency:
+  group: package-${{ github.event_name }}-${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'branch' && github.ref_name != 'main')) && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   deb:
@@ -47,6 +53,8 @@ jobs:
           if dpkg-deb -c "${{ steps.build.outputs.deb }}" | grep -E 'fabric-secrets\.yml|custom-vars\.yaml|__pycache__'; then
             echo "::error::secrets or local files in the package"; exit 1
           fi
+      - name: apt takes it on each Ubuntu, its updates waiting or not
+        run: bash tests/release/install_deb_test.sh "${{ steps.build.outputs.deb }}"
       - uses: actions/upload-artifact@v4
         with:
           name: fabricctl-deb
@@ -85,18 +93,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Tools
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq reprepro >/dev/null
-      - name: Every released package (stable)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq apt-utils >/dev/null
+      - name: The repository's checks, on small packages and a throwaway key (2.1.3.7)
+        # before anything is built for the publish: a failure here publishes nothing
+        run: bash tests/release/apt_repo_test.sh
+      - name: Every released package from 0.8.0 (stable)
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p released
-          # full releases only (from 0.6.1, 2.1.1.32: earlier ones are pre-releases, and v0.5.0 still carries the 1.5.0 it
-          # was built as before the renumbering, which would outrank every 0.x), and only the .deb of the tag's own version
-          for tag in $(gh release list --repo "${GITHUB_REPOSITORY}" --limit 100 --json tagName,isPrerelease                          --jq '.[] | select(.isPrerelease | not) | .tagName'); do
-            gh release download "$tag" --repo "${GITHUB_REPOSITORY}" --pattern "fabricctl_${tag#v}_all.deb"               --dir released || true
-          done
-          ls released
+        run: bash packaging/apt/fetch-releases.sh released
       - name: This branch's package (testing)
         if: startsWith(github.ref, 'refs/heads/rc/')
         uses: actions/download-artifact@v4

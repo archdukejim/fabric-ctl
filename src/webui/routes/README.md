@@ -46,6 +46,7 @@ Every page (GET) and action (POST) behind the gates; each takes the request hand
 | `zone_post.py` | DNS records: add one to a zone, or delete one, held for DNS' Apply. |
 | `landing_post.py` | The landing page's links: link a record of the site's zone from it, or stop, held for DNS' Apply. |
 | `picked_record.py` | The record a DNS form names: its select's type, index and name (joined by bars), or the three fields. |
+| `links_post.py` | Linked zones (1.4.1.14): add one, change its servers or remove it, held for DNS' Apply. |
 | `zones_post.py` | DNS zones: add one, or remove one with its records, held for DNS' Apply. |
 | `__init__.py` | Empty; makes it a package |
 | `security_post.py` | The Security page's changes: a recent sign-in, the admin's own certificate before turning it on, then the agent |

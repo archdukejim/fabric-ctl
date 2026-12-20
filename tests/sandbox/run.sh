@@ -30,6 +30,14 @@ check() { if (set +o pipefail; eval "$2"); then echo "PASS $1"; PASS=$((PASS+1))
 in_box() { docker exec "$NAME" bash -lc "$*"; }
 # a failed doctor's own lines (✗) in this log, so the cause outlives the run's files (/tmp is lost when WSL stops)
 doctor_why() { grep '✗' "$1" 2>/dev/null | sed 's/^/    doctor: /'; true; }
+# why a time client got no answer (2.3.1.62): what it logged, and chrony's own view of that minute, into this log
+time_why() {
+    grep -q "reply from $IP" "$1" 2>/dev/null && return 0
+    grep '^ntpd' "$1" 2>/dev/null | sed 's/^/    client: /'
+    in_box 'chronyc -n tracking; chronyc -n serverstats; ss -ulnp | grep -w 123; ufw status | grep -w 123;
+            journalctl -u chrony --no-pager -n 20' 2>&1 | sed 's/^/    chrony: /'
+    true
+}
 
 docker rm -f "$NAME" >/dev/null 2>&1; docker network rm "$NET" fabric-sbx-net2 >/dev/null 2>&1
 docker volume rm fabric-sbx-docker >/dev/null 2>&1
@@ -264,6 +272,7 @@ check "time: UDP 123 opened in the host firewall" "in_box 'ufw status' | grep -q
 check "time: ntp.lan.test points at the host" "in_box 'dig +short @$IP ntp.lan.test' | grep -qx $IP"
 docker run --rm --network "$NET" "$BUSYBOX" timeout 20 ntpd -n -w -d -p "$IP" > "$OUT/ntp-client.log" 2>&1
 check "time: a LAN client gets the time from the host" "grep -q 'reply from $IP' '$OUT/ntp-client.log'"
+time_why "$OUT/ntp-client.log"
 
 echo "--- DHCP: Kea 3.0 serves the LAN, lease hostnames in dhcp.<domain>"
 docker rm -f fabric-sbx-dhcp >/dev/null 2>&1
@@ -1106,6 +1115,8 @@ check "the install runs the upgraded build" "in_box 'cmp /usr/lib/fabricctl/fabr
 in_box 'DEBIAN_FRONTEND=noninteractive apt-get remove -y -qq fabricctl' > "$OUT/apt-remove.log" 2>&1
 check "apt remove removes the command but not the running install" \
     "! in_box 'test -e /usr/bin/fabricctl' && in_box 'systemctl is-active fabric.target' | grep -qx active && in_box 'dig +short @$IP ns.lan.test' | grep -qx $IP"
+check "apt remove says how to remove fabric too, and that apt purge would leave it running (1.3.7.13)" \
+    "grep -q 'cli.py uninstall .*apt purge leaves it running' '$OUT/apt-remove.log'"
 in_box 'DEBIAN_FRONTEND=noninteractive apt-get install -y -qq /root/fabricctl-new.deb' > /dev/null 2>&1
 check "reinstalling the package gives the command back" "in_box 'fabricctl status' | grep -qE '^fabric.target +active'"
 

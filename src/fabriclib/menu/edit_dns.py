@@ -5,9 +5,10 @@ from fabriclib.common.console import BOLD, GREEN, NC, RED, YELLOW
 from fabriclib.common.errors import ValidationError
 from fabriclib.common.load_vars import load_vars
 from fabriclib.dns.add_zone import add_zone
-from fabriclib.dns.constants import PRIVATE_TLDS
+from fabriclib.dns.common.is_public_name import is_public_name
 from fabriclib.dns.remove_zone import remove_zone
 from fabriclib.menu.edit_dns_zone import edit_dns_zone
+from fabriclib.menu.edit_zone_links import edit_zone_links
 from fabriclib.menu.save_menu_change import menu_actor
 
 
@@ -28,8 +29,7 @@ def _add(data):
     Feeds:   edit_dns."""
     name = ask("menu.dns.new_zone", "New zone name: ").rstrip(".").lower()
     hide = False
-    private = name == "home.arpa" or name.endswith(".home.arpa") or name.rsplit(".", 1)[-1] in PRIVATE_TLDS
-    if name and not private:
+    if name and is_public_name(name):
         print("This name is under a public top-level domain: every client of this site would get this zone's "
               "answers instead of the real ones.")
         hide = ask("menu.dns.hide_public", "Hide the public name? [y/N]: ").lower() == "y"
@@ -69,7 +69,8 @@ def _remove(data, zones):
 
 def edit_dns(data):
     """Purpose: menu listing the DNS zones in the vars (the main domain always first), adding and removing zones
-             (served or dropped by BIND in seconds: fabriclib/dns/add_zone, remove_zone, manual 1.4.1.3).
+             (served or dropped by BIND in seconds: fabriclib/dns/add_zone, remove_zone, manual 1.4.1.3), and the
+             linked zones (edit_zone_links).
     Inputs:  data — the vars working copy; its `dns` is refreshed from vars.yaml after a zone change.
     Returns: None when "b" is picked.
     Fails:   a refused name or removal (ValidationError: the reason) is shown and the menu goes on; EOFError from
@@ -89,13 +90,16 @@ def edit_dns(data):
             print(f"  {i}) {domain if z == 'dynamic_zone_var' else z} ({z}, {_count(zones_data.get(z))} records)")
         print("\n  a) Add a new zone")
         print("  r) Remove a zone")
+        print("  l) Linked zones (another DNS server answers them)")
         print("  b) Back to variables")
-        choice = ask("menu.dns.zone_pick", f"Select a zone (1-{len(zones)}), 'a', 'r', or 'b': ").lower()
+        choice = ask("menu.dns.zone_pick", f"Select a zone (1-{len(zones)}), 'a', 'r', 'l', or 'b': ").lower()
         if choice == "b":
             return
         if choice == "a":
             _add(data)
             ask("menu.continue", "Press Enter to continue...")
+        elif choice == "l":
+            edit_zone_links(data)
         elif choice == "r":
             _remove(data, zones)
             ask("menu.continue", "Press Enter to continue...")

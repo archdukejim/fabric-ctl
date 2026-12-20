@@ -139,7 +139,7 @@ with serve():
     check("no page carries a script or inline style (the strict CSP; pages work with JavaScript off)",
           not [p for p in PAGES if re.search(r"<script|style=|\son[a-z]+=", get(p))])
     detail = PAGES + ["/8021x/devices/jims-laptop", "/8021x/roles/iot", "/secrets/secrets", "/dns/zones?view=tsig",
-                      "/directory/people/jim", "/directory/people/lee", "/directory/people/_new",
+                      "/dns/zones?view=links", "/directory/people/jim", "/directory/people/lee", "/directory/people/_new",
                       "/directory/groups/lab-users", "/directory/groups/directory-admins", "/directory/groups/_new"]
     unlabelled = {p: n for p in detail if (n := len(re.findall(r'<span class="light [a-z]*"(?! role="img" '
                                                                    r'aria-label="[^"]+")', get(p))))}
@@ -602,6 +602,64 @@ with serve():
     post("/bind9/zones/new", {"name": "shop.example.com", "hide_public": "on"})
     dns_apply()
     check("New zone: a public name with the tick is added", "shop.example.com" in get("/dns/zones"))
+    # ---- linked zones (1.4.1.14): the table, each change held, fabriclib's own refusals said at once
+    page = get("/dns/zones?view=links")
+    check("Linked zones: a section of its own, each link with its servers, port and who resolves it",
+          '<a href="/dns/zones?view=links" class="section active"' in page
+          and "192.168.1.60" in page and "everyone, through <code>home.arpa</code>" in page and "5353" in page
+          and "this fabric's clients only" in page and "port 53 only" in page
+          and 'action="/bind9/links/add"' in page, page[-3000:])
+    st, loc, page = post("/bind9/links/add", {"zone": "Shed.Home.arpa", "addresses": "192.168.1.70 192.168.1.9", "port": ""})
+    # covers: web:post.bind9.links.add +
+    check("Linked zones: an add waits for Apply, back on the table", loc == "/dns/zones?view=links"
+          and "Waiting for Apply: Link zone Shed.Home.arpa to 192.168.1.70 192.168.1.9" in flash(page), (loc, flash(page)))
+    page = dns_apply()
+    check("...applied: the Review says the resolver is reloaded and which server did not answer",
+          "DNS filter&#39;s resolver" in page and "no answer from 192.168.1.9" in page
+          and "shed.home.arpa" in get("/dns/zones?view=links"), page.split("<main", 1)[1][:2500])
+    for form, why in (({"zone": "home.arpa", "addresses": "192.168.1.70"}, "own domain"),
+                      ({"zone": "nodots", "addresses": "192.168.1.70"}, "two labels"),
+                      ({"zone": "a.lan", "addresses": ""}, "give the address"),
+                      ({"zone": "a.lan", "addresses": "10.255.0.30"}, "container network"),
+                      ({"zone": "a.lan", "addresses": "192.168.1.70", "port": "0"}, "between 1 and 65535"),
+                      ({"zone": "lab.home.arpa", "addresses": "192.168.1.70"}, "already linked"),
+                      ({"zone": "shop.example.net", "addresses": "192.168.1.70"}, "Hide the public name")):
+        st, loc, page = post("/bind9/links/add", form)
+        # covers: web:post.bind9.links.add -
+        check(f"Linked zones: an add refused at once ({why}), nothing held", flash(page).startswith("bad")
+              and why in flash(page).replace("&#34;", '"') and not change_ids(page), flash(page))
+    post("/bind9/links/add", {"zone": "shop.example.net", "addresses": "192.168.1.70", "hide_public": "on"})
+    dns_apply()
+    check("Linked zones: a public name with the tick is linked", "shop.example.net" in get("/dns/zones?view=links"))
+    page = get("/dns/zones?view=links&edit=lab.home.arpa")
+    check("Linked zones: the pencil opens the row with its values", 'value="192.168.1.60, 192.168.1.61"' in page
+          and 'action="/bind9/links/lab.home.arpa/update"' in page)
+    st, loc, page = post("/bind9/links/lab.home.arpa/update", {"addresses": "192.168.1.62", "port": "5353"})
+    # covers: web:post.bind9.links.*.update +
+    check("Linked zones: a change waits for Apply", "Change the linked zone lab.home.arpa to 192.168.1.62 port 5353"
+          in flash(page), flash(page))
+    dns_apply()
+    check("...applied: its new server shown", "192.168.1.62" in get("/dns/zones?view=links"))
+    for zone, form, why in (("lab.home.arpa", {"addresses": "192.168.1.62", "port": "5353"}, "nothing to change"),
+                            ("ghost.lan", {"addresses": "192.168.1.62"}, "not a linked zone")):
+        st, loc, page = post(f"/bind9/links/{zone}/update", form)
+        # covers: web:post.bind9.links.*.update -
+        check(f"Linked zones: a change refused ({why})", why in flash(page), flash(page))
+    for zone in ("lab.home.arpa", "shed.home.arpa", "shop.example.net"):
+        st, loc, page = post(f"/bind9/links/{zone}/delete", {})
+    # covers: web:post.bind9.links.*.delete +
+    check("Linked zones: a removal waits for Apply", "Remove the linked zone shop.example.net" in flash(page), flash(page))
+    dns_apply()
+    page = get("/dns/zones?view=links").split("<h2>Linked zones", 1)[1]
+    check("...applied: gone from the table", "shop.example.net</td>" not in page and "shed.home.arpa" not in page
+          and "cabin.test" in page)
+    post("/bind9/links/ghost.lan/delete", {})
+    page = dns_apply()
+    # covers: web:post.bind9.links.*.delete -
+    check("Linked zones: removing one that is not linked is refused, saying why", "is not a linked zone" in page,
+          page.split("<main", 1)[1][:1500])
+    post("/changes/zones/discard", {})
+    check("Linked zones: another path there is not found", req("POST", "/bind9/links/a/b/c", {"csrf": "dev"})[0] == 404)
     post("/bind9/zones/lab.lan/remove", {"confirm": "lab.la"})
     page = dns_apply()
     # covers: web:post.bind9.zones.*.remove -

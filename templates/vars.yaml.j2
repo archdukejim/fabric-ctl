@@ -279,6 +279,9 @@ dns_filter_allow: {{ dns_filter_allow | default([], true) | to_json }}
 dns_filter_block: {{ dns_filter_block | default([], true) | to_json }}
 # AdGuard Home forwards to these over DNS-over-TLS, to each address, its certificate verified for it; at least one.
 dns_filter_upstreams: {{ (dns_filter_upstreams if dns_filter_upstreams is defined and dns_filter_upstreams is not none else [{'address': '1.1.1.1', 'name': 'cloudflare-dns.com'}, {'address': '1.0.0.1', 'name': 'cloudflare-dns.com'}]) | to_json }}
+# Zones another DNS server answers, without federation (manual 1.4.1.14): [{zone, addresses: one or two IPv4, port: 53}];
+# set with `fabricctl zone-link`, the console or the menu. Needs the DNS filter on.
+linked_zones: {{ linked_zones | default([], true) | to_json }}
 # Strict safe search for everyone (Google, YouTube, Bing, DuckDuckGo, Yandex, Pixabay, Ecosia); YouTube strict or moderate.
 dns_filter_safe_search: {{ dns_filter_safe_search | default(false) | to_json }}
 dns_filter_youtube: {{ dns_filter_youtube | default('strict', true) }}

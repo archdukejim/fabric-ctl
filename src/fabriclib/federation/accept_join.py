@@ -8,6 +8,7 @@ import time
 
 from fabriclib.common.errors import ValidationError
 from fabriclib.common.write_audit import write_audit
+from fabriclib.dns.links.link_for_name import link_for_name
 from fabriclib.federation.common.federation_lock import federation_lock
 from fabriclib.federation.common.load_registry import load_registry
 from fabriclib.federation.common.save_registry import save_registry
@@ -100,7 +101,8 @@ def accept_join(v, req, client_ip="", now=None):
              anything is signed or recorded); "the site's domain/address is not valid" or
              "a site cannot use this site's domain"; REFUSED for an unknown, expired or wrong secret (one message,
              so a caller learns nothing about which); "the invitation was made for site <x>"; "site <x> has
-             joined already"; sign_site_ca's messages (the invitation is kept, so a corrected request can
+             joined already"; a domain at or under a linked zone (1.4.1.14; the invitation is kept); sign_site_ca's
+             messages (the invitation is kept, so a corrected request can
              retry); ValidationError from load_secrets/save_secrets; OSError.
     Feeds:   the federation endpoint (src/federation/server.py, POST /v1/join).
     Notes:   the secret is compared by its SHA-256 in constant time; audited as FED_JOIN (actor "site:<name>",
@@ -131,6 +133,10 @@ def accept_join(v, req, client_ip="", now=None):
         registry = load_registry()
         if site in registry["sites"]:
             raise ValidationError(f"site {site} has joined already")
+        link = link_for_name(v, domain)                         # another server answers that name here (1.4.1.14)
+        if link:
+            raise ValidationError(f"{domain} is {'' if domain == link else 'under '}the linked zone {link} at this "
+                                  "site: remove the link there first, then join (the invitation is kept)")
         _check_networks(v, site, req.get("networks") or [])     # invitation verified first: no probing the plan
         domain_answer = _prepare_domain(v, site, entry.get("dc") or "", req.get("networks") or [], registry,
                                         str(req.get("host_name") or ""), str(req.get("dc_name") or ""))

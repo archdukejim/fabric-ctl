@@ -81,7 +81,8 @@ def pending_page_of(route):
         return "radius"                                   # adding a client and a new secret: at once (2.1.8.17)
     if route == ["pki", "lifetimes"]:                     # PKI's Apply (2.1.5.14); a revocation: at once (2.1.8.23)
         return "pki"
-    if head == ["zones"] or (len(route) == 3 and route[0] == "tsig" and route[2] in ("delete", "update")):
+    if head in (["zones"], ["zone-links"]) or (len(route) == 3 and route[0] == "tsig"
+                                               and route[2] in ("delete", "update")):
         return "zones"                                    # DNS (2.1.8.18); a TSIG key's creation, new secret: at once
     return None
 
@@ -94,7 +95,7 @@ def describe_change(route, body):
     Feeds:   agent/pending_store (hold)."""
     route = as_change(route)
     name = route[1] if len(route) > 1 else ""
-    if route[0] in ("zones", "tsig"):
+    if route[0] in ("zones", "tsig", "zone-links"):
         return describe_dns(route, body)
     if route == ["pki", "lifetimes"]:
         fields = body.get("fields") if isinstance(body.get("fields"), dict) else {}
@@ -189,6 +190,15 @@ def _zone_key(body):
     return str(body.get("name") or "").strip().rstrip(".").lower()
 
 
+def _link_zone(body):
+    """Purpose: The zone a link's add or change names, without a trailing dot, in lower case (as dns/links/read_link).
+    Inputs:  body — the change's body (zone).
+    Returns: str.
+    Fails:   never.
+    Feeds:   thing_state, thing_key."""
+    return str(body.get("zone") or "").strip().rstrip(".").lower()
+
+
 def _find(rows, key, value):
     """Purpose: The row of a list whose key is a value.
     Inputs:  rows — list of dicts (or anything else: none found); key — str; value — str.
@@ -214,6 +224,7 @@ def thing_state(route, body, v):
     from fabriclib.domain.show_person import show_person
     from fabriclib.samba.gpo_overview import gpo_overview
     from fabriclib.samba.kerberos_overview import kerberos_overview
+    from fabriclib.dns.links.linked_zones import linked_zones
     from fabriclib.grants.list_grants import list_grants
     if networks_page_of(route):               # a site's plan, or the domain's option set
         return networks_state(route, body, v)
@@ -258,6 +269,9 @@ def thing_state(route, body, v):
         return {"fields": lifetime_values(v)}
     if head == "zones":                        # the zone's records as vars.yaml has them; None for a zone not there
         return (v.get("dns") or {}).get(name if len(route) > 1 else _zone_key(body))
+    if head == "zone-links":                   # the link as its form has it (1.4.1.14); None for a zone not linked
+        link = _find(linked_zones(v), "zone", name if len(route) > 1 else _link_zone(body))
+        return {**link, "addresses": ", ".join(link["addresses"]), "port": str(link["port"])} if link else None
     if head == "tsig":                         # the key as vars.yaml has it (its secret is not there)
         return _find(v.get("tsig_keys"), "name", name)
     if head in ("devices", "roles"):           # its own fields (as a save sends them); a device's certificates
@@ -295,6 +309,8 @@ def thing_key(route, body):
         return "radius", route[1], route[2] if len(route) > 2 else str(body.get("group") or "")
     if route[0] == "zones":                    # a zone added and its records added in one apply share it
         return "zones", route[1] if len(route) > 1 else _zone_key(body)
+    if route[0] == "zone-links":
+        return "zone-links", route[1] if len(route) > 1 else _link_zone(body)
     if route[0] == "tsig":
         return "tsig", route[1]
     if route[0] in ("gpo", "ous"):            # one thing each: the GPO's set, the OU tree (its creates, renames

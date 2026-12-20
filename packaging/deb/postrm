@@ -15,7 +15,8 @@ case "$1" in
     remove)
         if [ -f "$BASE/fabric/config/vars.yaml" ]; then
             echo "fabricctl: package removed; fabric keeps running from $BASE/fabric (nothing deleted)."
-            echo "           Remove fabric completely: sudo apt purge fabricctl   (or: sudo fabricctl uninstall)"
+            echo "           Remove fabric too: sudo python3 $CLI uninstall   (apt purge leaves it running, unless a backup"
+            echo "           schedule's public key is set: then fabric is backed up to that key and removed)"
         fi
         ;;
     purge)

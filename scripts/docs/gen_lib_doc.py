@@ -13,6 +13,7 @@ import re
 import sys
 
 from call_graph import call_graph
+from docs_stage import docs_stage
 from lib_doc_registry import REGISTRY, number_items
 from product_code import OPTIONAL, REPO, SECTIONS, functions
 
@@ -153,7 +154,7 @@ def _with_index(text, block):
 def main(argv):
     """Purpose: write the reference (1.17), its numbers and the Volume 1 index block, or check they are current.
     Inputs:  argv — ["--check"] to compare instead of writing.
-    Returns: exit status: 0 written / current, 1 stale (the stale files listed).
+    Returns: exit status: 0 written / current (on a feature branch: it can be generated), 1 stale (the files listed).
     Fails:   OSError if a file cannot be read or written.
     Feeds:   tests/docs/run.py."""
     version = open(os.path.join(REPO, "config", "VERSION"), encoding="utf-8").read().strip()
@@ -162,6 +163,9 @@ def main(argv):
     wanted = {os.path.join(OUT, n): t for n, t in pages.items()}
     wanted[REGISTRY] = registry
     wanted[INDEX] = _with_index(open(INDEX, encoding="utf-8").read(), block)
+    if "--check" in argv and docs_stage() == "branch":
+        print("the function reference can be generated; a feature branch leaves it to the landing (2.1.1.114)")
+        return 0
     if "--check" in argv:
         stale = [p for p, t in wanted.items()
                  if not os.path.exists(p) or open(p, encoding="utf-8").read() != t]

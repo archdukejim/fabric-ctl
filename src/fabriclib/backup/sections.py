@@ -44,7 +44,7 @@ SECTIONS = {
         "what": "BIND's zones and keys, the resolver, the DNS filter and AdGuard Home's settings",
         "dirs": ["bind9", "resolver", "dnsfilter", "adguard", "adguard-auth"],
         "outside": [],
-        "keys": ["dns", "dns_fabric_own", "dns_filter", "tsig_keys", "bind_acl"],
+        "keys": ["dns", "dns_fabric_own", "dns_filter", "linked_zones", "tsig_keys", "bind_acl"],
         "depends": ["directory"],
     },
     "signin": {

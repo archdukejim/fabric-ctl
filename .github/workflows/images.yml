@@ -1,5 +1,6 @@
 # fabric's own images (decision 2.1.1.21, manual 3.14.1, 1.14.3.6): build the eight images on native amd64 and arm64
-# runners (P3, 2.1.14.7) and smoke test each one. Publishing (2.1.14.9): run by hand with `publish` ticked on main
+# runners (P3, 2.1.14.7) and smoke test each one, on main, rc branches and pull requests into main; elsewhere the
+# `images` suite does it, on amd64 (2.1.1.113). Publishing (2.1.14.9): run by hand with `publish` ticked on main
 # (tag <version>) or an rc/<version> branch (tag <version>-rc.<run>): push one multi-arch image per name and
 # sign it keyless with cosign (P2, 2.1.14.6); the digests then go into config/images.lock.yaml through a reviewed
 # commit (2.1.14.4). A v<version> tag builds nothing: it verifies the digests its lock pins and tags them <version>;
@@ -8,7 +9,7 @@ name: images
 
 on:
   push:
-    branches: ["**"]
+    branches: [main, "rc/**"]
     tags: ["v*"]           # path filters do not apply to tags: a release tag always promotes
     paths:
       - packaging/images/**
@@ -22,6 +23,7 @@ on:
       - config/images.lock.yaml
       - .github/workflows/images.yml
   pull_request:
+    branches: [main]
     paths:
       - packaging/images/**
       - packaging/docker-bake.hcl

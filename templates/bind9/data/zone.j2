@@ -27,6 +27,13 @@ $ORIGIN {{ zone_name }}.
 {{ "%-23s " | format("ns." ~ child.label) }}A       {{ child.address }}
 {% endfor %}
 {% endif %}
+{% for link in (link_delegations | default({})).get(zone_name, []) %}
+; a linked zone: another DNS server answers {{ link.zone }} (manual 1.4.1.14)
+{{ "%-23s " | format(link.label) }}NS      ns.{{ link.zone }}.
+{% for address in link.addresses %}
+{{ "%-23s " | format("ns." ~ link.label) }}A       {{ address }}
+{% endfor %}
+{% endfor %}
 
 ;-----------------------------------------------------------------
 ; A Records

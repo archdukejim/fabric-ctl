@@ -325,10 +325,18 @@ check("negative: 24.04: fabric-keytab without sudo refused", code != 0 and "run 
 box, ok = client("26.04", RELEASES["26.04"])
 check("26.04: the client container is ready (ubuntu:26.04)", ok)
 one_time = m_add_machine.add_machine(V, "test", RELEASES["26.04"], secrets=SECRETS, container=DC, type="server")
-# covers: join:--one-time +
-code, out = on(box, f"bash /root/join-linux.sh {fp} --one-time", stdin=one_time + "\n")
-check("26.04: joins with a one-time join password, no admin password on the machine", code == 0 and "joined" in out,
-      out)
+# unattended (manual 4.6.6.3): the password from a 0600 file on standard input, never an argument; an empty one refused
+# covers: join:--one-time +-
+code, out = on(box, f"umask 077; : > /root/otp-file; bash /root/join-linux.sh {fp} --one-time < /root/otp-file")
+gone, _ = on(box, "test ! -e /usr/local/share/ca-certificates/fabric-root-ca.crt && ! dpkg -s adcli >/dev/null 2>&1")
+check("negative: 26.04: --one-time with an empty password file is refused, and nothing is trusted or installed",
+      code != 0 and "no password given" in out and gone == 0, out)
+on(box, "umask 077; cat > /root/otp-file", stdin=one_time)         # no newline at its end: still read whole
+code, out = on(box, f"stat -c mode=%a /root/otp-file; bash /root/join-linux.sh {fp} --one-time < /root/otp-file; "
+                    "rc=$?; rm -f /root/otp-file; exit $rc")
+check("26.04: joins with a one-time join password from a 0600 file, no admin password on the machine",
+      code == 0 and "mode=600" in out and "joined" in out, out)
+check("26.04: the join's output does not show the password", one_time not in out, "the password is in the output")
 where = sh(["docker", "exec", DC, "ldbsearch", "-H", "/data/private/sam.ldb", f"(sAMAccountName={RELEASES['26.04']}$)",
             "distinguishedName", "operatingSystem"], ok=False).stdout
 # the OS is not recorded here: a one-time join signs in as the computer, which AD does not let write it (1.6.11.5)

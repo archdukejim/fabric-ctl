@@ -1,9 +1,10 @@
 # The real-container suites in CI (decision 2.1.1.37, notes 2.3.1.11.1, manual 3.1.2): every suite of
-# `tests/run-all.sh` on amd64 and arm64 runners, one job per suite and architecture so a failure names both, but lint
-# (lint.yml) and the sandbox (its own job below). tests/docs/check_ci_suites.py fails if a suite is left out, as
-# deploy and zones were until 2026-11-05 (2.3.1.53). Nightly, by hand, and on a pull request to main: the sandbox (a
-# full install) and the image-update test on it too. The checks a merge to main needs are set in the repository's branch
-# protection by the owner (3.1.2). docs has its own workflow too (lint.yml) and runs here as well, as run-all does.
+# `tests/run-all.sh`, one job per suite and architecture so a failure names both, but lint (lint.yml) and the sandbox
+# (its own job below). What runs depends on the event (2.1.1.113, the table in 3.1.2.4): scripts/ci/plan_suites.py holds
+# the list and decides. Into main, always the full set: amd64, arm64, the sandbox (a full install) and the image-update
+# test on it. A development branch: amd64 only. tests/docs/check_ci_suites.py fails if the full set leaves a suite out,
+# as deploy and zones were until 2026-11-05 (2.3.1.53). Main needs the check `ready for main`, the last job here; the
+# owner sets that in the repository's ruleset (3.1.2.4).
 name: suites
 
 on:
@@ -27,7 +28,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read     # does the pushed branch have an open pull request, whose run covers it?
+    outputs:
+      arches: ${{ steps.plan.outputs.arches }}
+      suites: ${{ steps.plan.outputs.suites }}
+      sandbox: ${{ steps.plan.outputs.sandbox }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0      # what the whole branch changes, since it left its base
+      - name: What this run needs (3.1.2.4)
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SANDBOX: ${{ github.event_name == 'workflow_dispatch' && inputs.full }}
+        run: python3 scripts/ci/plan_suites.py
+
   suite:
+    needs: plan
+    if: needs.plan.outputs.suites != '[]'
     name: ${{ matrix.suite }} (${{ matrix.arch }})
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     # 90 minutes, not 60: samba amd64 took 45 to 47 and then ran past 60 on hosted runners (2.1.1.100)
@@ -35,10 +59,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arch: [amd64, arm64]
-        # "render nginx": nginx checks what render wrote, so the two run in one job
-        suite: [docs, deploy, consent, backup, "render nginx", zone, zones, webui, pki, federation, resolver, ntp, openbao, fluentbit, kea, ipam,
-                settings, freeradius, samba, keycloak, hardening, images]
+        arch: ${{ fromJSON(needs.plan.outputs.arches) }}
+        suite: ${{ fromJSON(needs.plan.outputs.suites) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: What the suites need (3.1.2)
@@ -61,11 +83,9 @@ jobs:
           if-no-files-found: ignore
 
   full:
-    # the sandbox and the image-update test: nightly, by hand, and on a pull request to main
-    if: >-
-      github.event_name == 'schedule' ||
-      (github.event_name == 'workflow_dispatch' && inputs.full) ||
-      (github.event_name == 'pull_request' && github.base_ref == 'main')
+    # the sandbox and the image-update test: nightly, by hand, on a pull request to main and on rc branches
+    needs: plan
+    if: needs.plan.outputs.sandbox == 'true'
     name: sandbox and image update (${{ matrix.arch }})
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 150
@@ -104,3 +124,19 @@ jobs:
           path: /tmp/fabric-tests/**/*.log
           retention-days: 30
           if-no-files-found: ignore
+
+  gate:
+    # Always runs, never skipped: GitHub counts a skipped required check as passed. Only a pull request into main gets
+    # the name main requires, so no other run of the same commit can stand in for it.
+    if: always()
+    needs: [plan, suite, full]
+    name: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' && 'ready for main' || 'suites done' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Every planned job succeeded (for main, the full set)
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          FOR_MAIN: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' }}
+        run: python3 scripts/ci/gate_suites.py

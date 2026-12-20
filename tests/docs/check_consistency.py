@@ -20,7 +20,9 @@ import sys
 
 # the shared helpers live with the generator in scripts/docs/
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "scripts", "docs"))  # noqa: E501
+from pending_topics import PENDING, subchapter_file  # noqa: E402
 from product_code import REPO, tracked_files  # noqa: E402
+from review_ledger import BRANCHES  # noqa: E402
 
 SKIP_README = {"__init__.py", "README.md"}     # a README need not list itself or package markers
 
@@ -28,6 +30,10 @@ SKIP_README = {"__init__.py", "README.md"}     # a README need not list itself o
 # the settings reference: how settings work (1.1.8), then each part's settings
 SETTINGS = ("1.1.8", "1.1.9", "1.2.10", "1.3.7", "1.2.11", "1.2.12", "1.4.2", "1.5.2", "1.6.9", "1.6.10", "1.8.4")
 WHERE = "the manual's settings (1.1.8 and each part's)"
+
+
+# one file per branch or pending topic: a README line for each would be a line every branch writes (2.1.1.114)
+PER_BRANCH = (PENDING, BRANCHES)
 
 
 def _read(path):
@@ -42,10 +48,12 @@ def _manual(*numbers):
     Feeds:   check_vars, check_api, check_permissions, check_steps."""
     def key(p):
         return [int(x) for x in os.path.basename(p).split("-")[0].split(".")]
+    pending = [p for p in tracked_files(PENDING)
+               if any((os.path.basename(p).split(".NEW-")[0] + ".").startswith(n + ".") for n in numbers)]
     files = [p for p in tracked_files("docs") if re.match(r"docs/volume_\d_[a-z_]+/\d+(\.\d+)+-", p)
              and any(os.path.basename(p).split("-")[0] == n or os.path.basename(p).startswith(n + ".")
                      for n in numbers)]
-    return "\n".join(_read(p) for p in sorted(files, key=key))
+    return "\n".join(_read(p) for p in sorted(files, key=key) + pending)
 
 
 def check_readmes():
@@ -58,7 +66,7 @@ def check_readmes():
     folders = {}
     for p in tracked_files():
         parts = p.split("/")
-        if len(parts) < 2 or any(x.startswith(".") for x in parts[:-1]):
+        if len(parts) < 2 or any(x.startswith(".") for x in parts[:-1]) or p.startswith(PER_BRANCH):
             continue
         folder = "/".join(parts[:-1])
         folders.setdefault(folder, set()).add(parts[-1])
@@ -96,7 +104,7 @@ def check_vars():
     Feeds:   main."""
     keys = _vars_template_keys()
     doc = _manual(*SETTINGS)
-    documented = set(re.findall(r"^###+\s+(?:\d+(?:\.\d+)+\s+)?`([a-z][a-z0-9_]*)`", doc, re.M))
+    documented = set(re.findall(r"^###+\s+(?:\d+(?:\.\d+)+(?:\.NEW-[a-z0-9-]+(?:\.\d+)*)?\s+)?`([a-z][a-z0-9_]*)`", doc, re.M))
     documented |= set(re.findall(r"^\|\s*`([a-z][a-z0-9_]*)`\s*\|", doc, re.M))
     # a setting read only where it is used (`x | default(...)` in a template, v.get("x") in code) is real too
     code = "\n".join(_read(p) for p in tracked_files("src", "templates")
@@ -242,6 +250,9 @@ def check_links():
         if not path.endswith(".md"):
             continue
         text = _read(path)
+        # a pending topic's links are written as they will stand in its subchapter
+        home = subchapter_file(os.path.basename(path).split(".NEW-")[0]) if path.startswith(PENDING) else path
+        home = home or path
         for target in re.findall(r"\]\(([^)\s]+\s[^)]*)\)", text):
             if not re.match(r"(https?:|mailto:)", target) and "\n" not in target and not target.startswith("<"):
                 out.append(f"{path}: link with a space in its target: {target}")
@@ -249,7 +260,7 @@ def check_links():
             if re.match(r"(https?:|mailto:)", target):
                 continue
             rel, _, frag = target.partition("#")
-            dest = os.path.normpath(os.path.join(os.path.dirname(path), rel)).replace("\\", "/") if rel else path
+            dest = os.path.normpath(os.path.join(os.path.dirname(home), rel)).replace("\\", "/") if rel else path
             if not os.path.exists(os.path.join(REPO, dest)):
                 out.append(f"{path}: broken link {target}")
             elif frag and dest.endswith(".md") and frag not in _anchors(dest):

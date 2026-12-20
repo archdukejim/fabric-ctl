@@ -10,3 +10,4 @@ fabric-agent's own units with no container, run with the `deploy` suite. Against
 | `post_apps_test.py` | The Proxied apps routes on a settings dict: add, change, remove saved and audited; each refusal saves nothing; the routes' permissions |
 | `check_app_change_test.py` | A proxied app's change checked: merged over the stored one, a custom section by Domain Admins only, fabriclib's refusals |
 | `pending_apps_test.py` | The Proxied apps page's held changes: routes, sentences, keys, the check when held, the Apply (stood in for) |
+| `pending_links_test.py` | A linked zone's change held for DNS' Apply (1.4.1.14): its page, sentence, thing and old values, its permissions, refused when held; DNS' Apply naming the resolver. In the `deploy` suite |
