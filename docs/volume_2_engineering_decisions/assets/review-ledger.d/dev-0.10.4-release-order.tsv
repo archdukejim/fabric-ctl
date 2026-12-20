@@ -1,0 +1,6 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+docs/pending/dev-0.10.4-release-order/2.1.1.NEW-release-order.md	97ad6fb19c797d29d82c30b2e38f02793a9fe128	2026-12-20	
+docs/volume_1_description_and_architecture/1.1.4-roadmap.md	e477ab2fec1086d964b072c72f8c704b9f4f5144	2026-12-20	
+docs/volume_1_description_and_architecture/1.4.2-landing-links.md	4a0f78d207b5ff22d41cc8424aa56f5bfef23fa6	2026-12-20	
+docs/volume_1_description_and_architecture/1.8.6-console-redo.md	6a8e42794d93a787cc3edb0260408043ec57b41f	2026-12-20	
+docs/volume_2_engineering_decisions/2.1.1-product.md	4ccc4afe8e6c1eb5f76c4e6f3553e5b40cdde2d4	2026-12-20	
