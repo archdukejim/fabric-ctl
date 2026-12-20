@@ -11,6 +11,7 @@ from webui.routes.dns_filter_post import dns_filter_post
 from webui.routes.kea_post import kea_post
 from webui.routes.kept_post import kept_post
 from webui.routes.landing_post import landing_post
+from webui.routes.links_post import links_post
 from webui.routes.networks_post import networks_post
 from webui.routes.overview_post import overview_post
 from webui.routes.held import held, q
@@ -52,7 +53,7 @@ def _radius_people(h, parts, form):
 def post_action(h, sess, path, form):
     """Purpose: Route a signed-in, CSRF-checked POST to its action.
     Inputs:  h — the request handler (app, send, redirect, deny); sess — dict from find_session; path — str; form —
-             dict from read_form. Routes: /logout; /bind9/zone/…; /bind9/zones/…; /bind9/landing/…;
+             dict from read_form. Routes: /logout; /bind9/zone/…; /bind9/zones/…; /bind9/links/…; /bind9/landing/…;
              /stepca/…; /openbao/…; /directory/…; /changes/<page>/apply|discard|drop (1.8.6.5); /account/password and
              /account/groups/<name>/members (1.8.6.6); /networks/… (plan, sync, scan, options: 1.10.4.40); /kea/…
              (reservations, subnets, options, classes); /dns-filter/…
@@ -77,6 +78,8 @@ def post_action(h, sess, path, form):
         return zone_post(h, user, path, form)
     if path.startswith("/bind9/zones/"):
         return zones_post(h, user, _segments(path, 3), form)
+    if path.startswith("/bind9/links/"):                 # zones another DNS server answers (1.4.1.14)
+        return links_post(h, user, _segments(path, 3), form)
     if path.startswith("/bind9/landing/"):
         return landing_post(h, user, _segments(path, 3), form)
     if path == "/kept/refresh":                     # a page's Refresh (1.8.9.4)

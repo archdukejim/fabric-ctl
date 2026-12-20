@@ -3,6 +3,7 @@ import subprocess
 
 from fabriclib.backup.restore_pending import read_restore_pending
 from fabriclib.common.errors import ValidationError
+from fabriclib.dns.links.link_for_name import link_for_name
 from fabriclib.ipam.common.plan_cache import load_plan_cache, save_plan_cache
 from fabriclib.ipam.common.site_plan import site_plan
 from fabriclib.ipam.moved_plan import moved_plan
@@ -18,9 +19,10 @@ from fabriclib.ipam.rules.service_sources import service_sources
 
 def _add_records(final_vars, records):
     """Purpose: the plan's static addresses published in DNS as A records of the site's zone (manual 1.10.4.5): a name
-             the settings already hold in that zone keeps the settings' record.
+             the settings already hold in that zone keeps the settings' record, and one in a linked zone is the
+             linked server's (1.4.1.14).
     Inputs:  final_vars — rendered settings (dns, changed in place); records — plan_to_dhcp's records.
-    Returns: list of str, the names left out (already in the zone with another address).
+    Returns: list of str, the names left out and why (already in the zone with another address, or in a linked zone).
     Fails:   never.
     Feeds:   load_address_plan."""
     if not records:
@@ -33,9 +35,14 @@ def _add_records(final_vars, records):
     skipped = []
     zone["A"] = list(zone.get("A") or [])
     for r in records:
+        link = link_for_name(final_vars, f"{r['name']}.{final_vars.get('domain')}")
+        if link:                          # another server answers the name (1.4.1.14): never in this zone's file
+            skipped.append(f"{r['name']} ({r['ip']}) is left out of DNS: the linked zone {link} answers it")
+            continue
         if r["name"] in have:
             if have[r["name"]] != r["ip"]:
-                skipped.append(f"{r['name']} ({r['ip']}: the settings name it {have[r['name']]})")
+                skipped.append(f"{r['name']} ({r['ip']}: the settings name it {have[r['name']]}) keeps the settings' "
+                               "record")
             continue
         zone["A"].append({"name": r["name"], "ip": r["ip"]})
     return skipped
@@ -126,5 +133,5 @@ def load_address_plan(final_vars, secrets, container="samba", digest=None):
     _globals(final_vars, d, rendered)
     if digest is not None:              # kept by the caller once BIND took it, never before (2.3.10.5.6)
         digest["dns"] = plan_digest(rendered)["dns"]
-    lines += [f"address plan: {n} keeps the settings' record" for n in _add_records(final_vars, rendered["records"])]
+    lines += [f"address plan: {n}" for n in _add_records(final_vars, rendered["records"])]
     return lines

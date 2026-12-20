@@ -2,6 +2,7 @@ import contextlib
 import urllib.parse
 
 from agent.job_store import JOBS
+from agent.links_check import links_check
 from agent.pending_apps import apps_check, apps_finish
 from agent.pending_filter import filter_check, filter_finish, filter_page_of, filter_ticks
 from agent.pending_networks import networks_grant, networks_page_of
@@ -92,7 +93,8 @@ def _finish(page, routes=()):
 
 def _finish_dns(routes):
     """Purpose: What DNS' changes need once all are done: the BIND-only deploy (dns/apply_dns, decision 2.1.8.24) when
-             any of them is a record, a landing-page link, a TSIG key's removal or its names (2.1.4.13); a zone's add
+             any of them is a record, a landing-page link, a TSIG key's removal or its names (2.1.4.13), or a linked
+             zone (the resolver reloaded too, 1.4.1.14); a zone's add
              and removal publish themselves (dns/publish_zone_list).
     Inputs:  routes — the routes being applied.
     Returns: (what, fn(actor)), or None; fn returns what its row of the Review says once done: "", that the
@@ -111,6 +113,8 @@ def _finish_dns(routes):
                  f"warning: {done['flush_error']}" if done.get("flush_error") else ""]   # 2.1.4.9
         return "; ".join(n for n in notes if n)
 
+    if any(r[0] == "zone-links" for r in routes):              # the filter's resolver forwards them (1.4.1.14)
+        return "Publish to BIND, the DNS filter's resolver and the landing page (reloads only the first two)", publish
     return "Publish to BIND and the landing page (reloads only BIND)", publish
 
 
@@ -146,10 +150,11 @@ PENDING = PendingStore(run=_run, state=lambda route, body: thing_state(route, bo
                        need=lambda route: required_permission("POST", route),
                        start_job=JOBS.start, finish=_finish,
                        # the address manager's grant; the DNS filter's change as fabriclib checks it (1.12.3.17);
-                       # a TSIG key's Edit names as DNS' Apply would run it (1.4.1.9.3)
+                       # a TSIG key's Edit names (1.4.1.9.3) and a linked zone (1.4.1.14) as DNS' Apply would run them
                        check=lambda owner, route, body: (networks_grant(load_vars(), owner, route, body)
                                                          or filter_check(owner, route, body)
                                                          or tsig_check(load_vars(), route, body)
+                                                         or links_check(load_vars(), route, body)
                                                          or _check_lifetimes(route, body)
                                                          or apps_check(load_vars(), owner, route, body)),
                        # the address manager's Apply: written, then applied; the plan poll leaves Kea to it (2.1.10.45)

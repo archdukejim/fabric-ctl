@@ -66,6 +66,8 @@ SAMPLE = {
             ("A", "cam-front", "192.168.20.11"), ("A", "cam-back", "192.168.20.12"), ("A", "thermostat",
                                                                                       "192.168.20.30")]},
     },
+    "links": [{"zone": "lab.home.arpa", "addresses": ["192.168.1.60", "192.168.1.61"], "port": 53},
+              {"zone": "cabin.test", "addresses": ["192.168.30.2"], "port": 5353}],
     "audit": ["[dev] User: dev (web) | Action: LOGIN | dev preview — no certificate, no Keycloak\n"],
     "tsig": [{"name": "npm-certbot", "algorithm": "hmac-sha256", "types": "TXT",
               "scope": "_acme-challenge.nas.home.arpa; fabric and its aliases (_acme-challenge.fabric.home.arpa, "

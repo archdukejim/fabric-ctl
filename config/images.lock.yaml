@@ -104,13 +104,13 @@ published:
   signer: ^https://github\.com/archdukejim/fabric-ctl/\.github/workflows/images\.yml@refs/(heads/main|heads/rc/.+|tags/v.+)$
   issuer: https://token.actions.githubusercontent.com
   images:
-    bind9:      {var: image_fabric_bind9, tag: "0.10.2-rc.409", digest: "sha256:c5517fa810819bf0e6bdf3e6d1234b7ed5713f19bc24edae36a742900cbf6d16", source: "sha256:cfad6ca373441787e72ba1b7bb837f0f0d3f364274f2cfb4b72fd9cb3b34255a", account: bind, ids: "600:600"}
-    freeradius: {var: image_fabric_freeradius, tag: "0.10.2-rc.409", digest: "sha256:34ae120074e197316603ea6f1a05c1e8d8321148cb79e25ebdff772b9535acc0", source: "sha256:d9dd93ddf40797b22c885f96e1663b65d7c99eee4898a90298ebe58e36969cbf", account: freeradius, ids: "610:610"}
-    kea:        {var: image_fabric_kea, tag: "0.10.2-rc.409", digest: "sha256:9b7143d7badabd6b20675141b516fb1c0cc0cc7a903b496e04d691ec627bafa3", source: "sha256:809e885ca951aad0468d8842c26dc9d3f933d6530e6879e2a3ebd91bd5d54618", account: kea, ids: "609:609"}
-    keycloak:   {var: image_fabric_keycloak, tag: "0.10.2-rc.409", digest: "sha256:a39899e6477c3383cdd33c43b7d062eb8453ec457a2ebd895f25fd7ac5e90fba", source: "sha256:959fee075a7826341979c0d03be1041f3030429677424512af8d9af92a223f2c"}
-    samba:      {var: image_fabric_samba, tag: "0.10.2-rc.409", digest: "sha256:559c45b3176f7658bcf0fa2df67bade06c258d6a7a414787bc8ee77b3a972831", source: "sha256:8776a13b98656f07dcdd428d7269a8b7071d7f847611c6e1673f9de50372b80a", groups: "BIND_GID=600,RADIUS_GID=610"}
-    stepca:     {var: image_fabric_stepca, tag: "0.10.2-rc.409", digest: "sha256:1991c48ca18899c801a7fd9a19e7dc3d4b390c76d6502ee4aa26633ad26629b7", source: "sha256:df4b9dd591d88b95ce9bbcf3b2d0464d39029a91add620a9b36a8d2f264fe686"}
-    webui:      {var: image_fabric_webui, tag: "", digest: "", pending: "its sources changed since 0.10.2-rc.409 (the Proxied apps page, the Overview's app tiles and the greyed controls, 0.10.3): built and published again with 0.10.3", account: webui, ids: "606:606"}
+    bind9:      {var: image_fabric_bind9, tag: "0.10.3-rc.420", digest: "sha256:1e7c6f7b313d8c9c96e9089e46e48f49fd67328e77dd9e1269981d5a0e63cc82", source: "sha256:cfad6ca373441787e72ba1b7bb837f0f0d3f364274f2cfb4b72fd9cb3b34255a", account: bind, ids: "600:600"}
+    freeradius: {var: image_fabric_freeradius, tag: "0.10.3-rc.420", digest: "sha256:fd87dca9285f95f7a09a63f5aea66a93d3f8f706b9efa0c674ded686f3401b90", source: "sha256:d9dd93ddf40797b22c885f96e1663b65d7c99eee4898a90298ebe58e36969cbf", account: freeradius, ids: "610:610"}
+    kea:        {var: image_fabric_kea, tag: "0.10.3-rc.420", digest: "sha256:a3fc258b0d122e421543c144286123a0f4cbb72c0947f5c63afea2237199d6d9", source: "sha256:809e885ca951aad0468d8842c26dc9d3f933d6530e6879e2a3ebd91bd5d54618", account: kea, ids: "609:609"}
+    keycloak:   {var: image_fabric_keycloak, tag: "0.10.3-rc.420", digest: "sha256:8718a2c7b9b0270d4786867d41e6cd007b8b81faf22f9cc8745191d0afd20dff", source: "sha256:959fee075a7826341979c0d03be1041f3030429677424512af8d9af92a223f2c"}
+    samba:      {var: image_fabric_samba, tag: "0.10.3-rc.420", digest: "sha256:ff58f3b00cf55819cf4e0ac9275f98ad7a5d5d203f6d72db3210819232a677fc", source: "sha256:8776a13b98656f07dcdd428d7269a8b7071d7f847611c6e1673f9de50372b80a", groups: "BIND_GID=600,RADIUS_GID=610"}
+    stepca:     {var: image_fabric_stepca, tag: "0.10.3-rc.420", digest: "sha256:df96542314cfa86394653d81b9e616c599661a40fbba37e1313f8495a0e2cccc", source: "sha256:df4b9dd591d88b95ce9bbcf3b2d0464d39029a91add620a9b36a8d2f264fe686"}
+    webui:      {var: image_fabric_webui, tag: "", digest: "", pending: "its sources changed since 0.10.3-rc.420 (the DNS page's Linked zones, 0.10.4): built and published again with 0.10.4", account: webui, ids: "606:606"}
 
 # Packages installed into fabric's own images from an upstream's signed apt
 # repository (not Debian's): the exact version and the signing key's

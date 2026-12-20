@@ -41,7 +41,9 @@ def deploy_optional_parts(paths, final_vars, secrets, jinja_env, links):
     # when only what the API changes differs: restarted only for a change outside it
     if final_vars.get("install_resolver"):
         update_lists(final_vars, only_missing=True)
-        deploy_resolver(final_vars, secrets, links, jinja_env)
+        resolver = deploy_resolver(final_vars, secrets, links, jinja_env)
+        if resolver["flush_error"]:              # a linked zone added or removed (1.4.1.14): its old answers expire
+            print(f"  DNS filter: {resolver['flush_error']}")
         adguard = deploy_adguard(final_vars, secrets, jinja_env)
         if adguard["restart"]:
             restart.add("adguard-filter")

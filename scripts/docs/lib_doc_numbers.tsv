@@ -11,6 +11,7 @@ file	fabricctl-agent|src/agent/handler.py	2
 file	fabricctl-agent|src/agent/job_store.py	16	
 file	fabricctl-agent|src/agent/kept_store.py	46	
 file	fabricctl-agent|src/agent/landing_note.py	37	
+file	fabricctl-agent|src/agent/links_check.py	65	
 file	fabricctl-agent|src/agent/one_thing.py	35	
 file	fabricctl-agent|src/agent/pending_apps.py	63	
 file	fabricctl-agent|src/agent/pending_dns.py	41	
@@ -48,6 +49,7 @@ file	fabricctl-agent|src/agent/post_settings.py	26
 file	fabricctl-agent|src/agent/post_sizing.py	45	
 file	fabricctl-agent|src/agent/post_upload.py	59	
 file	fabricctl-agent|src/agent/post_vault.py	9	
+file	fabricctl-agent|src/agent/post_zone_links.py	66	
 file	fabricctl-agent|src/agent/post_zone_splits.py	61	
 file	fabricctl-agent|src/agent/read_chunked.py	60	
 file	fabricctl-agent|src/agent/read_fields.py	10	
@@ -550,6 +552,7 @@ file	fabriclib-dns|src/fabriclib/dns/builtin_acls.py	4
 file	fabriclib-dns|src/fabriclib/dns/changed_names.py	45	
 file	fabriclib-dns|src/fabriclib/dns/common/drop_previous_own.py	51	
 file	fabriclib-dns|src/fabriclib/dns/common/fabric_record.py	37	
+file	fabriclib-dns|src/fabriclib/dns/common/is_public_name.py	81	
 file	fabriclib-dns|src/fabriclib/dns/common/landing_link.py	38	
 file	fabriclib-dns|src/fabriclib/dns/common/landing_names.py	40	
 file	fabriclib-dns|src/fabriclib/dns/common/own_names.py	52	
@@ -563,6 +566,29 @@ file	fabriclib-dns|src/fabriclib/dns/freeze_and_install.py	41
 file	fabriclib-dns|src/fabriclib/dns/install_zone_file.py	8	
 file	fabriclib-dns|src/fabriclib/dns/key_record_choices.py	58	
 file	fabriclib-dns|src/fabriclib/dns/landing_cert_stale.py	44	
+file	fabriclib-dns|src/fabriclib/dns/links/add_link.py	82	
+file	fabriclib-dns|src/fabriclib/dns/links/ask_soa.py	83	
+file	fabriclib-dns|src/fabriclib/dns/links/changed_links.py	84	
+file	fabriclib-dns|src/fabriclib/dns/links/check_edited_link.py	85	
+file	fabriclib-dns|src/fabriclib/dns/links/check_links.py	86	
+file	fabriclib-dns|src/fabriclib/dns/links/check_new_link.py	87	
+file	fabriclib-dns|src/fabriclib/dns/links/closest_zone.py	88	
+file	fabriclib-dns|src/fabriclib/dns/links/edit_link.py	89	
+file	fabriclib-dns|src/fabriclib/dns/links/generated_reverse_zones.py	90	
+file	fabriclib-dns|src/fabriclib/dns/links/link_delegations.py	91	
+file	fabriclib-dns|src/fabriclib/dns/links/link_for_name.py	92	
+file	fabriclib-dns|src/fabriclib/dns/links/link_refused.py	93	
+file	fabriclib-dns|src/fabriclib/dns/links/link_warnings.py	94	
+file	fabriclib-dns|src/fabriclib/dns/links/linked_zones.py	95	
+file	fabriclib-dns|src/fabriclib/dns/links/links_need_filter.py	96	
+file	fabriclib-dns|src/fabriclib/dns/links/list_links.py	97	
+file	fabriclib-dns|src/fabriclib/dns/links/names_under.py	98	
+file	fabriclib-dns|src/fabriclib/dns/links/read_link.py	99	
+file	fabriclib-dns|src/fabriclib/dns/links/refuse_linked_name.py	100	
+file	fabriclib-dns|src/fabriclib/dns/links/remove_link.py	101	
+file	fabriclib-dns|src/fabriclib/dns/links/run_zone_link_command.py	102	
+file	fabriclib-dns|src/fabriclib/dns/links/served_zones.py	103	
+file	fabriclib-dns|src/fabriclib/dns/links/server_refused.py	104	
 file	fabriclib-dns|src/fabriclib/dns/list_tsig_keys.py	9	
 file	fabriclib-dns|src/fabriclib/dns/list_zones.py	10	
 file	fabriclib-dns|src/fabriclib/dns/merge_dynamic_records.py	33	
@@ -955,6 +981,7 @@ file	fabriclib-menu|src/fabriclib/menu/edit_dns.py	4
 file	fabriclib-menu|src/fabriclib/menu/edit_dns_zone.py	5	
 file	fabriclib-menu|src/fabriclib/menu/edit_links.py	6	
 file	fabriclib-menu|src/fabriclib/menu/edit_list_of_dicts.py	7	
+file	fabriclib-menu|src/fabriclib/menu/edit_zone_links.py	13	
 file	fabriclib-menu|src/fabriclib/menu/mint_certificate_menu.py	8	
 file	fabriclib-menu|src/fabriclib/menu/parse_value.py	9	
 file	fabriclib-menu|src/fabriclib/menu/print_vars.py	10	
@@ -1396,6 +1423,7 @@ file	fabriclib-vault|src/fabriclib/vault/vault_device_event.py	40
 file	fabriclib-vault|src/fabriclib/vault/vault_status.py	41	
 file	fabriclib-vault|src/fabriclib/vault/wipe_runtime_keys.py	42	
 file	fabriclib-vault|src/fabriclib/vault/write_device_rules.py	43	
+file	installers|packaging/apt/build-repo.sh	2	
 file	installers|packaging/deb/assemble-tree.sh	1	
 file	webui|src/ux/web/devserver.py	70	
 file	webui|src/ux/web/server.py	95	
@@ -1457,6 +1485,7 @@ file	webui|src/webui/agentclient/list_grants.py	249
 file	webui|src/webui/agentclient/list_groups.py	230	
 file	webui|src/webui/agentclient/list_host_groups.py	157	
 file	webui|src/webui/agentclient/list_issued.py	24	
+file	webui|src/webui/agentclient/list_links.py	334	
 file	webui|src/webui/agentclient/list_machines.py	238	
 file	webui|src/webui/agentclient/list_ous.py	244	
 file	webui|src/webui/agentclient/list_people.py	25	
@@ -1566,6 +1595,7 @@ file	webui|src/webui/devpreview/fake_grants.py	251
 file	webui|src/webui/devpreview/fake_groups.py	232	
 file	webui|src/webui/devpreview/fake_ipam.py	281	
 file	webui|src/webui/devpreview/fake_job.py	321	
+file	webui|src/webui/devpreview/fake_links.py	335	
 file	webui|src/webui/devpreview/fake_machines.py	241	
 file	webui|src/webui/devpreview/fake_misc.py	206	
 file	webui|src/webui/devpreview/fake_network.py	207	
@@ -1612,6 +1642,7 @@ file	webui|src/webui/routes/kerberos_page.py	263
 file	webui|src/webui/routes/kerberos_page.py (gone 0.8.0 / 2026-10-23)	257	0.8.0 / 2026-10-23
 file	webui|src/webui/routes/landing_post.py	187	
 file	webui|src/webui/routes/lifetimes_page.py	311	
+file	webui|src/webui/routes/links_post.py	336	
 file	webui|src/webui/routes/moved_to.py	209	
 file	webui|src/webui/routes/networks_page.py	282	
 file	webui|src/webui/routes/networks_post.py	283	
@@ -1744,6 +1775,7 @@ function	fabricctl-agent|src/agent/job_store.py|JobStore.start	2
 function	fabricctl-agent|src/agent/kept_store.py|start_kept	2	
 function	fabricctl-agent|src/agent/kept_store.py|started	1	
 function	fabricctl-agent|src/agent/landing_note.py|landing_note	1	
+function	fabricctl-agent|src/agent/links_check.py|links_check	1	
 function	fabricctl-agent|src/agent/one_thing.py|one_thing	1	
 function	fabricctl-agent|src/agent/pending_apps.py|apps_check	6	
 function	fabricctl-agent|src/agent/pending_apps.py|apps_finish	5	
@@ -1788,6 +1820,7 @@ function	fabricctl-agent|src/agent/pending_store.py|_old	11
 function	fabricctl-agent|src/agent/pending_store.py|_read	13	
 function	fabricctl-agent|src/agent/pending_thing.py|_describe_dns	12	0.8.0 / 2026-10-31
 function	fabricctl-agent|src/agent/pending_thing.py|_find	3	
+function	fabricctl-agent|src/agent/pending_thing.py|_link_zone	14	
 function	fabricctl-agent|src/agent/pending_thing.py|_zone	11	0.8.0 / 2026-10-31
 function	fabricctl-agent|src/agent/pending_thing.py|_zone_key	13	
 function	fabricctl-agent|src/agent/pending_thing.py|as_change	8	
@@ -1855,6 +1888,7 @@ function	fabricctl-agent|src/agent/post_sizing.py|post_sizing	1
 function	fabricctl-agent|src/agent/post_upload.py|_sized	1	
 function	fabricctl-agent|src/agent/post_upload.py|post_upload	2	
 function	fabricctl-agent|src/agent/post_vault.py|post_vault	1	
+function	fabricctl-agent|src/agent/post_zone_links.py|post_zone_links	1	
 function	fabricctl-agent|src/agent/post_zone_splits.py|_index	1	
 function	fabricctl-agent|src/agent/post_zone_splits.py|post_zone_splits	2	
 function	fabricctl-agent|src/agent/read_chunked.py|read_chunked	1	
@@ -2749,11 +2783,12 @@ function	fabriclib-dns|src/fabriclib/dns/add_acl_entries.py|_check_entry	1
 function	fabriclib-dns|src/fabriclib/dns/add_acl_entries.py|add_acl_entries	2	
 function	fabriclib-dns|src/fabriclib/dns/add_record.py|add_record	1	
 function	fabriclib-dns|src/fabriclib/dns/add_tsig_key.py|add_tsig_key	1	
-function	fabriclib-dns|src/fabriclib/dns/add_zone.py|_is_public	1	
+function	fabriclib-dns|src/fabriclib/dns/add_zone.py|_is_public	1	0.10.3 / 2026-12-19
 function	fabriclib-dns|src/fabriclib/dns/add_zone.py|_taken	2	
 function	fabriclib-dns|src/fabriclib/dns/add_zone.py|add_zone	3	
 function	fabriclib-dns|src/fabriclib/dns/alias_grants.py|_is_address	1	
 function	fabriclib-dns|src/fabriclib/dns/alias_grants.py|alias_grants	2	
+function	fabriclib-dns|src/fabriclib/dns/apply_dns.py|_relink	2	
 function	fabriclib-dns|src/fabriclib/dns/apply_dns.py|apply_dns	1	
 function	fabriclib-dns|src/fabriclib/dns/ask_tsig_scope.py|_pick	1	
 function	fabriclib-dns|src/fabriclib/dns/ask_tsig_scope.py|ask_tsig_scope	2	
@@ -2764,6 +2799,7 @@ function	fabriclib-dns|src/fabriclib/dns/common/drop_previous_own.py|_previous	2
 function	fabriclib-dns|src/fabriclib/dns/common/drop_previous_own.py|drop_previous_own	3	
 function	fabriclib-dns|src/fabriclib/dns/common/fabric_record.py|_names	1	0.9.0 / 2026-11-02
 function	fabriclib-dns|src/fabriclib/dns/common/fabric_record.py|fabric_record	2	
+function	fabriclib-dns|src/fabriclib/dns/common/is_public_name.py|is_public_name	1	
 function	fabriclib-dns|src/fabriclib/dns/common/landing_link.py|landing_link	1	
 function	fabriclib-dns|src/fabriclib/dns/common/landing_names.py|_fqdn	1	
 function	fabriclib-dns|src/fabriclib/dns/common/landing_names.py|_service_names	2	
@@ -2784,6 +2820,33 @@ function	fabriclib-dns|src/fabriclib/dns/freeze_and_install.py|freeze_and_instal
 function	fabriclib-dns|src/fabriclib/dns/install_zone_file.py|install_zone_file	1	
 function	fabriclib-dns|src/fabriclib/dns/key_record_choices.py|key_record_choices	1	
 function	fabriclib-dns|src/fabriclib/dns/landing_cert_stale.py|landing_cert_stale	1	
+function	fabriclib-dns|src/fabriclib/dns/links/add_link.py|add_link	1	
+function	fabriclib-dns|src/fabriclib/dns/links/ask_soa.py|_name	1	
+function	fabriclib-dns|src/fabriclib/dns/links/ask_soa.py|ask_soa	2	
+function	fabriclib-dns|src/fabriclib/dns/links/changed_links.py|changed_links	1	
+function	fabriclib-dns|src/fabriclib/dns/links/check_edited_link.py|check_edited_link	1	
+function	fabriclib-dns|src/fabriclib/dns/links/check_links.py|check_links	1	
+function	fabriclib-dns|src/fabriclib/dns/links/check_new_link.py|check_new_link	1	
+function	fabriclib-dns|src/fabriclib/dns/links/closest_zone.py|closest_zone	1	
+function	fabriclib-dns|src/fabriclib/dns/links/edit_link.py|edit_link	1	
+function	fabriclib-dns|src/fabriclib/dns/links/generated_reverse_zones.py|generated_reverse_zones	1	
+function	fabriclib-dns|src/fabriclib/dns/links/link_delegations.py|link_delegations	1	
+function	fabriclib-dns|src/fabriclib/dns/links/link_for_name.py|link_for_name	1	
+function	fabriclib-dns|src/fabriclib/dns/links/link_refused.py|_mapped_above	1	
+function	fabriclib-dns|src/fabriclib/dns/links/link_refused.py|link_refused	2	
+function	fabriclib-dns|src/fabriclib/dns/links/link_warnings.py|_ask	1	
+function	fabriclib-dns|src/fabriclib/dns/links/link_warnings.py|link_warnings	2	
+function	fabriclib-dns|src/fabriclib/dns/links/linked_zones.py|linked_zones	1	
+function	fabriclib-dns|src/fabriclib/dns/links/links_need_filter.py|links_need_filter	1	
+function	fabriclib-dns|src/fabriclib/dns/links/list_links.py|list_links	1	
+function	fabriclib-dns|src/fabriclib/dns/links/names_under.py|names_under	1	
+function	fabriclib-dns|src/fabriclib/dns/links/read_link.py|_addresses	1	
+function	fabriclib-dns|src/fabriclib/dns/links/read_link.py|read_link	2	
+function	fabriclib-dns|src/fabriclib/dns/links/refuse_linked_name.py|refuse_linked_name	1	
+function	fabriclib-dns|src/fabriclib/dns/links/remove_link.py|remove_link	1	
+function	fabriclib-dns|src/fabriclib/dns/links/run_zone_link_command.py|run_zone_link_command	1	
+function	fabriclib-dns|src/fabriclib/dns/links/served_zones.py|served_zones	1	
+function	fabriclib-dns|src/fabriclib/dns/links/server_refused.py|server_refused	1	
 function	fabriclib-dns|src/fabriclib/dns/list_tsig_keys.py|_choices	3	
 function	fabriclib-dns|src/fabriclib/dns/list_tsig_keys.py|_names	1	
 function	fabriclib-dns|src/fabriclib/dns/list_tsig_keys.py|list_tsig_keys	2	
@@ -3279,6 +3342,7 @@ function	fabriclib-keycloak|src/fabriclib/keycloak/require_password_change.py|re
 function	fabriclib-keycloak|src/fabriclib/keycloak/reset_sign_in.py|_q	1	0.5.0 / 2026-10-04
 function	fabriclib-keycloak|src/fabriclib/keycloak/reset_sign_in.py|reset_sign_in	2	0.5.0 / 2026-10-04
 function	fabriclib-keycloak|src/fabriclib/keycloak/retire_old_admin_role.py|retire_old_admin_role	1	0.7.2 / 2026-10-20
+function	fabriclib-keycloak|src/fabriclib/keycloak/run_sso_command.py|_json	2	
 function	fabriclib-keycloak|src/fabriclib/keycloak/run_sso_command.py|run_sso_command	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/sign_out_person.py|sign_out_person	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/signin_levels.py|admin_level	2	
@@ -3371,6 +3435,10 @@ function	fabriclib-menu|src/fabriclib/menu/edit_links.py|edit_links	2
 function	fabriclib-menu|src/fabriclib/menu/edit_links.py|links_file	1	
 function	fabriclib-menu|src/fabriclib/menu/edit_list_of_dicts.py|_typed	1	
 function	fabriclib-menu|src/fabriclib/menu/edit_list_of_dicts.py|edit_list_of_dicts	2	
+function	fabriclib-menu|src/fabriclib/menu/edit_zone_links.py|_pick	1	
+function	fabriclib-menu|src/fabriclib/menu/edit_zone_links.py|_said	3	
+function	fabriclib-menu|src/fabriclib/menu/edit_zone_links.py|_servers	2	
+function	fabriclib-menu|src/fabriclib/menu/edit_zone_links.py|edit_zone_links	4	
 function	fabriclib-menu|src/fabriclib/menu/mint_certificate_menu.py|mint_certificate_menu	1	
 function	fabriclib-menu|src/fabriclib/menu/parse_value.py|parse_value	1	
 function	fabriclib-menu|src/fabriclib/menu/print_vars.py|print_vars	1	
@@ -4248,6 +4316,8 @@ function	fabriclib-vault|src/fabriclib/vault/vault_status.py|_key_state	1
 function	fabriclib-vault|src/fabriclib/vault/vault_status.py|vault_status	2	
 function	fabriclib-vault|src/fabriclib/vault/wipe_runtime_keys.py|wipe_runtime_keys	1	
 function	fabriclib-vault|src/fabriclib/vault/write_device_rules.py|write_device_rules	1	
+function	installers|packaging/apt/build-repo.sh|build_suite	2	
+function	installers|packaging/apt/build-repo.sh|suite_field	1	
 function	installers|packaging/deb/assemble-tree.sh|copy	2	
 function	installers|packaging/deb/assemble-tree.sh|files	1	
 function	webui|src/ux/web/devserver.py|main	1	
@@ -4314,6 +4384,7 @@ function	webui|src/webui/agentclient/list_grants.py|list_grants	1
 function	webui|src/webui/agentclient/list_groups.py|list_groups	1	
 function	webui|src/webui/agentclient/list_host_groups.py|list_host_groups	1	
 function	webui|src/webui/agentclient/list_issued.py|list_issued	1	
+function	webui|src/webui/agentclient/list_links.py|list_links	1	
 function	webui|src/webui/agentclient/list_machines.py|list_machines	1	
 function	webui|src/webui/agentclient/list_ous.py|list_ous	1	
 function	webui|src/webui/agentclient/list_people.py|list_people	1	
@@ -4508,6 +4579,10 @@ function	webui|src/webui/devpreview/fake_ipam.py|_vlan_add	6
 function	webui|src/webui/devpreview/fake_ipam.py|fake_ipam	8	
 function	webui|src/webui/devpreview/fake_ipam.py|network_read	1	
 function	webui|src/webui/devpreview/fake_job.py|fake_job	1	
+function	webui|src/webui/devpreview/fake_links.py|_settings	1	
+function	webui|src/webui/devpreview/fake_links.py|fake_links	4	
+function	webui|src/webui/devpreview/fake_links.py|links_check	3	
+function	webui|src/webui/devpreview/fake_links.py|links_read	2	
 function	webui|src/webui/devpreview/fake_machines.py|_keytab	4	
 function	webui|src/webui/devpreview/fake_machines.py|_machine	2	
 function	webui|src/webui/devpreview/fake_machines.py|_overview	3	
@@ -4643,6 +4718,7 @@ function	webui|src/webui/routes/kerberos_page.py|kerberos_page	2
 function	webui|src/webui/routes/kerberos_page.py|kerberos_page (gone 0.8.0 / 2026-10-23)	1	0.8.0 / 2026-10-23
 function	webui|src/webui/routes/landing_post.py|landing_post	1	
 function	webui|src/webui/routes/lifetimes_page.py|lifetimes_page	1	
+function	webui|src/webui/routes/links_post.py|links_post	1	
 function	webui|src/webui/routes/moved_to.py|_with	1	
 function	webui|src/webui/routes/moved_to.py|moved_to	2	
 function	webui|src/webui/routes/networks_page.py|networks_page	1	

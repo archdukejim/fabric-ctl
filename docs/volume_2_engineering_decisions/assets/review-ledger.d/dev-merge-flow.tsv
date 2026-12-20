@@ -2,10 +2,10 @@
 .claude/skills/rc/SKILL.md	26a8f907e3009e7265dc43eb787f01fc1c1b257d	2026-12-19	
 docs/volume_1_description_and_architecture/1.17.1-about-the-reference.md	730f796d5055628f548e1aea69b5b13aa08fe600	2026-12-19	
 docs/volume_1_description_and_architecture/1.2.2-repository-layout.md	11e7f6342fc36a2af828bcbb3978b567d0c82c66	2026-12-19	
-docs/volume_2_engineering_decisions/2.1.1-product.md	706b43f4d24bd848a3ec6845fef70c26a41becc8	2026-12-19	
-docs/volume_3_installation/3.1.2-automated-tests.md	61adee541e21c2fc4ed5909d7f1fb706f1626f3a	2026-12-19	
+docs/volume_2_engineering_decisions/2.1.1-product.md	ef9c636ecb944aa99fdbfbc24663aa03597f7134	2026-12-20	
+docs/volume_3_installation/3.1.2-automated-tests.md	d2313acec3843dee1b3e912907e0736412dd4d5a	2026-12-20	
 docs/volume_3_installation/3.1.4-working-on-fabric.md	859cdb1a241b50b6d594fd6463947cb86992caf9	2026-12-19	
-docs/volume_3_installation/3.14.1-building-images.md	6bd0e1ddefee8ff79d2d8c24f252324d53603f68	2026-12-19	
+docs/volume_3_installation/3.14.1-building-images.md	5c19245dc87c34989423554831183d3538c52040	2026-12-20	
 scripts/README.md	92443ac3124703ec0074e8e0417c73179fc97496	2026-12-19	
 scripts/dev/README.md	3334451717aa5b28794741467e2fa81f5aba4d32	2026-12-19	
 scripts/dev/branch_ci.py	9b5dfd7ebdfab8e11535d664dfce2aba053295c5	2026-12-19	
@@ -17,7 +17,7 @@ scripts/docs/entrypoints.py	afba1e5db446abed7781705b75db6d84761ff473	2026-12-19
 scripts/docs/gen_lib_doc.py	575066679138ed68f14651c0b41e293d84c945cd	2026-12-19	
 scripts/docs/pending_topics.py	7d7732307661bf9ed28187073b3313270fb07148	2026-12-19	
 scripts/docs/review_ledger.py	f7b50fb97c701566c0b8d26c96a43fa1c97540c8	2026-12-19	
-tests/README.md	2acfe82cf811ed3bc6983c966c2ac64c8f9719fb	2026-12-19	
+tests/README.md	f5edf598c836da9b0afcc55f23115d0c951738ee	2026-12-20	
 tests/dev/README.md	61ee40ee83996c11266833606b18b72da688bfc8	2026-12-19	
 tests/dev/land_test.py	6930c2441851aabf9f20403e847928ab68e869af	2026-12-19	
 tests/docs/README.md	c76f408f572005531d764e8e6b67126e8fbe0c68	2026-12-19	
@@ -26,4 +26,4 @@ tests/docs/check_numbers.py	8c254948237b700c0c962e4cbe5020eed2ec778c	2026-12-19
 tests/docs/docs_stage_test.py	b09a2369d96d4d0399f4c40b125fd1e81cf917c9	2026-12-19	
 tests/docs/review_ledger_test.py	896f92f4159312bcaaf752661f8ddb92b932a943	2026-12-19	
 tests/docs/run.py	c7b871dfc6989754c4e54005debe5c500b42dda9	2026-12-19	
-tests/run-all.sh	f4eb91a6c469828cf445a25e78baf77fedb7bd4a	2026-12-19	
+tests/run-all.sh	17b8626dbfc2b8fa61a130b64650f5771992d414	2026-12-20	

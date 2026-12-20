@@ -10,6 +10,7 @@ GET = {
     ("backup",): "session", ("backup", "allowed"): "session",   # Backups (1.3.7.9): fabric-agent checks Domain
     ("backup", "bundles", "*"): "session",                    # Admins itself (1.3.7.12)
     ("zones",): "dns:read", ("zones", "*"): "dns:read", ("reverse-zones",): "dns:read", ("tsig",): "dns:read",
+    ("zone-links",): "dns:read",                  # zones another DNS server answers (1.4.1.14)
     ("tsig-choices", "*"): "dns:read",            # a zone's records a TSIG key's names are picked from (2.1.4.12)
     ("audit",): "audit:read",
     ("apps",): "proxy:read",                      # Proxied apps (1.8.10.12)
@@ -54,6 +55,7 @@ POST = {
     ("zones", "*", "records", "link"): "dns:write", ("zones", "*", "records", "update"): "dns:write",
     ("zones", "*", "networks"): "dns:write", ("zones", "*", "splits"): "dns:write",
     ("zones", "*", "splits", "update"): "dns:write", ("zones", "*", "splits", "delete"): "dns:write",
+    ("zone-links",): "dns:write", ("zone-links", "*", "delete"): "dns:write",
     ("apply",): "dns:write",
     ("dns-filter", "querylog"): "dns:querylog",        # who looked up what: the admin bundle only (2.1.12.4)
     ("dns-filter", "lists"): "dns:filter", ("dns-filter", "lists", "set"): "dns:filter",

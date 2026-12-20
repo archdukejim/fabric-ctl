@@ -3,6 +3,7 @@ from fabriclib.common.load_vars import load_vars
 from fabriclib.common.save_vars import save_vars
 from fabriclib.common.vars_lock import vars_lock
 from fabriclib.common.write_audit import write_audit
+from fabriclib.dns.links.linked_zones import linked_zones
 from fabriclib.dns.split.offered_subnets import offered_subnets
 from fabriclib.dns.split.split_checks import forward_only, needs_filter, pick_networks
 from fabriclib.dns.split.zone_networks import ALL, zone_networks
@@ -11,7 +12,8 @@ from fabriclib.dns.zone_name import zone_name
 
 def _mappable(v, key):
     """Purpose: refuse mapping a zone whose hiding would hide names fabric needs (1.4.1.13): the site's own domain
-             (fabric's own names, DHCP's zone) or a zone holding another zone fabric serves.
+             (fabric's own names, DHCP's zone), a zone holding another zone fabric serves, or one above a linked
+             zone (1.4.1.14).
     Inputs:  v — settings; key — the zone's key.
     Returns: None.
     Fails:   ValidationError saying which, and what to do instead.
@@ -25,6 +27,10 @@ def _mappable(v, key):
         if other and other.endswith("." + fqdn):
             raise ValidationError(f"{fqdn} holds the zone {other}, which mapping would hide: map {other} itself, or "
                                   f"split {fqdn}")
+    for link in linked_zones(v):
+        if link["zone"].endswith("." + fqdn):
+            raise ValidationError(f"{fqdn} is above the linked zone {link['zone']}, which mapping would hide: remove "
+                                  f"the link first, or split {fqdn}")
 
 
 def set_zone_networks(actor, key, text, source="cli", plan=None):
@@ -34,8 +40,9 @@ def set_zone_networks(actor, key, text, source="cli", plan=None):
              or spaces); source — "cli" or "web"; plan — the site's plan (default: the copy last read).
     Returns: {"old", "new"}: each "all" or the sorted CIDRs.
     Fails:   ValidationError: unknown zone; a reverse zone; pick_networks'; the DNS filter off (some networks); the
-             site's own domain or a zone holding another; a network a split holds left out; nothing to change;
-             OSError or yaml.YAMLError from vars_lock, load_vars, save_vars, write_audit.
+             site's own domain, a zone holding another or one above a linked zone; a network a split
+             holds left out; nothing to change; OSError or yaml.YAMLError from vars_lock, load_vars, save_vars,
+             write_audit.
     Feeds:   agent route POST /v1/zones/<key>/networks (src/agent/post_dns)."""
     forward_only(key)
     with vars_lock():

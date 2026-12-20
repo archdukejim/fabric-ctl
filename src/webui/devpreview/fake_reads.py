@@ -8,6 +8,7 @@ from webui.devpreview.sample_radius_guides import sample_radius_guides
 from webui.devpreview.sample_settings import SAMPLE_SETTINGS, SAMPLE_SETTINGS_FILE
 from webui.devpreview.fabric_rules import ValidationError
 from webui.devpreview.fake_directory import kerberos_policy
+from webui.devpreview.fake_links import links_read
 try:                                       # fabriclib's version of the lists, from a checkout (as fabric_rules)
     from fabriclib.dns_filter.common.lists_version import lists_version
 except ImportError:
@@ -163,7 +164,8 @@ def fake_reads(state, who, route, body):
         ("cert-warnings",): lambda: d.get("cert_warnings", []), ("reminders",): lambda: [],
         ("sizing",): lambda: _sizing(state),
         ("images",): lambda: SAMPLE_IMAGES, ("audit",): lambda: d["audit"],
-        ("zones",): state.zones, ("reverse-zones",): state.reverse, ("tsig",): lambda: d["tsig"],
+        ("zones",): state.zones, ("zone-links",): lambda: links_read(state),
+        ("reverse-zones",): state.reverse, ("tsig",): lambda: d["tsig"],
         ("dhcp",): lambda: _dhcp(state), ("dns-filter",): lambda: _dns_filter(state),
         ("radius",): lambda: SAMPLE_RADIUS, ("radius", "guides"): sample_radius_guides,
         ("pki", "ca"): lambda: SAMPLE_CA, ("pki", "issued"): lambda: d["issued"], ("pki", "acme"): lambda: SAMPLE_ACME,

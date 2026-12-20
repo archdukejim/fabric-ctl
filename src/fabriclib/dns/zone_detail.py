@@ -3,6 +3,7 @@ from fabriclib.common.load_vars import load_vars
 from fabriclib.dns.common.fabric_record import fabric_record
 from fabriclib.dns.constants import RECORD_TYPES
 from fabriclib.dns.format_value import format_value
+from fabriclib.dns.links.link_for_name import link_for_name
 from fabriclib.dns.ptr_for_ip import ptr_for_ip
 from fabriclib.dns.sync_status import sync_status
 from fabriclib.dns.zone_name import zone_name
@@ -31,6 +32,9 @@ def _records(data, key, home, in_split):
                 entry["link"] = rec.get("link") or None
             if rtype in ("A", "AAAA"):
                 rzone, label = ptr_for_ip(rec.get("ip"))
+                linked = link_for_name(data, rzone) if rzone else ""
+                if linked:                                       # the linked server answers it (1.4.1.14)
+                    rzone, label = None, f"its PTR is the linked server's ({linked})"
                 entry["ptr"] = f"{label}.{rzone}" if rzone else ""
                 entry["ptr_note"] = "" if rzone else label
                 entry["ptr_scope"] = "split" if in_split and rzone else "all"     # a split's: its networks only
