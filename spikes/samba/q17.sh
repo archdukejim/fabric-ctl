@@ -23,7 +23,7 @@ start_dc; CAPS="SETGID SETUID" start_dc; start_bind
 sudo chgrp 610 "$W/data/state/winbindd_privileged" && sudo chmod 0750 "$W/data/state/winbindd_privileged"
 
 echo "--- Q17.1 the suffix, and the pass over people who exist (steps 1 and 6)"
-dx samba-tool user create alice --random-password --mail-address=alice@mail.test "${C[@]}" >/dev/null 2>&1
+dx samba-tool user create alice --random-password --given-name=Alice --surname=Lee --mail-address=alice@mail.test "${C[@]}" >/dev/null 2>&1
 dx samba-tool user create bob --random-password "${C[@]}" >/dev/null 2>&1
 new_password "$W/secrets/alice"; setpw alice "$W/secrets/alice"
 echo "NOTE Samba gave alice the name: $(upn_of alice)"
