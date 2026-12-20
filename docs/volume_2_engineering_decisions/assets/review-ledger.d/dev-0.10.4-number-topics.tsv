@@ -1,0 +1,5 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+docs/pending/dev-0.10.4-ad-domain-name/2.1.6.123.md	2c1b21d855b1de6e5db73ab09142af9f041be53c	2026-12-20	
+docs/pending/dev-0.10.4-ad-domain-name/2.1.9.30.md	4cf6f9af788c422fc6c922b973e0ec36b03088f4	2026-12-20	
+docs/pending/dev-0.10.4-release-order/2.1.1.116.md	7cb7b28ece26f06566560051e24567ea1f92207c	2026-12-20	
+docs/volume_1_description_and_architecture/1.1.4-roadmap.md	96d0dee1bc32e22518bdd7c807aed6c68809a510	2026-12-20	

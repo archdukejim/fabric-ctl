@@ -1,7 +1,12 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
-docs/volume_1_description_and_architecture/1.1.4-roadmap.md	865d390f8a6fc26a0109b14e4a9787a4d5999b84	2026-12-20	
+docs/volume_1_description_and_architecture/1.1.4-roadmap.md	3725cbb8c60034d080ba9cf6cdf6473af5c50148	2026-12-20	
 docs/volume_1_description_and_architecture/1.3.1-host-package.md	931e5e98c135167a9efe36bf302980bc297e8fdd	2026-12-20	
+docs/volume_1_description_and_architecture/1.4.2-landing-links.md	2b53a07d4e0663aa1e7c7b605b7e3d884aac27fe	2026-12-20	
+docs/volume_1_description_and_architecture/1.8.6-console-redo.md	f82fbbd157ceb975f48cf08b44b3d671e42c4d71	2026-12-20	
+docs/volume_2_engineering_decisions/2.1.1-product.md	104c80f412a63f6276181f7bb0470f9a5abe0877	2026-12-20	
 docs/volume_2_engineering_decisions/2.1.3-fabricctl.md	ddd99ebef07dab569471c5df2ec8e880c1dfee0a	2026-12-20	
+docs/volume_2_engineering_decisions/2.1.6-identity.md	57c29ebdf849ab884615f891b374b94b00e64c8b	2026-12-20	
+docs/volume_2_engineering_decisions/2.1.9-federation.md	475911dde277c49383c800c37129f4b28b6e5d10	2026-12-20	
 docs/volume_2_engineering_decisions/2.3.1-product-notes.md	6410739de35f608f1a38d76ea833e4c7423116ab	2026-12-20	
 docs/volume_3_installation/3.1.5-hyperv-lab.md	e2059760ff5efc9d215e2c3b6ffa13d910067424	2026-12-20	
 docs/volume_3_installation/3.3.1-running-setup.md	119d98ab26bf5d3b055f39c2ab829c7660673d11	2026-12-20	

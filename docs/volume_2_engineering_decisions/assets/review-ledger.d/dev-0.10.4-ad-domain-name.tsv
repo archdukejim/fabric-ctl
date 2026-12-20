@@ -1,5 +1,5 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
-docs/pending/dev-0.10.4-ad-domain-name/2.1.6.NEW-ad-domain-name.md	0712a4175d02e816b8f5d36189245759bd079fcf	2026-12-20	
-docs/pending/dev-0.10.4-ad-domain-name/2.1.9.NEW-loose-federation.md	cb8997ea542f37d8456f1a6d3db7117050e070f4	2026-12-20	
+docs/pending/dev-0.10.4-ad-domain-name/2.1.6.123.md	0712a4175d02e816b8f5d36189245759bd079fcf	2026-12-20	
+docs/pending/dev-0.10.4-ad-domain-name/2.1.9.30.md	cb8997ea542f37d8456f1a6d3db7117050e070f4	2026-12-20	
 docs/volume_1_description_and_architecture/1.1.4-roadmap.md	a612267e8d3792838eebe6554899d30e8c69864d	2026-12-20	
 tests/dev/land_test.py	e39e2250bb02df10ff609bcf2087307d58d5617e	2026-12-20	
