@@ -14,6 +14,7 @@ import tempfile
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [os.path.join(REPO, "scripts", "docs"), os.path.join(REPO, "scripts", "dev")]
 from branch_ci import verdict  # noqa: E402
+from pending_topics import REFERENCE  # noqa: E402
 from product_code import tracked_files  # noqa: E402
 
 # the checkouts here are on real branches: CI's own environment would name another one
@@ -117,11 +118,17 @@ def main():
     root = tempfile.mkdtemp(prefix="fabric-land-")
     remote, author, lander = (os.path.join(root, d) for d in ("remote.git", "author", "lander"))
     try:
-        # this repository as it is now, without topics still pending here; the lint suite needs Docker
+        # this repository as it is now, without topics still pending here, nor the references to them (a branch that
+        # has some runs this test too: each becomes its subchapter's number); the lint suite needs Docker
         for path in tracked_files():
             if not path.startswith("docs/pending/"):
                 os.makedirs(os.path.dirname(os.path.join(author, path)), exist_ok=True)
                 shutil.copy(os.path.join(REPO, path), os.path.join(author, path))
+                with open(os.path.join(author, path), "rb") as f:
+                    raw = f.read()
+                if NEW.encode() in raw and path != "tests/dev/land_test.py":
+                    with open(os.path.join(author, path), "wb") as f:
+                        f.write(REFERENCE.sub(lambda m: m[0].split(NEW)[0], raw.decode("utf-8")).encode("utf-8"))
         put(author, "tests/lint/run.sh", "#!/bin/bash\nexit 0\n")
         git(root, "init", "-q", "--bare", "-b", "main", remote)
         git(author, "init", "-q", "-b", "dev/9.9.9")
