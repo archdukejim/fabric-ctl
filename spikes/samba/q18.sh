@@ -4,9 +4,10 @@
 # people, not the reverse (2.1.9.30, open point 3). What crosses the trust: Kerberos, SMB, a LAN person in a LAB
 # group, a LAB Linux member through SSSD; then the trust removed. A Windows machine, Group Policy and PEAP across the
 # trust follow once this part has run. Separate containers (s0-lan, s0-lab); needs only the images.
-#   sudo bash spikes/samba/q18.sh
+#   sudo bash spikes/samba/q18.sh        (DIRECTION=both for a two-way trust; KEEP=1 stops before the removal)
 . "$(dirname "$0")/common.sh"
 T=$W/trust; LAN_IP=10.97.0.110; LAB_IP=10.97.0.120
+DIRECTION=${DIRECTION:-outgoing}   # as the lab sees it: outgoing (the lab trusts the LAN) or both
 C=(-s /data/etc/smb.conf)
 echo "--- Q18"
 build_images && docker build -q -t s0/client "$HERE/client" >/dev/null && echo "images built"
@@ -51,9 +52,9 @@ lan samba-tool user create alice --random-password "${C[@]}" >/dev/null 2>&1
 lab samba-tool user create bob --random-password "${C[@]}" >/dev/null 2>&1
 new_password "$T/alice"; setpw s0-lan alice "$T/alice"; new_password "$T/bob"; setpw s0-lab bob "$T/bob"
 
-echo "--- Q18.1 the trust: the lab trusts the LAN (one way)"
+echo "--- Q18.1 the trust, made on the lab's DC: $DIRECTION"
 # made on the lab's DC: outgoing there, with the LAN administrator's password on stdin for the LAN's side
-docker exec -i s0-lab samba-tool domain trust create lan.root.test --type=forest --direction=outgoing \
+docker exec -i s0-lab samba-tool domain trust create lan.root.test --type=forest --direction="$DIRECTION" \
     --create-location=both -U Administrator@LAN.ROOT.TEST "${C[@]}" < "$T/lan/admin_password" > "$T/create.log" 2>&1 \
     && echo "PASS samba-tool made the trust on both sides" || { echo "FAIL trust create"; tail -8 "$T/create.log"; }
 echo "NOTE the lab lists: $(lab samba-tool domain trust list "${C[@]}" 2>&1 | tr '\n' ' ')"
@@ -118,6 +119,7 @@ docker exec -i s0-lablinux sh -c "kinit alice@LAN.ROOT.TEST >/dev/null 2>&1 && k
     < "$T/alice" >/dev/null 2>&1 && echo "PASS alice gets a ticket for the lab machine itself (what SSH and log-on use)" \
     || echo "NOTE alice gets no ticket for the lab machine"
 
+[ -n "${KEEP:-}" ] && { echo "kept: s0-lan, s0-lab, s0-lablinux and the trust"; exit 0; }
 echo "--- Q18.4 the trust removed"
 docker exec -i s0-lab samba-tool domain trust delete lan.root.test --delete-location=both \
     -U Administrator@LAN.ROOT.TEST "${C[@]}" < "$T/lan/admin_password" > "$T/delete.log" 2>&1 \
