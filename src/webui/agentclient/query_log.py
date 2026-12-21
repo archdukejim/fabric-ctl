@@ -6,7 +6,8 @@ def query_log(client="", name="", blocked=False, limit=200, own=False):
              Agent route: POST /v1/dns-filter/querylog (dns:querylog).
     Inputs:  client — "" or an address or network; name — "" or a DNS name (it and every name below it); blocked —
              bool, blocked queries only; limit — 1..500; own — bool, fabric's own queries too (2.1.12.12).
-    Returns: {"entries": [{at, client, view, name, qtype, action, zone, list, blocked, answer}], "as_of", "own", "own_networks"} or
+    Returns: {"entries": [{at, client, view, name, qtype, action, zone, list, blocked, answer}], "as_of", "own",
+             "own_networks"} or
              {"off": reason}.
     Fails:   the call_agent exceptions: AgentError, ValidationError (400: a search term refused), AuthError (401),
              PermissionDenied (403: no dns:querylog).

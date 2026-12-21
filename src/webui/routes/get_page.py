@@ -1,3 +1,4 @@
+import time
 import urllib.parse
 
 from webui import agentclient as actions
@@ -59,9 +60,12 @@ def _overview(h, sess, ctx, path):
     state = note_kept(ctx, actions.overview_read(), "overview", path)
     if state.get("reminders") is not None:         # as kept, up to one refresh old (1.8.9.2, 2.1.6.69)
         ctx["reminders"] = state["reminders"]
+        # when they were read: the kept Overview's time, or now for one read live (1.8.9.NEW-last-updated)
+        ctx["reminders_at"] = (state.get("kept") or {}).get("at") or time.time()
         with h.app.lock:                           # the session's other pages follow
             if sess.get("sid") in h.app.sessions:
                 h.app.sessions[sess["sid"]]["reminders"] = ctx["reminders"]
+                h.app.sessions[sess["sid"]]["reminders_at"] = ctx["reminders_at"]
     return h.send(200, views.overview(ctx, state["services"], actions.host_changes(),
                                       actions.relaxed_settings(), actions.cert_warnings(), None, "", wizard,
                                       sizing=_sizing(), apps=_apps(ctx)))

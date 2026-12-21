@@ -187,12 +187,14 @@ try:
           and "ads.example  (Test list)" in out and "192.168" not in out, out)
     code, out = dnsf(V, "log", "--client", "192.168.1.21")
     code2, out2 = dnsf(V, "log", "--blocked", "--limit", "1")
-    rows = [ln for ln in out.splitlines() if not ln.startswith("(fabric's own queries hidden")]
+    # stderr's two notes (when the log was read; fabric's own hidden) are not the log's lines
+    rows = [ln for ln in out.splitlines() if not ln.startswith("(")]
     # covers: cli:dns-filter.log +
     check("fabricctl dns-filter log: newest first, by client; a block names its action and list; --blocked --limit",
           code == 0 and len(rows) == 2 and "ok.example" in rows[0] and "PASSTHRU via owner.rpz" in rows[0]
           and "deep.sub.ads.example" in rows[1] and "NXDOMAIN via Test list" in rows[1]
-          and code2 == 0 and len(out2.splitlines()) == 2 and "deep.sub.ads.example" in out2, (out, out2))
+          and code2 == 0 and len(out2.splitlines()) == 3 and "deep.sub.ads.example" in out2
+          and "(the resolver's log as read at " in out2, (out, out2))
     refusals = {why: dnsf(V, "log", *args) for why, args in (
         ("a limit of 0", ["--limit", "0"]), ("an option without its value", ["--client"]),
         ("an unknown option", ["--since", "1h"]), ("a name that is not one", ["--name", "bad name!"]))}

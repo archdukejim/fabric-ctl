@@ -818,6 +818,7 @@ with serve():
     st, loc, page = post("/overview/doctor", {})
     check("run doctor -> its job page: each check with its result, Doctor marked in the navigation",
           loc.startswith("/jobs/") and "3 of 4 checks passed" in page and "a sample failure" in page
+          and re.search(r"Started at \d{1,2} [A-Z][a-z]{2} 20\d\d, [\d:]{8} UTC; finished at \d", page)
           and '<a href="/overview/doctor" class="active"' in page, (st, loc))
     st, loc, page = post("/overview/images/postgres/update", {})
     check("update an image -> its job page says what moved", "updated postgres" in page, (st, loc))
@@ -1614,10 +1615,12 @@ with serve():
     page = get("/")
     check("Overview: the Sizing card names the numbers, the gap and what would close it, with Dismiss",
           "<h2>Sizing</h2>" in page and "122 MiB below the recommended 250 MiB" in page
+          and "Last worked out at 3 Nov 2026, 09:12:00 UTC." in page
           and "raise samba_mem_limit" in page and 'action="/overview/sizing/dismiss"' in page, page[-3000:])
     page = get("/directory/people")
     check("the banner on every page while one is critical, for settings:admin",
-          "sizing-banner" in page and "122 MiB below" in page, page[:2500])
+          "sizing-banner" in page and "122 MiB below" in page
+          and "as worked out at 3 Nov 2026, 09:12:00 UTC" in page, page[:2500])
     st, loc, page = post("/overview/sizing/dismiss", {"resource": "ram"})
     # covers: web:post.overview.sizing.dismiss +
     check("Dismiss: back at the Overview, that alert gone, the other still there", st == 303 and loc == "/"
@@ -1633,6 +1636,13 @@ with serve():
           and 'action="/kept/refresh"' in page and 'name="read" value="updates"' in page
           and 'name="back" value="/overview/updates"' in page, page[:3000])
     check("a page not kept says neither", "Updated " not in get("/audit") and "/kept/refresh" not in get("/audit"))
+    # every display says when its data was read (1.8.9.NEW-last-updated)
+    stamp = r"\d{1,2} [A-Z][a-z]{2} 20\d\d, \d\d:\d\d:\d\d UTC"
+    check("a kept page also says when its data was read, as a time in UTC",
+          re.search(r"Updated 20 s ago, at " + stamp, page), page[page.find("Updated"):][:200])
+    check("every page of the console says when it was drawn, a page not kept too",
+          all(re.search(r"This page was drawn at " + stamp, get(path))
+              for path in ("/", "/audit", "/kea", "/dns-filter?view=rules", "/overview/updates")))
     st, loc, _ = post("/kept/refresh", {"read": "updates", "back": "/overview/updates"})[:3]
     # covers: web:post.kept.refresh +
     check("Refresh reads again and comes back to the page", st == 303 and loc == "/overview/updates", (st, loc))

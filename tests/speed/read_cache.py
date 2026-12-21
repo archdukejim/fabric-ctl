@@ -9,6 +9,7 @@ import os
 import sys
 import tempfile
 import threading
+import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src"))
 
@@ -133,7 +134,8 @@ first = kept.serve("sites", read)
 check("nothing kept: read live, and it says nothing of age", read.calls == 1 and "kept" not in first, first)
 clock.now += 20
 again = kept.serve("sites", read)
-check("then served without reading, saying its age", read.calls == 1 and again["kept"] == {"age_s": 20, "failed": ""}, again)
+check("then served without reading, saying its age", read.calls == 1 and {**again["kept"], "at": 0} == {"age_s": 20, "at": 0, "failed": ""}
+      and abs(again["kept"]["at"] - (time.time() - 20)) < 5, again)
 kept.refresh_all()
 fresh = kept.serve("sites", read)
 check("a refresh replaces it", read.calls == 2 and fresh["n"] == 2 and fresh["kept"]["age_s"] == 0, fresh)

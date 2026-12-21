@@ -64,11 +64,13 @@ def dns_filter_post(h, sess, parts, form):
     Inputs:  h — the request handler (back, deny, send); sess — the session; parts — segments after /dns-filter/:
              ["lists"], ["lists", "delete"], ["lists", "apply"], ["rules"], ["rules", "delete"],
              ["upstreams"], ["groups"], ["groups", "delete"], ["safe-search"], ["fetch"], ["collect"] (Read the log
-             now, 1.12.3.NEW-read-on-demand: back "overview" or "querylog", and the query log's search); form — dict (name, url,
+             now, 1.12.3.NEW-read-on-demand: back "overview" or "querylog", and the query log's search); form — dict
+             (name, url,
              enabled, kind, upstreams, group, clients, on, youtube; back: a section to return to; the lists form's
              on-<id>, shown and version). An unchecked safe-search box sends no "on": off.
     Returns: 303 to /dns-filter?view=<section>#<where> with "Waiting for Apply: ..." (or what was started), or why
-             not when fabric-agent refused it (nothing held); the lists form's Apply as _lists_apply; collect: 303 to the section's
+             not when fabric-agent refused it (nothing held); the lists form's Apply as _lists_apply; collect: 303 to
+             the section's
              waiting view (dns_filter_page's collect_url), or to the section with why the read did not start; 404 for
              another path.
     Fails:   AgentError, PermissionDenied and AuthError propagate to handle_request.

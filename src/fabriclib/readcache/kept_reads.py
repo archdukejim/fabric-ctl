@@ -115,10 +115,12 @@ class KeptReads:
     def _answer(self, entry, now):
         """Purpose: what is kept, saying how old it is and whether its last refresh failed (1.8.9.4).
         Inputs:  entry — an _Entry with a value; now — the clock.
-        Returns: dict: the value with "kept": {"age_s", "failed"}.
+        Returns: dict: the value with "kept": {"age_s", "at" (when it was read, epoch seconds: 1.8.9.NEW-last-updated),
+                 "failed"}.
         Fails:   never.
         Feeds:   serve, refresh_now."""
-        return {**entry.value, "kept": {"age_s": int(now - entry.at), "failed": entry.failed}}
+        age = int(now - entry.at)
+        return {**entry.value, "kept": {"age_s": age, "at": int(time.time()) - age, "failed": entry.failed}}
 
     def serve(self, key, fn, lasting=True):
         """Purpose: one read for a page: what is kept, or the read made live when nothing is (1.8.9.2).

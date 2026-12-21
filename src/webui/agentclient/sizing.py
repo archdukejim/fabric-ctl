@@ -40,9 +40,21 @@ def sizing_banner(user, perms):
     kept = _banner.get(user)
     if kept and time.monotonic() - kept[0] < BANNER_SECONDS:
         return kept[1]
+    at = ""
     try:
-        rows = [a for a in sizing()["alerts"] if a["level"] == "critical"]
+        last = sizing()
+        rows, at = [a for a in last["alerts"] if a["level"] == "critical"], last.get("at") or ""
     except Exception:               # noqa: BLE001 - the frame without its banner: the page itself still works
         rows = []
-    _banner[user] = (time.monotonic(), rows)
+    _banner[user] = (time.monotonic(), rows, at)
     return rows
+
+
+def sizing_banner_at(user):
+    """Purpose: when the host worked out the sizing the banner shows (manual 1.8.9.NEW-last-updated).
+    Inputs:  user — the signed-in person.
+    Returns: str, ISO 8601 ("" when the banner was not read for them, or before the timer's first run).
+    Fails:   never.
+    Feeds:   src/webui/session/page_context (after sizing_banner, which reads it)."""
+    kept = _banner.get(user)
+    return kept[2] if kept else ""

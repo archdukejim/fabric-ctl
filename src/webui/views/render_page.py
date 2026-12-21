@@ -1,4 +1,5 @@
 import os
+import time
 
 import jinja2
 from markupsafe import Markup, escape
@@ -17,6 +18,7 @@ _env = jinja2.Environment(loader=jinja2.FileSystemLoader(_TEMPLATES), autoescape
                           lstrip_blocks=True)
 # 1.8.8.6: words and dates for people; 1.8.9.NEW-last-updated: when shown data was read
 _env.filters.update(plain=without_manual_numbers, written=when_written, at_utc=when_read)
+_env.globals["now"] = time.time          # when a page was drawn: the frame says it (1.8.9.NEW-last-updated)
 
 
 def render_page(name, **kw):

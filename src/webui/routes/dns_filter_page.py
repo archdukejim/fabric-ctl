@@ -58,13 +58,15 @@ def dns_filter_page(h, ctx, query, sent=None, err=""):
     """Purpose: Render the DNS filter tab (manual 1.12.2.14): overview, lists, rules, the query log, settings.
     Inputs:  h — the request handler (send); ctx — page context; query — dict: view (a DNS_FILTER_SECTIONS id; anything
              else is the overview), the query log's search (client, name, blocked "on", limit, own "on": fabric's own
-             queries too, 2.1.12.12), since and tries (a view waiting for a read of the resolver's log: _collect), wait (how often the page has refreshed itself while a fresh install's first
+             queries too, 2.1.12.12), since and tries (a view waiting for a read of the resolver's log: _collect),
+             wait (how often the page has refreshed itself while a fresh install's first
              fetch runs, 2.1.2.22); sent — a refused lists Apply's form ({"on", "shown", "version"}, 1.12.3.17), its
              boxes shown as sent while the lists are still as that page showed them, as they are now when they
              changed since; err — why it was refused.
     Returns: the page (200). The overview and the query log start a read of the resolver's log in the background
              when it is older than COLLECT_AFTER seconds, and refresh themselves until it is read (_collect); not
-             while a refused form is shown again. Without dns:filter the overview is None (the query log still shows with dns:querylog);
+             while a refused form is shown again. Without dns:filter the overview is None (the query log still shows
+             with dns:querylog);
              a search the agent refuses (or an own that is not "on" or empty) shows its reason in place of the
              results.
     Fails:   PermissionDenied without either permission (the handler's 403); other agent errors propagate to

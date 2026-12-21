@@ -172,7 +172,8 @@ def ingest_dns_log(v):
     Inputs:  v — rendered vars (install_resolver, install_keycloak, deploy_base_dir, ip_adguard; fabric_subnet and
              host_ip for fabric's own: own_clients).
     Returns: {"off": reason} when the resolver or Postgres is not on; else {"queries": rows added, "rewrites": rewrite
-             lines read, "answers": answers read, "adguard": answers marked blocked by a list, "adguard_error": why AdGuard could not be asked
+             lines read, "answers": answers read, "adguard": answers marked blocked by a list, "adguard_error": why
+             AdGuard could not be asked
              (those answers stay unmarked) or None, "skipped": lines that were none of these, "created": True when
              the database was made now}.
     Fails:   ValidationError from dnslog_psql (Postgres not running or refusing; the place in the files is kept, so

@@ -20,7 +20,8 @@ CREATE TABLE IF NOT EXISTS stats_blocked (
 
 def ensure_dnslog_db():
     """Purpose: the DNS query log's database (manual 1.12.2.13): the role fabric_dnslog, the database dnslog it owns
-             (no other role may connect: CONNECT revoked from PUBLIC), and its tables (a column added by a later release is added to an older install's table). Idempotent.
+             (no other role may connect: CONNECT revoked from PUBLIC), and its tables (a column added by a later
+             release is added to an older install's table). Idempotent.
     Inputs:  none (fabric's Postgres container, through dnslog_psql).
     Returns: True when the database was created now, False when it existed.
     Fails:   ValidationError from dnslog_psql (Postgres not running, a statement refused).

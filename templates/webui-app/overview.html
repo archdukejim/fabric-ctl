@@ -34,7 +34,7 @@ defaults. Review them in the setup wizard, or keep them.</p>
 {% endif %}
 {% if sizing and sizing.alerts %}
 <section class="card sizing"><h2>Sizing</h2>
-<p class="muted small">What this install needs against what the host has, worked out hourly on the host; nothing is sent anywhere.</p>
+<p class="muted small">What this install needs against what the host has, worked out hourly on the host; nothing is sent anywhere. Last worked out at {{ sizing.at | at_utc }}.</p>
 <ul class="plain">{% for a in sizing.alerts %}
 <li><span class="light {{ 'bad' if a.level == 'critical' else 'warn' }}" role="img" aria-label="{{ a.level }}"></span> {{ a.what }}. To close it: {{ a.close }}.
 <form method="post" action="/overview/sizing/dismiss" class="apply"><input type="hidden" name="csrf" value="{{ ctx.csrf }}"><input type="hidden" name="resource" value="{{ a.resource }}"><button class="ghost">Dismiss</button></form></li>
