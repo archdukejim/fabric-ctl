@@ -280,7 +280,8 @@ except ValidationError as exc:
 kept.serve("sites", read)
 clock.now += 50
 out = kept.refresh_now("sites")
-check("Refresh reads again now", read.calls == 2 and out == {"age_s": 0, "failed": ""}, out)
+check("Refresh reads again now", read.calls == 2 and {**out, "at": 0} == {"age_s": 0, "at": 0, "failed": ""}
+      and abs(out["at"] - time.time()) < 5, out)
 clock.now += 29
 try:
     kept.refresh_now("sites")

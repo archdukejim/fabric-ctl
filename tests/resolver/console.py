@@ -836,17 +836,17 @@ wpage.dns_filter_page(ph, ctx("dns:filter", "dns:querylog"), {"view": "querylog"
 page = ph.out[1]
 check("web: a view of the query log read 5 minutes ago starts a read, shows at once, says it is reading and "
       "refreshes itself in 2 s to the same search, waiting on the time the log had",
-      pa.collects == 1 and "Reading the resolver&#39;s log now" in page
+      pa.collects == 1 and "Reading the resolver's log now" in page
       and f'<meta http-equiv="refresh" content="2;url=/dns-filter?view=querylog&amp;name=example.com&amp;since={NOW - 300:.3f}&amp;tries=1">' in page
       and "The first lists are still being fetched" not in page, page[page.find("<meta"):][:300])
 check("web: the line says when the log was read, as a time in UTC and an age, with Read the log now keeping the search",
-      "The resolver&#39;s log as fabric read it at " in page and " UTC (5 min ago)" in page
+      "The resolver's log as fabric read it at " in page and " UTC (5 min ago)" in page
       and 'action="/dns-filter/collect"' in page and '<input type="hidden" name="name" value="example.com">' in page
       and '<input type="hidden" name="back" value="querylog">' in page, page[page.find('id="log-read"'):][:700])
 wpage.dns_filter_page(ph, ctx("dns:filter", "dns:querylog"),
                       {"view": "querylog", "since": f"{NOW - 300:.3f}", "tries": "1"})
 check("web: the waiting view starts nothing more; the log still as it was, it refreshes again (tries 2)",
-      pa.collects == 1 and "tries=2" in ph.out[1] and "Reading the resolver&#39;s log now" in ph.out[1])
+      pa.collects == 1 and "tries=2" in ph.out[1] and "Reading the resolver's log now" in ph.out[1])
 wpage.dns_filter_page(ph, ctx("dns:filter", "dns:querylog"),
                       {"view": "querylog", "since": f"{NOW - 300:.3f}", "tries": "5"})
 check("negative: after 5 waits with the log unread the page stops refreshing and says where to look",
