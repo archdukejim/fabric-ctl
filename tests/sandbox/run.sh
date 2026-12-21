@@ -284,6 +284,9 @@ done
 check "time: a LAN client gets the time from the host" "grep -q 'reply from $IP' '$OUT/ntp-client.log'"
 
 echo "--- DHCP: Kea 3.0 serves the LAN, lease hostnames in dhcp.<domain>"
+# Kea's unit Requires= bind9, so the BIND restart above restarted it too: wait for it, as the time client's fixed 20
+# seconds once did without saying so (2.3.1.62)
+for _ in $(seq 1 30); do in_box 'systemctl is-active kea' | grep -qx active && break; sleep 2; done
 docker rm -f fabric-sbx-dhcp >/dev/null 2>&1
 # the event script prints what the client was handed (ntpsrv: DHCP option 42)
 docker run --name fabric-sbx-dhcp --network "$NET" --cap-add NET_ADMIN --cap-add NET_RAW \
