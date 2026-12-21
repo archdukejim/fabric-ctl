@@ -9,3 +9,4 @@ docs/pending/dev-0.10.5-querylog/4.12.1.NEW-name-not-resolving.md	5fab4cc4bb57f4
 docs/pending/dev-0.10.5-querylog/4.12.1.NEW-read-log-now.md	4870b22c40d6f0d445810201de7fd86636d8d3e4	2026-12-21	
 src/fabriclib/dns_filter/start_log_collect.py	30fb1ed60fc6087ed9961e73d4ecde3654231ec6	2026-12-21	
 src/webui/agentclient/collect_log.py	063f263962b668c3230cf167ab42ed0a856cbd2d	2026-12-21	
+tests/sandbox/collect_log.py	815a032fffc3a14a7f4f9fe962f5baf0048a866f	2026-12-21	

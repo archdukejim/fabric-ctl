@@ -17,6 +17,7 @@ A full install from the `.deb` in a disposable systemd + Docker container
 | `set_lock.py` | Pretend a newer validated image list arrived (edit the installed `images.lock.yaml`) |
 | `radius_mab.py` | A switch's MAB request (with Message-Authenticator) from outside the sandbox: Accept + VLAN, Reject, or no reply |
 | `radius_device.py` | Inside the sandbox: VLAN 30 on the default `printers` role and a printer in it, with fabric's own directory code |
+| `collect_log.py` | Inside the sandbox: a read of the resolver's log started as the console starts it; the collector's unit runs and the log's time moves |
 | `list_roles.py` | Inside the sandbox: the device roles' names (the defaults setup created) |
 | `read_cache.py` | The console's read cache against the real stack, run by hand on a default sign-in (3.1.2.8) |
 | `iterate.sh` | Developer helper: re-run parts against a kept sandbox |
