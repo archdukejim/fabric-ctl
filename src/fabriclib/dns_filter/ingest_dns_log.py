@@ -84,9 +84,11 @@ def _field(value):
 
 
 def _adguard_blocks(v, responses, rewritten):
-    """Purpose: which NXDOMAIN answers AdGuard Home gave for a list (manual 1.12.3.7): an NXDOMAIN with no rewrite of
-             the resolver's own came from AdGuard or from the internet; AdGuard is asked (check_host) once per name
-             and group, and a name it filters is marked blocked by its list. A genuine NXDOMAIN stays unblocked.
+    """Purpose: which NXDOMAIN and SERVFAIL answers AdGuard Home gave for a list (manual 1.12.3.7,
+             1.12.3.NEW-read-on-demand): one with no rewrite of the resolver's own came from AdGuard or from the
+             internet; AdGuard is asked (check_host) once per name and group, and a name it filters is marked blocked
+             by its list. A genuine NXDOMAIN stays unblocked, and so does a failure AdGuard does not filter. SERVFAIL
+             is what a blocked name in a signed zone answers (2.1.12.7, 2.1.12.NEW-answers-kept).
     Inputs:  v — rendered vars (ip_adguard, deploy_base_dir); responses — _responses' tuples; rewritten — set of
              (client, port, name) the RPZ log names.
     Returns: (rows: COPY rows (at, client, port, name, zone) of the queries to mark, error: why AdGuard could not be
@@ -95,7 +97,7 @@ def _adguard_blocks(v, responses, rewritten):
     Feeds:   ingest_dns_log."""
     pending = {}
     for at, client, port, view, name, _, rcode in responses:
-        if rcode == "NXDOMAIN" and (client, port, name) not in rewritten:
+        if rcode in ("NXDOMAIN", "SERVFAIL") and (client, port, name) not in rewritten:
             pending.setdefault((name, view), []).append((at, client, port))
     if not pending:
         return [], None
@@ -161,15 +163,16 @@ def _rows(lines, pattern, rpz):
 
 def ingest_dns_log(v):
     """Purpose: read the resolver's new query and RPZ log lines into the query log (manual 1.12.2.13, 1.12.3.7,
-             decision 2.1.12.5): queries in, each rewrite of the resolver's marked on its query, each NXDOMAIN that
-             AdGuard Home gave for a list marked blocked by that list, the touched hours' and days' statistics
+             decision 2.1.12.5): queries in, each with what the resolver answered it (2.1.12.NEW-answers-kept), each
+             rewrite of the resolver's marked on its query, each NXDOMAIN or SERVFAIL that AdGuard Home gave for a
+             list marked blocked by that list, the touched hours' and days' statistics
              recomputed (the most blocked names without fabric's own queries, 2.1.12.12), then rows past their time
              purged (2.1.12.4: 7 days; statistics 90 days). One run at a time; the timer's alone since 2.1.12.10 (the
              console's reads never ingest): ingest.json's time is when it last ran, which the tab shows.
     Inputs:  v — rendered vars (install_resolver, install_keycloak, deploy_base_dir, ip_adguard; fabric_subnet and
              host_ip for fabric's own: own_clients).
     Returns: {"off": reason} when the resolver or Postgres is not on; else {"queries": rows added, "rewrites": rewrite
-             lines read, "adguard": answers marked blocked by a list, "adguard_error": why AdGuard could not be asked
+             lines read, "answers": answers read, "adguard": answers marked blocked by a list, "adguard_error": why AdGuard could not be asked
              (those answers stay unmarked) or None, "skipped": lines that were none of these, "created": True when
              the database was made now}.
     Fails:   ValidationError from dnslog_psql (Postgres not running or refusing; the place in the files is kept, so
@@ -198,9 +201,12 @@ def ingest_dns_log(v):
             m = RPZ.match(line)
             if m:
                 rewritten.add((m.group(2), m.group(3), m.group(7).rstrip(".").lower()))
-        blocks, ag_error = _adguard_blocks(v, _responses(q_lines), rewritten)
+        responses = _responses(q_lines)
+        answers = ["\t".join(_field(x) for x in (at, client, port, name, qtype, rcode))
+                   for at, client, port, _, name, qtype, rcode in responses]
+        blocks, ag_error = _adguard_blocks(v, responses, rewritten)
         sql = ["BEGIN;"]
-        if queries or rewrites or blocks:
+        if queries or rewrites or blocks or answers:
             sql += ["CREATE TEMP TABLE q_in (at timestamptz, client inet, port int, view text, name text, qtype text)"
                     " ON COMMIT DROP;",
                     "COPY q_in FROM STDIN;", *queries, "\\.",
@@ -211,6 +217,15 @@ def ingest_dns_log(v):
                     """UPDATE queries q SET action = r.action, zone = r.zone, blocked = (r.action = 'NXDOMAIN')
                        FROM r_in r WHERE q.client = r.client AND q.port = r.port AND q.name = r.name
                        AND q.at BETWEEN r.at - interval '2 seconds' AND r.at + interval '2 seconds';""",
+                    # what the resolver answered each query: its response line follows the query's, same client,
+                    # port, name and type; a slow one (a failed validation) by seconds (1.12.3.NEW-read-on-demand)
+                    "CREATE TEMP TABLE p_in (at timestamptz, client inet, port int, name text, qtype text,"
+                    " answer text) ON COMMIT DROP;",
+                    "COPY p_in FROM STDIN;", *answers, "\\.",
+                    """UPDATE queries q SET answer = p.answer
+                       FROM p_in p WHERE q.client = p.client AND q.port = p.port AND q.name = p.name
+                       AND q.qtype = p.qtype AND q.answer IS NULL
+                       AND q.at BETWEEN p.at - interval '30 seconds' AND p.at + interval '1 second';""",
                     # AdGuard's blocks, each with the list that blocked it (1.12.3.7)
                     "CREATE TEMP TABLE a_in (at timestamptz, client inet, port int, name text, zone text)"
                     " ON COMMIT DROP;",
@@ -218,7 +233,7 @@ def ingest_dns_log(v):
                     """UPDATE queries q SET action = 'NXDOMAIN', zone = a.zone, blocked = true
                        FROM a_in a WHERE q.client = a.client AND q.port = a.port AND q.name = a.name
                        AND q.zone IS NULL
-                       AND q.at BETWEEN a.at - interval '5 seconds' AND a.at + interval '1 second';""",
+                       AND q.at BETWEEN a.at - interval '30 seconds' AND a.at + interval '1 second';""",
                     """CREATE TEMP TABLE touched ON COMMIT DROP AS SELECT DISTINCT date_trunc('hour', at) AS hour
                        FROM (SELECT at FROM q_in UNION ALL SELECT at FROM r_in UNION ALL SELECT at FROM a_in) t;""",
                     "DELETE FROM stats_hourly WHERE hour IN (SELECT hour FROM touched);",
@@ -243,5 +258,6 @@ def ingest_dns_log(v):
             write_file_if_changed(place_file, json.dumps(new) + "\n", 0o600)
         else:
             os.utime(place_file)             # read up to now, nothing new: its time is the tab's "as of"
-    return {"queries": len(queries), "rewrites": len(rewrites), "adguard": len(blocks), "adguard_error": ag_error,
+    return {"queries": len(queries), "rewrites": len(rewrites), "answers": len(answers), "adguard": len(blocks),
+            "adguard_error": ag_error,
             "skipped": q_skip + r_skip, "created": created}

@@ -362,11 +362,21 @@ SAMPLE_DNS_FILTER = {
 SAMPLE_OWN_NETWORKS = ["10.255.0.0/24", "192.168.1.10/32", "127.0.0.0/8", "::1/128"]
 SAMPLE_QUERY_LOG = {"as_of": time.time() - 140, "entries": [
     {"at": "2026-10-09T09:58:12Z", "client": "192.168.1.20", "view": "everyone", "name": "browser.events.data.msn.com",
-     "qtype": "A", "action": "NXDOMAIN", "zone": _ZONE, "list": "AdGuard DNS filter", "blocked": True},
+     "qtype": "A", "action": "NXDOMAIN", "zone": _ZONE, "list": "AdGuard DNS filter", "blocked": True,
+     "answer": "NXDOMAIN"},
+    # what the resolver answered (2.1.12.NEW-answers-kept): a block in a signed zone answers SERVFAIL; a failure no
+    # list explains; a name that does not exist; rows without "answer" are from before 0.10.5
+    {"at": "2026-10-09T09:58:12Z", "client": "192.168.1.20", "view": "everyone", "name": "media.example.family",
+     "qtype": "A", "action": "NXDOMAIN", "zone": _ZONE, "list": "AdGuard DNS filter", "blocked": True,
+     "answer": "SERVFAIL"},
+    {"at": "2026-10-09T09:58:12Z", "client": "192.168.1.20", "view": "everyone", "name": "dnssec-failed.org",
+     "qtype": "A", "action": None, "zone": None, "list": None, "blocked": False, "answer": "SERVFAIL"},
+    {"at": "2026-10-09T09:58:11Z", "client": "192.168.1.20", "view": "everyone", "name": "no-such-host.example.com",
+     "qtype": "A", "action": None, "zone": None, "list": None, "blocked": False, "answer": "NXDOMAIN"},
     {"at": "2026-10-09T09:58:11Z", "client": "192.168.1.66", "view": "kids", "name": "www.roblox.com",
      "qtype": "A", "action": "NXDOMAIN", "zone": "group-kids.rpz", "list": None, "blocked": True},
     {"at": "2026-10-09T09:58:10Z", "client": "192.168.1.20", "view": "everyone", "name": "www.wikipedia.org",
-     "qtype": "AAAA", "action": None, "zone": None, "list": None, "blocked": False},
+     "qtype": "AAAA", "action": None, "zone": None, "list": None, "blocked": False, "answer": "NOERROR"},
     {"at": "2026-10-09T09:58:00Z", "client": "10.255.0.1", "view": "everyone",       # fabric's own: the DC
      "name": "_ldap._tcp.dc._msdcs.home.arpa", "qtype": "SRV", "action": "PASSTHRU", "zone": "fabric.rpz",
      "list": None, "blocked": False},

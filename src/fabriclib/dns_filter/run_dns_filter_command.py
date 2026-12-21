@@ -1,4 +1,5 @@
 import sys
+import time
 
 from fabriclib.common.errors import ValidationError
 from fabriclib.dns_filter.apply_dns_filter import apply_dns_filter
@@ -43,6 +44,17 @@ def _options(args):
         else:
             raise ValidationError(f"unknown option or missing value: {a}")
     return out
+
+
+def _as_of(ts):
+    """Purpose: when fabric last read the resolver's log, as a line (manual 1.12.3.NEW-read-on-demand).
+    Inputs:  ts — epoch seconds, or None (never read).
+    Returns: str, e.g. "(the resolver's log as read at 2026-12-20 18:04:11 UTC; `fabricctl dns-filter ingest` reads
+             it now)".
+    Fails:   never.
+    Feeds:   run_dns_filter_command (log, stats)."""
+    when = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime(ts)) if ts else "never"
+    return f"(the resolver's log as read at {when}; `fabricctl dns-filter ingest` reads it now)"
 
 
 def _print_stats(s):
@@ -117,7 +129,8 @@ def run_dns_filter_command(v, argv):
             if "off" in r:
                 print(f"the query log is off: {r['off']}")
                 return 2
-            print(f"query log: {r['queries']} queries and {r['rewrites']} rewrites read, {r['adguard']} blocked by a"
+            print(f"query log: {r['queries']} queries, {r['answers']} answers and {r['rewrites']} rewrites read,"
+                  f" {r['adguard']} blocked by a"
                   " list" + (f", {r['skipped']} other lines" if r["skipped"] else "")
                   + (f"; AdGuard not asked ({r['adguard_error']})" if r["adguard_error"] else ""))
             return 0
@@ -128,7 +141,10 @@ def run_dns_filter_command(v, argv):
                 return 2
             for e in r["entries"]:
                 why = f"  {e['action']} via {e['list'] or e['zone']}" if e.get("action") else ""
-                print(f"{e['at']}  {e['client']:<15} {e['view']:<10} {e['qtype']:<6} {e['name']}{why}")
+                # what the resolver answered, when kept and not plain NOERROR (2.1.12.NEW-answers-kept)
+                got = f"  answered {e['answer']}" if e.get("answer") not in (None, "NOERROR") else ""
+                print(f"{e['at']}  {e['client']:<15} {e['view']:<10} {e['qtype']:<6} {e['name']}{why}{got}")
+            print(_as_of(r.get("as_of")), file=sys.stderr)      # on stderr, so stdout stays only the log's lines
             if not r.get("own"):       # on stderr, so the lines on stdout stay only the log's
                 print(f"(fabric's own queries hidden: {', '.join(r.get('own_networks') or [])}; --own shows them)",
                       file=sys.stderr)
@@ -138,6 +154,7 @@ def run_dns_filter_command(v, argv):
             if "off" in s:
                 print(f"the query log is off: {s['off']}")
                 return 2
+            print(_as_of(s.get("as_of")))
             _print_stats(s)
             return 0
     except ValidationError as e:

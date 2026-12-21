@@ -17,6 +17,8 @@ from fabriclib.dns.list_tsig_keys import list_tsig_keys
 from fabriclib.dns.list_zones import list_zones
 from fabriclib.dns.reverse_zones import reverse_zones
 from fabriclib.dns.zone_detail import zone_detail
+from fabriclib.dns_filter.common.resolver_paths import resolver_paths
+from fabriclib.dns_filter.dns_filter_stats import dns_filter_stats
 from fabriclib.dns_filter.filter_overview import filter_overview
 from fabriclib.federation.federation_overview import federation_overview
 from fabriclib.federation.site_selector import site_selector
@@ -170,6 +172,33 @@ def keep_fixed_pages():
         KEPT.register(key, READS[key])
 
 
+def _log_read_since(out):
+    """Purpose: whether the kept DNS filter overview's statistics must be read afresh (manual
+             1.12.3.NEW-read-on-demand): once the resolver's log was read after they were kept (a view's read, the
+             button's, the timer's), so a collection shows at the next view, not an interval later.
+    Inputs:  out — the kept overview: "stats" with "as_of" (or "off").
+    Returns: bool.
+    Fails:   never (no ingest.json, or no time kept: as kept).
+    Feeds:   get_route."""
+    try:
+        path = os.path.join(resolver_paths(load_vars())["root"], "ingest.json")
+        return os.path.getmtime(path) > ((out.get("stats") or {}).get("as_of") or 0) + 0.5
+    except (OSError, KeyError, ValidationError):
+        return False
+
+
+def _stats_now():
+    """Purpose: the DNS filter's statistics read now, as filter_overview reads them (a refusal shown as off).
+    Inputs:  none.
+    Returns: dns_filter_stats' result, or {"off": why}.
+    Fails:   never.
+    Feeds:   get_route."""
+    try:
+        return dns_filter_stats(load_vars())
+    except ValidationError as e:
+        return {"off": str(e)}
+
+
 def _kept(key, fn, perms, lasting=False):
     """Purpose: one read for a signed-in person through what is kept; the host itself (a root peer) and anything but
              a running fabric-agent always read live.
@@ -243,6 +272,11 @@ def get_route(route, user=None, perms=None):
         out = _kept(("overview",), READS[("overview",)], perms, lasting=True)
         if out.get("kept") and _reminders_stale(out):
             out = {**out, "reminders": host_reminders(load_vars()["deploy_base_dir"])}
+        return out
+    if route == ["dns-filter"]:
+        out = _kept(("dns-filter",), READS[("dns-filter",)], perms, lasting=True)
+        if out.get("kept") and _log_read_since(out):
+            out = {**out, "stats": _stats_now()}
         return out
     if tuple(route) in KEPT_FIXED:
         return _kept(tuple(route), READS[tuple(route)], perms, lasting=True)

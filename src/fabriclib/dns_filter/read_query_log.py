@@ -11,7 +11,7 @@ MAX_LIMIT = 500
 
 SEARCH = """SELECT coalesce(json_agg(t), '[]') FROM (
   SELECT to_char(at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS at, host(client) AS client, view, name,
-         qtype, action, zone, blocked
+         qtype, action, zone, blocked, answer
   FROM queries
   WHERE (:'client' = '' OR client <<= NULLIF(:'client', '')::inet)
     AND (:'name' = '' OR name = :'name' OR right(name, length(:'name') + 1) = '.' || :'name')
@@ -33,7 +33,9 @@ def read_query_log(v, client="", name="", blocked_only=False, limit=200, own=Fal
              fabric's own queries too.
     Returns: {"off": reason} when the query log is off or not made yet; else {"as_of": when the timer last read the
              log (epoch) or None, "entries": [{at (UTC, ISO), client, view, name, qtype, action, zone, list (the
-             list's name when a list's zone matched), blocked}], "own": whether fabric's own queries are in it,
+             list's name when a list's zone matched), blocked, answer (what the resolver answered, e.g.
+             "NOERROR", "NXDOMAIN", "SERVFAIL"; None when not kept: 2.1.12.NEW-answers-kept)}], "own": whether
+             fabric's own queries are in it,
              "own_networks": [fabric's own networks, str]}.
     Fails:   ValidationError for a client that is not an address or network, a name that is not one, a limit out of
              range, own that is not True or False, a fabric_subnet that is not a network, or from Postgres.

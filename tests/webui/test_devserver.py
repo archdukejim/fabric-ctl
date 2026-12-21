@@ -273,6 +273,20 @@ with serve():
           "Show fabric&#39;s own queries is on or off" in get("/dns-filter?view=querylog&own=maybe"))
     check("DNS filter: the overview states how many queries were fabric's own", "1310 of them fabric's own" in
           get("/dns-filter"))
+    # the resolver's log read on a view and on a button (2.1.12.NEW-collect-on-view): the sample log is 140 s old
+    check("DNS filter: each line says what was answered: a block that answered SERVFAIL with its list, a failure, "
+          "a name that does not exist",
+          "answered SERVFAIL" in hidden and "failed</span> SERVFAIL" in hidden and "no such name" in hidden)
+    st, loc, page = post("/dns-filter/collect", {"back": "querylog", "name": "example.com"})
+    # covers: web:post.dns-filter.collect +
+    check("DNS filter: Read the log now -> the query log's waiting view, the search kept; the page then shows the "
+          "log as just read, without refreshing again",
+          st == 303 and loc.startswith("/dns-filter?view=querylog&name=example.com&since=") and loc.endswith("&tries=1")
+          and "as fabric read it at " in page and " s ago)" in page and "http-equiv" not in page
+          and "Reading the resolver" not in page, (st, loc, page[page.find('id="log-read"'):][:500]))
+    st, loc, page = post("/dns-filter/collect", {"back": "<script>"})
+    check("DNS filter: Read the log now with a section that is not one goes to the query log, nothing else",
+          st == 303 and loc.startswith("/dns-filter?view=querylog&since="), (st, loc))
     # the YouTube level applies only while safe search is on (2.1.12.13): disabled while off, kept across an off-save
     page = get("/dns-filter?view=settings")
     check("DNS filter: safe search off -> the YouTube select disabled, with its hint and a hidden copy",
