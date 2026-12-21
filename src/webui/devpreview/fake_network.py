@@ -134,7 +134,8 @@ def _filter(route, body):
                 "own_networks": SAMPLE_OWN_NETWORKS}
     if what == "collect":                 # Read the log now: the sample log is as if read this moment
         before = SAMPLE_QUERY_LOG["as_of"]
-        SAMPLE_QUERY_LOG["as_of"] = d["stats"]["as_of"] = time.time()
+        # a real read takes seconds: the sample's time moves by at least one, so the waiting view sees it moved
+        SAMPLE_QUERY_LOG["as_of"] = d["stats"]["as_of"] = max(time.time(), before + 1)
         return {"collecting": True, "as_of": before}
     group = str(body.get("group", "")).strip()
     target = d if not group else next((g for g in d["groups"] if g["name"] == group), None)
