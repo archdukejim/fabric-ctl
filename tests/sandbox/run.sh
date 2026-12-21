@@ -30,12 +30,13 @@ check() { if (set +o pipefail; eval "$2"); then echo "PASS $1"; PASS=$((PASS+1))
 in_box() { docker exec "$NAME" bash -lc "$*"; }
 # a failed doctor's own lines (✗) in this log, so the cause outlives the run's files (/tmp is lost when WSL stops)
 doctor_why() { grep '✗' "$1" 2>/dev/null | sed 's/^/    doctor: /'; true; }
-# why a time client got no answer (2.3.1.62): what it logged, and chrony's own view of that minute, into this log
+# why a time client's query got no answer (2.3.1.62): what it logged, chrony's own view of that minute, and what the
+# host's firewall refused, into this log
 time_why() {
-    grep -q "reply from $IP" "$1" 2>/dev/null && return 0
     grep '^ntpd' "$1" 2>/dev/null | sed 's/^/    client: /'
     in_box 'chronyc -n tracking; chronyc -n serverstats; ss -ulnp | grep -w 123; ufw status | grep -w 123;
-            journalctl -u chrony --no-pager -n 20' 2>&1 | sed 's/^/    chrony: /'
+            journalctl -u chrony --no-pager -n 20; journalctl -k --no-pager -n 400 | grep "UFW BLOCK" | tail -n 5' \
+        2>&1 | sed 's/^/    chrony: /'
     true
 }
 
@@ -270,9 +271,17 @@ check "time: chrony runs, configured by fabric, answering the LAN" \
     "in_box 'systemctl is-active chrony' | grep -qx active && in_box 'grep -q ^allow /etc/chrony/chrony.conf && grep -q fabric /etc/chrony/chrony.conf'"
 check "time: UDP 123 opened in the host firewall" "in_box 'ufw status' | grep -q '123/udp'"
 check "time: ntp.lan.test points at the host" "in_box 'dig +short @$IP ntp.lan.test' | grep -qx $IP"
-docker run --rm --network "$NET" "$BUSYBOX" timeout 20 ntpd -n -w -d -p "$IP" > "$OUT/ntp-client.log" 2>&1
+# As a client does, it asks again when a query goes unanswered: twice on CI's arm64 runners its first packet never
+# reached chrony, which was serving (2.3.1.62). busybox waits 16 s for an answer, so each try is its own short run; a
+# try with no answer is said in this log, with chrony's view of it, whether or not a later one is answered.
+: > "$OUT/ntp-client.log"
+for try in 1 2 3; do
+    docker run --rm --network "$NET" "$BUSYBOX" timeout 6 ntpd -n -w -d -p "$IP" > "$OUT/ntp-client-$try.log" 2>&1
+    cat "$OUT/ntp-client-$try.log" >> "$OUT/ntp-client.log"
+    grep -q "reply from $IP" "$OUT/ntp-client-$try.log" && break
+    echo "    time: query $try of 3 from a LAN client got no answer"; time_why "$OUT/ntp-client-$try.log"
+done
 check "time: a LAN client gets the time from the host" "grep -q 'reply from $IP' '$OUT/ntp-client.log'"
-time_why "$OUT/ntp-client.log"
 
 echo "--- DHCP: Kea 3.0 serves the LAN, lease hostnames in dhcp.<domain>"
 docker rm -f fabric-sbx-dhcp >/dev/null 2>&1
