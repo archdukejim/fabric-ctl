@@ -1,13 +1,13 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
 docs/pending/dev-0.10.5-querylog/1.12.3.NEW-read-on-demand.md	183aedabdab5443e76152fb98439f760e54b87dc	2026-12-21	
-docs/pending/dev-0.10.5-querylog/1.8.9.NEW-last-updated.md	9dd29cb97c63af557c2fbd48b004d868d70ced46	2026-12-22	
+docs/pending/dev-0.10.5-querylog/1.8.9.NEW-last-updated.md	406381531437595feebbc20c83b2ed6ab9482f32	2026-12-22	
 docs/pending/dev-0.10.5-querylog/2.1.12.NEW-answers-kept.md	78f7c9393e89ad61e4839688f466294e2e28aa77	2026-12-22	
 docs/pending/dev-0.10.5-querylog/2.1.12.NEW-collect-on-view.md	34b3af39f17f461625f262f7b469798a956e90d1	2026-12-21	
-docs/pending/dev-0.10.5-querylog/2.1.8.NEW-last-updated.md	e263b6b673f9d0387b562942ddffa5091d17b600	2026-12-21	
+docs/pending/dev-0.10.5-querylog/2.1.8.NEW-last-updated.md	95bd9f42b7ead0f0ec81960248f2d244507ed5de	2026-12-22	
 docs/pending/dev-0.10.5-querylog/2.3.12.NEW-tld-block-finding.md	9b72ffa2c7dcad061cd9c32aa2d710b8404792f4	2026-12-21	
 docs/pending/dev-0.10.5-querylog/4.12.1.NEW-name-not-resolving.md	5fab4cc4bb57f4286addcfe2275511b79979aa24	2026-12-21	
 docs/pending/dev-0.10.5-querylog/4.12.1.NEW-read-log-now.md	4870b22c40d6f0d445810201de7fd86636d8d3e4	2026-12-21	
-docs/volume_1_description_and_architecture/1.1.4-roadmap.md	1ddfb595317541679f7a86f3219d2f11cff484f8	2026-12-22	
+docs/volume_1_description_and_architecture/1.1.4-roadmap.md	28f989ea34f0e5fe2d5c067b6eae0a1ce3875510	2026-12-22	
 src/fabriclib/dns_filter/start_log_collect.py	30fb1ed60fc6087ed9961e73d4ecde3654231ec6	2026-12-21	
 src/webui/agentclient/collect_log.py	063f263962b668c3230cf167ab42ed0a856cbd2d	2026-12-21	
 tests/sandbox/collect_log.py	815a032fffc3a14a7f4f9fe962f5baf0048a866f	2026-12-21	
