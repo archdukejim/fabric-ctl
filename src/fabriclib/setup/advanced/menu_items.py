@@ -2,7 +2,9 @@ import os
 
 from fabriclib.consent.groups import GROUPS
 from fabriclib.consent.initial_host_choices import TOGGLED
+from fabriclib.samba.netbios_problem import netbios_problem
 from fabriclib.samba.suggested_ad_domain import suggested_ad_domain
+from fabriclib.samba.suggested_netbios import suggested_netbios
 from fabriclib.setup.advanced.ask_ca_lifetime import ask_ca_lifetime
 from fabriclib.setup.advanced.ask_first_admin_item import ask_first_admin_item
 from fabriclib.setup.advanced.ask_host_change import ask_host_change
@@ -11,6 +13,7 @@ from fabriclib.setup.advanced.ask_network import ask_network
 from fabriclib.setup.advanced.ask_part import ask_part
 from fabriclib.setup.advanced.common.parts import PARTS, part_on
 from fabriclib.setup.ask_ad_domain import ask_ad_domain
+from fabriclib.setup.ask_netbios import ask_netbios
 from fabriclib.setup.common.ask_setting import ask_setting
 from fabriclib.setup.common.ca_exists import ca_exists
 from fabriclib.setup.common.first_admin_needed import first_admin_needed
@@ -43,8 +46,9 @@ def _setting_item(ctx, key):
 
 
 def _ad_item(ctx):
-    """Purpose: the ask callable of the AD domain item: guided mode's question (setup.ad_domain), refused once the
-             domain exists or when a join's invitation fixed it (it is permanent, 2.1.6.11).
+    """Purpose: the ask callable of the AD domain item: guided mode's two questions (setup.ad_domain, then the
+             Domain short name's, setup.ad_netbios: 1.6.3.20), refused once the domain exists or when a join's
+             invitation fixed it (both are permanent, 2.1.6.11).
     Inputs:  ctx — SetupContext (vars, deploy_base, join_invitation).
     Returns: a function of no arguments.
     Fails:   never (the callable: EOFError).
@@ -55,7 +59,11 @@ def _ad_item(ctx):
             print("    refused: the AD domain is permanent, and this one is set (the domain exists, or the invitation "
                   "names it)")
             return
+        before = ctx.vars.get("ad_domain")
         ask_ad_domain(ctx)
+        if ctx.vars.get("ad_domain") != before:      # another domain: its own first label is suggested
+            ctx.vars.pop("ad_netbios", None)
+        ask_netbios(ctx)                             # the Domain short name goes with it (1.6.3.20)
     return run
 
 
@@ -82,7 +90,15 @@ def menu_items(ctx, networks=None):
     domain = str(v.get("domain") or "")
     ad = v.get("ad_domain") or ""
     ad_text = ad or (f"{suggested_ad_domain(domain)} (suggested)" if suggested_ad_domain(domain) else "")
-    add("required", "Windows (AD) domain", ad_text, _ad_item(ctx), not ad_text)
+    # the Domain short name is shown with it (1.6.3.20): the one set, else the AD domain's first label; the item
+    # waits for an answer when that label is a name the domain cannot have
+    short = str(v.get("ad_netbios") or "").upper()
+    if not short or netbios_problem(short, v.get("hostname"), v.get("dc_name")):
+        short = suggested_netbios(ad or suggested_ad_domain(domain), v.get("hostname"), v.get("dc_name"))
+    short_needed = bool(ad_text) and not short and not ctx.join_invitation
+    if ad_text and not ctx.join_invitation:
+        ad_text += f", short name {short or NEEDS}"
+    add("required", "Windows (AD) domain", ad_text, _ad_item(ctx), not ad_text or short_needed)
     net_ok = all(valid_setting(k, str(v.get(k) or "")) for k in ("host_ip", "lan_cidr", "lan_gateway"))
     problem = network_problem(v) if net_ok else ""
     net_text = (f"{v.get('host_ip')} in {v.get('lan_cidr')}, gw {v.get('lan_gateway')}"

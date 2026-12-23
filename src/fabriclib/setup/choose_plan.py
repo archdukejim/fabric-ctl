@@ -50,8 +50,9 @@ def _show_settings(ctx):
     if ctx.vars.get("ad_domain") and not (ctx.join_invitation or ctx.vars.get("ad_join_server")) \
             and not dc_provisioned(ctx.deploy_base):
         # a new domain's DC: how many, never its name (2.1.6.65's revision); a joining site hears the count at the join
-        print(f"  ✓ Create the Windows (AD) domain {ctx.vars['ad_domain']} with this host's domain controller: "
-              f"{dc_count_text(1)}")
+        short = f" (Domain short name {ctx.vars['ad_netbios']})" if ctx.vars.get("ad_netbios") else ""
+        print(f"  ✓ Create the Windows (AD) domain {ctx.vars['ad_domain']}{short} with this host's domain "
+              f"controller: {dc_count_text(1)}")
         print("  ✓ Create fabric-admin, the Enterprise Admin (break glass only), with a generated password written "
               "once to ~/fabric-admin/fabric-admin-password.txt")
     # only where setup makes them: never on a joining site (the domain has its own) nor on a re-run (2.3.1.32)

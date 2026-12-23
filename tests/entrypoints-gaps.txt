@@ -255,7 +255,6 @@ setting:ad_dc_type -
 setting:ad_join_server -
 setting:ad_join_server_name +
 setting:ad_join_server_name -
-setting:ad_netbios +
 setting:ad_ntp_signd_dir -
 setting:ad_old_password_minutes +
 setting:ad_old_password_minutes -

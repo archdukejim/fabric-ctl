@@ -69,6 +69,8 @@ def run(ctx):
     if dom:
         ctx.vars.update({"ad_domain": dom["ad_domain"], "ad_dc_type": dom["dc_type"],
                          "ad_join_server": dom["dc_address"], "ad_join_server_name": dom["dc_host"]})
+        if dom.get("ad_netbios"):                # the Domain short name is the domain's, never a site's (1.6.3.20);
+            ctx.vars["ad_netbios"] = dom["ad_netbios"]      # an upstream before 0.11.0 gives none: the first label
         if dom.get("groups"):                    # the organisation's groups and their gids, as the root has them
             ctx.vars["ldap_groups"] = dom["groups"]
     if res.get("dc_name"):                       # the upstream names this site's DC (2.1.6.65)

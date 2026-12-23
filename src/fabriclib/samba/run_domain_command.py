@@ -157,7 +157,7 @@ def run_domain_command(v, args):
         return 0
     if args[0] == "status":
         s = domain_status(v)
-        print(f"domain {s['domain']} (realm {s['realm']}, NetBIOS {s['netbios']})")
+        print(f"domain {s['domain']} (realm {s['realm']}, Domain short name {s['netbios']})")
         print(f"this DC {s['dc']}: {'running' if s['running'] else 'NOT running'}")
         for line in s["roles"]:
             print(f"  {line}")

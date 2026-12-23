@@ -66,14 +66,15 @@ check("accepted: any other domain, not only the suggested ad.<domain>",
 check("refused: a parent of fabric's domain", refused({**GOOD, "ad_domain": "test.x", "domain": "lan.test.x"},
                                                        "parent of fabric's domain"))
 # covers: setting:ad_netbios -
-check("refused: a NetBIOS domain name over 15 characters",
-      refused({**GOOD, "ad_netbios": "A" * 16}, "at most 15"))
+check("refused: a Domain short name over 15 characters, of digits only, or the host's own name (1.6.3.20)",
+      refused({**GOOD, "ad_netbios": "A" * 16}, "at most 15") and refused({**GOOD, "ad_netbios": "12345"}, "only digits")
+      and refused({**GOOD, "ad_netbios": "PI-CORE"}, "this host's own name"))
 # covers: setting:dc_name -
 check("refused: a DC name Windows cannot use as its NetBIOS name (2.1.6.45)",
       refused({**GOOD, "dc_name": "a-very-long-dc-name"}, "1-15 letters")
       and refused({**GOOD, "dc_name": "dc_1"}, "1-15 letters") and refused({**GOOD, "dc_name": "-dc"}, "hyphen")
       and refused({**GOOD, "dc_name": "12345"}, "only digits") and refused({**GOOD, "dc_name": ""}, "1-15"))
-check("refused: the domain's own NetBIOS name as the DC's", refused({**GOOD, "dc_name": "ad"}, "NetBIOS name"))
+check("refused: the Domain short name as the DC's", refused({**GOOD, "dc_name": "ad"}, "is the Domain short name"))
 check("accepted: a long host name: the DC has its own name now (2.1.6.45)",
       not refused({**GOOD, "hostname": "a-very-long-host-name"}, ""))
 # covers: setting:ad_password_policy -
