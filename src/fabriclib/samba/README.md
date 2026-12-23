@@ -49,4 +49,3 @@ itself is a container (`templates/samba`, `packaging/images/samba`); what conver
 | `read_policy_changes.py` | The password-policy values a console request carries, typed as the command's options (2.1.2.22) |
 | `summarize_roles.py` | The domain-wide (FSMO) roles named plainly: all held here, or which another controller holds (2.1.2.22) |
 | `signin_suffix_problem.py` | Why a name cannot be a sign-in suffix (1.6.3.21): a DNS name of two labels or more, at most 64 characters, not the AD domain, not listed twice, not a trusted fabric's |
-| `signin_name.py` | The pass over people's one rule (1.6.3.21): the long name a person should have, and the names set by hand that are left alone |

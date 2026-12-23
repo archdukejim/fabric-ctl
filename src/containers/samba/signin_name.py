@@ -12,7 +12,7 @@ def signin_name(short, current, suffix, ad_domain, extras=(), removed=()):
              ("same", current) when they have it already or nothing is to change; ("hand", current) when the name
              was set by hand and is left as it is (listed in the apply's output).
     Fails:   never.
-    Feeds:   the DC's pass over people (containers/samba), the person made new (the name they are given)."""
+    Feeds:   ensure_signin_suffixes (the pass over people)."""
     low_short = str(short or "").strip().lower()
     now = str(current or "").strip()
     wanted_domain = str(suffix or "").strip().lower()

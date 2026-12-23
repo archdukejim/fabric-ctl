@@ -4,8 +4,9 @@ name it sets, each it leaves, and that it changes nothing where no suffix was ev
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src"))
-from fabriclib.samba.signin_name import signin_name  # noqa: E402
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[0:0] = [os.path.join(HERE, "..", "..", "src"), os.path.join(HERE, "..", "..", "src", "containers", "samba")]
+from signin_name import signin_name  # noqa: E402
 from fabriclib.samba.signin_suffix_problem import signin_suffix_problem  # noqa: E402
 
 PASS = FAIL = 0

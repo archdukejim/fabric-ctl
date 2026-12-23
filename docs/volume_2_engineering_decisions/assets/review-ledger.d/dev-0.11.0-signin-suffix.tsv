@@ -1,6 +1,9 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
-src/fabriclib/samba/README.md	27200acbca16afd0cbeb54ad2786134dd1fdb35c	2026-12-23	
+src/containers/samba/README.md	b2a0826f327773c6766973e58b039a31abe12831	2026-12-23	
+src/containers/samba/ensure_signin_suffixes.py	545c840cb87cb24e3ee582eacab3855f7c52c4a4	2026-12-23	
+src/containers/samba/signin_name.py	43028ab947fa762d7fcbcc0a5f15fe13a4592fa3	2026-12-23	
+src/fabriclib/samba/README.md	ec70e382eab87e34016590aff48fb90680f6eb22	2026-12-23	
 src/fabriclib/samba/signin_name.py	3cb4e02f142f79ae755a8b8600796e06b8d23b15	2026-12-23	
 src/fabriclib/samba/signin_suffix_problem.py	20584947c5f7fdd4d3e6792ee1b1f21896966587	2026-12-23	
 tests/samba/README.md	86062c545704eaa91e54f17550c4903072ee8352	2026-12-23	
-tests/samba/signin_name_test.py	dedfd383c1b3b7dc2c74613772ab86812145c8ba	2026-12-23	
+tests/samba/signin_name_test.py	e16a4ab9009ba4e4bd5ef42dbdee45f6f69088b9	2026-12-23	
