@@ -1,7 +1,7 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
 docs/volume_1_description_and_architecture/1.2.9-host-consent.md	f4d9e5e18c3193b07b1dec82bc01be867f3b758e	2026-12-23	
 docs/volume_1_description_and_architecture/1.6.3-samba-directory.md	1515bca5a981566f7efa5df24f77a441fa93546d	2026-12-23	
-src/fabriclib/deploy/check_samba_settings.py	d71b1656f6d9fb7eff797b96b32b0377e502ce0d	2026-12-23	
+src/fabriclib/deploy/check_samba_settings.py	e69f153629f7cee4891043da4b5c44a3c2d15418	2026-12-23	
 src/fabriclib/federation/accept_join.py	74a35d81137c7f11b8a05cec945b46af7892268c	2026-12-23	
 src/fabriclib/menu/constants.py	927d55afe1f7269b7634c50a9c5ef7d409fae094	2026-12-23	
 src/fabriclib/samba/README.md	7537fe802b79c5cf761047cef9afdcdfdd9de1a5	2026-12-23	

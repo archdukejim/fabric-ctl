@@ -21,8 +21,9 @@ def check_samba_settings(v):
              host_machine_password_renew_days.
     Returns: None.
     Fails:   ValidationError naming the first problem: no or an invalid ad_domain; ad_domain equal to fabric's domain
-             (same-domain mode was dropped, 2.1.6.11) or a parent of it; a NetBIOS domain name Windows cannot
-             use (more than 15 characters, only digits, or this host's own name: netbios_problem, 1.6.3.20); a DC name it cannot have (dc_name_problem, 2.1.6.45); the password
+             (same-domain mode was dropped, 2.1.6.11) or a parent of it; a Domain short name Windows cannot use
+             (more than 15 characters, only digits, or this host's own name: netbios_problem, 1.6.3.20); a DC name
+             it cannot have (dc_name_problem, 2.1.6.45); the password
              policy's (check_password_policy) and the tiers' (check_tier_policies, when set); the Kerberos ticket
              policy's
              (check_kerberos_policy); an invalid old-password
