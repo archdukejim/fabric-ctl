@@ -129,10 +129,12 @@ r=$(member "$X/theirs.upd")
     || echo "FAIL a member changed a record the DC wrote: www is now $(ask any @"$XIP" www.lan.test)"
 
 echo "--- Q20.3 real ACME clients through the alias"
+# the ACME server asks through the resolver, as a validator does: asked of BIND itself (which does not recurse) it
+# found no TXT record behind the alias, at this spike's second run
 docker pull -q ghcr.io/letsencrypt/pebble:latest >/dev/null 2>&1 && docker pull -q goacme/lego:latest >/dev/null 2>&1 \
     && docker pull -q certbot/dns-rfc2136:latest >/dev/null 2>&1 || echo "NOTE an image could not be pulled"
 docker run -d --name s0-pebble --network s0net --ip "$PIP" -e PEBBLE_VA_NOSLEEP=1 -e PEBBLE_WFE_NONCEREJECT=0 \
-    ghcr.io/letsencrypt/pebble:latest -config test/config/pebble-config.json -dnsserver "$XIP:53" >/dev/null
+    ghcr.io/letsencrypt/pebble:latest -config test/config/pebble-config.json -dnsserver "$RIP:53" >/dev/null
 sleep 5
 docker cp s0-pebble:/test/certs/pebble.minica.pem "$X/pebble.pem" >/dev/null 2>&1 || echo "NOTE pebble's CA certificate was not found"
 for n in web web2; do dns add "_acme-challenge.$n" CNAME "$n.acme.lan.test." >/dev/null 2>&1; done
