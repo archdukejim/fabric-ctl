@@ -31,6 +31,7 @@ build VM sits on).
 | `q17.sh`, `upn-pass.py` | Q17 (a sign-in suffix on a domain that exists: Kerberos, SMB, a Linux member, Keycloak, PEAP; the pass over people run twice; manual 2.1.6.123.6) |
 | `q18.sh`, `bind-trust/` | Q18 (two domains under a shared root, the lab trusting the LAN one way: what crosses the trust, and its removal; manual 2.1.6.123.8) |
 | `q19.sh` | Q19 (a password's hash carried from an old domain onto the same person in a new one: NTLM, Kerberos, and what a first sign-in repairs; manual 2.1.9.30) |
+| `q20.sh`, `bind-q20/` | Q20 (what same-domain mode's design rests on: file zones beneath the DLZ zone, a split network, lego and certbot through the ACME alias, the publisher's writes and a member's refusal; manual 1.4.1.15.5) |
 
 ```bash
 sudo bash spikes/samba/q1-q2.sh
@@ -70,4 +71,8 @@ sudo bash spikes/samba/q18.sh
 
 ```bash
 sudo bash spikes/samba/q19.sh
+```
+
+```bash
+sudo bash spikes/samba/q20.sh
 ```

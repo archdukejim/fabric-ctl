@@ -1,0 +1,4 @@
+$TTL 60
+@       IN SOA localhost. hostmaster.localhost. (1 3600 900 604800 60)
+@       IN NS  localhost.
+www.lan.test IN A 10.97.0.99
