@@ -20,7 +20,8 @@ def converge_domain(v, federation_file, secrets, container="samba"):
              2.1.6.71), deploy_base_dir (the root CA under
              stepca/data/certs), lan_cidr and the DHCP subnets (site_networks), ldap_groups, service_users
              (FreeRADIUS's gid), install_freeradius, radius_people and hostname_radius (the Windows baseline's 802.1X
-             profile), what sso_spns reads (Keycloak's Kerberos sign-in account);
+             profile), what sso_spns reads (Keycloak's Kerberos sign-in account), ad_domain, ad_signin_suffix
+             and ad_signin_suffixes_extra (the sign-in suffixes, 1.6.3.21);
              federation_file — the federation registry (whether this is the root site); secrets — fabric's secrets
              (the service accounts' passwords: ad_agent_password, ad_keycloak_password, ad_radius_password);
              container — the DC's container.
@@ -44,6 +45,9 @@ def converge_domain(v, federation_file, secrets, container="samba"):
              "radius_gid": v["service_users"]["freeradius"]["gid"], "lan_profile": _lan_profile(v, root_ca),
              "sso_spns": sso_spns(v), "grants_fallback_open": v.get("grants_fallback_open") is True}
     state["sso_host"] = v["hostname_keycloak"] if state["sso_spns"] else ""
+    state["ad_domain"] = v.get("ad_domain") or ""              # the sign-in suffixes (1.6.3.21)
+    state["signin_suffix"] = v.get("ad_signin_suffix") or ""
+    state["signin_suffixes_extra"] = list(v.get("ad_signin_suffixes_extra") or [])
     state["rodc"] = not state["root"] and v.get("ad_dc_type") == "rodc"
     if not state["root"]:                 # the AD site link to the parent (manual 1.9.8.5)
         state["parent"] = (load_registry(federation_file).get("upstream") or {}).get("site_name") or ""

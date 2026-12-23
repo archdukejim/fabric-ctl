@@ -142,3 +142,5 @@ and mounted read-only. `converge.py` runs as root inside the DC on its own datab
 | `edit_person.py` / `unlock_person.py` | A person's details, AD's standard attributes (2.1.6.93); a lockout cleared |
 | `change_own_password.py` | A person's own password: bound as them over NTLM, the change theirs (stdin only) |
 | `domain_admin.py` | Whether a person is one of Domain Admins (RID 512, nested), for the console's Backups page (1.3.7.12) |
+| `signin_name.py` | The pass over people's one rule (1.6.3.21): the long name a person should have, and the names set by hand that are left alone |
+| `ensure_signin_suffixes.py` | The domain's sign-in suffixes (`uPNSuffixes`) and the pass over people's long names; nothing touched where no suffix was ever set (1.6.3.21) |

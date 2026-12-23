@@ -50,3 +50,4 @@ itself is a container (`templates/samba`, `packaging/images/samba`); what conver
 | `password_meets_policy.py` | Why the domain would refuse a password a person chose (length, AD's complexity): setup asks again at once (2.1.6.33) |
 | `read_policy_changes.py` | The password-policy values a console request carries, typed as the command's options (2.1.2.22) |
 | `summarize_roles.py` | The domain-wide (FSMO) roles named plainly: all held here, or which another controller holds (2.1.2.22) |
+| `signin_suffix_problem.py` | Why a name cannot be a sign-in suffix (1.6.3.21): a DNS name of two labels or more, at most 64 characters, not the AD domain, not listed twice, not a trusted fabric's |

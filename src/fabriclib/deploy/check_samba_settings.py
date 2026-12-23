@@ -6,6 +6,7 @@ from fabriclib.samba.check_password_policy import check_password_policy
 from fabriclib.samba.check_tier_policies import check_tier_policies
 from fabriclib.samba.dc_name_problem import dc_name_problem
 from fabriclib.samba.netbios_problem import netbios_problem
+from fabriclib.samba.signin_suffix_problem import signin_suffix_problem
 from fabriclib.samba.suggested_ad_domain import suggested_ad_domain
 from fabriclib.setup.common.renew_days import MAX_RENEW_DAYS
 
@@ -16,14 +17,17 @@ _NETBIOS = re.compile(r"^[A-Z0-9][A-Z0-9-]{0,14}$")
 def check_samba_settings(v):
     """Purpose: refuse a Windows-domain configuration fabric cannot provision correctly (manual 1.6.5, 1.1.9.8),
              before anything is rendered: the domain (2.1.6.11), the NetBIOS names, the password policy (2.1.6.13).
-    Inputs:  v — rendered settings: ad_domain, domain, dc_name, ad_netbios, ad_password_policy,
+    Inputs:  v — rendered settings: ad_domain, domain, dc_name, ad_netbios, ad_signin_suffix,
+             ad_signin_suffixes_extra, ad_password_policy,
              ad_tier_password_policies, ad_kerberos_policy, ad_old_password_minutes, ad_rpc_ports, host_join_domain,
              host_machine_password_renew_days.
     Returns: None.
     Fails:   ValidationError naming the first problem: no or an invalid ad_domain; ad_domain equal to fabric's domain
              (same-domain mode was dropped, 2.1.6.11) or a parent of it; a Domain short name Windows cannot use
              (more than 15 characters, only digits, or this host's own name: netbios_problem, 1.6.3.20); a DC name
-             it cannot have (dc_name_problem, 2.1.6.45); the password
+             it cannot have (dc_name_problem, 2.1.6.45); a sign-in suffix that is not a DNS name of two labels
+             or more, is the AD domain itself or is listed twice, or a list of extras that is not a list
+             (signin_suffix_problem, 1.6.3.21); the password
              policy's (check_password_policy) and the tiers' (check_tier_policies, when set); the Kerberos ticket
              policy's
              (check_kerberos_policy); an invalid old-password
@@ -53,6 +57,15 @@ def check_samba_settings(v):
     problem = dc_name_problem(v.get("dc_name"), v.get("ad_netbios") or "")
     if problem:
         raise ValidationError(f"dc_name, the domain controller's name (2.1.6.45): {problem}")
+    suffix, extras = str(v.get("ad_signin_suffix") or ""), v.get("ad_signin_suffixes_extra") or []
+    if not isinstance(extras, list) or not all(isinstance(x, str) for x in extras):
+        raise ValidationError(f"ad_signin_suffixes_extra {extras!r} must be a list of names (1.6.3.21)")
+    seen = []
+    for key, name in [("ad_signin_suffix", suffix)] * bool(suffix) + [("ad_signin_suffixes_extra", x) for x in extras]:
+        problem = signin_suffix_problem(name, ad, seen)
+        if problem:
+            raise ValidationError(f"{key}: {problem} (1.6.3.21)")
+        seen.append(name)
     policy = v.get("ad_password_policy") or {}
     check_password_policy(policy)
     if v.get("ad_tier_password_policies"):            # the tiers' own (2.1.6.71), once setup has added them

@@ -120,6 +120,7 @@ file	fabricctl-jinja|src/containers/samba/ensure_networks.py	44
 file	fabricctl-jinja|src/containers/samba/ensure_ou_rights.py	158	
 file	fabricctl-jinja|src/containers/samba/ensure_schema.py	18	
 file	fabricctl-jinja|src/containers/samba/ensure_service_accounts.py	26	
+file	fabricctl-jinja|src/containers/samba/ensure_signin_suffixes.py	174	
 file	fabricctl-jinja|src/containers/samba/ensure_site_acl.py	19	0.7.2 / 2026-10-19
 file	fabricctl-jinja|src/containers/samba/ensure_site_info.py	27	0.7.2 / 2026-10-19
 file	fabricctl-jinja|src/containers/samba/ensure_site_link.py	58	
@@ -223,6 +224,7 @@ file	fabricctl-jinja|src/containers/samba/set_person.py	71
 file	fabricctl-jinja|src/containers/samba/set_site_tree.py	147	
 file	fabricctl-jinja|src/containers/samba/share_winbind.py	43	
 file	fabricctl-jinja|src/containers/samba/ship_grants.py	115	
+file	fabricctl-jinja|src/containers/samba/signin_name.py	175	
 file	fabricctl-jinja|src/containers/samba/site_info.py	28	0.7.2 / 2026-10-19
 file	fabricctl-jinja|src/containers/samba/site_roles.py	64	0.7.2 / 2026-10-19
 file	fabricctl-jinja|src/containers/samba/sort_windows_machines.py	90	
@@ -1141,6 +1143,7 @@ file	fabriclib-samba|src/fabriclib/samba/set_gpo_policy.py	14
 file	fabriclib-samba|src/fabriclib/samba/set_kerberos_policy.py	47	
 file	fabriclib-samba|src/fabriclib/samba/set_logon_policy.py	32	0.7.2 / 2026-10-19
 file	fabriclib-samba|src/fabriclib/samba/set_tier_password_policy.py	43	
+file	fabriclib-samba|src/fabriclib/samba/signin_suffix_problem.py	52	
 file	fabriclib-samba|src/fabriclib/samba/site_tree_records.py	48	
 file	fabriclib-samba|src/fabriclib/samba/sso_spns.py	22	
 file	fabriclib-samba|src/fabriclib/samba/suggested_ad_domain.py	7	
@@ -2077,6 +2080,7 @@ function	fabricctl-jinja|src/containers/samba/ensure_schema.py|schema_problems	5
 function	fabricctl-jinja|src/containers/samba/ensure_schema.py|wanted_oids	4	
 function	fabricctl-jinja|src/containers/samba/ensure_service_accounts.py|_signs_in	1	
 function	fabricctl-jinja|src/containers/samba/ensure_service_accounts.py|ensure_service_accounts	2	
+function	fabricctl-jinja|src/containers/samba/ensure_signin_suffixes.py|ensure_signin_suffixes	1	
 function	fabricctl-jinja|src/containers/samba/ensure_site_acl.py|_has_ace	1	0.5.0 / 2026-10-05
 function	fabricctl-jinja|src/containers/samba/ensure_site_acl.py|_sid	3	0.5.0 / 2026-10-05
 function	fabricctl-jinja|src/containers/samba/ensure_site_acl.py|ensure_site_acl	2	0.7.2 / 2026-10-19
@@ -2302,6 +2306,7 @@ function	fabricctl-jinja|src/containers/samba/set_person.py|set_person	1
 function	fabricctl-jinja|src/containers/samba/set_site_tree.py|set_site_tree	1	
 function	fabricctl-jinja|src/containers/samba/share_winbind.py|share_winbind	1	
 function	fabricctl-jinja|src/containers/samba/ship_grants.py|ship_grants	1	
+function	fabricctl-jinja|src/containers/samba/signin_name.py|signin_name	1	
 function	fabricctl-jinja|src/containers/samba/site_info.py|site_info	1	0.7.2 / 2026-10-19
 function	fabricctl-jinja|src/containers/samba/site_roles.py|fabric_admins	2	0.7.2 / 2026-10-19
 function	fabricctl-jinja|src/containers/samba/site_roles.py|fabric_machines	3	0.7.2 / 2026-10-19
@@ -3700,6 +3705,7 @@ function	fabriclib-samba|src/fabriclib/samba/set_gpo_policy.py|set_gpo_policy	1
 function	fabriclib-samba|src/fabriclib/samba/set_kerberos_policy.py|set_kerberos_policy	1	
 function	fabriclib-samba|src/fabriclib/samba/set_logon_policy.py|set_logon_policy	1	0.7.2 / 2026-10-19
 function	fabriclib-samba|src/fabriclib/samba/set_tier_password_policy.py|set_tier_password_policy	1	
+function	fabriclib-samba|src/fabriclib/samba/signin_suffix_problem.py|signin_suffix_problem	1	
 function	fabriclib-samba|src/fabriclib/samba/site_tree_records.py|site_tree_records	1	
 function	fabriclib-samba|src/fabriclib/samba/sso_spns.py|sso_spns	1	
 function	fabriclib-samba|src/fabriclib/samba/suggested_ad_domain.py|suggested_ad_domain	1	

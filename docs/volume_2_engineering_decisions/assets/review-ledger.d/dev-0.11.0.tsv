@@ -1,9 +1,10 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
 docs/volume_1_description_and_architecture/1.10.4-address-manager.md	48f5819e3500420167dd694f8b96cdc80b6d392e	2026-12-23	
 docs/volume_1_description_and_architecture/1.17.24-fabriclib-setup.md	b37b776529443d5bf9f4b23ca8d8b8d01549328f	2026-12-23	
-docs/volume_1_description_and_architecture/1.17.30-fabriclib-samba.md	0a067d86a37694179798cccf2dd1ca77419a250a	2026-12-23	
+docs/volume_1_description_and_architecture/1.17.3-fabricctl-jinja.md	e9503d015bd4be1039138376271d08676178b6bb	2026-12-23	
+docs/volume_1_description_and_architecture/1.17.30-fabriclib-samba.md	9e9e3c3245096c223deba2c37e06b47f9aebc11a	2026-12-23	
 docs/volume_1_description_and_architecture/1.17.5-fabriclib-common.md	7a03de2e9d142a211cd99da44bd6dc730b99589c	2026-12-23	
-docs/volume_1_description_and_architecture/1.17.8-fabriclib-deploy.md	f4e05f09a3a9cfb6df0c139fb4405ca0780c0d45	2026-12-23	
+docs/volume_1_description_and_architecture/1.17.8-fabriclib-deploy.md	d7e829c6ff237756e92a9ee5676ca2c3c20d0337	2026-12-23	
 docs/volume_1_description_and_architecture/1.4.1-dns-architecture.md	8e4e63ac6512dd8405bbe0219f3e1e30ffdcd82b	2026-12-23	
 docs/volume_1_description_and_architecture/1.6.3-samba-directory.md	162ce480fe3602f7d1a9befea47a498fb18ee5b5	2026-12-23	
 docs/volume_1_description_and_architecture/1.9.8-federation-on-ad.md	b67aa35be86a10cb4d84b6d2f283c4555d62571b	2026-12-23	
@@ -13,6 +14,6 @@ docs/volume_2_engineering_decisions/2.1.3-fabricctl.md	7289fce3b5127488ebd6a8d79
 docs/volume_2_engineering_decisions/2.1.6-identity.md	d9b14b2456588e98d90c31545243ed90dc2972df	2026-12-23	
 docs/volume_2_engineering_decisions/2.1.9-federation.md	8e0d8435a5ebd98174a8298ff249a152aabba740	2026-12-20	
 docs/volume_3_installation/3.1.5-hyperv-lab.md	fc69df6f0513590b3e22d8446a28a835c1d71c97	2026-12-23	
-scripts/docs/lib_doc_numbers.tsv	ab5e30b8bc6f91ec9caa53562004cf48e2693031	2026-12-23	
+scripts/docs/lib_doc_numbers.tsv	0d94b976d273dac66195b3fe64334d43c78c9934	2026-12-23	
 scripts/lab/netboot_vms.ps1	f423073b13abe3e10b07fd6193305a012680250c	2026-12-23	
-tests/entrypoints.yaml	0e808fa05f14e480612ca90361fa33100aacf085	2026-12-23	
+tests/entrypoints.yaml	842bef69c49015a344b6474fd52da3f6d09cc861	2026-12-23	

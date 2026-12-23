@@ -208,6 +208,11 @@ ad_domain: "{{ _ad }}"
 ad_realm: "{{ _ad | upper }}"
 ad_base_dn: "{{ _ad.split('.') | map('regex_replace', '^', 'DC=') | join(',') if _ad else '' }}"
 ad_netbios: "{{ (ad_netbios | default(_ad.split('.')[0], true))[:15] | upper }}"
+{# the sign-in suffix (manual 1.6.3.21): a person's long name is <short name>@<ad_signin_suffix>, and the domain also
+   accepts each of ad_signin_suffixes_extra. Both may be empty (no long name but Samba's own, <short name>@<AD domain>)
+   and both are changeable; they go live at an apply, on the root site. #}
+ad_signin_suffix: "{{ (ad_signin_suffix | default('', true)) | lower }}"
+ad_signin_suffixes_extra: {{ (ad_signin_suffixes_extra | default([], true)) | map('lower') | list | to_json }}
 {# the DC's own name in the domain (2.1.6.45, 2.1.6.65, manual 1.6.5.26), apart from the host's: fabric names it,
    never a person (dc-0001 for a new domain, the upstream's choice for a joining site); permanent. #}
 {% set _dc = (dc_name | default('dc-0001', true)) | lower %}
