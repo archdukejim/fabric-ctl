@@ -1,5 +1,5 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
-config/images.lock.yaml	feebd987ec08dfc6745dbcabac916d59fa2721ef	2026-12-23	
+config/images.lock.yaml	c3ea8e731d68b991ea1596dc1b19c3bdcd61129f	2026-12-23	
 docs/volume_1_description_and_architecture/1.2.9-host-consent.md	f4d9e5e18c3193b07b1dec82bc01be867f3b758e	2026-12-23	
 docs/volume_1_description_and_architecture/1.6.3-samba-directory.md	1515bca5a981566f7efa5df24f77a441fa93546d	2026-12-23	
 src/fabriclib/deploy/check_samba_settings.py	e69f153629f7cee4891043da4b5c44a3c2d15418	2026-12-23	
