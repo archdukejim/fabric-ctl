@@ -164,6 +164,7 @@ def main():
     shutil.rmtree(W, ignore_errors=True)
     for d in ("config", "leases", "run"):
         os.makedirs(f"{W}/{d}")
+    os.chmod(f"{W}/run", 0o750)                     # Kea refuses a socket folder wider than this
     added = False
     try:
         sh(["ip", "link", "set", iface, "up"])
