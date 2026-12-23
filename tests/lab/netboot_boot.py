@@ -188,7 +188,7 @@ def main():
             "rm -f /run/kea/*.pid && exec /usr/sbin/kea-dhcp4 -c /config/kea-dhcp4.conf"])
         sh(["docker", "run", "-d", "--name", TFTP, "--network", "host", "--cap-drop", "ALL", "--cap-add",
             "NET_BIND_SERVICE", HELPER, "dnsmasq", "--keep-in-foreground", "--port=0", "--enable-tftp",
-            "--tftp-root=/usr/lib/ipxe", f"--listen-address={ADDR}", "--bind-interfaces", "--user=root",
+            "--tftp-root=/usr/lib/ipxe", f"--listen-address={ADDR}", "--bind-interfaces", "--user=root", "--group=root",
             "--log-facility=-"])
         web = http.server.ThreadingHTTPServer((ADDR, 8080), Handler)
         threading.Thread(target=web.serve_forever, daemon=True).start()
