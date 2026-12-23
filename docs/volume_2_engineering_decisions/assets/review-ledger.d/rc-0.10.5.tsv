@@ -1,2 +1,5 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+.github/workflows/images.yml	1b2b75502ac8c7a69a1c0be1a7a076ca71232261	2026-12-23	
 config/VERSION	9028ec636547108feb5621cdcf44bb54241f3c3c	2026-12-23	
+docs/volume_2_engineering_decisions/2.3.1-product-notes.md	ef7efa5b2f0d4b2d7a8e0eb8ffa753b7590db0fb	2026-12-23	
+docs/volume_3_installation/3.14.1-building-images.md	347c7ffa702433d2f67d03935288b8a7266a0e8e	2026-12-23	
