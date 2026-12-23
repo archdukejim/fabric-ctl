@@ -1,4 +1,7 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+docs/volume_1_description_and_architecture/1.4.1-dns-architecture.md	08c7ea7f9b051a218837402d723491e97905520f	2026-12-23	
+docs/volume_1_description_and_architecture/1.6.3-samba-directory.md	162ce480fe3602f7d1a9befea47a498fb18ee5b5	2026-12-23	
+docs/volume_1_description_and_architecture/1.9.8-federation-on-ad.md	b67aa35be86a10cb4d84b6d2f283c4555d62571b	2026-12-23	
 docs/volume_2_engineering_decisions/2.1.1-product.md	ac3695169db3159687c5dd6c64b132c6e373248b	2026-12-20	
-docs/volume_2_engineering_decisions/2.1.6-identity.md	bb11bfa897614dcbf6201d335181d1cbbd6f94ad	2026-12-20	
+docs/volume_2_engineering_decisions/2.1.6-identity.md	ef0a34c99eaa1b3305b609e5338f6950365ef217	2026-12-23	
 docs/volume_2_engineering_decisions/2.1.9-federation.md	8e0d8435a5ebd98174a8298ff249a152aabba740	2026-12-20	
