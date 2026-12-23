@@ -8,6 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[0:0] = [os.path.join(HERE, "..", "..", "src"), os.path.join(HERE, "..", "..", "src", "containers", "samba")]
 from signin_name import signin_name  # noqa: E402
 from fabriclib.samba.signin_suffix_problem import signin_suffix_problem  # noqa: E402
+from fabriclib.samba.suggested_signin_suffix import suggested_signin_suffix  # noqa: E402
 
 PASS = FAIL = 0
 AD = "ad.j-j.test"
@@ -23,6 +24,12 @@ def check(name, ok, detail=""):
         print(f"FAIL {name} {str(detail)[:400]}")
 
 
+# ---- the suggestion
+check("suggested: fabric's domain without its first label; a domain of two labels suggests itself",
+      [suggested_signin_suffix("home.j-j.test", AD), suggested_signin_suffix("J-J.test", AD),
+       suggested_signin_suffix("a.b.c.test", AD)] == ["j-j.test", "j-j.test", "b.c.test"])
+check("negative: no suggestion with no domain, or when the name is the AD domain itself",
+      [suggested_signin_suffix("", AD), suggested_signin_suffix("x.ad.j-j.test", AD)] == ["", ""])
 # ---- the suffix
 check("accepted: a DNS name of two labels or more, in any case; the organisation's own name; a longer one",
       [signin_suffix_problem(s, AD) for s in ("j-j.test", "J-J.Test", "people.j-j.test", "a.b")] == [""] * 4)

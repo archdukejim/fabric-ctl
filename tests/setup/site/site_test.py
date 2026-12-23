@@ -171,10 +171,10 @@ with tempfile.TemporaryDirectory() as base:
     bad_seen = {}
     bad = {"DNS domain": "not a domain", "This host's name": "bad.name", "This host's LAN address": "999.1.1.1",
            "LAN subnet": "not-a-cidr", "LAN gateway": "nope", "Organisation's name": "<bad>", "Windows (AD) domain": "x.local",
-           "Domain short name": "12345"}
+           "Domain short name": "12345", "Sign-in suffix": "family"}
     good = {"DNS domain": "lan.example", "This host's name": "fabric-test", "This host's LAN address": "",
             "LAN subnet": "", "LAN gateway": "", "Organisation's name": "Example", "Windows (AD) domain": "",
-            "Domain short name": ""}
+            "Domain short name": "", "Sign-in suffix": ""}
     deadline = time.time() + 60
     while t.is_alive() and time.time() < deadline:
         status, page, _ = browser.get()
@@ -198,7 +198,7 @@ with tempfile.TemporaryDirectory() as base:
         browser.answer(page, good[key] or browser.field(page, "value") or "")
         time.sleep(0.05)
     t.join(10)
-    check("Guided's questions all came through the page, in order", order[:2] == ["DNS domain", "This host's name"] and order[-2:] == ["Windows (AD) domain", "Domain short name"], order)
+    check("Guided's questions all came through the page, in order", order[:2] == ["DNS domain", "This host's name"] and order[-3:] == ["Windows (AD) domain", "Domain short name", "Sign-in suffix"], order)
     check("the answers reached setup's settings", box.get("value", {}).get("domain") == "lan.example" and box["value"].get("ad_domain")
           and box["value"].get("ad_netbios") == box["value"]["ad_domain"].split(".")[0].upper(), box)
 

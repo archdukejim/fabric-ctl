@@ -17,6 +17,7 @@ from fabriclib.security.check_signin_lowering import check_signin_lowering
 from fabriclib.samba.suggested_netbios import suggested_netbios
 from fabriclib.setup.ask_ad_domain import ask_ad_domain
 from fabriclib.setup.ask_netbios import ask_netbios
+from fabriclib.setup.ask_signin_suffix import ask_signin_suffix
 from fabriclib.samba.tier_policy_defaults import tier_policy_defaults
 from fabriclib.setup.common.ask_setting import ask_setting
 from fabriclib.setup.common.network_problem import network_problem
@@ -215,6 +216,12 @@ def collect_vars(ctx, ask=True):
             else:
                 ctx.vars = data
                 ask_netbios(ctx)
+        # the sign-in suffix (1.6.3.21): asked with them on a new domain, "none" an answer; a vars file without
+        # one has none (it is set later too: fabricctl domain signin-suffix), so an unattended run never asks
+        if (not data.get("ad_signin_suffix") and not provisioned and not ctx.join_invitation
+                and not ctx.non_interactive):
+            ctx.vars = data
+            ask_signin_suffix(ctx)
     policy = data.get("ad_password_policy") or {}
     if not (set(POLICY_KEYS) | {"complexity"}) <= set(policy):
         data["ad_password_policy"] = {**DEFAULT_POLICY, **policy}

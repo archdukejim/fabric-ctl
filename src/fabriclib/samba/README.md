@@ -19,6 +19,7 @@ itself is a container (`templates/samba`, `packaging/images/samba`); what conver
 | `dc_name_problem.py` | Why a name cannot be the DC's: one label of 1-15 characters, not only digits, not the Domain short name |
 | `netbios_problem.py` | Why a name cannot be the Domain short name (1.6.3.20): 1-15 characters, not only digits, not the host's or the DC's name, not a neighbouring fabric's |
 | `suggested_netbios.py` | The Domain short name setup suggests: the AD domain's first label, or none when that collides |
+| `suggested_signin_suffix.py` | The sign-in suffix setup suggests: fabric's domain without its first label, or none when that is the AD domain |
 | `domain_dc_names.py` | The domain's computer names, its DCs apart, read inside this site's DC (a joining site's DC given the lowest free name) |
 | `sso_spns.py` | The HTTP SPNs of the site's Kerberos sign-in account (none without Keycloak or Kerberos, or at a read-only DC) |
 | `converge_domain.py` | The wanted state handed to the converge code inside the running DC; what changed (after every start and apply) |

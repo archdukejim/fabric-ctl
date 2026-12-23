@@ -439,6 +439,7 @@ import fabriclib.setup.permanent_mark as m_mark  # noqa: E402
 from fabriclib.menu.constants import IMMUTABLE_KEYS  # noqa: E402
 from fabriclib.setup.ask_ad_domain import ask_ad_domain  # noqa: E402
 from fabriclib.setup.ask_netbios import ask_netbios  # noqa: E402
+from fabriclib.setup.ask_signin_suffix import ask_signin_suffix  # noqa: E402
 
 
 def prompts(fn, answers):
@@ -461,6 +462,7 @@ asked = {key: prompts(lambda key=key: ask_setting(key, default), [default])[0]
                               ("webui_admin_user", "pat.admin"))}
 asked["ad_domain"] = prompts(lambda: ask_ad_domain(q), [""])[0]
 asked["ad_netbios"] = prompts(lambda: ask_netbios(q), [""])[0]          # after the AD domain (1.6.3.20)
+asked["ad_signin_suffix"] = prompts(lambda: ask_signin_suffix(q), [""])[0]    # changeable: no mark (1.6.3.21)
 asked["cert_root_ca_days"] = prompts(lambda: ask_ca_lifetime(q), [""])[0]
 permanent = ("domain", "friendly_name", "ad_domain", "ad_netbios", "cert_root_ca_days")
 check("each permanent question carries ⚠ Permanent after its label: the DNS domain, the organisation's name, the AD "
@@ -1184,7 +1186,7 @@ got, out, left = drive(lambda: m_menu.setup_menu(c, NETS), [
     "99", "p",
     "3", 'a"quote', "Acme",
     "6", "root", "fabric-admin", "pat.admin", "", "Pat", "Ex<ample", "Example", "nope", "pat@lan.test",
-    "4", "", "",
+    "4", "", "", "",
     "7", "0", "5",
     "9", "maybe", "y",
     "8", "y", "eth9", "", "", "",
@@ -1224,6 +1226,26 @@ check("the AD domain: Enter takes the suggestion (ad.lan.test), and the Domain s
       "(AD, 1.6.3.20); the CA's lifetime 5 years after 0 refused",
       v["ad_domain"] == "ad.lan.test" and v.get("ad_netbios") == "AD" and v["cert_root_ca_days"] == 5 * 365
       and "a whole number of years" in out and "short name AD" in out, v)
+# covers: ask:setup.ad_signin_suffix setting:ad_signin_suffix +
+check("...and the sign-in suffix asked after them: Enter takes the suggestion, the organisation's own name "
+      "(lan.test), shown on the item (1.6.3.21)",
+      v.get("ad_signin_suffix") == "lan.test" and "sign-in suffix lan.test" in out, v.get("ad_signin_suffix"))
+s = types.SimpleNamespace(vars={"domain": "home.example.org", "ad_domain": "ad.example.org"})
+_, s_out, s_left = drive(lambda: ask_signin_suffix(s), ["family", "AD.example.org", "People.Example.org"])
+# covers: ask:setup.ad_signin_suffix setting:ad_signin_suffix -
+check("refused as the sign-in suffix, saying why, and asked again: one label; the AD domain itself. Then another "
+      "name is taken, in lower case; the suggestion was the domain without its first label",
+      "a DNS name of two labels or more" in s_out and "is the AD domain itself" in s_out and not s_left
+      and s.vars["ad_signin_suffix"] == "people.example.org"
+      and "[example.org]" in prompts(lambda: ask_signin_suffix(types.SimpleNamespace(vars={
+          "domain": "home.example.org", "ad_domain": "ad.example.org"})), [""])[0], s_out)
+n = types.SimpleNamespace(vars={"domain": "home.example.org", "ad_domain": "ad.example.org"})
+drive(lambda: ask_signin_suffix(n), ["none"])
+t = types.SimpleNamespace(vars={"domain": "ad.example.org", "ad_domain": "example.org"})
+t_prompt = prompts(lambda: ask_signin_suffix(t), [""])[0]
+check("\"none\" is an answer: no suffix, short names only; and where the organisation's name is the AD domain "
+      "there is no suggestion, so Enter is none",
+      n.vars["ad_signin_suffix"] == "" and "[none]" in t_prompt and t.vars["ad_signin_suffix"] == "", t_prompt)
 check("negative: the menu has no item for the DC's name, and shows none (fabric names it, 2.1.6.65)",
       "Domain controller" not in out and "dc-0001" not in out and "dc_name" not in v, (v.get("dc_name"), out[:1500]))
 # covers: ask:setup.part.* +-

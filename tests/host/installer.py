@@ -66,6 +66,7 @@ PROMPTS = [
     ("email", r"Their e-mail address.*\]: $"),
     ("ad_domain", r"Windows \(AD\) domain.*: $"),
     ("ad_netbios", r"Domain short name.*: $"),                          # 1.6.3.20: asked after the AD domain
+    ("ad_signin_suffix", r"Sign-in suffix.*: $"),                       # 1.6.3.21: after it; "none" an answer
     ("min_length", r"Minimum password length.*: $"),
     ("history", r"Previous passwords remembered.*: $"),
     ("min_age", r"Days before a new password may be changed.*: $"),
@@ -154,6 +155,7 @@ bad = {
     "email": ["nope", ""],
     "ad_domain": [DOMAIN, DOMAIN.split(".")[-1], "ad.local", "ad_x." + DOMAIN, ""],
     "ad_netbios": ["this-name-is-too-long", "12345", "j_j", ""],
+    "ad_signin_suffix": ["family", ""],
     # too short (the default policy: 12), containing the user name, then two that differ, then a good one twice
     "admin_pw": ["short", "x" + ADMIN.title() + "-9", "Good-Pass-1234", "Good-Pass-1234"],
     "admin_pw2": ["nope", "Good-Pass-1234"],
@@ -185,13 +187,14 @@ EXPECT = [
     ("16 characters and more, an underscore: refused as the Domain short name (1.6.3.20)",
      "1 to 15 letters, digits or hyphens", 2),
     ("...digits only, refused", "not only digits", 1),
+    ("one label: refused as the sign-in suffix (1.6.3.21)", "a DNS name of two labels or more", 1),
     ("the first admin's password: shorter than the default policy (12), refused", "at least 12 characters", 1),
     ("...containing the user name, refused", "not containing your user name", 1),
     ("...typed differently the second time, asked again", "the two differ", 1),
 ]
 for name, needle, count in EXPECT:
     # covers: ask:setup.vars.* ask:setup.ad_domain ask:setup.admin_password ask:setup.admin_password_again -
-    # covers: ask:setup.ad_netbios setting:ad_netbios -
+    # covers: ask:setup.ad_netbios setting:ad_netbios ask:setup.ad_signin_suffix -
     # covers: setting:domain setting:hostname setting:host_ip setting:lan_cidr setting:lan_gateway -
     # covers: setting:friendly_name setting:webui_admin_user setting:ad_domain -
     check(name, text.count(needle) >= count, (text.count(needle), needle))

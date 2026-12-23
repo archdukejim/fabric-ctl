@@ -14,6 +14,7 @@ from fabriclib.setup.advanced.ask_part import ask_part
 from fabriclib.setup.advanced.common.parts import PARTS, part_on
 from fabriclib.setup.ask_ad_domain import ask_ad_domain
 from fabriclib.setup.ask_netbios import ask_netbios
+from fabriclib.setup.ask_signin_suffix import ask_signin_suffix
 from fabriclib.setup.common.ask_setting import ask_setting
 from fabriclib.setup.common.ca_exists import ca_exists
 from fabriclib.setup.common.first_admin_needed import first_admin_needed
@@ -47,7 +48,8 @@ def _setting_item(ctx, key):
 
 def _ad_item(ctx):
     """Purpose: the ask callable of the AD domain item: guided mode's two questions (setup.ad_domain, then the
-             Domain short name's, setup.ad_netbios: 1.6.3.20), refused once the domain exists or when a join's
+             Domain short name's, setup.ad_netbios: 1.6.3.20, and the sign-in suffix's, setup.ad_signin_suffix:
+             1.6.3.21), refused once the domain exists or when a join's
              invitation fixed it (both are permanent, 2.1.6.11).
     Inputs:  ctx — SetupContext (vars, deploy_base, join_invitation).
     Returns: a function of no arguments.
@@ -64,6 +66,7 @@ def _ad_item(ctx):
         if ctx.vars.get("ad_domain") != before:      # another domain: its own first label is suggested
             ctx.vars.pop("ad_netbios", None)
         ask_netbios(ctx)                             # the Domain short name goes with it (1.6.3.20)
+        ask_signin_suffix(ctx)                       # and the sign-in suffix, "none" an answer (1.6.3.21)
     return run
 
 
@@ -98,6 +101,8 @@ def menu_items(ctx, networks=None):
     short_needed = bool(ad_text) and not short and not ctx.join_invitation
     if ad_text and not ctx.join_invitation:
         ad_text += f", short name {short or NEEDS}"
+        if v.get("ad_signin_suffix"):                 # the long name's suffix, once chosen (1.6.3.21)
+            ad_text += f", sign-in suffix {v['ad_signin_suffix']}"
     add("required", "Windows (AD) domain", ad_text, _ad_item(ctx), not ad_text or short_needed)
     net_ok = all(valid_setting(k, str(v.get(k) or "")) for k in ("host_ip", "lan_cidr", "lan_gateway"))
     problem = network_problem(v) if net_ok else ""

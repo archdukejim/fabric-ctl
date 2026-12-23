@@ -53,6 +53,8 @@ def _show_settings(ctx):
         short = f" (Domain short name {ctx.vars['ad_netbios']})" if ctx.vars.get("ad_netbios") else ""
         print(f"  ✓ Create the Windows (AD) domain {ctx.vars['ad_domain']}{short} with this host's domain "
               f"controller: {dc_count_text(1)}")
+        if ctx.vars.get("ad_signin_suffix"):          # the long name people also sign in by (1.6.3.21)
+            print(f"  ✓ Let people sign in by a long name too: <name>@{ctx.vars['ad_signin_suffix']}")
         print("  ✓ Create fabric-admin, the Enterprise Admin (break glass only), with a generated password written "
               "once to ~/fabric-admin/fabric-admin-password.txt")
     # only where setup makes them: never on a joining site (the domain has its own) nor on a re-run (2.3.1.32)

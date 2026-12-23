@@ -28,6 +28,7 @@
 | `permanent_mark.py` | The yellow "⚠ Permanent" after a question whose setting is in the vars editor's `IMMUTABLE_KEYS` (2.1.2.20) |
 | `name_dc.py` | The domain controller's name, fabric's alone (2.1.6.65): `dc-0001` for a new domain, the upstream's for a joining site, an installed DC's kept; never asked |
 | `ask_netbios.py` | The Domain short name (permanent, 1.6.3.20), asked after the AD domain; its first label suggested, or no default when that collides |
+| `ask_signin_suffix.py` | The sign-in suffix (changeable, 1.6.3.21), asked after the Domain short name; the organisation's own name suggested, "none" an answer |
 | `ask_ad_domain.py` | The directory's AD domain (permanent; a sibling suggested), asked when missing; its password policy starts from the default (2.1.6.35) |
 | `ask_site_number.py` | The site's number, asked once at the start step while the site has none (1.10.4.18.1): the suggestion its default, taken unattended; a read-only DC's site not asked |
 | `ask_first_admin.py` | The first admin's password, chosen in setup: typed twice and checked against the policy, or from `--admin-password-file` (2.1.6.33) |

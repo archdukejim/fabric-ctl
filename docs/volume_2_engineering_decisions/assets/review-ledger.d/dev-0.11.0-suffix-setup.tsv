@@ -1,0 +1,3 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+src/fabriclib/samba/suggested_signin_suffix.py	219385b19044caeac6aee7aa6ec66ce0412f6b5b	2026-12-23	
+src/fabriclib/setup/ask_signin_suffix.py	08c9002e7736bbc1fa4a583c51cef2682bcaaced	2026-12-23	
