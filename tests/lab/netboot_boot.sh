@@ -13,9 +13,9 @@ ps() { powershell.exe -NoProfile -Command "$1"; }
 stop_vms() { for v in $VMS; do ps "Stop-VM -Name $v -TurnOff -Force -ErrorAction SilentlyContinue" >/dev/null 2>&1; done; }
 trap stop_vms EXIT
 stop_vms
-"${S[@]}" "rm -rf $D && git clone -q --depth 1 -b '$BRANCH' https://github.com/archdukejim/fabric-ctl.git $D && git -C $D log --oneline -1" \
+"${S[@]}" "sudo -n rm -rf $D && git clone -q --depth 1 -b '$BRANCH' https://github.com/archdukejim/fabric-ctl.git $D && git -C $D log --oneline -1" \
     || { echo "the build VM could not clone $BRANCH"; exit 1; }
-"${S[@]}" "cd $D && sudo -n python3 tests/lab/netboot_boot.py --wait ${WAIT:-600}" &
+"${S[@]}" "cd $D && sudo -n python3 -B tests/lab/netboot_boot.py --wait ${WAIT:-600}" &
 run=$!
 for _ in $(seq 1 120); do
     "${S[@]}" "test -e /tmp/fabric-netboot-boot/ready" 2>/dev/null && break
@@ -26,5 +26,5 @@ if kill -0 $run 2>/dev/null; then
     for v in $VMS; do ps "Start-VM -Name $v" && echo "started $v"; done
 fi
 wait $run; status=$?
-"${S[@]}" "rm -rf $D"
+"${S[@]}" "sudo -n rm -rf $D"      # root wrote into it (the image build)
 exit $status
