@@ -16,7 +16,9 @@ itself is a container (`templates/samba`, `packaging/images/samba`); what conver
 | `dc_count_text.py` | The domain's DCs as a person reads them: how many used, how many can be added, never which |
 | `refuse_named_dc.py` | A settings file naming the DC refused for a new install: fabric names DCs itself (2.1.6.65) |
 | `dc_id_range.py` | A DC's uid/gid range from its name: dc-NNNN owns N x 1000000 to N x 1000000 + 999999 (2.1.6.63) |
-| `dc_name_problem.py` | Why a name cannot be the DC's: one label of 1-15 characters, not only digits, not the domain's NetBIOS name |
+| `dc_name_problem.py` | Why a name cannot be the DC's: one label of 1-15 characters, not only digits, not the Domain short name |
+| `netbios_problem.py` | Why a name cannot be the Domain short name (1.6.3.20): 1-15 characters, not only digits, not the host's or the DC's name, not a neighbouring fabric's |
+| `suggested_netbios.py` | The Domain short name setup suggests: the AD domain's first label, or none when that collides |
 | `domain_dc_names.py` | The domain's computer names, its DCs apart, read inside this site's DC (a joining site's DC given the lowest free name) |
 | `sso_spns.py` | The HTTP SPNs of the site's Kerberos sign-in account (none without Keycloak or Kerberos, or at a read-only DC) |
 | `converge_domain.py` | The wanted state handed to the converge code inside the running DC; what changed (after every start and apply) |

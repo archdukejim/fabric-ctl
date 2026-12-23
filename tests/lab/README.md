@@ -20,3 +20,5 @@ lab of campaigns (manual 3.1.5).
 | `dot1x_scripts_check.ps1` | Runs on the VM: the version is 5.1, both parse, each command, parameter and module resolves |
 | `linked_zones.sh` | Two whole fabrics that are not federated, each linking a zone of the other (2.1.4.19): names through the links from a machine without fabric, BIND's referral, `doctor`, the refusals, the other fabric stopped, a restart, the links removed (3.1.5.15) |
 | `linked_vars.yaml` | The second fabric's settings for `linked_zones.sh`, no secret in them |
+| `netboot_boot.sh` | Two machines with no system boot from fabric's netboot preset (design 1.10.4.49, point 4; manual 3.1.5, the netboot boot), from Git Bash: starts the build VM's part, then the machines, and stops them however it ends |
+| `netboot_boot.py` | Its part on the build VM: Kea from fabric's image and templates with one preset, a stand-in boot server (TFTP with Debian's iPXE, a web server with one script), the checks from what each firmware asked for and fetched |

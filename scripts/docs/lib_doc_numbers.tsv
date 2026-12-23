@@ -1126,6 +1126,7 @@ file	fabriclib-samba|src/fabriclib/samba/kerberos_overview.py	46
 file	fabriclib-samba|src/fabriclib/samba/list_conflicts.py	18	
 file	fabriclib-samba|src/fabriclib/samba/logon_ou_path.py	30	0.7.2 / 2026-10-19
 file	fabriclib-samba|src/fabriclib/samba/logon_overview.py	31	0.7.2 / 2026-10-19
+file	fabriclib-samba|src/fabriclib/samba/netbios_problem.py	50	
 file	fabriclib-samba|src/fabriclib/samba/password_meets_policy.py	24	
 file	fabriclib-samba|src/fabriclib/samba/prepare_site.py	16	
 file	fabriclib-samba|src/fabriclib/samba/read_in_dc.py	49	
@@ -1144,6 +1145,7 @@ file	fabriclib-samba|src/fabriclib/samba/site_tree_records.py	48
 file	fabriclib-samba|src/fabriclib/samba/sso_spns.py	22	
 file	fabriclib-samba|src/fabriclib/samba/suggested_ad_domain.py	7	
 file	fabriclib-samba|src/fabriclib/samba/suggested_dc_name.py	27	
+file	fabriclib-samba|src/fabriclib/samba/suggested_netbios.py	51	
 file	fabriclib-samba|src/fabriclib/samba/summarize_roles.py	37	
 file	fabriclib-samba|src/fabriclib/samba/tier_policy_defaults.py	44	
 file	fabriclib-samba|src/fabriclib/samba/writable_server.py	35	
@@ -1206,6 +1208,7 @@ file	fabriclib-setup|src/fabriclib/setup/ask_ad_domain.py	39
 file	fabriclib-setup|src/fabriclib/setup/ask_dc_name.py	48	0.7.2 / 2026-10-18
 file	fabriclib-setup|src/fabriclib/setup/ask_first_admin.py	45	
 file	fabriclib-setup|src/fabriclib/setup/ask_kerberos.py	46	0.6.4 / 2026-10-09
+file	fabriclib-setup|src/fabriclib/setup/ask_netbios.py	166	
 file	fabriclib-setup|src/fabriclib/setup/ask_ram.py	40	0.6.4 / 2026-10-09
 file	fabriclib-setup|src/fabriclib/setup/ask_site_number.py	108	
 file	fabriclib-setup|src/fabriclib/setup/ask_windows_domain.py	38	0.5.0 / 2026-10-04
@@ -3676,6 +3679,7 @@ function	fabriclib-samba|src/fabriclib/samba/kerberos_overview.py|kerberos_overv
 function	fabriclib-samba|src/fabriclib/samba/list_conflicts.py|list_conflicts	1	
 function	fabriclib-samba|src/fabriclib/samba/logon_ou_path.py|logon_ou_path	1	0.7.2 / 2026-10-19
 function	fabriclib-samba|src/fabriclib/samba/logon_overview.py|logon_overview	1	0.7.2 / 2026-10-19
+function	fabriclib-samba|src/fabriclib/samba/netbios_problem.py|netbios_problem	1	
 function	fabriclib-samba|src/fabriclib/samba/password_meets_policy.py|password_meets_policy	1	
 function	fabriclib-samba|src/fabriclib/samba/prepare_site.py|prepare_site	1	
 function	fabriclib-samba|src/fabriclib/samba/read_in_dc.py|read_in_dc	1	
@@ -3700,6 +3704,7 @@ function	fabriclib-samba|src/fabriclib/samba/site_tree_records.py|site_tree_reco
 function	fabriclib-samba|src/fabriclib/samba/sso_spns.py|sso_spns	1	
 function	fabriclib-samba|src/fabriclib/samba/suggested_ad_domain.py|suggested_ad_domain	1	
 function	fabriclib-samba|src/fabriclib/samba/suggested_dc_name.py|suggested_dc_name	1	
+function	fabriclib-samba|src/fabriclib/samba/suggested_netbios.py|suggested_netbios	1	
 function	fabriclib-samba|src/fabriclib/samba/summarize_roles.py|_owner	1	
 function	fabriclib-samba|src/fabriclib/samba/summarize_roles.py|summarize_roles	2	
 function	fabriclib-samba|src/fabriclib/samba/tier_policy_defaults.py|tier_policy_defaults	1	
@@ -3809,6 +3814,7 @@ function	fabriclib-setup|src/fabriclib/setup/ask_ad_domain.py|ask_ad_domain	2
 function	fabriclib-setup|src/fabriclib/setup/ask_dc_name.py|ask_dc_name	1	0.7.2 / 2026-10-18
 function	fabriclib-setup|src/fabriclib/setup/ask_first_admin.py|ask_first_admin	1	
 function	fabriclib-setup|src/fabriclib/setup/ask_kerberos.py|ask_kerberos	1	0.6.4 / 2026-10-09
+function	fabriclib-setup|src/fabriclib/setup/ask_netbios.py|ask_netbios	1	
 function	fabriclib-setup|src/fabriclib/setup/ask_ram.py|_plan	1	0.6.4 / 2026-10-09
 function	fabriclib-setup|src/fabriclib/setup/ask_ram.py|ask_ram	2	0.6.4 / 2026-10-09
 function	fabriclib-setup|src/fabriclib/setup/ask_site_number.py|ask_site_number	1	

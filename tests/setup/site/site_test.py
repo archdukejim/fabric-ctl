@@ -170,9 +170,11 @@ with tempfile.TemporaryDirectory() as base:
     order = []
     bad_seen = {}
     bad = {"DNS domain": "not a domain", "This host's name": "bad.name", "This host's LAN address": "999.1.1.1",
-           "LAN subnet": "not-a-cidr", "LAN gateway": "nope", "Organisation's name": "<bad>", "Windows (AD) domain": "x.local"}
+           "LAN subnet": "not-a-cidr", "LAN gateway": "nope", "Organisation's name": "<bad>", "Windows (AD) domain": "x.local",
+           "Domain short name": "12345"}
     good = {"DNS domain": "lan.example", "This host's name": "fabric-test", "This host's LAN address": "",
-            "LAN subnet": "", "LAN gateway": "", "Organisation's name": "Example", "Windows (AD) domain": ""}
+            "LAN subnet": "", "LAN gateway": "", "Organisation's name": "Example", "Windows (AD) domain": "",
+            "Domain short name": ""}
     deadline = time.time() + 60
     while t.is_alive() and time.time() < deadline:
         status, page, _ = browser.get()
@@ -188,15 +190,17 @@ with tempfile.TemporaryDirectory() as base:
             bad_seen[key] = True
             browser.answer(page, bad[key])
             status, again, _ = browser.get()
-            why = "not a valid" in again or "a domain of two labels" in again or "two labels" in again
+            why = ("not a valid" in again or "a domain of two labels" in again or "two labels" in again
+                   or "not only digits" in again)
             check(f"a bad answer to '{key}': asked again, saying why, as the terminal does", label_of(again).startswith(key) and why, again[:900])
             page = again
         order.append(key)
         browser.answer(page, good[key] or browser.field(page, "value") or "")
         time.sleep(0.05)
     t.join(10)
-    check("Guided's questions all came through the page, in order", order[:2] == ["DNS domain", "This host's name"] and "Windows (AD) domain" in order, order)
-    check("the answers reached setup's settings", box.get("value", {}).get("domain") == "lan.example" and box["value"].get("ad_domain"), box)
+    check("Guided's questions all came through the page, in order", order[:2] == ["DNS domain", "This host's name"] and order[-2:] == ["Windows (AD) domain", "Domain short name"], order)
+    check("the answers reached setup's settings", box.get("value", {}).get("domain") == "lan.example" and box["value"].get("ad_domain")
+          and box["value"].get("ad_netbios") == box["value"]["ad_domain"].split(".")[0].upper(), box)
 
     # permanent mark and the question's shape
     view = question_view("setup.vars.domain", "  DNS domain (e.g. home.arpa) \x1b[93m⚠ Permanent\x1b[0m [home.arpa]: ", False)

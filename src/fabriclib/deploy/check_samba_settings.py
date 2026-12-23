@@ -5,6 +5,7 @@ from fabriclib.samba.check_kerberos_policy import DEFAULT, check_kerberos_policy
 from fabriclib.samba.check_password_policy import check_password_policy
 from fabriclib.samba.check_tier_policies import check_tier_policies
 from fabriclib.samba.dc_name_problem import dc_name_problem
+from fabriclib.samba.netbios_problem import netbios_problem
 from fabriclib.samba.suggested_ad_domain import suggested_ad_domain
 from fabriclib.setup.common.renew_days import MAX_RENEW_DAYS
 
@@ -20,8 +21,9 @@ def check_samba_settings(v):
              host_machine_password_renew_days.
     Returns: None.
     Fails:   ValidationError naming the first problem: no or an invalid ad_domain; ad_domain equal to fabric's domain
-             (same-domain mode was dropped, 2.1.6.11) or a parent of it; a NetBIOS domain name Windows cannot
-             use (more than 15 characters); a DC name it cannot have (dc_name_problem, 2.1.6.45); the password
+             (same-domain mode was dropped, 2.1.6.11) or a parent of it; a Domain short name Windows cannot use
+             (more than 15 characters, only digits, or this host's own name: netbios_problem, 1.6.3.20); a DC name
+             it cannot have (dc_name_problem, 2.1.6.45); the password
              policy's (check_password_policy) and the tiers' (check_tier_policies, when set); the Kerberos ticket
              policy's
              (check_kerberos_policy); an invalid old-password
@@ -43,7 +45,11 @@ def check_samba_settings(v):
         raise ValidationError(f"ad_domain {ad} is a parent of fabric's domain {domain}: AD's zone would hold "
                               "fabric's (2.1.6.11)")
     if not _NETBIOS.match(str(v.get("ad_netbios") or "")):
-        raise ValidationError(f"ad_netbios {v.get('ad_netbios')!r}: at most 15 letters, digits or hyphens")
+        raise ValidationError(f"ad_netbios, the Domain short name, {v.get('ad_netbios')!r}: at most 15 letters, "
+                              "digits or hyphens, in upper case")
+    problem = netbios_problem(v.get("ad_netbios"), v.get("hostname") or "")      # the DC's name: checked below
+    if problem:
+        raise ValidationError(f"ad_netbios: {problem} (1.6.3.20)")
     problem = dc_name_problem(v.get("dc_name"), v.get("ad_netbios") or "")
     if problem:
         raise ValidationError(f"dc_name, the domain controller's name (2.1.6.45): {problem}")
