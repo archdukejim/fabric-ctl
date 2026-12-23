@@ -28,3 +28,25 @@ def when_written(value):
     except ValueError:
         return str(value or "")
     return f"{t.day} {_MONTHS[t.month - 1]} {t.year}, {t:%H:%M}"
+
+
+def when_read(value):
+    """Purpose: The moment some shown data was read or made, to the second and in UTC, "20 Dec 2026, 18:04:11 UTC"
+             (1.8.9.7): every display of data that is not read as the page is drawn says it. Jinja
+             filter `at_utc`.
+    Inputs:  value — seconds since the epoch (int or float), or an ISO 8601 text (one without an offset is taken as
+             UTC); None, "", 0 or a value the template does not have: never.
+    Returns: str; "never" for nothing; the value unchanged when it is neither.
+    Fails:   never.
+    Feeds:   render_page (the filter); base.html's kept line, the DNS filter tab, the Overview, the job page."""
+    if not value:                   # jinja2's Undefined too: a read that carries no time yet
+        return "never"
+    try:
+        if isinstance(value, (int, float)):
+            t = datetime.datetime.fromtimestamp(value, datetime.timezone.utc)
+        else:
+            t = datetime.datetime.fromisoformat(str(value))
+            t = t.replace(tzinfo=datetime.timezone.utc) if t.tzinfo is None else t.astimezone(datetime.timezone.utc)
+    except (ValueError, OverflowError, OSError):
+        return str(value)
+    return f"{t.day} {_MONTHS[t.month - 1]} {t.year}, {t:%H:%M:%S} UTC"

@@ -116,7 +116,14 @@ jobs:
           echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           for name in bind9 freeradius kea keycloak samba stepca webui; do
             docker tag "$REGISTRY/$name:$TAG" "$REGISTRY/$name:$TAG-${{ matrix.arch }}"
-            docker push "$REGISTRY/$name:$TAG-${{ matrix.arch }}"
+            # the registry sometimes refuses a layer mid-push ("unknown blob", 2.3.1.63): a push is
+            # safe to repeat, so each image is tried up to 5 times, waiting longer each time
+            for try in 1 2 3 4 5; do
+              docker push "$REGISTRY/$name:$TAG-${{ matrix.arch }}" && break
+              [ "$try" -lt 5 ] || { echo "::error::$name: not pushed after 5 tries"; exit 1; }
+              echo "::warning::$name: push refused (try $try of 5); waiting $((try * 20)) s"
+              sleep $((try * 20))
+            done
           done
 
   publish:

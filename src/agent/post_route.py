@@ -93,7 +93,7 @@ def post_route(route, actor, data, perms, session=None):
     if area == ["security"]:
         return post_security(route, actor, data)
     if area == ["dns-filter"]:
-        return post_dns_filter(route, actor, data)
+        return post_dns_filter(route, actor, data, perms)
     if route == ["apply"]:
         ok, output = apply_changes(actor, source="web")
         return {"ok": ok, "output": output}

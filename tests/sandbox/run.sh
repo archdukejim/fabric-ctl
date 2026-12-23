@@ -260,6 +260,10 @@ check "fabricctl dns-filter status: the resolver answers and every list has a go
 check "fabricctl dns-filter apply: the settings made where they live, AdGuard Home answering, exit 0" \
     "in_box 'fabricctl dns-filter apply' > '$OUT/dns-filter-apply.log' 2>&1 && grep -q '^resolver: ' '$OUT/dns-filter-apply.log' && ! grep -q 'waiting' '$OUT/dns-filter-apply.log'"
 check "the daily list timer is installed and enabled" "in_box 'systemctl is-enabled fabric-dns-lists.timer' | grep -qx enabled"
+# the query log read now, as the console starts it (1.12.3.18): the real unit, nothing waited for
+docker cp "$REPO/tests/sandbox/collect_log.py" "$NAME:/root/collect_log.py"
+check "a read of the resolver's log started as the console does: the timer's unit runs and the log's time moves" \
+    "in_box 'python3 /root/collect_log.py' > '$OUT/collect-log.log' 2>&1 && grep -q '^ok ' '$OUT/collect-log.log'"
 RES_SINCE=$(in_box 'systemctl show -p ActiveEnterTimestampMonotonic --value bind9-resolver')
 in_box 'systemctl restart bind9' > /dev/null 2>&1
 check "a BIND restart (every DNS apply) leaves the resolver running" \
