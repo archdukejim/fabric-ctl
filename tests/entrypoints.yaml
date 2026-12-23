@@ -303,6 +303,7 @@
 "ask:service_cert.confirm": "src/fabriclib/pki/run_service_cert_command.py"
 "ask:settings.import.apply": "src/fabriclib/settings/run_settings_command.py"
 "ask:setup.ad_domain": "src/fabriclib/setup/ask_ad_domain.py"
+"ask:setup.ad_netbios": "src/fabriclib/setup/ask_netbios.py"
 "ask:setup.admin_password": "src/fabriclib/setup/ask_first_admin.py"
 "ask:setup.admin_password_again": "src/fabriclib/setup/ask_first_admin.py"
 "ask:setup.ca_years": "src/fabriclib/setup/advanced/ask_ca_lifetime.py"

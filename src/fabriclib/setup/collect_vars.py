@@ -10,10 +10,13 @@ from fabriclib.federation.common.load_registry import load_registry
 from fabriclib.federation.decode_invitation import decode_invitation
 from fabriclib.federation.upstream_version_problem import upstream_version_problem
 from fabriclib.samba.dc_provisioned import dc_provisioned
+from fabriclib.samba.netbios_problem import netbios_problem
 from fabriclib.samba.refuse_named_dc import refuse_named_dc
 from fabriclib.setup.detect_network import detect_network
 from fabriclib.security.check_signin_lowering import check_signin_lowering
+from fabriclib.samba.suggested_netbios import suggested_netbios
 from fabriclib.setup.ask_ad_domain import ask_ad_domain
+from fabriclib.setup.ask_netbios import ask_netbios
 from fabriclib.samba.tier_policy_defaults import tier_policy_defaults
 from fabriclib.setup.common.ask_setting import ask_setting
 from fabriclib.setup.common.network_problem import network_problem
@@ -201,6 +204,17 @@ def collect_vars(ctx, ask=True):
                                  "permanent and has no default)")
             ctx.vars = data
             ask_ad_domain(ctx)
+        # the Domain short name (1.6.3.20): asked once, with the AD domain; an install that has one keeps it
+        if not data.get("ad_netbios") and not provisioned and not ctx.join_invitation:
+            if ctx.non_interactive:
+                data["ad_netbios"] = suggested_netbios(data["ad_domain"], data.get("hostname"))
+                if not data["ad_netbios"]:
+                    first = str(data["ad_domain"]).split(".")[0].upper()
+                    raise SetupError("ad_netbios is needed in the vars file: "
+                                     + netbios_problem(first, data.get("hostname")))
+            else:
+                ctx.vars = data
+                ask_netbios(ctx)
     policy = data.get("ad_password_policy") or {}
     if not (set(POLICY_KEYS) | {"complexity"}) <= set(policy):
         data["ad_password_policy"] = {**DEFAULT_POLICY, **policy}

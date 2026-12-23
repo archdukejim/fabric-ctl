@@ -26,7 +26,7 @@ def dc_name_problem(name, netbios="", hostname=""):
     if low == "localhost":
         return "not localhost"
     if netbios and low == str(netbios).lower():
-        return f"{name!r} is the domain's own NetBIOS name: the DC needs a name of its own"
+        return f"{name!r} is the Domain short name: the DC needs a name of its own"
     if hostname and low == str(hostname).split(".")[0][:15].rstrip("-").lower():
         return (f"{name!r} is this host's own name, which the host takes in the domain as a member (2.1.6.51): the "
                 "DC needs a name of its own")
