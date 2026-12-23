@@ -1,2 +1,4 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+docs/pending/dev-0.11.0-netboot-run/2.3.10.NEW-netboot-run.md	76fc0a275054fd9ee1b051cc52d704b22846eaf5	2026-12-23	
+docs/volume_1_description_and_architecture/1.10.4-address-manager.md	8916ea4bae5196399f730bab6b547c092c5c812c	2026-12-23	
 tests/kea/run.py	386de6705aa0ad72cc5f723e68f1b1d511192913	2026-12-23	
