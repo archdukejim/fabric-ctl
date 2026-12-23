@@ -180,7 +180,7 @@ def main():
         with open(f"{W}/config/kea-dhcp4.conf", "w") as f:
             f.write(kea_config(iface))
         sh(["docker", "run", "-d", "--name", DUMP, "--network", "host", "--cap-drop", "ALL", "--cap-add", "NET_RAW",
-            "--cap-add", "NET_ADMIN", HELPER, "tcpdump", "-i", iface, "-l", "-n", "-vvv", "udp and (port 67 or port 68)"])
+            "--cap-add", "NET_ADMIN", HELPER, "tcpdump", "-Z", "root", "-i", iface, "-l", "-n", "-vvv", "udp and (port 67 or port 68)"])
         sh(["docker", "run", "-d", "--name", KEA, "--network", "host", "--read-only", "--memory", "96m",
             "--security-opt", "no-new-privileges:true", "--cap-drop", "ALL", "--cap-add", "NET_RAW", "--cap-add",
             "NET_BIND_SERVICE", "--tmpfs", "/tmp", "-v", f"{W}/config:/config:ro", "-v", f"{W}/leases:/var/lib/kea",
