@@ -1,3 +1,4 @@
+import time
 import urllib.parse
 
 from webui.devpreview.fabric_rules import ValidationError, required_permission, site_plan
@@ -207,7 +208,8 @@ def _store(state, who, run):
         def start_job(kind, owner, fn):
             jobs = state.data.setdefault("jobs", {})
             job_id = f"dev-{len(jobs) + 1}"
-            jobs[job_id] = {"id": job_id, "kind": kind, "state": "done", "error": "", "result": fn()}
+            jobs[job_id] = {"id": job_id, "kind": kind, "state": "done", "error": "", "result": fn(),
+                            "started": time.time(), "finished": time.time()}
             return {"id": job_id}
 
         state.pending = PendingStore(run=lambda route, actor, body, perms, session: run(route, body),

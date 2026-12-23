@@ -503,7 +503,7 @@ from fabriclib.rbac.required_permission import POST as AGENT_POST  # noqa: E402
 
 # every change the tab holds is one fabric-agent holds on the DNS filter's page and serves (2.3.1.16: groups,
 # groups/delete and safe-search were once missing, so those forms answered 500)
-HELD_WEB = (set(wpost.BACK) - {"fetch", "lists/apply"}) | {"lists/ticks"}
+HELD_WEB = (set(wpost.BACK) - {"fetch", "collect", "lists/apply"}) | {"lists/ticks"}
 check("web: every change the DNS filter tab holds is held by fabric-agent on the tab's page, and served",
       all(("dns-filter", *w.split("/")) in AGENT_POST and pending_page_of(["dns-filter", *w.split("/")]) == "dns-filter"
           for w in HELD_WEB), sorted(HELD_WEB))
@@ -760,7 +760,15 @@ class PageActions:
 
     def query_log(self, *args):
         self.calls.append(args)
-        return {**OWN_LOG, "own": args[4]}
+        return {**OWN_LOG, "own": args[4], **({"as_of": self.as_of} if self.as_of != "unset" else {})}
+
+    as_of, refuse, collects = "unset", "", 0
+
+    def collect_log(self):
+        self.collects += 1
+        if self.refuse:
+            raise ValidationError(self.refuse)
+        return {"collecting": True, "as_of": None if self.as_of == "unset" else self.as_of}
 
 
 import webui.routes.dns_filter_page as wpage  # noqa: E402
@@ -798,6 +806,134 @@ wpost.dns_filter_post(h, SESS, ["lists", "apply"], {**form, "version": "an older
 check("web: a stale page's Apply is refused saying why, the lists shown as they are now (not the boxes sent)",
       h.out[0] == 200 and "changed since this page was shown" in h.out[1]
       and f'name="on-{off["id"]}" aria-label="Use {off["name"]}">'.replace("'", "&#39;") in h.out[1], h.out[0])
+
+# ---- the resolver's log read on a view, in the background, and on a button (2.1.12.17, manual
+# ---- 1.12.3.18)
+check("the collect route needs a session only (fabric-agent checks which of the tab's two permissions)",
+      required_permission("POST", ["dns-filter", "collect"]) == "session"
+      and required_permission("GET", ["dns-filter", "collect"]) is None)
+pdf.start_log_collect = lambda vv: (CALLS.append(("collect",)) or {"collecting": True, "as_of": 12.5})
+for perms in (["dns:filter"], ["dns:querylog"], None):
+    r = pdf.post_dns_filter(["dns-filter", "collect"], "alice", {}, perms)
+    # covers: agent:post.dns-filter.collect +
+    check(f"agent: collect with {perms} starts the read and says when the log was last read",
+          r == {"collecting": True, "as_of": 12.5} and CALLS[-1] == ("collect",), r)
+n = len(CALLS)
+e = refused(pdf.post_dns_filter, ["dns-filter", "collect"], "alice", {}, ["zones:read", "status:read"])
+# covers: agent:post.dns-filter.collect -
+check("agent: collect with neither dns:filter nor dns:querylog is refused, saying which it needs; nothing started",
+      isinstance(e, ValidationError) and "dns:filter or dns:querylog" in str(e) and len(CALLS) == n, e)
+import agent.handler as ahandler  # noqa: E402
+check("agent: a query-log search and a collect empty no kept read; every other DNS filter post still does",
+      ("dns-filter", "querylog") in ahandler.NO_CHANGE_ROUTES and ("dns-filter", "collect") in ahandler.NO_CHANGE_ROUTES
+      and len(ahandler.NO_CHANGE_ROUTES) == 2 and "dns-filter" not in ahandler.NO_CHANGE)
+
+import time as _time  # noqa: E402
+NOW = _time.time()
+pa = wpage.actions = PageActions()
+pa.as_of = NOW - 300
+wpage.dns_filter_page(ph, ctx("dns:filter", "dns:querylog"), {"view": "querylog", "name": "example.com"})
+page = ph.out[1]
+check("web: a view of the query log read 5 minutes ago starts a read, shows at once, says it is reading and "
+      "refreshes itself in 2 s to the same search, waiting on the time the log had",
+      pa.collects == 1 and "Reading the resolver's log now" in page
+      and f'<meta http-equiv="refresh" content="2;url=/dns-filter?view=querylog&amp;name=example.com&amp;since={NOW - 300:.3f}&amp;tries=1">' in page
+      and "The first lists are still being fetched" not in page, page[page.find("<meta"):][:300])
+check("web: the line says when the log was read, as a time in UTC and an age, with Read the log now keeping the search",
+      "The resolver's log as fabric read it at " in page and " UTC (5 min ago)" in page
+      and 'action="/dns-filter/collect"' in page and '<input type="hidden" name="name" value="example.com">' in page
+      and '<input type="hidden" name="back" value="querylog">' in page, page[page.find('id="log-read"'):][:700])
+wpage.dns_filter_page(ph, ctx("dns:filter", "dns:querylog"),
+                      {"view": "querylog", "since": f"{NOW - 300:.3f}", "tries": "1"})
+check("web: the waiting view starts nothing more; the log still as it was, it refreshes again (tries 2)",
+      pa.collects == 1 and "tries=2" in ph.out[1] and "Reading the resolver's log now" in ph.out[1])
+wpage.dns_filter_page(ph, ctx("dns:filter", "dns:querylog"),
+                      {"view": "querylog", "since": f"{NOW - 300:.3f}", "tries": "5"})
+check("negative: after 5 waits with the log unread the page stops refreshing and says where to look",
+      pa.collects == 1 and "http-equiv" not in ph.out[1] and "could not be read just now" in ph.out[1]
+      and "systemctl status fabric-dns-log.service" in ph.out[1])
+pa.as_of = NOW - 1
+wpage.dns_filter_page(ph, ctx("dns:filter", "dns:querylog"),
+                      {"view": "querylog", "since": f"{NOW - 300:.3f}", "tries": "2"})
+check("web: once the log's time has moved the waiting view is the plain page: no refresh, no notice, nothing started",
+      pa.collects == 1 and "http-equiv" not in ph.out[1] and "Reading the resolver" not in ph.out[1]
+      and "could not be read" not in ph.out[1] and " s ago)" in ph.out[1])
+wpage.dns_filter_page(ph, ctx("dns:filter", "dns:querylog"), {"view": "querylog"})
+check("web: a log read a second ago is shown as it is: no read started", pa.collects == 1 and "http-equiv" not in ph.out[1])
+pa.as_of = NOW - 400
+wpage.dns_filter_page(ph, ctx("dns:filter", "dns:querylog"),
+                      {"view": "querylog", "since": f"{NOW - 900:.3f}", "tries": "2"})
+check("web: an old waiting address reloaded later (its read long done, the log old again) starts a new read",
+      pa.collects == 2 and f"since={NOW - 400:.3f}&amp;tries=1" in ph.out[1])
+pa.refuse = "the query log's read could not start: Unit fabric-dns-log.service not found."
+wpage.dns_filter_page(ph, ctx("dns:filter", "dns:querylog"), {"view": "querylog"})
+check("negative: a read that cannot start is said on the page, which still shows the log and does not refresh",
+      ph.out[0] == 200 and "was not read now: the query log&#39;s read could not start" in ph.out[1]
+      and "http-equiv" not in ph.out[1] and ("</table>" in ph.out[1] or "No queries match" in ph.out[1]),
+      ph.out[1][-900:])
+pa.refuse, pa.as_of, n = "", "unset", pa.collects
+wpage.dns_filter_page(ph, ctx("dns:filter", "dns:querylog"), {"view": "querylog", "since": "x", "tries": "y"})
+check("web: a log never read starts a read (since 0); since and tries that are not numbers are a plain view",
+      pa.collects == n + 1 and "since=0.000&amp;tries=1" in ph.out[1] and "as fabric read it at never." in ph.out[1])
+pa2 = wpage.actions = PageActions()
+pa2.dns_filter_overview = lambda: {**OV, "stats": {**STATS, "as_of": NOW - 120}}
+wpage.dns_filter_page(ph, ctx("dns:filter"), {})
+check("web: the overview does the same for its statistics: a read started, the time shown, the button back to it",
+      pa2.collects == 1 and f"/dns-filter?view=overview&amp;since={NOW - 120:.3f}&amp;tries=1" in ph.out[1]
+      and " UTC (2 min ago)" in ph.out[1] and '<input type="hidden" name="back" value="overview">' in ph.out[1])
+pa2.dns_filter_overview = lambda: {**OV, "stats": {"off": "Postgres is not installed"}}
+wpage.dns_filter_page(ph, ctx("dns:filter"), {})
+wpage.dns_filter_page(ph, ctx("dns:filter"), {"view": "lists"})
+check("negative: nothing is started with the statistics off, or on a section that does not show the log",
+      pa2.collects == 1 and "http-equiv" not in ph.out[1])
+
+
+class CollectActions(FakeActions):
+    def collect_log(self):
+        self.calls.append(("collect",))
+        if self.refuse:
+            raise ValidationError(self.refuse)
+        return {"collecting": True, "as_of": 1700000000.25}
+
+
+h, fake = H(), use(CollectActions())
+wpost.dns_filter_post(h, SESS, ["collect"], {"back": "querylog", "name": "example.com", "blocked": "on", "x": "1"})
+# covers: web:post.dns-filter.collect +
+check("web: Read the log now starts a read and goes to the query log's waiting view with the search kept",
+      fake.calls == [("collect",)] and h.out == (303, "/dns-filter?view=querylog&name=example.com&blocked=on"
+                                                      "&since=1700000000.250&tries=1"), (fake.calls, h.out))
+wpost.dns_filter_post(h, SESS, ["collect"], {"back": "overview", "name": "example.com"})
+check("web: from the overview it comes back to the overview (no search carried)",
+      h.out == (303, "/dns-filter?view=overview&since=1700000000.250&tries=1"), h.out)
+h, fake = H(), use(CollectActions(refuse="the query log is off: the BIND resolver is off"))
+wpost.dns_filter_post(h, SESS, ["collect"], {"back": "querylog"})
+# covers: web:post.dns-filter.collect -
+check("negative: a refused read comes back to the query log saying why",
+      h.out[0] == 303 and h.out[1].startswith("/dns-filter?view=querylog&err=the+query+log+is+off"), h.out)
+
+# each answer on its line (2.1.12.16)
+ROW = {"at": "2026-12-20T18:04:00Z", "client": "192.168.1.20", "view": "everyone", "qtype": "A", "action": None,
+       "zone": None, "list": None, "blocked": False}
+answers = views.dns_filter(ctx("dns:filter", "dns:querylog"), "querylog", OV, {"as_of": NOW, "own": True, "entries": [
+    {**ROW, "name": "fine.example", "answer": "NOERROR"}, {**ROW, "name": "gone.example", "answer": "NXDOMAIN"},
+    {**ROW, "name": "broken.example", "answer": "SERVFAIL"}, {**ROW, "name": "old.example", "answer": None},
+    {**ROW, "name": "refused.example", "answer": "REFUSED"},
+    {**ROW, "name": "signed.example", "answer": "SERVFAIL", "blocked": True, "action": "NXDOMAIN",
+     "zone": "abc.list.rpz", "list": "TLD list"}]}, SEARCH)
+
+
+def cell(name):
+    row = answers[answers.find(f"<code>{name}</code>"):]
+    return row[:row.find("</tr>")]
+
+
+check("page: a line says what was answered: answered, no such name, failed SERVFAIL, another code as it is; an old "
+      "row with no answer kept reads answered; a block that answered SERVFAIL names its list and says so",
+      '<span class="muted">answered</span>' in cell("fine.example") and "no such name" in cell("gone.example")
+      and "failed</span> SERVFAIL" in cell("broken.example") and '<span class="muted">answered</span>' in cell("old.example")
+      and ">REFUSED<" in cell("refused.example") and "blocked</span> TLD list" in cell("signed.example")
+      and "answered SERVFAIL" in cell("signed.example") and "failed</span>" not in cell("signed.example"),
+      [cell(n)[:300] for n in ("gone.example", "broken.example", "signed.example")])
 
 # ---- the YouTube level applies only while safe search is on (owner 2026-10-17, 2.1.12.13)
 off_ = views.dns_filter(ctx("dns:filter"), "settings", {**OV, "safe_search": {"on": False, "youtube": "moderate"}},

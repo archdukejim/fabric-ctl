@@ -8,7 +8,9 @@ def page_context(sess):
     Inputs:  sess — dict from find_session.
     Returns: {'user': str, 'csrf': str, 'perms': list (with BACKUPS for a Domain Admin, 1.3.7.9), 'version':
              actions.version_info(), 'reminders': the host's
-             reminders from the sign-in (finish_login; list of {kind, text}), 'flash': the last action's message
+             reminders from the sign-in (finish_login; list of {kind, text}), 'reminders_at': when they were read
+             (epoch seconds; None before any), 'sizing_at': when the banner's sizing was worked out (ISO, ""),
+             'flash': the last action's message
              ({"ok"} or {"err"}, Handler.back; None), 'preview': True only in the dev preview (its banner),
              'pending': {navigation page path: {"id", "pending", "running"}} (Apply per page, 1.8.6.5: the person's
              own pending changes, and whether an apply of the page is running; empty when fabric-agent cannot say),
@@ -27,6 +29,8 @@ def page_context(sess):
     perms = (sess.get("perms") or []) + ([BACKUPS] if sess.get("domain_admin") else [])   # Backups (1.3.7.9)
     return {"user": sess["user"], "csrf": sess["csrf"], "perms": perms,
             "version": actions.version_info(), "reminders": sess.get("reminders") or [],
+            "reminders_at": sess.get("reminders_at"),
             "flash": sess.get("flash"), "preview": bool(sess.get("preview")), "pending": pending,
             "pending_counts": {path: p["pending"] for path, p in pending.items()},
-            "sizing_banner": actions.sizing_banner(sess["user"], sess.get("perms") or [])}
+            "sizing_banner": actions.sizing_banner(sess["user"], sess.get("perms") or []),
+            "sizing_at": actions.sizing_banner_at(sess["user"])}

@@ -187,12 +187,14 @@ try:
           and "ads.example  (Test list)" in out and "192.168" not in out, out)
     code, out = dnsf(V, "log", "--client", "192.168.1.21")
     code2, out2 = dnsf(V, "log", "--blocked", "--limit", "1")
-    rows = [ln for ln in out.splitlines() if not ln.startswith("(fabric's own queries hidden")]
+    # stderr's two notes (when the log was read; fabric's own hidden) are not the log's lines
+    rows = [ln for ln in out.splitlines() if not ln.startswith("(")]
     # covers: cli:dns-filter.log +
     check("fabricctl dns-filter log: newest first, by client; a block names its action and list; --blocked --limit",
           code == 0 and len(rows) == 2 and "ok.example" in rows[0] and "PASSTHRU via owner.rpz" in rows[0]
           and "deep.sub.ads.example" in rows[1] and "NXDOMAIN via Test list" in rows[1]
-          and code2 == 0 and len(out2.splitlines()) == 2 and "deep.sub.ads.example" in out2, (out, out2))
+          and code2 == 0 and len(out2.splitlines()) == 3 and "deep.sub.ads.example" in out2
+          and "(the resolver's log as read at " in out2, (out, out2))
     refusals = {why: dnsf(V, "log", *args) for why, args in (
         ("a limit of 0", ["--limit", "0"]), ("an option without its value", ["--client"]),
         ("an unknown option", ["--since", "1h"]), ("a name that is not one", ["--name", "bad name!"]))}
@@ -215,7 +217,7 @@ try:
     code, out = dnsf(V, "ingest", "--scheduled")
     # covers: cli:dns-filter.ingest +
     check("fabricctl dns-filter ingest (as its timer runs it): the new line read, exit 0; the log shows it",
-          code == 0 and out.strip() == "query log: 1 queries and 0 rewrites read, 0 blocked by a list"
+          code == 0 and out.strip() == "query log: 1 queries, 0 answers and 0 rewrites read, 0 blocked by a list"
           and [e["name"] for e in read_query_log(V, client="192.168.1.50")["entries"]] == ["cli-ingest.example"],
           out)
     code, out = dnsf(V, "stats", "--week")
@@ -242,6 +244,57 @@ try:
     check("AdGuard not answering: the query kept, not marked, and the run says why",
           r["queries"] == 1 and r["adguard"] == 0 and "not answering" in (r["adguard_error"] or "")
           and [(e["name"], e["blocked"]) for e in one] == [("maybe-listed.example", False)], (r, one))
+
+    # each answer kept (2.1.12.16, manual 1.12.3.18): the response line after its query
+    append("query.log", query("192.168.1.42", 7201, "fine.example", 9) + response("192.168.1.42", 7201, "fine.example", "NOERROR", 9)
+           + query("192.168.1.42", 7202, "gone.example", 8) + response("192.168.1.42", 7202, "gone.example", "NXDOMAIN", 8)
+           + query("192.168.1.42", 7203, "broken.example", 20) + response("192.168.1.42", 7203, "broken.example", "SERVFAIL", 7)
+           + query("192.168.1.42", 7204, "unanswered.example", 6))
+    r = ingest_dns_log(V)
+    got = {e["name"]: e for e in read_query_log(V, client="192.168.1.42")["entries"]}
+    check("each query keeps what the resolver answered it (a slow SERVFAIL, 13 s after its query, too); a query "
+          "whose response is not in the log yet keeps none; none of them is marked blocked without AdGuard's word",
+          r["answers"] == 3 and {n: e["answer"] for n, e in got.items()} == {
+              "fine.example": "NOERROR", "gone.example": "NXDOMAIN", "broken.example": "SERVFAIL",
+              "unanswered.example": None} and not any(e["blocked"] for e in got.values()), (r, got))
+    append("query.log", response("192.168.1.42", 7204, "unanswered.example", "NOERROR", 5)
+           + response("192.168.1.42", 7999, "nobody-asked.example", "NOERROR", 5))
+    r = ingest_dns_log(V)
+    late = {e["name"]: e["answer"] for e in read_query_log(V, client="192.168.1.42")["entries"]}
+    check("a response read by a later run than its query still lands on it; one with no query adds no row",
+          r["queries"] == 0 and r["answers"] == 2 and late["unanswered.example"] == "NOERROR"
+          and "nobody-asked.example" not in late and late["broken.example"] == "SERVFAIL", (r, late))
+    old = {e["name"]: e["answer"] for e in read_query_log(V, client="192.168.1.20")["entries"]}
+    check("a row with no response line (as every row from before 0.10.5) keeps no answer, and reads as before",
+          old and set(old.values()) == {None}, old)
+    code, out = dnsf(V, "log", "--client", "192.168.1.42")
+    check("fabricctl dns-filter log prints an answer that is not NOERROR on its line, and when the log was read",
+          code == 0 and any(ln.endswith("broken.example  answered SERVFAIL") for ln in out.splitlines())
+          and any(ln.endswith("gone.example  answered NXDOMAIN") for ln in out.splitlines())
+          and any(ln.endswith(" fine.example") for ln in out.splitlines())
+          and "(the resolver's log as read at 20" in out and " UTC; `fabricctl dns-filter ingest` reads it now)" in out,
+          out)
+    code, out = dnsf(V, "stats")
+    check("fabricctl dns-filter stats says first when the log was read",
+          code == 0 and out.startswith("(the resolver's log as read at 20"), out[:200])
+
+    # reading the log now (2.1.12.17): the timer's unit started; refused with the query log off
+    from fabriclib.dns_filter.start_log_collect import start_log_collect  # noqa: E402
+    try:
+        start_log_collect({**V, "install_keycloak": False})
+        off = ""
+    except ValidationError as e:
+        off = str(e)
+    check("negative: a read of the log is not started while the query log is off, saying why",
+          off == "the query log is off: Postgres is not installed (install_keycloak: false)", off)
+    try:
+        started = start_log_collect(V)
+    except ValidationError as e:
+        started = str(e)
+    # this host has no fabric-dns-log.service: systemd's own refusal is passed on (the sandbox starts the real unit)
+    check("negative: where systemd cannot start fabric-dns-log.service the refusal says so, with systemd's words",
+          isinstance(started, str) and started.startswith("the query log's read could not start: ")
+          and "fabric-dns-log.service" in started, started)
 
     # reading on: only new lines; a rotated file finished first; Postgres down keeps the lines for the next run
     r = ingest_dns_log(V)

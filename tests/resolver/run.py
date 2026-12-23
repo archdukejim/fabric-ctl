@@ -483,6 +483,23 @@ try:
           "name that does not exist are not AdGuard's",
           not err and marked.get("ads.example") == f"{lid1}.list.rpz" and "owner-blocked.example" not in marked
           and status("no-such-name.invalid") in ("NXDOMAIN", "SERVFAIL"), (err, marked))
+    # a block that answered SERVFAIL (a listed name in a signed zone, 2.1.12.7) is AdGuard's too, and is marked with
+    # its list; a SERVFAIL for a name no list holds is not (2.1.12.16)
+    fails = [("2026-12-20T00:00:00.000+00:00", "192.168.77.9", "5301", "everyone", "ads.example", "A", "SERVFAIL"),
+             ("2026-12-20T00:00:01.000+00:00", "192.168.77.9", "5302", "everyone", "not-listed.example", "A",
+              "SERVFAIL")]
+    rows, err = _adguard_blocks(V, fails, set())
+    marked = {row.split("\t")[3]: row.split("\t")[4] for row in rows}
+    check("an answer SERVFAIL for a name AdGuard filters is marked blocked with its list; one for a name no list "
+          "holds is not marked", not err and marked == {"ads.example": f"{lid1}.list.rpz"}, (err, marked))
+    if internet:
+        seen = {x[4]: x[6] for x in resp if x[4] in ("example.org", "dnssec-failed.org")}
+        rows, err = _adguard_blocks(V, [x for x in resp if x[4] in seen], set())
+        real = {row.split("\t")[3] for row in rows}
+        check("as the resolver logged them: the listed name in a signed zone (example.org, answered SERVFAIL) is "
+              "marked blocked; a name that failed validation and no list holds (dnssec-failed.org) is not",
+              not err and seen == {"example.org": "SERVFAIL", "dnssec-failed.org": "SERVFAIL"}
+              and real == {"example.org"}, (err, seen, real))
 
     # ticking and unticking a list: the API, in seconds, nothing restarts
     V["dns_filter_lists"] = [{"name": "Test list", "url": URL1, "enabled": True},
