@@ -142,8 +142,8 @@ for n in web web2; do dns add "_acme-challenge.$n" CNAME "$n.acme.lan.test." >/d
  printf 'RFC2136_NAMESERVER=%s:53\nRFC2136_TSIG_KEY=acme\nRFC2136_TSIG_ALGORITHM=hmac-sha256.\nRFC2136_TSIG_SECRET=%s\nLEGO_CA_CERTIFICATES=/pebble.pem\n' "$XIP" "$s" > "$X/lego.env"
  printf 'dns_rfc2136_server = %s\ndns_rfc2136_name = acme\ndns_rfc2136_secret = %s\ndns_rfc2136_algorithm = HMAC-SHA256\n' "$XIP" "$s" > "$X/certbot.ini")
 docker run --rm --network s0net --dns "$XIP" --add-host "pebble:$PIP" --env-file "$X/lego.env" -v "$X/pebble.pem:/pebble.pem:ro" \
-    goacme/lego:latest --server https://pebble:14000/dir --email admin@lan.test --accept-tos --dns rfc2136 \
-    --dns.resolvers "$XIP:53" --domains web.lan.test --path /tmp/lego run > "$X/lego.log" 2>&1 \
+    goacme/lego:latest run --server https://pebble:14000/dir --email admin@lan.test --accept-tos --dns rfc2136 \
+    --dns.resolvers "$XIP:53" --domains web.lan.test --path /tmp/lego > "$X/lego.log" 2>&1 \
     && echo "PASS lego issues a certificate for web.lan.test through the alias into the ACME zone" \
     || echo "FAIL lego: $(grep -iE "error|fail|could not" "$X/lego.log" | tail -2 | cut -c1-300)"
 docker run --rm --network s0net --dns "$XIP" --add-host "pebble:$PIP" -v "$X/certbot.ini:/ini:ro" certbot/dns-rfc2136:latest \

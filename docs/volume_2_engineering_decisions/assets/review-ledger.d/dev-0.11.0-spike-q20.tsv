@@ -7,4 +7,4 @@ spikes/samba/bind-q20/db.split.rpz	b510e45a69925fcdeda40719745a6bfa97e865ea	2026
 spikes/samba/bind-q20/db.sub	dbadcfcba18097018ddff77d100a8d0d7d955bcd	2026-12-23	
 spikes/samba/bind-q20/named.conf	3b2636e9bde66345069e6da8f56a3d69833c28cc	2026-12-23	
 spikes/samba/bind-q20/resolver.conf	c8b9ff631446f245ed8ca5eb0a24480ecac2b180	2026-12-23	
-spikes/samba/q20.sh	5d5da142666072822ddd98aac7254763a53ecac7	2026-12-23	
+spikes/samba/q20.sh	8b204895e8962924a36f2c24c2943ef128a83c93	2026-12-23	
