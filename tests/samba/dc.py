@@ -1123,7 +1123,8 @@ check("...not machines, service accounts or the Administrator: theirs are as the
 check("...and a second run changes nothing", converge_domain(sv, FED, SECRETS, container=DC) == [])
 krb_long = dc("bash", "-c", "printf '[libdefaults]\\n default_realm = AD.LAN.TEST\\n[realms]\\n AD.LAN.TEST = { kdc = "
               "127.0.0.1 }\\n' > /tmp/sfx-krb5.conf && export KRB5_CONFIG=/tmp/sfx-krb5.conf "
-              "KRB5CCNAME=FILE:/tmp/cc-sfx && kinit -E erin@lan-people.test >/dev/null && klist && kdestroy", stdin=erin_pw + "\n")
+              "KRB5CCNAME=FILE:/tmp/cc-sfx && kinit -E erin@lan-people.test >/dev/null && klist && kdestroy",
+              stdin=erin_pw + "\n")
 check("Kerberos by the long name, in its enterprise form (kinit -E <name>@<suffix>): a ticket in the AD realm",
       krb_long.returncode == 0 and "erin" in krb_long.stdout and "AD.LAN.TEST" in krb_long.stdout,
       (krb_long.stdout + krb_long.stderr)[-300:])
