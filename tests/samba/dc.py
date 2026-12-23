@@ -1093,9 +1093,13 @@ FED = os.path.join(W, "federation.yaml")
 erin_pw = "Pw-" + random_password(20)
 mk("erin", pw=erin_pw)
 mk("dave")
-hand = dc("samba-tool", "user", "edit", "dave", "-s", "/data/etc/smb.conf", "--editor",
-          "sed -i -e '/^userPrincipalName:/d' -e '$a userPrincipalName: david.hand@elsewhere.test'")
+# dave's long name set by hand; erin's password is hers already (a new person must change theirs at first sign-in)
+hand = dc("ldbmodify", "-H", "/data/private/sam.ldb", stdin=(
+    f"dn: CN=dave,OU=people,{BASE}\nchangetype: modify\nreplace: userPrincipalName\n"
+    f"userPrincipalName: david.hand@elsewhere.test\n\n"
+    f"dn: CN=erin,OU=people,{BASE}\nchangetype: modify\nreplace: pwdLastSet\npwdLastSet: -1\n"))
 before = {u: upn(u) for u in ("carol", "erin", "bob")}
+converge_domain(v, FED, SECRETS, container=DC)          # the new people's grants first: what follows is the suffix's
 quiet = converge_domain(v, FED, SECRETS, container=DC)
 # covers: setting:ad_signin_suffix setting:ad_signin_suffixes_extra -
 check("with no sign-in suffix set, convergence writes no suffix list and no long name (an install that never sets "
@@ -1140,8 +1144,9 @@ check("SMB (NTLM) by the long name", smb_long.returncode == 0 and "ad.lan.test" 
       (smb_long.stdout + smb_long.stderr)[-300:])
 frank = mk("frank")
 check("a person made after the suffix is set takes the long name at the next convergence",
-      any("frank" in c for c in converge_domain(sv, FED, SECRETS, container=DC))
+      any(c.startswith("long names set") and "frank" in c for c in converge_domain(sv, FED, SECRETS, container=DC))
       and upn("frank") == ["frank@lan-people.test"], (frank, upn("frank")))
+converge_domain(sv, FED, SECRETS, container=DC)
 after = converge_domain(v, FED, SECRETS, container=DC)
 check("the setting taken out of the file by hand acts on nothing: the list and every long name stay (absence is no "
       "evidence; a suffix leaves by its own command)", after == [] and suffixes() == ["lan-people.test", "second.test"]
