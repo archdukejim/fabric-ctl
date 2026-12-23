@@ -34,7 +34,7 @@ class JobStore:
         Feeds:   post_route."""
         job_id = secrets.token_urlsafe(12)
         job = {"id": job_id, "kind": kind, "owner": owner, "state": "running", "started": time.time(),
-               "result": None, "error": "", "n": next(self.order)}
+               "finished": None, "result": None, "error": "", "n": next(self.order)}
         with self.lock:
             self.jobs[job_id] = job
             for old in sorted((j for j in self.jobs.values() if j["state"] != "running"), key=lambda j: j["n"])[
@@ -60,14 +60,15 @@ class JobStore:
     def read(self, job_id, user):
         """Purpose: one job as its owner sees it.
         Inputs:  job_id — str; user — the caller (None for root, who reads any).
-        Returns: {"id", "kind", "state" (running|done|failed), "started", "result", "error"}.
+        Returns: {"id", "kind", "state" (running|done|failed), "started", "finished" (epoch seconds; None while
+                 running), "result", "error"}.
         Fails:   ValidationError "no such job" for an unknown id or another person's job (no difference shown).
         Feeds:   get_route."""
         with self.lock:
             job = self.jobs.get(job_id)
             if not job or (user is not None and job["owner"] != user):
                 raise ValidationError("no such job")
-            return {k: job[k] for k in ("id", "kind", "state", "started", "result", "error")}
+            return {k: job[k] for k in ("id", "kind", "state", "started", "finished", "result", "error")}
 
 
 JOBS = JobStore()

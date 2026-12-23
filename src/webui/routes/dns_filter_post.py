@@ -1,11 +1,11 @@
 from webui import agentclient as actions
-from webui.routes.dns_filter_page import dns_filter_page
+from webui.routes.dns_filter_page import SEARCH, collect_url, dns_filter_page
 from webui.routes.held import held
 from webui.session.page_context import page_context
 from webui.views.constants import DNS_FILTER_SECTIONS
 
 # what a post changes -> the section it goes back to (each change waits for the tab's Apply, 1.12.3.17)
-BACK = {"lists": "lists", "lists/delete": "lists", "lists/apply": "lists", "fetch": "lists",
+BACK = {"collect": "querylog", "lists": "lists", "lists/delete": "lists", "lists/apply": "lists", "fetch": "lists",
         "rules": "rules", "rules/delete": "rules", "upstreams": "settings", "groups": "groups",
         "groups/delete": "groups", "safe-search": "settings"}
 FIELDS = ("name", "url", "enabled", "kind", "upstreams", "group", "clients", "on", "youtube")
@@ -63,11 +63,15 @@ def dns_filter_post(h, sess, parts, form):
              then back to its section, where it was on it; "Fetch every list now" is done at once.
     Inputs:  h — the request handler (back, deny, send); sess — the session; parts — segments after /dns-filter/:
              ["lists"], ["lists", "delete"], ["lists", "apply"], ["rules"], ["rules", "delete"],
-             ["upstreams"], ["groups"], ["groups", "delete"], ["safe-search"], ["fetch"]; form — dict (name, url,
+             ["upstreams"], ["groups"], ["groups", "delete"], ["safe-search"], ["fetch"], ["collect"] (Read the log
+             now, 1.12.3.18: back "overview" or "querylog", and the query log's search); form — dict
+             (name, url,
              enabled, kind, upstreams, group, clients, on, youtube; back: a section to return to; the lists form's
              on-<id>, shown and version). An unchecked safe-search box sends no "on": off.
     Returns: 303 to /dns-filter?view=<section>#<where> with "Waiting for Apply: ..." (or what was started), or why
-             not when fabric-agent refused it (nothing held); the lists form's Apply as _lists_apply; 404 for
+             not when fabric-agent refused it (nothing held); the lists form's Apply as _lists_apply; collect: 303 to
+             the section's
+             waiting view (dns_filter_page's collect_url), or to the section with why the read did not start; 404 for
              another path.
     Fails:   AgentError, PermissionDenied and AuthError propagate to handle_request.
     Feeds:   post_action (/dns-filter/…)."""
@@ -79,6 +83,14 @@ def dns_filter_post(h, sess, parts, form):
     where = "/dns-filter" + ("" if back == "overview" else "?view=" + back) + (f"#{anchor}" if anchor else "")
     if what == "lists/apply":
         return _lists_apply(h, sess, form, where)
+    if what == "collect":               # Read the log now: started, then the section waits for it and redraws
+        section = back if back in ("overview", "querylog") else "querylog"
+        try:
+            started = actions.collect_log()
+        except actions.ValidationError as e:
+            return h.back("/dns-filter" + ("" if section == "overview" else "?view=querylog"), err=str(e))
+        search = {k: str(form.get(k) or "") for k in SEARCH}
+        return h.redirect(collect_url(section, search, started.get("as_of"), 1))
     if what == "fetch":
         try:
             actions.dns_filter_change("fetch", {})

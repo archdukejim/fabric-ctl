@@ -4,6 +4,9 @@
 <p>{% if job.kind == 'settings' %}<a href="/settings">← Settings</a> · {% endif %}{% if job.kind in ('backup', 'restore') %}<a href="/settings/backups">← Backups</a> · {% endif %}<a href="/">← Overview</a></p>
 {% if job.state == 'running' %}
 <section class="card"><p>{{ p.light('warn', 'running') }} Running… this page refreshes itself.</p></section>
+{% endif %}
+<p class="muted small">Started at {{ job.started | at_utc }}{% if job.finished %}; finished at {{ job.finished | at_utc }}{% endif %}.</p>
+{% if job.state == 'running' %}
 {% elif job.state == 'failed' %}
 <section class="card"><p class="flash bad">{{ job.error }}</p></section>
 {% elif job.kind == 'doctor' %}

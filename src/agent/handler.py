@@ -23,6 +23,9 @@ from fabriclib.rbac.user_permissions import user_permissions
 
 MAX_BODY = 64 * 1024
 NO_CHANGE = {"events", "kept", "sizing"}        # POSTs that change nothing a kept read shows (manual 1.8.9.2)
+# and these two of the DNS filter's: a search of the query log, a read of the resolver's log started (the kept
+# overview follows the log by ingest.json's time: 1.12.3.18)
+NO_CHANGE_ROUTES = {("dns-filter", "querylog"), ("dns-filter", "collect")}
 ACTOR_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._@-]{0,63}$")
 
 
@@ -251,7 +254,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 answer = post_route(route, self.actor(data), data, self.perms, self.session)
             finally:                            # refused or not: a change may have got part of the way
-                if route[:1] and route[0] not in NO_CHANGE:
+                if route[:1] and route[0] not in NO_CHANGE and tuple(route) not in NO_CHANGE_ROUTES:
                     KEPT.invalidate()
             return self.reply(200, answer)
         except RouteNotFound:

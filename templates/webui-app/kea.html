@@ -28,7 +28,7 @@
 <section class="card"><h2>Turn DHCP off</h2>
 <form method="post" action="/kea/off" class="inline">{{ csrf() }}<p class="muted">Kea stops; its DNS key and zones and its subnets' firewall rules go. Its settings and leases are kept, so turning it on again resumes.</p><button class="ghost"{{ lock('dhcp:write') }}>Turn DHCP off</button></form></section>
 <section class="card"><h2>Subnets</h2>
-<p class="muted">Serving on {{ d.interfaces | join(', ') }} · lease {{ d.lease_time }} s{% if d.ddns_zone %} · hostnames registered in <code>{{ d.ddns_zone }}</code>{% endif %}. A VLAN here is a record of what the network is for: fabric does not configure switches.</p>
+<p class="muted">Serving on {{ d.interfaces | join(', ') }} · lease {{ d.lease_time }} s{% if d.ddns_zone %} · hostnames registered in <code>{{ d.ddns_zone }}</code>{% endif %}. A VLAN here is a record of what the network is for: fabric does not configure switches.{% if d.plan_read %} The subnets are the address plan's, as this site read it at {{ d.plan_read }} (the host's own time).{% endif %}</p>
 <table><thead><tr><th>Subnet</th><th>Name</th><th>VLAN</th><th>Pools</th><th>Router</th><th>Notes</th><th>Reservations</th></tr></thead><tbody>
 {% for s in d.subnets %}<tr><td data-label="Subnet">{{ s.subnet }}</td><td data-label="Name">{{ s.name or '—' }}</td><td data-label="VLAN">{{ s.vlan or '—' }}</td><td data-label="Pools">{{ (s.pools or []) | join(', ') or '—' }}</td><td data-label="Router">{{ s.routers or '—' }}</td><td data-label="Notes">{{ s.notes or '' }}</td><td class="num" data-label="Reservations">{{ (s.reservations or []) | length }}</td></tr>
 <tr><td colspan="7"><details><summary>Edit {{ s.name or s.subnet }}</summary>

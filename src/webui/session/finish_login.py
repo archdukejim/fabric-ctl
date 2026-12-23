@@ -69,6 +69,7 @@ def finish_login(h, cert, query):
             reminders = []
         with app.lock:
             app.sessions[sid]["reminders"] = reminders
+            app.sessions[sid]["reminders_at"] = time.time()          # said with them (1.8.9.7)
     try:                                     # the Backups page's entry (1.3.7.9); fabric-agent checks at each route
         domain_admin = actions.backup_allowed()
     except (actions.AgentError, actions.ValidationError, actions.PermissionDenied, actions.AuthError):

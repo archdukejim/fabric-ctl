@@ -1,5 +1,6 @@
 import hashlib
 import ipaddress
+import time
 
 from webui.devpreview.fabric_rules import ValidationError
 from webui.devpreview.sample_data import (SAMPLE_DHCP, SAMPLE_DNS_FILTER, SAMPLE_OWN_NETWORKS, SAMPLE_QUERY_LOG,
@@ -131,6 +132,11 @@ def _filter(route, body):
             shown or not any(ipaddress.ip_address(e["client"]) in n for n in own))]
         return {"as_of": SAMPLE_QUERY_LOG["as_of"], "entries": entries, "own": shown,
                 "own_networks": SAMPLE_OWN_NETWORKS}
+    if what == "collect":                 # Read the log now: the sample log is as if read this moment
+        before = SAMPLE_QUERY_LOG["as_of"]
+        # a real read takes seconds: the sample's time moves by at least one, so the waiting view sees it moved
+        SAMPLE_QUERY_LOG["as_of"] = d["stats"]["as_of"] = max(time.time(), before + 1)
+        return {"collecting": True, "as_of": before}
     group = str(body.get("group", "")).strip()
     target = d if not group else next((g for g in d["groups"] if g["name"] == group), None)
     if target is None:

@@ -56,6 +56,7 @@ from webui.agentclient.list_tsig_keys import list_tsig_keys  # noqa: F401
 from webui.agentclient.list_links import list_links  # noqa: F401
 from webui.agentclient.list_zones import list_zones  # noqa: F401
 from webui.agentclient.query_log import query_log  # noqa: F401
+from webui.agentclient.collect_log import collect_log  # noqa: F401
 from webui.agentclient.radius_guides import radius_guides  # noqa: F401
 from webui.agentclient.radius_overview import radius_overview  # noqa: F401
 from webui.agentclient.read_audit import read_audit  # noqa: F401
@@ -108,7 +109,7 @@ from webui.agentclient.settings_export import settings_export  # noqa: F401
 from webui.agentclient.settings_plan import settings_plan  # noqa: F401
 from webui.agentclient.settings_apply import settings_apply  # noqa: F401
 from webui.agentclient.settings_dismiss import settings_dismiss  # noqa: F401
-from webui.agentclient.sizing import sizing, sizing_banner, sizing_dismiss  # noqa: F401
+from webui.agentclient.sizing import sizing, sizing_banner, sizing_banner_at, sizing_dismiss  # noqa: F401
 from webui.agentclient.hold_change import hold_change  # noqa: F401
 from webui.agentclient.my_account import my_account  # noqa: F401
 from webui.agentclient.my_groups import my_groups  # noqa: F401
