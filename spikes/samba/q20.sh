@@ -31,7 +31,7 @@ start_bindx() {
         --tmpfs /run/named:size=8m,uid=600,gid=600 --tmpfs /var/cache/bind:size=16m,uid=600,gid=600 --memory 128m \
         -v "$X/data/bind-dns:/data/bind-dns" -v "$X/data/etc/smb.conf:/etc/samba/smb.conf:ro" \
         -v "$1:/etc/bind/named.conf:ro" -v "$HERE/bind-q20:/zones:ro" -v "$X/acme.key:/run/secrets/acme.key:ro" \
-        --entrypoint sh s0/bind -c 'cp /zones/db.acme /zones/db.dhcp /zones/db.sub /var/cache/bind/ && exec /usr/local/bin/dlz.sh' \
+        --entrypoint sh s0/bind -c 'cp /zones/db.acme /zones/db.dhcp /zones/db.sub /zones/db.chal /var/cache/bind/ && exec /usr/local/bin/dlz.sh' \
         >/dev/null
     sleep 8
 }
@@ -153,5 +153,11 @@ docker run --rm --network s0net --dns "$XIP" --add-host "pebble:$PIP" -v "$X/cer
     --dns-rfc2136-propagation-seconds 5 --server https://pebble:14000/dir --no-verify-ssl -d web2.lan.test > "$X/certbot.log" 2>&1 \
     && echo "PASS certbot's RFC 2136 plug-in issues a certificate for web2.lan.test through the alias" \
     || echo "NOTE certbot's RFC 2136 plug-in does not: $(grep -iE "error|refused|fail|notauth" "$X/certbot.log" | tail -2 | cut -c1-300)"
+echo "--- Q20.5 a challenge name as a zone of its own, for a client that follows no alias"
+docker run --rm --network s0net --dns "$XIP" --add-host "pebble:$PIP" -v "$X/certbot.ini:/ini:ro" certbot/dns-rfc2136:latest \
+    certonly -n --agree-tos --register-unsafely-without-email --dns-rfc2136 --dns-rfc2136-credentials /ini \
+    --dns-rfc2136-propagation-seconds 5 --server https://pebble:14000/dir --no-verify-ssl -d web3.lan.test > "$X/certbot3.log" 2>&1 \
+    && echo "PASS certbot's RFC 2136 plug-in, unchanged, issues a certificate for web3.lan.test when its challenge name is a file zone" \
+    || echo "FAIL certbot with the challenge name as a zone: $(grep -iE "error|refused|fail|notauth" "$X/certbot3.log" | tail -2 | cut -c1-300)"
 rm -f "$X/lego.env" "$X/certbot.ini"
 [ "${KEEP:-}" = 1 ] || docker rm -f s0-dcx s0-bindx s0-res s0-pebble >/dev/null 2>&1
