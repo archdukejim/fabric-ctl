@@ -58,6 +58,8 @@ POST = {
     ("zone-links",): "dns:write", ("zone-links", "*", "delete"): "dns:write",
     ("apply",): "dns:write",
     ("dns-filter", "querylog"): "dns:querylog",        # who looked up what: the admin bundle only (2.1.12.4)
+    # read the resolver's log now: whoever may see the tab; fabric-agent checks which (1.12.3.18)
+    ("dns-filter", "collect"): "session",
     ("dns-filter", "lists"): "dns:filter", ("dns-filter", "lists", "set"): "dns:filter",
     ("dns-filter", "lists", "delete"): "dns:filter",
     ("dns-filter", "lists", "ticks"): "dns:filter",     # the lists form's Apply, every tick at once (1.12.3.17)

@@ -31,9 +31,9 @@
   </div></details>
 </header>
 {% if ctx.preview %}<p class="devbanner">DEV PREVIEW — sample data, no sign-in, nothing is saved or applied</p>{% endif %}
-{% if ctx.get('reminders') %}<div class="warn-text reminders" role="status"><strong>Reminder:</strong>
+{% if ctx.get('reminders') %}<div class="warn-text reminders" role="status"><strong>Reminder:</strong>{% if ctx.get('reminders_at') %} <span class="muted small">as read at {{ ctx.reminders_at | at_utc }}</span>{% endif %}
 <ul>{% for r in ctx.reminders %}<li>{{ r.text }}</li>{% endfor %}</ul></div>{% endif %}
-{% if ctx.get('sizing_banner') %}<div class="flash bad sizing-banner" role="alert"><strong>The host is too small for this install:</strong>
+{% if ctx.get('sizing_banner') %}<div class="flash bad sizing-banner" role="alert"><strong>The host is too small for this install:</strong>{% if ctx.get('sizing_at') %} <span class="muted small">as worked out at {{ ctx.sizing_at | at_utc }}</span>{% endif %}
 <ul>{% for a in ctx.sizing_banner %}<li>{{ a.what }}. To close it: {{ a.close }}.</li>{% endfor %}</ul></div>{% endif %}
 <div class="frame">
 <nav class="side" id="sidenav" aria-label="Navigation"><ul>
@@ -51,8 +51,9 @@
 {% endif %}
 {% if msg %}<p class="flash ok" role="status">{{ msg }}</p>{% endif %}
 {% if err %}<p class="flash bad" role="alert">{{ err }}</p>{% endif %}
-{% set kept = ctx.get('kept') if ctx else none %}{% if kept %}<form method="post" action="/kept/refresh" class="kept apply small muted"><input type="hidden" name="csrf" value="{{ ctx.csrf }}"><input type="hidden" name="read" value="{{ kept.read }}"><input type="hidden" name="back" value="{{ kept.back }}"><span>Updated {% if kept.age_s < 120 %}{{ kept.age_s }} s{% else %}{{ (kept.age_s / 60) | int }} min{% endif %} ago{% if kept.failed %}; the last refresh failed: {{ kept.failed }}{% endif %}</span><button class="ghost">Refresh</button></form>{% endif %}
+{% set kept = ctx.get('kept') if ctx else none %}{% if kept %}<form method="post" action="/kept/refresh" class="kept apply small muted"><input type="hidden" name="csrf" value="{{ ctx.csrf }}"><input type="hidden" name="read" value="{{ kept.read }}"><input type="hidden" name="back" value="{{ kept.back }}"><span>Updated {% if kept.age_s < 120 %}{{ kept.age_s }} s{% else %}{{ (kept.age_s / 60) | int }} min{% endif %} ago{% if kept.at %}, at {{ kept.at | at_utc }}{% endif %}{% if kept.failed %}; the last refresh failed: {{ kept.failed }}{% endif %}</span><button class="ghost">Refresh</button></form>{% endif %}
 {% block body %}{% endblock %}
+{% if ctx %}<p class="muted small drawn">This page was drawn at {{ now() | at_utc }}.</p>{% endif %}
 </main>
 {% if ctx %}</div>{% endif %}
 </body></html>

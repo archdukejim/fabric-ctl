@@ -538,6 +538,7 @@ file	fabriclib-dns_filter|src/fabriclib/dns_filter/set_filter_upstreams.py	26
 file	fabriclib-dns_filter|src/fabriclib/dns_filter/set_safe_search.py	36	
 file	fabriclib-dns_filter|src/fabriclib/dns_filter/show_filter_status.py	11	
 file	fabriclib-dns_filter|src/fabriclib/dns_filter/start_list_fetch.py	27	
+file	fabriclib-dns_filter|src/fabriclib/dns_filter/start_log_collect.py	58	
 file	fabriclib-dns_filter|src/fabriclib/dns_filter/sync_adguard.py	49	
 file	fabriclib-dns_filter|src/fabriclib/dns_filter/update_lists.py	12	
 file	fabriclib-dns|src/fabriclib/dns/acme_picks.py	53	
@@ -1450,6 +1451,7 @@ file	webui|src/webui/agentclient/browse_ou.py	294
 file	webui|src/webui/agentclient/ca_summary.py	8	
 file	webui|src/webui/agentclient/cert_warnings.py	136	
 file	webui|src/webui/agentclient/change_own_password.py	218	
+file	webui|src/webui/agentclient/collect_log.py	337	
 file	webui|src/webui/agentclient/connection.py	9	
 file	webui|src/webui/agentclient/convert_cert.py	10	
 file	webui|src/webui/agentclient/create_person.py	11	
@@ -1750,9 +1752,11 @@ function	fabricctl-agent|src/agent/get_backup.py|_console_restore	3
 function	fabricctl-agent|src/agent/get_backup.py|get_backup	2	
 function	fabricctl-agent|src/agent/get_backup.py|site_name	1	
 function	fabricctl-agent|src/agent/get_route.py|_kept	5	
+function	fabricctl-agent|src/agent/get_route.py|_log_read_since	7	
 function	fabricctl-agent|src/agent/get_route.py|_overview	3	
 function	fabricctl-agent|src/agent/get_route.py|_pending	2	
 function	fabricctl-agent|src/agent/get_route.py|_reminders_stale	6	
+function	fabricctl-agent|src/agent/get_route.py|_stats_now	8	
 function	fabricctl-agent|src/agent/get_route.py|get_route	1	
 function	fabricctl-agent|src/agent/get_route.py|keep_fixed_pages	4	
 function	fabricctl-agent|src/agent/handler.py|Handler.actor	7	
@@ -2758,6 +2762,7 @@ function	fabriclib-dns_filter|src/fabriclib/dns_filter/resolver_views.py|_inside
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/resolver_views.py|_limit_mb	1	0.8.0 / 2026-10-11
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/resolver_views.py|_matches	2	
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/resolver_views.py|resolver_views	3	
+function	fabriclib-dns_filter|src/fabriclib/dns_filter/run_dns_filter_command.py|_as_of	4	
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/run_dns_filter_command.py|_options	2	
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/run_dns_filter_command.py|_print_stats	3	
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/run_dns_filter_command.py|run_dns_filter_command	1	
@@ -2771,6 +2776,7 @@ function	fabriclib-dns_filter|src/fabriclib/dns_filter/set_safe_search.py|set_sa
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/show_filter_status.py|_age	1	
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/show_filter_status.py|show_filter_status	2	
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/start_list_fetch.py|start_list_fetch	1	
+function	fabriclib-dns_filter|src/fabriclib/dns_filter/start_log_collect.py|start_log_collect	1	
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/sync_adguard.py|_clients	2	
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/sync_adguard.py|_filters	1	
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/sync_adguard.py|sync_adguard	3	
@@ -4345,6 +4351,7 @@ function	webui|src/webui/agentclient/browse_ou.py|browse_ou	1
 function	webui|src/webui/agentclient/ca_summary.py|ca_summary	1	
 function	webui|src/webui/agentclient/cert_warnings.py|cert_warnings	1	
 function	webui|src/webui/agentclient/change_own_password.py|change_own_password	1	
+function	webui|src/webui/agentclient/collect_log.py|collect_log	1	
 function	webui|src/webui/agentclient/connection.py|_UnixConnection.__init__	3	
 function	webui|src/webui/agentclient/connection.py|_UnixConnection.connect	4	
 function	webui|src/webui/agentclient/connection.py|call_agent	5	
@@ -4454,6 +4461,7 @@ function	webui|src/webui/agentclient/site_overview.py|site_overview	1
 function	webui|src/webui/agentclient/site_tree.py|site_tree	1	
 function	webui|src/webui/agentclient/sizing.py|sizing	1	
 function	webui|src/webui/agentclient/sizing.py|sizing_banner	3	
+function	webui|src/webui/agentclient/sizing.py|sizing_banner_at	4	
 function	webui|src/webui/agentclient/sizing.py|sizing_dismiss	2	
 function	webui|src/webui/agentclient/start_job.py|start_job	1	
 function	webui|src/webui/agentclient/sudo_rule_change.py|sudo_rule_change	1	
@@ -4695,6 +4703,8 @@ function	webui|src/webui/routes/dirsrv_page.py|dirsrv_page	1	0.5.0 / 2026-10-05
 function	webui|src/webui/routes/dirsrv_post.py|_device_fields	1	0.5.0 / 2026-10-05
 function	webui|src/webui/routes/dirsrv_post.py|_role_fields	2	0.5.0 / 2026-10-05
 function	webui|src/webui/routes/dirsrv_post.py|dirsrv_post	3	0.5.0 / 2026-10-05
+function	webui|src/webui/routes/dns_filter_page.py|_collect	3	
+function	webui|src/webui/routes/dns_filter_page.py|collect_url	2	
 function	webui|src/webui/routes/dns_filter_page.py|dns_filter_page	1	
 function	webui|src/webui/routes/dns_filter_post.py|_anchor	3	
 function	webui|src/webui/routes/dns_filter_post.py|_lists_apply	4	
@@ -4826,6 +4836,7 @@ function	webui|src/webui/views/people.py|_matches	1	0.8.0 / 2026-10-23
 function	webui|src/webui/views/people.py|people	2	
 function	webui|src/webui/views/person_result.py|person_result	1	
 function	webui|src/webui/views/pki_result.py|pki_result	1	
+function	webui|src/webui/views/plain_words.py|when_read	3	
 function	webui|src/webui/views/plain_words.py|when_written	2	
 function	webui|src/webui/views/plain_words.py|without_manual_numbers	1	
 function	webui|src/webui/views/policies.py|policies	1	

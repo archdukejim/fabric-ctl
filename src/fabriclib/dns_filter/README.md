@@ -36,6 +36,7 @@ behind it matching the lists (design
 | `fetch_catalogue.py` | AdGuard's list catalogue, read from its registry and kept for the web console |
 | `refresh_lists.py` | The lists job: fetch the lists and the catalogue, sync AdGuard, have it reread what changed |
 | `start_list_fetch.py` | Start the lists job now (fabric-agent has no internet) |
+| `start_log_collect.py` | Start a read of the resolver's log into the query log now, in the background (the timer's unit) |
 | `show_filter_status.py` | Each list's state, the resolver's and AdGuard's, for `fabricctl dns-filter status` |
 | `run_dns_filter_command.py` | `fabricctl dns-filter lists \| status \| apply \| log \| stats \| ingest` |
 | `resolver_tls_pending.py` | Whether the DNS name's certificate arrived after the resolver was rendered (setup renders once more) |
