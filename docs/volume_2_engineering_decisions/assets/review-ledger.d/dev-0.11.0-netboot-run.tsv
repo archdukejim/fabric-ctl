@@ -1,10 +1,10 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
-docs/pending/dev-0.11.0-netboot-run/2.3.10.NEW-netboot-run.md	76fc0a275054fd9ee1b051cc52d704b22846eaf5	2026-12-23	
-docs/pending/dev-0.11.0-netboot-run/3.1.5.NEW-netboot-boot.md	d05529d57188b3fe72f4aed622a5bfa2b2dce2c3	2026-12-23	
-docs/volume_1_description_and_architecture/1.10.4-address-manager.md	8916ea4bae5196399f730bab6b547c092c5c812c	2026-12-23	
+docs/pending/dev-0.11.0-netboot-run/2.3.10.NEW-netboot-run.md	3d1b9f4b00f726cb04d0cbfe5c5108c86a59f1d0	2026-12-23	
+docs/pending/dev-0.11.0-netboot-run/3.1.5.NEW-netboot-boot.md	2746585367603fd4246c55cc0a9fee542e7fd1a5	2026-12-23	
+docs/volume_1_description_and_architecture/1.10.4-address-manager.md	316335ed90eadc553ea63b0c9f3af8c48d531d4d	2026-12-23	
 scripts/lab/README.md	7fff0cad6286c07ef080e11eb60e589875d729b0	2026-12-23	
 scripts/lab/netboot_vms.ps1	c16590112e873ab0ffae509070df24732fe11704	2026-12-23	
 tests/kea/run.py	386de6705aa0ad72cc5f723e68f1b1d511192913	2026-12-23	
 tests/lab/README.md	a7a83011e625cd5954ef794393421d3e18d3cb08	2026-12-23	
-tests/lab/netboot_boot.py	3d6ba933aa71d9250e69517da753bde70a122556	2026-12-23	
-tests/lab/netboot_boot.sh	6d171633ec2aa3396bb99f1dcbf2582028a2a8d8	2026-12-23	
+tests/lab/netboot_boot.py	5cb9a70670ca4c725c30c0c068746ff711485dfc	2026-12-23	
+tests/lab/netboot_boot.sh	07346aaf0d5ede0cbbc7b0f81f7006fdca3c0487	2026-12-23	
