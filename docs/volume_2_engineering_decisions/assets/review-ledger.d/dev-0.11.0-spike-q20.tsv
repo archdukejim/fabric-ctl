@@ -1,4 +1,7 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+docs/pending/dev-0.11.0-spike-q20/2.3.6.NEW-q20.md	76e7d2aa59259bdfcf0c9a77dda1ec6f99d02fde	2026-12-23	
+docs/volume_1_description_and_architecture/1.4.1-dns-architecture.md	7045058f1a65f9f01649ae6727142d1346369e84	2026-12-23	
+docs/volume_2_engineering_decisions/2.1.6-identity.md	a3c41db878553d5a56e97f8751e5654b4b3771cc	2026-12-23	
 spikes/samba/README.md	99feba1571ddd0922680424c6939ac117f1fe1a7	2026-12-23	
 spikes/samba/bind-q20/README.md	e4d51605f86144b5d441856be8f3eaea7213977b	2026-12-23	
 spikes/samba/bind-q20/db.acme	78bed6486a1eeee80b372ccca6c8e8c2cc7a0e53	2026-12-23	
