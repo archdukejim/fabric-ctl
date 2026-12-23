@@ -1,0 +1,14 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+docs/pending/dev-0.11.0-spike-q20/2.3.6.32.md	76e7d2aa59259bdfcf0c9a77dda1ec6f99d02fde	2026-12-23	
+docs/volume_1_description_and_architecture/1.4.1-dns-architecture.md	7045058f1a65f9f01649ae6727142d1346369e84	2026-12-23	
+docs/volume_2_engineering_decisions/2.1.6-identity.md	a3c41db878553d5a56e97f8751e5654b4b3771cc	2026-12-23	
+spikes/samba/README.md	99feba1571ddd0922680424c6939ac117f1fe1a7	2026-12-23	
+spikes/samba/bind-q20/README.md	e4d51605f86144b5d441856be8f3eaea7213977b	2026-12-23	
+spikes/samba/bind-q20/db.acme	78bed6486a1eeee80b372ccca6c8e8c2cc7a0e53	2026-12-23	
+spikes/samba/bind-q20/db.chal	78bed6486a1eeee80b372ccca6c8e8c2cc7a0e53	2026-12-23	
+spikes/samba/bind-q20/db.dhcp	b4b576d56046b7c66c20f729955b1ff395f37bd8	2026-12-23	
+spikes/samba/bind-q20/db.split.rpz	b510e45a69925fcdeda40719745a6bfa97e865ea	2026-12-23	
+spikes/samba/bind-q20/db.sub	dbadcfcba18097018ddff77d100a8d0d7d955bcd	2026-12-23	
+spikes/samba/bind-q20/named.conf	ec3a8a4557640053b10ebaccb5fb0108e2441c2c	2026-12-23	
+spikes/samba/bind-q20/resolver.conf	c8b9ff631446f245ed8ca5eb0a24480ecac2b180	2026-12-23	
+spikes/samba/q20.sh	939e25bdf72712fb95b71b69002f5383897314ef	2026-12-23	
