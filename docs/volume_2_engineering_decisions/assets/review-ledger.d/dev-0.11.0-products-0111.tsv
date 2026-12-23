@@ -1,0 +1,5 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+docs/volume_1_description_and_architecture/1.1.4-roadmap.md	df1a31744350537d9fb7d6520265730d7641fcf9	2026-12-23	
+docs/volume_1_description_and_architecture/1.3.3-agent-api.md	0ad0654d860ae17257be9c5c90875433ce466583	2026-12-23	
+docs/volume_2_engineering_decisions/2.1.10-dhcp.md	49f46876d1296313392dda30c2cb640cecbcbef9	2026-12-23	
+docs/volume_2_engineering_decisions/2.1.3-fabricctl.md	bc4b61bc6e6b99aec275890444c266f2eb47f01b	2026-12-23	
