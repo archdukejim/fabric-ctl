@@ -6,8 +6,9 @@ templates); a reserved MAC gets its fixed address; another client cannot
 take over that name (DHCID); the lease list comes over the control socket;
 the containers are hardened (two capabilities for DHCP, none for DDNS); the address
 plan's DHCP options and netboot presets (2.1.10.23, 2.1.10.25): Kea takes the rendered
-classes, BIOS, UEFI, iPXE and HTTP boot clients each get their own boot file, and a
-reservation's options and preset win over its subnet's, its subnet's over the site's.
+classes, BIOS, UEFI, arm64, iPXE and HTTP boot clients each get their own boot file, a
+reservation's options and preset win over its subnet's, its subnet's over the site's, and a
+client behind a DHCP relay gets its own subnet's preset (1.10.4.49).
 
     sudo python3 tests/kea/run.py          (needs Docker, dig, root)
 """
@@ -28,6 +29,10 @@ ALL = (KT_DHCP4, KT_DDNS, KT_BIND, KT_C1, KT_C2, KT_C3, KT_C4, KT_BOOT, KT_NB1, 
 BIND_IMAGE = "fabric/bind9:" + testrun.name("keatest")
 W = os.environ.get("FABRIC_TEST_OUT", "/tmp/fabric-tests") + "/kea"
 NET, SUBNET = testrun.name("keatest_net"), f"{P}.23.0/24"
+# a network Kea is not on, reached through a DHCP relay (manual 1.10.4.49): its clients' presets
+FAR_NET, FAR_SUBNET, RELAY_NEAR, RELAY_FAR = testrun.name("keatest_far"), f"{P}.26.0/24", f"{P}.23.9", f"{P}.26.9"
+KT_NB7, KT_NB8, KT_RELAY, KT_FAR1, KT_FAR2 = (testrun.name(f"kt-{n}") for n in ("nb7", "nb8", "relay", "far1", "far2"))
+ALL += (KT_NB7, KT_NB8, KT_RELAY, KT_FAR1, KT_FAR2)
 BIND_IP, DDNS_IP = f"{P}.23.30", f"{P}.23.97"
 FAILED = 0
 sys.path[0:0] = [os.path.join(REPO, "src"), REPO]
@@ -68,7 +73,7 @@ def until(pred, timeout=60):
 
 def cleanup():
     testrun.remove("container", *ALL)            # this run's only
-    testrun.remove("network", NET)
+    testrun.remove("network", FAR_NET, NET)
 
 
 cleanup()
@@ -298,10 +303,11 @@ check("kea-dhcp4 runs and creates its control socket", until(lambda: os.path.exi
       sh(f"docker logs {KT_DHCP4}", ok=False).stdout[-800:] + sh(f"docker logs {KT_DHCP4}", ok=False).stderr[-800:])
 
 
-def client(name, mac=None, hostname=None, vendor=None, extra=()):
+def client(name, mac=None, hostname=None, vendor=None, extra=(), net=None):
     """One DHCP client run; its script prints what it was given (udhcpc's environment: tftp, bootfile, siaddr…);
-    extra: more udhcpc options sent (`-x 0x5d:0007`: the client's architecture, option 93)."""
-    args = ["docker", "run", "--name", name, *testrun.labels(), "--network", NET, "--cap-add", "NET_ADMIN", "--cap-add", "NET_RAW"]
+    extra: more udhcpc options sent (`-x 0x5d:0007`: the client's architecture, option 93); net: the network it
+    is on (default the one Kea is on)."""
+    args = ["docker", "run", "--name", name, *testrun.labels(), "--network", net or NET, "--cap-add", "NET_ADMIN", "--cap-add", "NET_RAW"]
     if mac:
         args += ["--mac-address", mac]
     cmd = ["udhcpc", "-i", "eth0", "-n", "-q", "-f", "-t", "5", "-s", "/tmp/s", "-O", "tftp", "-O", "timezone"]
@@ -557,7 +563,8 @@ check("kea-ddns: uid 915, no capabilities, read-only",
 # ------------------------------------------------------------------ the plan's options and netboot presets
 # (decisions 2.1.10.23 and 2.1.10.25, manual 1.10.4.24 and 1.10.4.25): Kea itself takes the rendered classes, and real
 # clients of each kind are handed their own boot file; options at each level win in Kea's order
-NB_PLAN = {"site": "lan", "block": 1, "vlans": [{"id": 23, "name": "lab", "access": "full"}], "networks": [],
+NB_PLAN = {"site": "lan", "block": 1, "vlans": [{"id": 23, "name": "lab", "access": "full"},
+                                               {"id": 26, "name": "far", "access": "full"}], "networks": [],
            "domain_options": {"options": [{"name": "time-offset", "data": "100"},
                                        {"name": "ztp-url", "data": "http://ztp.lan/cfg"}],
                            "option_defs": [{"name": "ztp-url", "code": 239, "type": "string"}], "client_classes": []},
@@ -567,13 +574,19 @@ NB_PLAN = {"site": "lan", "block": 1, "vlans": [{"id": 23, "name": "lab", "acces
                         "relay": "", "notes": "", "allow_overlap": "", "options": [{"name": "time-offset",
                                                                                      "data": "300"}],
                         "netboot": {"server": f"{P}.23.30", "bios": "undionly.kpxe", "uefi": "ipxe.efi",
-                                    "ipxe": f"http://{P}.23.30/boot.ipxe",
+                                    "arm64": "ipxe-arm64.efi", "ipxe": f"http://{P}.23.30/boot.ipxe",
                                     "http": f"http://{P}.23.30/grubx64.efi"},
                         "ranges": [{"kind": "dhcp", "first": f"{P}.23.100", "last": f"{P}.23.150"}],
                         "addresses": [{"ip": f"{P}.23.51", "kind": "reservation", "name": "kiosk",
                                        "mac": "02:00:00:00:00:51", "dns": False,
                                        "options": [{"name": "time-offset", "data": "400"}],
-                                       "netboot": {"server": f"{P}.23.31", "bios": "kiosk.0"}}]}]}
+                                       "netboot": {"server": f"{P}.23.31", "bios": "kiosk.0"}}]},
+                       # a subnet Kea is not on: its relay's address lies inside it, so `relay` stays empty (1.10.3.2)
+                       {"name": "far", "cidr": FAR_SUBNET, "vlan": 26, "gateway": f"{P}.26.1", "dhcp": True, "id": 11,
+                        "relay": "", "notes": "", "allow_overlap": "", "options": [],
+                        "netboot": {"server": f"{P}.23.30", "uefi": "far.efi", "ipxe": f"http://{P}.23.30/far.ipxe"},
+                        "ranges": [{"kind": "dhcp", "first": f"{P}.26.100", "last": f"{P}.26.150"}],
+                        "addresses": []}]}
 NB = plan_to_dhcp(NB_PLAN)
 nv = {**V, "dns": {"dynamic_zone_var": {"A": NB["records"]}}}
 nv["dhcp"] = normalize_dhcp({**nv, "dhcp": {**V["dhcp"], "subnets": NB["subnets"], "options": NB["options"],
@@ -601,10 +614,21 @@ check("a BIOS PXE client (architecture 0) gets the BIOS file from the boot serve
       "(300) over the site's", ip_b and "boot_file=undionly.kpxe" in out_b and f"siaddr={P}.23.30" in out_b
       and f"tftp={P}.23.30" in out_b and "timezone=300" in out_b, out_b[-500:])
 ip_u, out_u = client(KT_NB2, "02:00:00:00:00:62", extra=["0x5d:0007"])
-check("a UEFI client (architecture 7) gets the UEFI file", ip_u and "boot_file=ipxe.efi" in out_u, out_u[-500:])
+check("a UEFI client (architecture 7) gets the UEFI file, with the boot server as next server and as option 66",
+      ip_u and "boot_file=ipxe.efi" in out_u and f"siaddr={P}.23.30" in out_u and f"tftp={P}.23.30" in out_u,
+      out_u[-500:])
+ip_9, out_9 = client(KT_NB8, "02:00:00:00:00:67", extra=["0x5d:0009"])
+check("a UEFI client that says architecture 9 gets the UEFI file too", ip_9 and "boot_file=ipxe.efi" in out_9,
+      out_9[-500:])
+ip_a, out_a = client(KT_NB7, "02:00:00:00:00:66", extra=["0x5d:000b"])
+check("an arm64 UEFI client (architecture 11) gets the arm64 file, the next server and option 66, and no other "
+      "kind's file", ip_a and "boot_file=ipxe-arm64.efi" in out_a and f"siaddr={P}.23.30" in out_a
+      and f"tftp={P}.23.30" in out_a, out_a[-500:])
 ip_i, out_i = client(KT_NB3, "02:00:00:00:00:63", extra=["0x5d:0007", "0x4d:69505845"])
 check("the same client once running iPXE (user class 'iPXE') gets the script's URL, not iPXE again",
       ip_i and f"boot_file=http://{P}.23.30/boot.ipxe" in out_i, out_i[-500:])
+check("a client running iPXE is sent to its URL alone: no option 66 with it", ip_i and "tftp=" not in out_i,
+      out_i[-500:])
 ip_h, out_h = client(KT_NB4, "02:00:00:00:00:64", vendor="HTTPClient:Arch:00016:UNDI:003001")
 check("a UEFI HTTP boot client gets the HTTP URL", ip_h and f"boot_file=http://{P}.23.30/grubx64.efi" in out_h,
       out_h[-500:])
@@ -615,6 +639,26 @@ ip_k, out_k = client(KT_NB6, "02:00:00:00:00:51", extra=["0x5d:0000"])
 check("the reservation's own preset and option win over the subnet's: its address, its boot server and file, "
       "time-offset 400", ip_k == f"{P}.23.51" and "boot_file=kiosk.0" in out_k and f"siaddr={P}.23.31" in out_k
       and "timezone=400" in out_k, out_k[-500:])
+# a relayed subnet (manual 1.10.4.49): a relay with a foot in each network passes the far clients' requests to Kea,
+# which answers to the relay's far address; the route back is the test's own (fabric keeps none yet: 1.10.4.52)
+testrun.create_network(FAR_NET, FAR_SUBNET, f"{P}.26.1")
+sh(["docker", "run", "-d", "--name", KT_RELAY, *testrun.labels(), "--network", NET, "--ip", RELAY_NEAR, BUSYBOX, "sh",
+    "-c", f"until ip -o -4 addr | grep -q '{RELAY_FAR}/'; do sleep 1; done; "
+          f"far=$(ip -o -4 addr | awk '/{RELAY_FAR}\\//{{print $2}}'); near=$(ip -o -4 addr | awk '/{RELAY_NEAR}\\//{{print $2}}'); "
+          f"exec dhcprelay $far $near {P}.23.2"])
+sh(["docker", "network", "connect", "--ip", RELAY_FAR, FAR_NET, KT_RELAY])
+sh(["docker", "run", "--rm", *testrun.labels(), "--network", f"container:{KT_DHCP4}", "--cap-add", "NET_ADMIN", BUSYBOX,
+    "ip", "route", "add", FAR_SUBNET, "via", RELAY_NEAR])
+time.sleep(3)
+ip_f, out_f = client(KT_FAR1, "02:00:00:00:00:71", extra=["0x5d:0007"], net=FAR_NET)
+check("a UEFI client behind a relay gets an address of its own subnet and that subnet's preset: its file, the boot "
+      "server as next server and option 66", ip_f is not None and ip_f.startswith(f"{P}.26.1")
+      and "boot_file=far.efi" in out_f and f"siaddr={P}.23.30" in out_f and f"tftp={P}.23.30" in out_f,
+      out_f[-500:] + sh(f"docker logs {KT_RELAY}", ok=False).stderr[-300:])
+ip_g, out_g = client(KT_FAR2, "02:00:00:00:00:72", extra=["0x5d:0007", "0x4d:69505845"], net=FAR_NET)
+check("the same client behind the relay once running iPXE gets its own subnet's script, not the near subnet's",
+      ip_g and f"boot_file=http://{P}.23.30/far.ipxe" in out_g, out_g[-500:])
+testrun.remove("container", KT_RELAY)
 with open(f"{W}/kea/config/kea-dhcp4.conf", "w") as f:
     f.write(saved_cfg)
 testrun.remove("container", KT_DHCP4)
