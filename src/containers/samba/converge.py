@@ -5,7 +5,7 @@ and by a parent preparing a joining site's DC (fabriclib/samba/prepare_site):
 The wanted state comes on stdin as JSON: {"site", "dc", "dc_type", "root" (bool), "password_policy" {…}, "networks"
 [site_networks items], "root_ca_pem", "groups" [{name, gidNumber, description}], "accounts" {name: password},
 "radius_gid", "lan_profile", optional "tier_policies" {enterprise_admin, directory_admins}, "parent", "rodc",
-"join_account", "moving", "sso_spns" and "sso_host"} (stdin,
+"join_account", "moving", "sso_spns", "sso_host", "ad_domain", "signin_suffix" and "signin_suffixes_extra"} (stdin,
 never a command line: it holds the service accounts' passwords). Prints one JSON object: {"changed": [what changed,
 …]}. Exits 1 with the error on stderr."""
 import json
@@ -30,6 +30,7 @@ from ensure_layout import ensure_layout
 from ensure_networks import ensure_networks
 from ensure_schema import ensure_schema
 from ensure_service_accounts import ensure_service_accounts
+from ensure_signin_suffixes import ensure_signin_suffixes
 from ensure_site_record import ensure_site_record
 from ensure_site_link import ensure_site_link
 from ensure_sso_account import ensure_sso_account
@@ -59,7 +60,8 @@ def converge(state):
              only (2.1.6.29), the DC's own records at its address only (2.1.1.74), the directory's access entries
              (2.1.6.76), the site's networks (never the address manager's subnets, 1.10.4.33), the host names of
              fabric's sudo rules on host groups (1.6.11.7), the AD site and its subnets (the plan's too) and link, the
-             password policy, the domain's DHCP options entry (1.10.4.32) and the domain's trust GPO (fabric's root CA)
+             password policy, the sign-in suffixes and people's long names when a suffix is set (1.6.3.21), the domain's
+             DHCP options entry (1.10.4.32) and the domain's trust GPO (fabric's root CA)
              at the root, the Directory Administrators' rights on the site's admin GPOs, the site's Windows baseline GPO
              (linked at the domain's root, 2.1.6.106), at the root the grants (the shipped ones once, then compiled:
              1.6.13.4, 1.6.13.5) and winbind's privileged pipe for FreeRADIUS. Each part changes only what differs, so
@@ -78,7 +80,9 @@ def converge(state):
              profile the baseline installs, "" without one); sso_spns (list, optional: the HTTP SPNs of the site's
              Kerberos sign-in account; none, no account); sso_host (str, optional: Keycloak's name, which the Windows
              baseline lets browsers use Kerberos for; "" or none, no allowlist); grants_fallback_open (bool,
-             optional: the fallback GPO left out, 2.1.6.88).
+             optional: the fallback GPO left out, 2.1.6.88); ad_domain, signin_suffix and signin_suffixes_extra
+             (optional: the suffix of people's long names and the others the domain accepts, at the root; with
+             none, nothing of it is read or written, 1.6.3.21).
     Returns: list of str, what changed.
     Fails:   KeyError for a missing state key; ValueError for a DC name that is not dc-NNNN (checked before anything is
              written); whatever a part raises (ldb.LdbError, OSError, CalledProcessError).
@@ -119,6 +123,10 @@ def converge(state):
     if root:                              # the domain's own settings are the root's (manual 1.9.8.3)
         changed += [f"password policy: {a}" for a in set_password_policy(samdb, state["password_policy"])]
         changed += ensure_domain_options(samdb)    # every site's DHCP options first (1.10.4.32)
+        if state.get("signin_suffix") or state.get("signin_suffixes_extra"):   # people's long names (1.6.3.21)
+            changed += ensure_signin_suffixes(samdb, state.get("ad_domain") or samdb.domain_dns_name(),
+                                              state.get("signin_suffix") or "",
+                                              state.get("signin_suffixes_extra") or [])
         if state.get("tier_policies"):    # the tiers' own policies, beside the domain's (2.1.6.71)
             changed += ensure_tier_policies(samdb, state["tier_policies"])
         changed += ensure_gpo(samdb, lp, "fabric: trust in fabric's root CA", base, TRUST_EXTENSIONS,

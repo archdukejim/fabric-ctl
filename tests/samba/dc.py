@@ -1077,6 +1077,75 @@ first = alice["uidNumber"]
 dc("samba-tool", "user", "delete", "alice", "-s", "/data/etc/smb.conf")
 carol = mk("carol")
 check("ids are never reused: after alice is deleted, carol gets a higher number", carol["uidNumber"] > first, carol)
+# 1.6.3.21: the sign-in suffix. A person's long name is <short name>@<suffix>; the suffixes are listed where Windows'
+# tools read them; a name set by hand is kept; a second run changes nothing; an install that sets none is untouched
+def upn(uid):
+    return attr(f"(sAMAccountName={uid})", "userPrincipalName")
+
+
+def suffixes():
+    out = dc("ldbsearch", "-H", "/data/private/sam.ldb", "-b", f"CN=Partitions,CN=Configuration,{BASE}", "-s", "base",
+             "uPNSuffixes").stdout
+    return [line.split(": ", 1)[1] for line in out.splitlines() if line.startswith("uPNSuffixes: ")]
+
+
+FED = os.path.join(W, "federation.yaml")
+erin_pw = "Pw-" + random_password(20)
+mk("erin", pw=erin_pw)
+mk("dave")
+hand = dc("samba-tool", "user", "edit", "dave", "-s", "/data/etc/smb.conf", "--editor",
+          "sed -i -e '/^userPrincipalName:/d' -e '$a userPrincipalName: david.hand@elsewhere.test'")
+before = {u: upn(u) for u in ("carol", "erin", "bob")}
+quiet = converge_domain(v, FED, SECRETS, container=DC)
+# covers: setting:ad_signin_suffix setting:ad_signin_suffixes_extra -
+check("with no sign-in suffix set, convergence writes no suffix list and no long name (an install that never sets "
+      "one is untouched)", quiet == [] and suffixes() == [] and {u: upn(u) for u in before} == before
+      and upn("dave") == ["david.hand@elsewhere.test"], (quiet, suffixes(), hand.stderr[-200:]))
+sv = {**v, "ad_signin_suffix": "lan-people.test", "ad_signin_suffixes_extra": ["second.test"]}
+# covers: setting:ad_signin_suffix setting:ad_signin_suffixes_extra +
+named = converge_domain(sv, FED, SECRETS, container=DC)
+check("a sign-in suffix set: the list on CN=Partitions (the suffix first, then the extra), as Windows' tools read it",
+      suffixes() == ["lan-people.test", "second.test"]
+      and any(c.startswith("sign-in suffixes: lan-people.test, second.test") for c in named), (suffixes(), named))
+check("...and the pass over people: every person's long name is <short name>@<suffix>, people of another site's DC too",
+      all(upn(u) == [f"{u}@lan-people.test"] for u in ("carol", "erin", "bob"))
+      and any(c.startswith("long names set to <name>@lan-people.test") and "carol" in c for c in named),
+      ({u: upn(u) for u in before}, named))
+check("...a long name set by hand is left as it is, and the apply's output names it",
+      upn("dave") == ["david.hand@elsewhere.test"]
+      and any("set by hand" in c and "dave (david.hand@elsewhere.test)" in c for c in named), named)
+check("...not machines, service accounts or the Administrator: theirs are as they were",
+      upn("Administrator") == [] or upn("Administrator")[0].lower().endswith("@ad.lan.test"), upn("Administrator"))
+check("...and a second run changes nothing", converge_domain(sv, FED, SECRETS, container=DC) == [])
+krb_long = dc("bash", "-c", "printf '[libdefaults]\\n default_realm = AD.LAN.TEST\\n[realms]\\n AD.LAN.TEST = { kdc = "
+              "127.0.0.1 }\\n' > /tmp/sfx-krb5.conf && export KRB5_CONFIG=/tmp/sfx-krb5.conf "
+              "KRB5CCNAME=FILE:/tmp/cc-sfx && kinit -E erin@lan-people.test >/dev/null && klist && kdestroy", stdin=erin_pw + "\n")
+check("Kerberos by the long name, in its enterprise form (kinit -E <name>@<suffix>): a ticket in the AD realm",
+      krb_long.returncode == 0 and "erin" in krb_long.stdout and "AD.LAN.TEST" in krb_long.stdout,
+      (krb_long.stdout + krb_long.stderr)[-300:])
+krb_short = dc("bash", "-c", "export KRB5_CONFIG=/tmp/sfx-krb5.conf KRB5CCNAME=FILE:/tmp/cc-sfx "
+               "&& kinit erin >/dev/null && klist && kdestroy", stdin=erin_pw + "\n")
+check("...and by the short name still", krb_short.returncode == 0 and "erin@AD.LAN.TEST" in krb_short.stdout,
+      (krb_short.stdout + krb_short.stderr)[-300:])
+krb_bad = dc("bash", "-c", "export KRB5_CONFIG=/tmp/sfx-krb5.conf KRB5CCNAME=FILE:/tmp/cc-sfx "
+             "&& kinit -E erin@not-listed.test", stdin=erin_pw + "\n")
+check("refused: a long name of a suffix the domain does not list", krb_bad.returncode != 0,
+      (krb_bad.stdout + krb_bad.stderr)[-300:])
+with open(os.path.join(W, "erin-long.auth"), "w") as f:
+    f.write(f"username=erin@lan-people.test\npassword={erin_pw}\n")
+os.chmod(os.path.join(W, "erin-long.auth"), 0o600)
+smb_long = sh(["docker", "run", "--rm", "--network", NET, "-v", f"{W}/erin-long.auth:/auth:ro", "--entrypoint",
+               "smbclient", IMAGE, f"//{IP}/sysvol", "-A", "/auth", "-c", "ls"], ok=False)
+check("SMB (NTLM) by the long name", smb_long.returncode == 0 and "ad.lan.test" in smb_long.stdout,
+      (smb_long.stdout + smb_long.stderr)[-300:])
+frank = mk("frank")
+check("a person made after the suffix is set takes the long name at the next convergence",
+      any("frank" in c for c in converge_domain(sv, FED, SECRETS, container=DC))
+      and upn("frank") == ["frank@lan-people.test"], (frank, upn("frank")))
+after = converge_domain(v, FED, SECRETS, container=DC)
+check("the setting taken out of the file by hand acts on nothing: the list and every long name stay (absence is no "
+      "evidence; a suffix leaves by its own command)", after == [] and suffixes() == ["lan-people.test", "second.test"]
+      and upn("carol") == ["carol@lan-people.test"], (after, suffixes()))
 # a DC named otherwise than dc-NNNN (an install from before 0.8.0, 2.1.6.86) is refused before anything is written
 old = {**lab, "site": "tiny", "dc": "dc1", "networks": [],
        "accounts": {f"fabric-{k}-dc1": random_password() for k in ("agent", "keycloak", "radius")}}

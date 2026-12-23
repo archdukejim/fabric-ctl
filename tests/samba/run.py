@@ -56,6 +56,21 @@ try:
     check("a complete configuration passes", True)
 except ValidationError as e:
     check("a complete configuration passes", False, e)
+# covers: setting:ad_signin_suffix setting:ad_signin_suffixes_extra +
+try:
+    check_samba_settings({**GOOD, "ad_signin_suffix": "lan.test", "ad_signin_suffixes_extra": ["people.example"]})
+    check("a sign-in suffix and an extra pass: the organisation's own name, and another (1.6.3.21)", True)
+except ValidationError as e:
+    check("a sign-in suffix and an extra pass: the organisation's own name, and another (1.6.3.21)", False, e)
+# covers: setting:ad_signin_suffix setting:ad_signin_suffixes_extra -
+check("refused: a sign-in suffix of one label; the AD domain itself; an extra equal to the suffix; an extra listed "
+      "twice; extras that are not a list",
+      refused({**GOOD, "ad_signin_suffix": "family"}, "ad_signin_suffix: ")
+      and refused({**GOOD, "ad_signin_suffix": "ad.lan.test"}, "is the AD domain itself")
+      and refused({**GOOD, "ad_signin_suffix": "lan.test", "ad_signin_suffixes_extra": ["LAN.test"]},
+                  "ad_signin_suffixes_extra: the sign-in suffix lan.test is listed already")
+      and refused({**GOOD, "ad_signin_suffixes_extra": ["a.test", "a.test"]}, "listed already")
+      and refused({**GOOD, "ad_signin_suffixes_extra": "a.test"}, "must be a list"))
 # covers: setting:ad_domain -
 check("refused: no AD domain (it has no default)", refused({**GOOD, "ad_domain": ""}, "ad_domain is required"))
 check("refused: an AD domain of one label", refused({**GOOD, "ad_domain": "ad"}, "not a valid DNS domain"))
