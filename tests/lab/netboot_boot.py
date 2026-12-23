@@ -131,7 +131,8 @@ def report():
         mine = [p for p in packets if mac in p.lower() and "Request from" in p]
         archs = sorted({m for p in mine for m in re.findall(r"ARCH[^\n]*?:\s*(\S+)", p)})
         vendors = sorted({m for p in mine for m in re.findall(r"Vendor-Class[^\n]*?\"([^\"]*)\"", p)})
-        as_ipxe = [p for p in mine if "iPXE" in p]
+        # iPXE sends its user class as bare text, which tcpdump prints as an invalid option: the option is the sign
+        as_ipxe = [p for p in mine if "User-Class (77)" in p]
         ip = got.get(mac)
         print(f"--- {name} ({kind}): address {ip}; option 93 seen: {archs}; option 60 seen: {vendors}; "
               f"requests: {len(mine)}, of them as iPXE: {len(as_ipxe)}")
@@ -142,8 +143,8 @@ def report():
               bool(ip) and re.search(rf"sent /usr/lib/ipxe/{re.escape(boot)} to {re.escape(ip or '-')}\b", tftp) is not None,
               tftp[-600:])
         check(f"{name} asks again as iPXE and is given the script's URL, not the binary again",
-              bool(as_ipxe) and bool(ip) and any(c == ip and p == "/boot.ipxe" for c, p, _ in FETCHED),
-              (len(as_ipxe), FETCHED))
+              bool(as_ipxe) and bool(ip) and any(c == ip and p == "/boot.ipxe" for c, p, _ in FETCHED)
+              and f'file "http://{ADDR}:8080/boot.ipxe"' in dump.stdout, (len(as_ipxe), FETCHED))
         ua = sorted({u for c, p, u in FETCHED if c == ip})
         print(f"    fetched by: {ua}")
     with open(f"{W}/capture.txt", "w") as f:
