@@ -1102,6 +1102,7 @@ file	fabriclib-rbac|src/fabriclib/rbac/user_permissions.py	2
 file	fabriclib-readcache|src/fabriclib/readcache/host_rules.py	1	
 file	fabriclib-readcache|src/fabriclib/readcache/kept_reads.py	2	
 file	fabriclib-samba|src/fabriclib/samba/allow_rodc_cache.py	33	
+file	fabriclib-samba|src/fabriclib/samba/change_signin_suffix.py	53	
 file	fabriclib-samba|src/fabriclib/samba/check_kerberos_policy.py	45	
 file	fabriclib-samba|src/fabriclib/samba/check_logon_policies.py	28	0.7.2 / 2026-10-19
 file	fabriclib-samba|src/fabriclib/samba/check_password_policy.py	23	
@@ -1138,6 +1139,7 @@ file	fabriclib-samba|src/fabriclib/samba/replication_status.py	19
 file	fabriclib-samba|src/fabriclib/samba/run_converge.py	17	
 file	fabriclib-samba|src/fabriclib/samba/run_domain_command.py	4	
 file	fabriclib-samba|src/fabriclib/samba/run_gpo_command.py	10	
+file	fabriclib-samba|src/fabriclib/samba/run_signin_suffix_command.py	54	
 file	fabriclib-samba|src/fabriclib/samba/set_domain_password_policy.py	5	
 file	fabriclib-samba|src/fabriclib/samba/set_gpo_policy.py	14	
 file	fabriclib-samba|src/fabriclib/samba/set_kerberos_policy.py	47	
@@ -3654,6 +3656,7 @@ function	fabriclib-readcache|src/fabriclib/readcache/kept_reads.py|pressure_sour
 function	fabriclib-readcache|src/fabriclib/readcache/kept_reads.py|read_pressure	3	
 function	fabriclib-readcache|src/fabriclib/readcache/kept_reads.py|read_psi	16	
 function	fabriclib-samba|src/fabriclib/samba/allow_rodc_cache.py|allow_rodc_cache	1	
+function	fabriclib-samba|src/fabriclib/samba/change_signin_suffix.py|change_signin_suffix	1	
 function	fabriclib-samba|src/fabriclib/samba/check_kerberos_policy.py|check_kerberos_policy	1	
 function	fabriclib-samba|src/fabriclib/samba/check_logon_policies.py|_groups	1	0.7.2 / 2026-10-19
 function	fabriclib-samba|src/fabriclib/samba/check_logon_policies.py|check_logon_policies	2	0.7.2 / 2026-10-19
@@ -3702,6 +3705,7 @@ function	fabriclib-samba|src/fabriclib/samba/run_domain_command.py|_show	4	0.7.2
 function	fabriclib-samba|src/fabriclib/samba/run_domain_command.py|run_domain_command	2	
 function	fabriclib-samba|src/fabriclib/samba/run_gpo_command.py|_files	1	
 function	fabriclib-samba|src/fabriclib/samba/run_gpo_command.py|run_gpo_command	2	
+function	fabriclib-samba|src/fabriclib/samba/run_signin_suffix_command.py|run_signin_suffix_command	1	
 function	fabriclib-samba|src/fabriclib/samba/set_domain_password_policy.py|set_domain_password_policy	1	
 function	fabriclib-samba|src/fabriclib/samba/set_gpo_policy.py|set_gpo_policy	1	
 function	fabriclib-samba|src/fabriclib/samba/set_kerberos_policy.py|set_kerberos_policy	1	
