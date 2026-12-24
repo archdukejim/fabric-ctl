@@ -1206,6 +1206,40 @@ with serve():
               and 'name="minimum_length" required inputmode="numeric" pattern="[0-9]+" value="16"'
               in get("/directory/policies"), page[-2000:])
         post("/changes/policies/discard", {})
+    # the sign-in suffixes (1.6.3.21), on Policies with the password policy
+    page = get("/directory/policies")
+    check("Policies: the sign-in suffix, the others accepted, the three forms, and the form",
+          "<h2>Sign-in suffix" in page and "people.example.org" in page
+          and "<code>jim</code>, <code>AD\\jim</code> or <code>jim@example.org</code>" in page
+          and 'action="/directory/domain/signin-suffix"' in page, page[-3500:])
+    st, loc, page = post("/directory/domain/signin-suffix", {"action": "set", "suffix": "Staff.Example.org"})
+    check("sign-in suffix: held for Policies' Apply, in a sentence",
+          "Waiting for Apply: Set the sign-in suffix to staff.example.org" in flash(page), flash(page))
+    post("/directory/domain/signin-suffix", {"action": "add", "suffix": "old.example.org"})
+    st, loc, page = post("/changes/policies/apply", {})
+    after = get("/directory/policies")
+    check("...two changes of one Apply both done (the second not refused for the first), then written into the "
+          "domain; the page shows them", "Set the sign-in suffix to staff.example.org" in page
+          and "Also accept the sign-in suffix old.example.org" in page and "Write the policy into the domain" in page
+          and "failed" not in page.split("<h2>Queue</h2>")[-1]
+          and "<code>jim@staff.example.org</code>" in after and "old.example.org" in after, page[-2500:])
+    check("...and the Overview names the suffix beside the Domain short name",
+          "<dt>Sign-in suffix</dt><dd>staff.example.org" in get("/directory"), get("/directory")[:1500])
+    for form, why in (({"action": "set", "suffix": "nodots"}, "two labels"),
+                      ({"action": "add", "suffix": "ad.home.arpa"}, "the AD domain itself"),
+                      ({"action": "add", "suffix": "old.example.org"}, "listed already"),
+                      ({"action": "remove", "suffix": "never.example.org"}, "is not listed")):
+        post("/directory/domain/signin-suffix", form)
+        st, loc, page = post("/changes/policies/apply", {})
+        check(f"sign-in suffix refused at Apply ({why}), saying why; the change still pending, nothing changed",
+              why in page and len(change_ids(page)) == 1
+              and "<code>jim@staff.example.org</code>" in get("/directory/policies"), page[-2000:])
+        post("/changes/policies/discard", {})
+    post("/directory/domain/signin-suffix", {"action": "clear", "suffix": ""})
+    st, loc, page = post("/changes/policies/apply", {})
+    check("clear: no suffix left; a person's long name is the AD domain's own form again",
+          "Clear the sign-in suffixes" in page and "<code>jim@ad.home.arpa</code>" in get("/directory/policies"),
+          page[-1500:])
     page = get("/dns-filter?view=lists&fresh=1")
     check("DNS filter, first fetch running: the page refreshes itself (a meta refresh, no script) and says so",
           '<meta http-equiv="refresh" content="10;url=/dns-filter?view=lists&amp;wait=1">' in page

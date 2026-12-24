@@ -9,6 +9,7 @@ from fabriclib.domain.keytab_command import keytab_command
 from fabriclib.domain.move_machine import move_machine
 from fabriclib.domain.set_machine_site import set_machine_site
 from fabriclib.domain.set_machine_type import set_machine_type
+from fabriclib.samba.change_signin_suffix import change_signin_suffix
 from fabriclib.samba.clear_gpo_policy import clear_gpo_policy
 from fabriclib.samba.gpo_overview import gpo_overview
 from fabriclib.samba.read_policy_changes import read_policy_changes
@@ -22,13 +23,15 @@ KERBEROS_KEYS = ("ticket_hours", "renew_days", "skew_minutes")
 def post_domain(route, actor, data, caller=None, perms=None):
     """Purpose: the domain section of the Directory tab (manual 1.6.5.21 S7.4): the site's machines, POST
              /v1/machines/..., its admin settings GPO, POST /v1/gpo/..., and the domain's password policy, POST
-             /v1/domain/password-policy (1.6.5.25, 2.1.2.22), and the grants, POST /v1/domain/grants/... (post_grants,
+             /v1/domain/password-policy (1.6.5.25, 2.1.2.22), the sign-in suffixes, POST /v1/domain/signin-suffix
+             (1.6.3.21), and the grants, POST /v1/domain/grants/... (post_grants,
              1.6.13.7).
     Inputs:  route — ["machines"] (body: name, type, managed, ou), ["machines", <name>, "enable"|"disable"|"delete"],
              ["gpo", "search"] (body: match), ["gpo", "set"] (body: policy, values {element: text}, enabled,
              control), ["gpo", "clear"] (body: policy), ["domain", "password-policy"]
              (body: the policy keys to change, read_policy_changes), ["domain", "kerberos", "policy"] (body:
-             ticket_hours, renew_days, skew_minutes), ["machines", <name>, "move"|"type"|"sites"|"keytab"] (body:
+             ticket_hours, renew_days, skew_minutes), ["domain", "signin-suffix"] (body: action set|add|remove|
+             clear, suffix: 1.6.3.21), ["machines", <name>, "move"|"type"|"sites"|"keytab"] (body:
              path; type, move; action add|remove, site; service, user, path); actor — str; data — the JSON body;
              caller — the token's user (fabric-agent's check of each change, check_access), or None for a root peer;
              perms — the token's permissions (None for a root peer): moving a computer also needs `ous:admin`.
@@ -36,6 +39,7 @@ def post_domain(route, actor, data, caller=None, perms=None):
              "changed"}; delete: {"name"}; gpo/search: gpo_overview with the matching policies; gpo/set and
              gpo/clear: {"changed": [what changed]}; domain/password-policy: {"policy": the saved policy}
              (the next apply writes it into the domain); domain/kerberos/policy: {"policy"} (likewise);
+             domain/signin-suffix: {"suffix", "extras", "changed"} (the settings; the apply lists them);
              machines/<name>/move:
              {"name", "path", "changed"}; type: {"name", "type", "changed", "kept_folder"}; sites: {"name", "site",
              "member", "changed"}; keytab: {"machine", "command", "spns"} (nothing changed).
@@ -53,6 +57,12 @@ def post_domain(route, actor, data, caller=None, perms=None):
                 or set(data) - set(KERBEROS_KEYS) - {"actor"}:
             raise ValidationError(f"the ticket policy's keys ({', '.join(KERBEROS_KEYS)}), each a whole number")
         return {"policy": set_kerberos_policy(actor, changes, caller=caller, source="web")}
+    if route == ["domain", "signin-suffix"]:
+        if set(data) - {"action", "suffix", "actor"} or not all(isinstance(data.get(k, ""), str)
+                                                                for k in ("action", "suffix")):
+            raise ValidationError("the sign-in suffix: action (set, add, remove or clear) and suffix, as text")
+        return change_signin_suffix(actor, data.get("action", ""), data.get("suffix", ""), caller=caller,
+                                    source="web")
     v = load_vars()
     if route == ["machines"]:
         return {"password": add_machine(v, actor, read_text(data, "name"), source="web",

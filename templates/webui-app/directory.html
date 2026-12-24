@@ -5,7 +5,8 @@
 {% set o = overview %}{% set s = o.status or {} %}
 <section class="card"><h2>Domain <span class="muted">{{ s.domain }}</span></h2>
 <dl class="facts"><dt>Domain short name</dt><dd>{{ s.netbios or '—' }}</dd>
-{% if s.netbios %}<dt>A person signs in as</dt><dd><code>jim</code> or <code>{{ s.netbios }}\jim</code></dd>{% endif %}
+{% if s.netbios %}<dt>A person signs in as</dt><dd><code>jim</code>, <code>{{ s.netbios }}\jim</code> or <code>jim@{{ s.signin_suffix or s.domain }}</code></dd>{% endif %}
+<dt>Sign-in suffix</dt><dd>{% if s.signin_suffix %}{{ s.signin_suffix }}{% else %}<span class="muted">none</span>{% endif %} <a class="small" href="/directory/policies">Policies</a></dd>
 <dt>Functional level</dt><dd>{{ ('Windows Server ' ~ o.level) if o.level else '—' }}</dd>
 <dt>This site's controller</dt><dd>{{ p.status('ok' if s.running else 'bad', 'running' if s.running else 'not running') }} {{ s.dc }}</dd></dl>
 {% if s.role_summary and s.role_summary.text %}<p>{{ s.role_summary.text }}</p>{% elif s.running %}<p class="muted small">The domain-wide roles could not be read.</p>{% endif %}

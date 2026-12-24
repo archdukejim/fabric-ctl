@@ -14,11 +14,12 @@ try:
     from fabriclib.rbac.permissions import BUNDLES, PERMISSIONS as FABRIC_PERMISSIONS  # noqa: F401
     from fabriclib.samba.check_kerberos_policy import check_kerberos_policy  # noqa: F401
     from fabriclib.samba.check_password_policy import check_password_policy  # noqa: F401
+    from fabriclib.samba.next_signin_suffixes import next_signin_suffixes  # noqa: F401
     from fabriclib.samba.read_policy_changes import read_policy_changes  # noqa: F401
 except ImportError:
     ValidationError = ValueError
     ptr_for_ip = reverse_zones = list_devices = check_device_fields = check_role_fields = None
-    check_password_policy = read_policy_changes = check_kerberos_policy = None
+    check_password_policy = read_policy_changes = check_kerberos_policy = next_signin_suffixes = None
     DEVICE_NAME_RE = ROLE_NAME_RE = None
     PRIVATE_TLDS = ()                       # without fabriclib every name counts as public in the preview
     DEVICE_TYPES, PERMISSIONS = [], {}

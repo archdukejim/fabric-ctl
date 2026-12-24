@@ -52,4 +52,5 @@ itself is a container (`templates/samba`, `packaging/images/samba`); what conver
 | `summarize_roles.py` | The domain-wide (FSMO) roles named plainly: all held here, or which another controller holds (2.1.2.22) |
 | `signin_suffix_problem.py` | Why a name cannot be a sign-in suffix (1.6.3.21): a DNS name of two labels or more, at most 64 characters, not the AD domain, not listed twice, not a trusted fabric's |
 | `change_signin_suffix.py` | The sign-in suffixes changed in the settings (set, add, remove, clear; checked, root site only, audited `AD_SIGNIN_SUFFIX`); the next apply lists them and takes off the ones no longer set |
+| `next_signin_suffixes.py` | The sign-in suffixes after one change, or why it is refused: the rule the command, the console and the menu share |
 | `run_signin_suffix_command.py` | `fabricctl domain signin-suffix show\|set\|add\|remove\|clear`: only parses and routes; applies at once unless `--no-apply` |

@@ -3,6 +3,7 @@ import json
 
 from agent.pending_apps import apps_key, apps_page_of, apps_state, describe_apps
 from agent.pending_dns import describe_dns
+from agent.pending_signin import signin_suffix_change, signin_suffixes_set
 from agent.pending_filter import describe_filter, filter_key, filter_page_of, filter_state
 from agent.pending_networks import (describe_networks, networks_key, networks_page_of,
                                     networks_state)
@@ -64,6 +65,8 @@ def pending_page_of(route):
         return "machines"
     if route == ["domain", "password-policy"] or head == ["sudo"]:      # Policies, one Apply (1.6.12.10)
         return "policies"
+    if route == ["domain", "signin-suffix"]:                            # with the password policy (1.6.3.21)
+        return "policies"
     if route == ["domain", "kerberos", "policy"]:
         return "kerberos"
     if route[:2] == ["domain", "grants"]:
@@ -116,6 +119,8 @@ def describe_change(route, body):
             if len(route) == 2:
                 return f"Add grant {body.get('name', '')}".strip()
             return f"{'Remove' if route[3:] == ['delete'] else 'Change'} grant {route[2]}"
+        if route[1] == "signin-suffix":
+            return signin_suffix_change(body)
         return {"password-policy": "Change the password policy", "kerberos": "Change the Kerberos ticket policy"}.get(
             route[1], "Change " + "/".join(route))
     if route[0] == "gpo":
@@ -254,6 +259,8 @@ def thing_state(route, body, v):
         return v.get("ad_password_policy") or {}          # fabric's setting, written into the domain at Apply
     if route == ["domain", "kerberos", "policy"]:
         return kerberos_overview(v).get("policy")
+    if route == ["domain", "signin-suffix"]:              # fabric's settings, listed in the domain at Apply
+        return signin_suffixes_set(v)
     if route[:2] == ["domain", "grants"]:
         return _find(list_grants(v).get("grants"), "name", route[2] if len(route) > 2 else body.get("name", ""))
     if head == "gpo":
