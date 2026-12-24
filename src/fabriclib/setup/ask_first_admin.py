@@ -25,7 +25,7 @@ def ask_first_admin(ctx, needed=None, facts_asked=False):
              Advanced menu's item), so none is asked again. Interactive unless unattended.
     Returns: None; ctx.vars' four facts and ctx.admin_password set when needed.
     Fails:   SetupError unattended when a fact is missing or refused (naming every such key and why), without
-             --admin-password-file, or when that file's password is refused; OSError reading the file; EOFError
+             --admin-password-file, or when that file's password is refused or the file cannot be read; EOFError
              from input.
     Feeds:   setup/run_setup (before the plan), setup/advanced/ask_first_admin_item and setup/create_admin
              (needed=True)."""
@@ -50,8 +50,12 @@ def ask_first_admin(ctx, needed=None, facts_asked=False):
     user = v["webui_admin_user"]
     policy = (v.get("ad_tier_password_policies") or {}).get("directory_admins") or v["ad_password_policy"]
     if ctx.admin_password_file:
-        with open(ctx.admin_password_file) as f:
-            password = f.read().rstrip("\n")
+        try:
+            with open(ctx.admin_password_file) as f:
+                password = f.read().rstrip("\n")
+        except OSError as e:               # gone since setup started, or unreadable: a refusal, not a traceback
+            raise SetupError(f"--admin-password-file {ctx.admin_password_file} cannot be read "
+                             f"({e.strerror or e}): the first admin ({user}) was not made")
         refused = password_meets_policy(password, user, policy)
         if refused:
             raise SetupError(f"the first admin's password in {ctx.admin_password_file} is refused: {refused}")

@@ -4,6 +4,7 @@ import time
 from fabriclib.common.errors import ValidationError
 from fabriclib.dns_filter.apply_dns_filter import apply_dns_filter
 from fabriclib.dns_filter.common.adguard_password import adguard_password
+from fabriclib.dns_filter.common.read_dnslog import log_state
 from fabriclib.dns_filter.dns_filter_stats import dns_filter_stats
 from fabriclib.dns_filter.ingest_dns_log import ingest_dns_log
 from fabriclib.dns_filter.read_query_log import read_query_log
@@ -127,7 +128,7 @@ def run_dns_filter_command(v, argv):
         if cmd == "ingest" and args in ([], ["--scheduled"]):
             r = ingest_dns_log(v)
             if "off" in r:
-                print(f"the query log is off: {r['off']}")
+                print(log_state(r["off"]))
                 return 2
             print(f"query log: {r['queries']} queries, {r['answers']} answers and {r['rewrites']} rewrites read,"
                   f" {r['adguard']} blocked by a"
@@ -137,7 +138,7 @@ def run_dns_filter_command(v, argv):
         if cmd == "log":
             r = read_query_log(v, **_options(args))
             if "off" in r:
-                print(f"the query log is off: {r['off']}")
+                print(log_state(r["off"]))
                 return 2
             for e in r["entries"]:
                 why = f"  {e['action']} via {e['list'] or e['zone']}" if e.get("action") else ""
@@ -152,7 +153,7 @@ def run_dns_filter_command(v, argv):
         if cmd == "stats" and not args:
             s = dns_filter_stats(v)
             if "off" in s:
-                print(f"the query log is off: {s['off']}")
+                print(log_state(s["off"]))
                 return 2
             print(_as_of(s.get("as_of")))
             _print_stats(s)
