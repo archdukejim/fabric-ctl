@@ -2222,6 +2222,7 @@ function	fabricctl-jinja|src/containers/samba/paths.py|machine_type_dn	10
 function	fabricctl-jinja|src/containers/samba/paths.py|organisation_dn	4	0.7.2 / 2026-10-19
 function	fabricctl-jinja|src/containers/samba/paths.py|plan_entry_dn	16	
 function	fabricctl-jinja|src/containers/samba/paths.py|relative	6	
+function	fabricctl-jinja|src/containers/samba/paths.py|signin_suffixes_dn	17	
 function	fabricctl-jinja|src/containers/samba/paths.py|site_dn	1	0.7.2 / 2026-10-19
 function	fabricctl-jinja|src/containers/samba/paths.py|site_record_dn	14	
 function	fabricctl-jinja|src/containers/samba/paths.py|sites_dn	13	

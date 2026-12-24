@@ -1,0 +1,4 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+src/containers/samba/converge.py	83ec75506d3a535867b14cb0af6a443f0682f971	2026-12-24	
+src/containers/samba/ensure_signin_suffixes.py	284685f3aec61f71d5c5187a2c62aa1d1fd57cee	2026-12-24	
+src/containers/samba/paths.py	30b4953db96ddeda96dd4fd12cf045fd0af2059b	2026-12-24	
