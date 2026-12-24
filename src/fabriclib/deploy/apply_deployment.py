@@ -11,6 +11,7 @@ from fabriclib.deploy.finish_without_start import finish_without_start
 from fabriclib.deploy.install_bind9_files import install_bind9_files
 from fabriclib.deploy.install_fabric_tree import install_fabric_tree
 from fabriclib.deploy.install_nginx_config import install_nginx_config
+from fabriclib.deploy.install_keycloak_theme import install_keycloak_theme
 from fabriclib.deploy.install_openbao_config import install_openbao_config
 from fabriclib.deploy.install_runtime_dirs import install_runtime_dirs
 from fabriclib.deploy.install_service_units import install_service_units
@@ -78,6 +79,8 @@ def _deploy(paths, start_services):
         print(f"  {name}: turned off, stopped and removed (its data is kept)")
     if install_openbao_config(paths, final_vars):
         restart.add("openbao")
+    if final_vars.get("install_keycloak") and install_keycloak_theme(paths, final_vars):
+        restart.add("keycloak")                     # a theme is read once, at Keycloak's start (1.6.3.21)
     ngx = install_nginx_config(paths, final_vars)
     bind = install_bind9_files(paths, final_vars)
     names = changed_names(bind["zones"])      # before the swap: the resolver forgets them (2.1.10.46, 2.1.4.9)

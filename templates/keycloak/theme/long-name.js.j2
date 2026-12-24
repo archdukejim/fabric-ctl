@@ -1,0 +1,20 @@
+// fabric's sign-in page (manual 1.6.3.21): a long name typed at sign-in, <name>@<suffix>, is sent as the short
+// name, <name>. Keycloak finds a person by their short name only, and the directory keeps the long one. Any other
+// name with an @ is sent as it was typed.
+(function () {
+  "use strict";
+  var suffixes = {{ signin_suffixes | to_json }};
+
+  function shortName(typed) {
+    var name = typed.trim(), at = name.indexOf("@");
+    if (at < 1 || at !== name.lastIndexOf("@")) { return typed; }
+    return suffixes.indexOf(name.slice(at + 1).toLowerCase()) === -1 ? typed : name.slice(0, at);
+  }
+
+  // on the document, while the event goes down to the form: the page's own handler still runs after it
+  document.addEventListener("submit", function (event) {
+    var form = event.target;
+    var field = form && form.querySelector ? form.querySelector('input[name="username"]') : null;
+    if (field && !field.readOnly && !field.disabled) { field.value = shortName(field.value); }
+  }, true);
+})();

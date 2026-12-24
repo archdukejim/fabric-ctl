@@ -370,6 +370,7 @@ file	fabriclib-deploy|src/fabriclib/deploy/install_bind9_files.py	9
 file	fabriclib-deploy|src/fabriclib/deploy/install_directory_sync_timer.py	10	0.5.0 / 2026-10-04
 file	fabriclib-deploy|src/fabriclib/deploy/install_dirsrv_seed.py	11	0.5.0 / 2026-10-04
 file	fabriclib-deploy|src/fabriclib/deploy/install_fabric_tree.py	12	
+file	fabriclib-deploy|src/fabriclib/deploy/install_keycloak_theme.py	37	
 file	fabriclib-deploy|src/fabriclib/deploy/install_nginx_config.py	13	
 file	fabriclib-deploy|src/fabriclib/deploy/install_openbao_config.py	14	
 file	fabriclib-deploy|src/fabriclib/deploy/install_runtime_dirs.py	15	
@@ -913,12 +914,14 @@ file	fabriclib-keycloak|src/fabriclib/keycloak/list_app_clients.py	23
 file	fabriclib-keycloak|src/fabriclib/keycloak/quote.py	15	
 file	fabriclib-keycloak|src/fabriclib/keycloak/remove_app_client.py	24	
 file	fabriclib-keycloak|src/fabriclib/keycloak/remove_retired_client.py	32	
+file	fabriclib-keycloak|src/fabriclib/keycloak/render_signin_theme.py	36	
 file	fabriclib-keycloak|src/fabriclib/keycloak/require_password_change.py	16	0.5.0 / 2026-10-04
 file	fabriclib-keycloak|src/fabriclib/keycloak/reset_sign_in.py	17	0.5.0 / 2026-10-04
 file	fabriclib-keycloak|src/fabriclib/keycloak/retire_old_admin_role.py	31	0.7.2 / 2026-10-20
 file	fabriclib-keycloak|src/fabriclib/keycloak/run_sso_command.py	25	
 file	fabriclib-keycloak|src/fabriclib/keycloak/sign_out_person.py	29	
 file	fabriclib-keycloak|src/fabriclib/keycloak/signin_levels.py	28	
+file	fabriclib-keycloak|src/fabriclib/keycloak/signin_page_suffixes.py	37	
 file	fabriclib-keycloak|src/fabriclib/keycloak/step.py	18	
 file	fabriclib-keycloak|src/fabriclib/keycloak/user_has_role.py	19	
 file	fabriclib-keycloak|src/fabriclib/keycloak/verify_user_token.py	20	
@@ -2535,6 +2538,7 @@ function	fabriclib-deploy|src/fabriclib/deploy/install_bind9_files.py|install_bi
 function	fabriclib-deploy|src/fabriclib/deploy/install_directory_sync_timer.py|install_directory_sync_timer	1	0.5.0 / 2026-10-04
 function	fabriclib-deploy|src/fabriclib/deploy/install_dirsrv_seed.py|install_dirsrv_seed	1	0.5.0 / 2026-10-04
 function	fabriclib-deploy|src/fabriclib/deploy/install_fabric_tree.py|install_fabric_tree	1	
+function	fabriclib-deploy|src/fabriclib/deploy/install_keycloak_theme.py|install_keycloak_theme	1	
 function	fabriclib-deploy|src/fabriclib/deploy/install_nginx_config.py|install_nginx_config	1	
 function	fabriclib-deploy|src/fabriclib/deploy/install_openbao_config.py|install_openbao_config	1	
 function	fabriclib-deploy|src/fabriclib/deploy/install_runtime_dirs.py|install_runtime_dirs	1	
@@ -3357,6 +3361,7 @@ function	fabriclib-keycloak|src/fabriclib/keycloak/list_app_clients.py|list_app_
 function	fabriclib-keycloak|src/fabriclib/keycloak/quote.py|q	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/remove_app_client.py|remove_app_client	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/remove_retired_client.py|remove_retired_client	1	
+function	fabriclib-keycloak|src/fabriclib/keycloak/render_signin_theme.py|render_signin_theme	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/require_password_change.py|require_password_change	1	0.5.0 / 2026-10-04
 function	fabriclib-keycloak|src/fabriclib/keycloak/reset_sign_in.py|_q	1	0.5.0 / 2026-10-04
 function	fabriclib-keycloak|src/fabriclib/keycloak/reset_sign_in.py|reset_sign_in	2	0.5.0 / 2026-10-04
@@ -3366,6 +3371,7 @@ function	fabriclib-keycloak|src/fabriclib/keycloak/run_sso_command.py|run_sso_co
 function	fabriclib-keycloak|src/fabriclib/keycloak/sign_out_person.py|sign_out_person	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/signin_levels.py|admin_level	2	
 function	fabriclib-keycloak|src/fabriclib/keycloak/signin_levels.py|signin_level	1	
+function	fabriclib-keycloak|src/fabriclib/keycloak/signin_page_suffixes.py|signin_page_suffixes	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/step.py|step	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/user_has_role.py|user_has_role	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/verify_user_token.py|_client	1	

@@ -1,0 +1,5 @@
+# fabric's sign-in page (manual 1.6.3.21): Keycloak's own page with one script. The script's address carries its
+# content's hash, so a browser never runs an old list of suffixes from its cache.
+parent=keycloak.v2
+import=common/keycloak
+scripts=js/long-name.js?v={{ script_version }}
