@@ -5,7 +5,19 @@ from fabriclib.dns_filter.common.dnslog_psql import dnslog_psql
 from fabriclib.dns_filter.common.query_log_off import query_log_off
 from fabriclib.dns_filter.common.resolver_paths import resolver_paths
 
-NOT_YET = "not read yet: fabric-dns-log reads the resolver's log every 5 minutes"
+NOT_YET = ("not read yet: fabric-dns-log reads the resolver's log every 5 minutes (now: sudo fabricctl dns-filter "
+           "ingest)")
+
+
+def log_state(reason):
+    """Purpose: the one line that says why the query log shows nothing (manual 1.12.2.13): off, with its reason, or
+             on and not read yet. In the first minutes after an install it is on and the timer has not run; saying
+             "off" then sent people to turn on what was on (2.3.1.63).
+    Inputs:  reason — str, read_dnslog's "off" value.
+    Returns: str.
+    Fails:   never.
+    Feeds:   dns_filter/run_dns_filter_command (log, stats, ingest)."""
+    return f"the query log is on, but {reason}" if reason == NOT_YET else f"the query log is off: {reason}"
 
 
 def read_dnslog(v, sql, variables=None):

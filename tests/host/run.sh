@@ -9,7 +9,8 @@
 #
 #   TARGET=tempuser@192.168.4.57 HOST_IP=192.168.4.57 LAN_CIDR=192.168.4.0/22 \
 #   GATEWAY=192.168.4.1 [DOMAIN=pitest.home.arpa] [KEY=~/.ssh/id] [EXTRA_VARS=$'site_name: lan\nldap_base_dn: dc=lan'] \
-#   [APT_SUITE=stable|testing] tests/host/run.sh
+#   [APT_SUITE=stable|testing] [WIPE=1] tests/host/run.sh
+#   (WIPE=1: a host that already holds a fabric install is wiped first, with no backup; without it, refused)
 #   (APT_SUITE: install from fabric's signed apt repository, as users do, instead of a .deb built here)
 #
 # It INSTALLS fabric on that host (Docker, firewall, services): use a
@@ -35,6 +36,24 @@ LOGIN=$("${SSH[@]}" whoami); HOSTNAME_=$("${SSH[@]}" 'hostname -s')
 echo "--- target: $TARGET ($("${SSH[@]}" 'uname -m; . /etc/os-release; echo $PRETTY_NAME' | tr '\n' ' '))"
 
 wait_for_apt || { echo "FAIL the host's own apt upgrades finish before the test; nothing was installed"; exit 1; }
+
+# An install already on the host makes every result after it mean nothing: setup runs over it (2.3.1.63). Refused,
+# naming what is there; WIPE=1 removes fabric and its data first, with no backup, as upgrade.sh does.
+if "${SSH[@]}" 'test -e /opt/fabric || test -e /etc/systemd/system/fabric.target'; then
+    if [ "${WIPE:-}" != 1 ]; then
+        echo "FAIL the host already holds a fabric install (/opt/fabric or fabric.target): nothing was installed."
+        echo "     Run again with WIPE=1 to remove fabric and its data first (no backup), or wipe the host yourself."
+        exit 1
+    fi
+    # shellcheck source=tests/host/wipe_host.sh
+    . "$REPO/tests/host/wipe_host.sh"
+    echo "--- wipe: fabric and its data, with no backup (WIPE=1)"
+    wipe_host > "$OUT/wipe.log" 2>&1
+    check "the host starts without fabric" "tail -n 1 '$OUT/wipe.log' | grep -qx 'wiped: nothing of fabric is left'"
+    if [ "$FAIL" != 0 ]; then
+        echo "nothing was installed: $(tail -n 1 "$OUT/wipe.log")   (log: $OUT/wipe.log)"; exit 1
+    fi
+fi
 
 if [ -n "${APT_SUITE:-}" ]; then
     # as users install it (manual 3.3.1): fabric's signed apt repository on GitHub Pages, suite stable or testing

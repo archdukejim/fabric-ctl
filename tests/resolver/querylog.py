@@ -139,7 +139,8 @@ try:
     check("negative: before the timer's first run (no database yet) the reads say the log is not read yet, and make "
           "nothing (the timer alone ingests, 2.1.12.10)",
           all("not read yet" in r.get("off", "") for r in early[:2]) and early[2][0] == 2
-          and "not read yet" in early[2][1]
+          and "not read yet" in early[2][1] and "the query log is on, but" in early[2][1]
+          and "is off" not in early[2][1]
           and psql("SELECT 1;", user="fabric_admin", db="keycloak").returncode == 0
           and psql("SELECT datname FROM pg_database WHERE datname = 'dnslog';", user="fabric_admin",
                    db="keycloak").stdout.strip() == "", early)
