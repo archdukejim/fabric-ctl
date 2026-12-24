@@ -4,6 +4,7 @@ import shutil
 from fabriclib.common.errors import ValidationError
 from fabriclib.dns.rfc2136_settings import rfc2136_settings
 from fabriclib.dns.split.split_answers import split_answers
+from fabriclib.keycloak.render_signin_theme import render_signin_theme
 
 BIND_CONFIG = ("named.conf", "named.conf.acl", "named.conf.logs", "named.conf.options", "named.conf.tls",
                "named.conf.zones", "named.conf.keys", "rndc.key")
@@ -35,6 +36,7 @@ def render_templates(paths, jinja_env, context, final_vars, secrets, tsig_keys, 
     Returns: None. <render>/: nginx (config, web pages, certificate install scripts, static assets), each enabled
              unit's compose file and systemd wrapper, bind9 config and zones (forward and reverse; a VLAN's own
              answers in its views and RPZ, 2.1.4.16),
+             Keycloak's sign-in page (render_signin_theme),
              the web UI config and fabric-agent unit, the federation endpoint unit, OpenBao's config, Step-CA's
              certificate templates, an rfc2136.ini per TSIG key.
     Fails:   ValidationError when a template does not render; OSError copying the static files.
@@ -63,6 +65,8 @@ def render_templates(paths, jinja_env, context, final_vars, secrets, tsig_keys, 
         if u["enabled"]:
             render(f"{u['folder']}/docker-compose.yml.j2", f"{u['folder']}/docker-compose.yml")
             render("systemd/wrapper.service.j2", f"systemd/{u['service']}.service", item=u)
+    if final_vars.get("install_keycloak"):
+        render_signin_theme(jinja_env, out, final_vars)        # fabric's sign-in page: the long name (1.6.3.21)
 
     split = split_answers(final_vars)          # the networks with answers of their own: BIND's views (2.1.4.18)
     rpzs = split["views"] + ([split["rest"]] if split["rest"] else [])

@@ -117,6 +117,8 @@ for tpl in sorted(env.list_templates()):
                      filters=[{'id': 1, 'url': '/lists/0123456789ab.txt', 'name': 'L "one"', 'enabled': True}],
                      user_rules=["@@||example.org^$client='kids',important"], groups=['kids'],
                      upstreams=['tls://1.1.1.1'], bootstrap=['1.1.1.1'], with_api=True)
+    if tpl.startswith('keycloak/theme/'):     # what keycloak/render_signin_theme passes beside nothing (1.6.3.21)
+        extra = dict(signin_suffixes=['people.test', 'ad.test.lan.j-j.family'], script_version='0123456789ab')
     if tpl == 'nginx/app.conf.j2':     # one proxied app's file: rendered by render_app_conf, below
         continue
     if tpl.endswith('.json.j2'):
