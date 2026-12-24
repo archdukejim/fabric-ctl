@@ -13,7 +13,7 @@ def ensure_admin(v, secrets, user, email, password=None, container="samba", firs
              person's password. Their uid comes from the DC range's admin ids (2.1.6.46; the range's first id is
              fabric-admin's). They are never put in AD's top tier: that is fabric-admin's alone.
     Inputs:  v — fabric vars (site_name, dc_name, ad_password_policy, ldap_groups, posix_home_base,
-             posix_login_shell); secrets — fabric's secrets (ad_agent_password); user — the admin's
+             posix_login_shell, ad_signin_suffix); secrets — fabric's secrets (ad_agent_password); user — the admin's
              user name; email — str, or None for none; password — a callable returning the password they chose (called
              only when
              the person is created), or None for a one-time password; container — the DC's container (tests name
@@ -37,7 +37,9 @@ def ensure_admin(v, secrets, user, email, password=None, container="samba", firs
                {"uid": user, "first": first, "last": last, "email": email or "", "password": chosen or password,
                 "gid": users_gid, "home_base": v.get("posix_home_base") or "/home",
                 "shell": v.get("posix_login_shell") or "/bin/bash", "must_change": not chosen,
-                "kind": "admin"}, container)            # an admin's id (2.1.6.46): the first is fabric-admin's
+                "kind": "admin",                        # an admin's id (2.1.6.46): the first is fabric-admin's
+                # their long name from the start, where a sign-in suffix is set and applied (1.6.3.21)
+                **({"signin_suffix": v["ad_signin_suffix"]} if v.get("ad_signin_suffix") else {})}, container)
         state = "created"
     if run_op(v, secrets, "add_group_member", {"group": group, "uid": user}, container)["added"] and state == "exists":
         state = "exists+member"
