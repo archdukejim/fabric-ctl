@@ -11,6 +11,7 @@ arbitrary commands.
 |---|---|
 | `server.py` | Entry point (systemd): the socket server (root:webui 0660) and the route list |
 | `handler.py` | One request: peer uid (SO_PEERCRED), token and permission (`fabriclib/rbac`), body and actor, errors as JSON replies |
+| `authorize_client.py` | A product's client's call decided (1.3.3.3.2 to 1.3.3.3.4): its token as a client's, the limit, the route's mark and permission, the client still in the directory; the address for its audit line |
 | `kept_store.py` | The agent's read cache and its start, sized to this host (1.8.9) |
 | `post_kept.py` | A page's Refresh (1.8.9.4) |
 | `get_route.py` | GET routes: one fabriclib read each |

@@ -122,7 +122,8 @@ def _agent():
 def _web():
     """Purpose: the web console's pages (webui/routes/get_page.py: `path == "/x"`, and `_rest(path, "/x/")` for a
              page per name, /x/*) and forms (`action` in templates/webui-app/, and a button's `formaction`, which
-             posts its form elsewhere; a Jinja placeholder is `*`, a form with method get is its page).
+             posts its form elsewhere; a Jinja placeholder is `*`, a form with method get is its page), and the door
+             of the API for other products (webui/routes/api_call.py: /api/*, GET and POST).
     Inputs:  none (reads src/webui and templates/webui-app).
     Returns: {id: source}.
     Fails:   OSError on an unreadable file.
@@ -136,6 +137,9 @@ def _web():
         found[ident("get", m.group(1))] = "src/webui/routes/get_page.py"
     for m in re.finditer(r'_rest\(path, "(/[^"]*/)"\)', _read("src/webui/routes/get_page.py")):
         found[ident("get", m.group(1) + "{{ name }}")] = "src/webui/routes/get_page.py"
+    if re.search(r'^PREFIX = "/api"', _read("src/webui/routes/api_call.py"), re.M):
+        # the API for other products (1.3.3.3.2): every route behind it is fabric-agent's, listed as agent:…
+        found["web:get.api.*"] = found["web:post.api.*"] = "src/webui/routes/api_call.py"
     folder = os.path.join(REPO, "templates", "webui-app")
     for name in sorted(os.listdir(folder)):
         if not name.endswith(".html"):

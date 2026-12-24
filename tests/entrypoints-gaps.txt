@@ -429,6 +429,8 @@ setting:webui_client_cert_days -
 setting:webui_hostname -
 setting:webui_realm +
 setting:webui_realm -
+web:get.api.* +
+web:post.api.* +
 web:post.directory.devices.* +
 web:post.directory.devices.* -
 web:post.directory.devices.*.certs.unlink +

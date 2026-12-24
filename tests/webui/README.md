@@ -10,3 +10,4 @@
 | `test_backups.py` | Settings · Backups in the dev preview: every form accepted and refused, the page refused to someone who is not a Domain Admin |
 | `test_apps.py` | Web server · Proxied apps in the dev preview: each form held and applied, and refused; read-only for an auditor, refused without `proxy:read` |
 | `multipart_stream_test.py` | The upload's multipart reader: parts exact whatever piece size cuts a boundary; cut short or not multipart refused |
+| `api_call_test.py` | The door of the API for other products: what is passed to fabric-agent and what is answered without asking it. fabric-agent stood in for |

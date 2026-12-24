@@ -18,6 +18,7 @@ client these files use.
 | `end_other_sessions.py` | A person's Keycloak sessions ended but one (after their own password change) |
 | `user_has_role.py` | Whether Keycloak grants a user a realm role (directly or through a group) |
 | `verify_user_token.py` | fabric-agent: verify a signed-in person's ID token itself (signature, issuer, audience, expiry) |
+| `realm_verifier.py` | fabric-agent: the cached verifier of the realm's tokens, configured like the web UI's (a person's ID token, a product's client's access token) |
 | `configure_keycloak.py` | Configure Keycloak idempotently (what `lib/keycloak_bootstrap.py` runs): realm, LDAP (with Kerberos once the keytab is in place), roles, sign-in flows, clients |
 | `install_sso_keytab.py` | The DC's Kerberos keytab and a `krb5.conf` into Keycloak's folder (after every converge) |
 | `admin_client.py` | `Admin`: the admin REST client (logs in as the master-realm admin, TLS pinned to the fabric root CA) |

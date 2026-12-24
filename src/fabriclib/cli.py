@@ -52,6 +52,8 @@
   fabricctl move prepare|status|cancel
                                  the host's next address announced to the machines fabric manages (manual 4.2.4.2)
   fabricctl sso add|list|remove  apps (Proxmox VE, TrueNAS, …) signing people in through Keycloak
+  fabricctl client add|list|show|rotate|remove
+                                 products that call fabric's API at /api/v1/ on the console's name
   fabricctl apps list|add|set|enable|disable|remove|apply|prestart
                                  proxied apps: your own web apps behind fabric's nginx (manual 1.8.10)
   fabricctl security [raise|lower|kerberos]
@@ -116,6 +118,7 @@ from fabriclib.samba.run_gpo_command import run_gpo_command  # noqa: E402
 from fabriclib.sizing.run_sizing_command import run_sizing_command, show_sizing  # noqa: E402
 from fabriclib.dns.run_tsig_command import run_tsig_command  # noqa: E402
 from fabriclib.keycloak.run_sso_command import run_sso_command  # noqa: E402
+from fabriclib.clients.run_client_command import run_client_command  # noqa: E402
 from fabriclib.proxy.run_apps_command import run_apps_command  # noqa: E402
 from fabriclib.security.run_security_command import run_security_command  # noqa: E402
 from fabriclib.settings.run_settings_command import run_settings_command  # noqa: E402
@@ -321,6 +324,8 @@ def main(argv):
         return 0
     if cmd == "tsig":
         return run_tsig_command(args)
+    if cmd == "client":
+        return run_client_command(args)
     if cmd == "sso":
         return run_sso_command(args)
     if cmd == "apps":

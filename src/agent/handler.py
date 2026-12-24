@@ -9,14 +9,17 @@ import traceback
 import urllib.parse
 from http.server import BaseHTTPRequestHandler
 
+from agent.authorize_client import API_HEADER, authorize_client, call_address
 from agent.file_answer import FileAnswer
 from agent.get_route import get_route
 from agent.kept_store import KEPT
 from agent.post_route import post_route
 from agent.post_upload import post_upload
 from agent.route_not_found import RouteNotFound
+from fabriclib.clients.client_routes import client_body_refused, client_routes
 from fabriclib.common.errors import NotFound, ValidationError
 from fabriclib.common.load_vars import load_vars
+from fabriclib.common.write_audit import write_audit
 from fabriclib.keycloak.verify_user_token import verify_user_token
 from fabriclib.rbac.required_permission import required_permission
 from fabriclib.rbac.user_permissions import user_permissions
@@ -60,6 +63,7 @@ class Handler(BaseHTTPRequestHandler):
                  if the peer has gone.
         Feeds:   dispatch (every answer)."""
         body = json.dumps(obj).encode()
+        self.status = status
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
@@ -108,8 +112,17 @@ class Handler(BaseHTTPRequestHandler):
         Fails:   exceptions other than ValidationError (e.g. KeyError on a token without preferred_username, OSError
                  from load_vars) propagate to dispatch, which answers 500.
         Feeds:   dispatch; self.user feeds actor (and the caller fabric-agent's checks name), self.perms the routes that
-                 need a second permission, self.session a person's own password change."""
-        self.user, self.perms, self.session = None, None, None
+                 need a second permission, self.session a person's own password change.
+        Notes:   a call the web control marks as come through /api/ (API_HEADER, manual 1.3.3.3.2) is a product's
+                 client's: authorize_client decides it, from any peer, root included, and never by a person's rule;
+                 self.user is then "client:<name>" and self.client is True."""
+        self.user, self.perms, self.session, self.client = None, None, None, False
+        if self.headers.get(API_HEADER):
+            auth = self.headers.get("Authorization", "")
+            refused, self.user, self.perms = authorize_client(method, route,
+                                                              auth[7:] if auth.startswith("Bearer ") else "")
+            self.client = self.user is not None
+            return refused
         if self.peer_uid() == 0:
             return None
         auth = self.headers.get("Authorization", "")
@@ -229,6 +242,9 @@ class Handler(BaseHTTPRequestHandler):
         Inputs:  method — "GET" or "POST"; self.path (URL-decoded path segments; the query string is ignored), the
                  Authorization header (see authorize) and, for POST, the JSON body (see body; actor from actor()).
         Returns: None; replies 200 with the result (get_route for GET, post_route for POST).
+        Notes:   a product's client's call (authorize) gets, on GET /v1/version, the routes clients may call; a body
+                 its route refuses a client is 403; and whatever the answer, one audit line API_CALL with the
+                 client, the path, the address it came from and the status.
         Fails:   never raises; replies 403 "peer not allowed" when the peer uid is not in allowed_uids; 404 "not found"
                  for a path outside /v1 or an unknown route, 404 with the message for NotFound (a person,
                  computer, group or grant that is not there); 401/403 from authorize; 400 with the message for
@@ -237,6 +253,7 @@ class Handler(BaseHTTPRequestHandler):
         Feeds:   do_GET, do_POST."""
         if self.peer_uid() not in self.allowed_uids:
             return self.reply(403, {"error": "peer not allowed"})
+        self.client, self.user, self.status = False, None, 0
         try:
             parts = [urllib.parse.unquote(p) for p in urllib.parse.urlsplit(self.path).path.strip("/").split("/")]
             if parts[:1] != ["v1"]:
@@ -249,8 +266,12 @@ class Handler(BaseHTTPRequestHandler):
                 answer = get_route(route, self.user, self.perms)
                 if isinstance(answer, FileAnswer):      # a bundle's download (1.3.7.9): the file, not JSON
                     return self.send_file(answer)
+                if self.client and route == ["version"]:    # what a product may call in this version (1.3.3.3.2)
+                    answer = {**answer, "client_routes": client_routes()}
                 return self.reply(200, answer)
             data = self.body()
+            if self.client and client_body_refused(route, data):
+                return self.reply(403, {"error": client_body_refused(route, data)})
             try:
                 answer = post_route(route, self.actor(data), data, self.perms, self.session)
             finally:                            # refused or not: a change may have got part of the way
@@ -268,3 +289,8 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:                   # never leak internals to the caller; the journal gets the traceback
             traceback.print_exc()
             self.reply(500, {"error": "internal error"})
+        finally:                            # every call a client makes is an audit line (manual 1.3.3.3.4)
+            if self.user and self.client:
+                path = urllib.parse.urlsplit(self.path).path[:200]
+                write_audit(self.user, "API_CALL", f"{method} {path} from={call_address(self.headers)} "
+                                                   f"status={self.status}", source="api")
