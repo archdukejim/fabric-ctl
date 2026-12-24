@@ -199,12 +199,14 @@ def collect_vars(ctx, ask=True):
 
         # The directory (manual 1.6.3): the AD domain is asked (permanent, 2.1.6.11); its password policy starts from
         # the default, a vars file's keys kept, and is changed later (2.1.6.35, 2.1.2.16)
+        naming = False                    # this run names a new domain: its other names are asked with it
         if not data.get("ad_domain"):
             if ctx.non_interactive:
                 raise SetupError("missing in the vars file: ad_domain (manual 1.1.9.7: the directory's domain is "
                                  "permanent and has no default)")
             ctx.vars = data
             ask_ad_domain(ctx)
+            naming = True
         # the Domain short name (1.6.3.20): asked once, with the AD domain; an install that has one keeps it
         if not data.get("ad_netbios") and not provisioned and not ctx.join_invitation:
             if ctx.non_interactive:
@@ -216,9 +218,11 @@ def collect_vars(ctx, ask=True):
             else:
                 ctx.vars = data
                 ask_netbios(ctx)
-        # the sign-in suffix (1.6.3.21): asked with them on a new domain, "none" an answer; a vars file without
-        # one has none (it is set later too: fabricctl domain signin-suffix), so an unattended run never asks
-        if (not data.get("ad_signin_suffix") and not provisioned and not ctx.join_invitation
+                naming = True
+        # the sign-in suffix (1.6.3.21): asked only with them, when this run names a new domain ("none" an answer).
+        # Settings that already name their domain are not asked (a re-run, an old vars file): a file without a
+        # suffix has none, and it is set later too (fabricctl domain signin-suffix). An unattended run never asks
+        if (naming and not data.get("ad_signin_suffix") and not provisioned and not ctx.join_invitation
                 and not ctx.non_interactive):
             ctx.vars = data
             ask_signin_suffix(ctx)
