@@ -81,8 +81,9 @@ def converge(state):
              Kerberos sign-in account; none, no account); sso_host (str, optional: Keycloak's name, which the Windows
              baseline lets browsers use Kerberos for; "" or none, no allowlist); grants_fallback_open (bool,
              optional: the fallback GPO left out, 2.1.6.88); ad_domain, signin_suffix and signin_suffixes_extra
-             (optional: the suffix of people's long names and the others the domain accepts, at the root; with
-             none, nothing of it is read or written, 1.6.3.21).
+             (optional: the suffix of people's long names and the others the domain accepts, at the root; a
+             suffix fabric listed before and no longer set is taken off; with none ever set, nothing is written,
+             1.6.3.21).
     Returns: list of str, what changed.
     Fails:   KeyError for a missing state key; ValueError for a DC name that is not dc-NNNN (checked before anything is
              written); whatever a part raises (ldb.LdbError, OSError, CalledProcessError).
@@ -123,10 +124,9 @@ def converge(state):
     if root:                              # the domain's own settings are the root's (manual 1.9.8.3)
         changed += [f"password policy: {a}" for a in set_password_policy(samdb, state["password_policy"])]
         changed += ensure_domain_options(samdb)    # every site's DHCP options first (1.10.4.32)
-        if state.get("signin_suffix") or state.get("signin_suffixes_extra"):   # people's long names (1.6.3.21)
-            changed += ensure_signin_suffixes(samdb, state.get("ad_domain") or samdb.domain_dns_name(),
-                                              state.get("signin_suffix") or "",
-                                              state.get("signin_suffixes_extra") or [])
+        # people's long names (1.6.3.21): the suffixes set, and the ones fabric listed before that are set no longer
+        changed += ensure_signin_suffixes(samdb, state.get("ad_domain") or samdb.domain_dns_name(),
+                                          state.get("signin_suffix") or "", state.get("signin_suffixes_extra") or [])
         if state.get("tier_policies"):    # the tiers' own policies, beside the domain's (2.1.6.71)
             changed += ensure_tier_policies(samdb, state["tier_policies"])
         changed += ensure_gpo(samdb, lp, "fabric: trust in fabric's root CA", base, TRUST_EXTENSIONS,

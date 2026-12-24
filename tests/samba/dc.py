@@ -1147,11 +1147,48 @@ frank = mk("frank")
 check("a person made after the suffix is set takes the long name at the next convergence",
       any(c.startswith("long names set") and "frank" in c for c in converge_domain(sv, FED, SECRETS, container=DC))
       and upn("frank") == ["frank@lan-people.test"], (frank, upn("frank")))
+# 1.6.3.21: fabric records each suffix it listed, in its own state, and takes off only those. An administrator's own
+# suffix, added with Windows' tools, is never fabric's to remove
+def recorded():
+    out = dc("ldbsearch", "-H", "/data/private/sam.ldb", "-b", f"CN=signin-suffixes,CN=fabric,CN=System,{BASE}",
+             "-s", "one", "cn").stdout
+    return sorted(line.split(": ", 1)[1] for line in out.splitlines() if line.startswith("cn: "))
+
+
 converge_domain(sv, FED, SECRETS, container=DC)
+own = dc("ldbmodify", "-H", "/data/private/sam.ldb", stdin=(
+    f"dn: CN=Partitions,CN=Configuration,{BASE}\nchangetype: modify\nadd: uPNSuffixes\n"
+    "uPNSuffixes: admins-own.test\n"))
+check("fabric's record names the suffixes it listed, and not one an administrator added to the domain's list",
+      own.returncode == 0 and recorded() == ["lan-people.test", "second.test"]
+      and sorted(suffixes()) == ["admins-own.test", "lan-people.test", "second.test"], (recorded(), suffixes()))
+sv2 = {**v, "ad_signin_suffix": "new-people.test"}
+swapped = converge_domain(sv2, FED, SECRETS, container=DC)
+check("the suffix changed and the extra dropped: people move to the new one first, then the old ones leave the list; "
+      "the administrator's own stays; the hand-set name too",
+      suffixes() == ["new-people.test", "admins-own.test"] and recorded() == ["new-people.test"]
+      and all(upn(u) == [f"{u}@new-people.test"] for u in ("carol", "erin", "bob", "frank"))
+      and upn("dave") == ["david.hand@elsewhere.test"]
+      and any("lan-people.test taken off" in c for c in swapped), (suffixes(), recorded(), swapped))
+check("...and a second run changes nothing", converge_domain(sv2, FED, SECRETS, container=DC) == [])
+krb_old = dc("bash", "-c", "export KRB5_CONFIG=/tmp/sfx-krb5.conf KRB5CCNAME=FILE:/tmp/cc-sfx "
+             "&& kinit -E erin@lan-people.test", stdin=erin_pw + "\n")
+krb_new = dc("bash", "-c", "export KRB5_CONFIG=/tmp/sfx-krb5.conf KRB5CCNAME=FILE:/tmp/cc-sfx "
+             "&& kinit -E erin@new-people.test >/dev/null && klist && kdestroy", stdin=erin_pw + "\n")
+check("refused: Kerberos by the long name of the suffix taken off; accepted by the new one",
+      krb_old.returncode != 0 and krb_new.returncode == 0, (krb_old.stderr[-200:], krb_new.stderr[-200:]))
+# the settings emptied, by the command or by a line deleted from the file by hand: the record still says whose it was
 after = converge_domain(v, FED, SECRETS, container=DC)
-check("the setting taken out of the file by hand acts on nothing: the list and every long name stay (absence is no "
-      "evidence; a suffix leaves by its own command)", after == [] and suffixes() == ["lan-people.test", "second.test"]
-      and upn("carol") == ["carol@lan-people.test"], (after, suffixes()))
+check("the suffix cleared (here: taken out of the settings by hand): it stops being accepted. People go back to "
+      "<name>@<AD domain>, fabric's suffix leaves the list, the record is empty; the administrator's own stays",
+      suffixes() == ["admins-own.test"] and recorded() == []
+      and all(upn(u) == [f"{u}@ad.lan.test"] for u in ("carol", "erin", "bob", "frank"))
+      and upn("dave") == ["david.hand@elsewhere.test"], (after, suffixes(), recorded()))
+krb_gone = dc("bash", "-c", "export KRB5_CONFIG=/tmp/sfx-krb5.conf KRB5CCNAME=FILE:/tmp/cc-sfx "
+              "&& kinit -E erin@new-people.test", stdin=erin_pw + "\n")
+check("...refused: Kerberos by the cleared suffix; and the next run changes nothing",
+      krb_gone.returncode != 0 and converge_domain(v, FED, SECRETS, container=DC) == [],
+      krb_gone.stderr[-200:])
 # a DC named otherwise than dc-NNNN (an install from before 0.8.0, 2.1.6.86) is refused before anything is written
 old = {**lab, "site": "tiny", "dc": "dc1", "networks": [],
        "accounts": {f"fabric-{k}-dc1": random_password() for k in ("agent", "keycloak", "radius")}}
