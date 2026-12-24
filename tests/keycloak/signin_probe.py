@@ -22,8 +22,10 @@ sys.path.insert(0, "/site")
 from site_probe import Pipe  # noqa: E402
 
 FIELD = "document.querySelector('#kc-form-login input[name=\"username\"]')"
-ERROR = ("(() => { const e = document.querySelector('[id^=\"input-error\"], .pf-m-error, .kc-feedback-text');"
-         " return e ? e.textContent.trim() : ''; })()")
+# the page's own words for a refusal: under the field (an input's marked wrapper comes first and holds no text), or
+# the page's alert
+ERROR = ("(() => [...document.querySelectorAll('[id^=\"input-error-\"], .pf-m-danger, .kc-feedback-text')]"
+         ".map(e => e.textContent.trim()).filter(Boolean)[0] || '')()")
 SCRIPT = ("(() => { const s = [...document.scripts].find(x => x.src.includes('long-name.js'));"
           " return s ? s.src : ''; })()")
 
