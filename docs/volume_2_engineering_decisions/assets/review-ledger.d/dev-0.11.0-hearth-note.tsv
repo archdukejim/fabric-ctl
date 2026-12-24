@@ -21,7 +21,7 @@ src/containers/samba/client_tool.py	19777d3fbf37c20a1e776839f9f4040acb170b43	202
 src/containers/samba/create_client_account.py	fe571bbe55550dbb7e34344804be6e0663a799cb	2026-12-24	
 src/containers/samba/find_client.py	ce462390a4c412b71244142f6454db04f9f37c8c	2026-12-24	
 src/containers/samba/grants_tool.py	3478f22200065b2085350cdc3838a5639af479c9	2026-12-24	
-src/containers/samba/list_client_accounts.py	833b0219d42f90fe6302ef57781a63f0ef9eb16e	2026-12-24	
+src/containers/samba/list_client_accounts.py	b4b546ff9c8053143c15406a8aff433e4368257f	2026-12-24	
 src/containers/samba/remove_client_account.py	c7725f0a707e62b6ffc263de22543398cd8d6124	2026-12-24	
 src/fabriclib/README.md	74b5f7e8bcbe8dc77fd6ee71c5f4680bdc87809f	2026-12-24	
 src/fabriclib/cli.py	1fa849253a91fb20e76b8bae92af3de3bceaf00e	2026-12-24	
@@ -51,7 +51,7 @@ src/fabriclib/system/list_endpoints.py	5f4985adeb9d7a2a42dc7cdf500d3c7a97a18a35	
 src/fabriclib/system/run_endpoints_command.py	db7a5870dacf7d5c20cac8f1b1721f7eef212ad8	2026-12-24	
 src/webui/agentclient/README.md	e6dd61d52c042b22a0896b97f4e6a315c3453e9f	2026-12-24	
 src/webui/agentclient/forward_call.py	658cedb982647f975f994788e5e9810e03031946	2026-12-24	
-src/webui/handler.py	43acf4a6d30acd0702d4a001337d585c8662f148	2026-12-24	
+src/webui/handler.py	798c2ab2f12a61fc7a09e561869463db7516f79e	2026-12-24	
 src/webui/oidc.py	c1015886884ddbe798a36d88d9b2bec26c104fd4	2026-12-24	
 src/webui/routes/README.md	75aa13e64e4143df72c975893373e2dc6b385024	2026-12-24	
 src/webui/routes/api_call.py	a7db71cb6fb552443678b976ecf86efbd758ca2c	2026-12-24	
@@ -72,7 +72,7 @@ tests/keycloak/client_command.py	008e4eff345c76b9d71383c285770563095826c8	2026-1
 tests/keycloak/run.py	870d9e37d60a6a806d417f118390cca120ef516b	2026-12-24	
 tests/pki/run.py	6487f5d0a7a886a9eb854dbfc1907d7673ae9f51	2026-12-24	
 tests/run-all.sh	3fdf9e5f836b578d47c3bba88ae8db012e59620b	2026-12-24	
-tests/samba/grants.py	9976531b5e6ef4bdfd06d5dab5d3d143d4504779	2026-12-24	
+tests/samba/grants.py	fa05899dc17faf79b01ff47a175bca3d7a076986	2026-12-24	
 tests/system/README.md	12f83e113d26b57cd74bdd155712778ac8933699	2026-12-24	
 tests/system/list_endpoints_test.py	bf247b48b1d0ae382f41c941cfab077a64325afb	2026-12-24	
 tests/webui/README.md	ed92cee335b512e1e7b4556772dc7ee55796900c	2026-12-24	

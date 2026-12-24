@@ -763,8 +763,12 @@ check("...and nothing beyond it: another site, another right, every site",
       authorized("client:pxe", "plan", "lab").startswith("refused: no grant gives you networks plan at lab")
       and authorized("client:pxe", "options", "lan").startswith("refused: no grant gives you networks options")
       and authorized("client:pxe", "plan", "all").startswith("refused"))
-check("client list: the client with the groups it is in",
+check("client list: the client with the groups it was put in, not those the grants compile from them",
       client("list") == [{"name": "pxe", "description": "the boot server", "groups": ["boot-clients"]}], client("list"))
+check("...the disabled account is in the compiled group of a grant to every account (desktops: Domain Users), which "
+      "gives a client nothing: no networks right, and it cannot sign in",
+      "grant-desktops-who" in ldb("(sAMAccountName=client-pxe)", "memberOf")
+      and authorized("client:pxe", "scan", "lan").startswith("refused: no grant gives you"))
 samba_tool("group", "addmembers", "directory-admins", "client-pxe")
 samba_tool("group", "addmembers", "ops", "client-pxe")
 for action, target in (("domain:admin", {}), ("groups:admin", {}), ("groups:admin", {"name": "ops"}),

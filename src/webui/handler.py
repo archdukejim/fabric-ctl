@@ -166,9 +166,9 @@ class Handler(BaseHTTPRequestHandler):
         Inputs:  method — 'GET' or 'POST'. Reads the path and query (first value per key), the client-certificate
                  headers, the session cookie, and for POST the Origin header and the form's csrf field.
         Returns: the response: /api/… → api_call (a product's client's call, passed to fabric-agent with its own
-                 token: no session is looked for); GET /static/app.css → 200 stylesheet; GET /login and GET /oidc/callback → start_login /
-                 finish_login (no session needed); no valid session → 303 to /login; POST → post_action; GET →
-                 get_page.
+                 token: no session is looked for); GET /static/app.css → 200 stylesheet; GET /login and GET
+                 /oidc/callback → start_login / finish_login (no session needed); no valid session → 303 to /login;
+                 POST → post_action; GET → get_page.
         Fails:   403 without an accepted client certificate (when the web console requires one); 403 'CSRF check
                  failed' when Origin is not public_url or csrf does not match the session's; 400 with the message on
                  agentclient.ValidationError; 303 to /login on AuthError; 403 'Not allowed: …' on PermissionDenied;
