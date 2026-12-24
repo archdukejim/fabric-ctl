@@ -1221,8 +1221,7 @@ with serve():
     check("...two changes of one Apply both done (the second not refused for the first), then written into the "
           "domain; the page shows them", "Set the sign-in suffix to staff.example.org" in page
           and "Also accept the sign-in suffix old.example.org" in page and "Write the policy into the domain" in page
-          and "failed" not in page.split("<h2>Queue</h2>")[-1]
-          and "<code>jim@staff.example.org</code>" in after and "old.example.org" in after, page[-2500:])
+          and not change_ids(page) and "<code>jim@staff.example.org</code>" in after and "old.example.org" in after, page[-2500:])
     check("...and the Overview names the suffix beside the Domain short name",
           "<dt>Sign-in suffix</dt><dd>staff.example.org" in get("/directory"), get("/directory")[:1500])
     for form, why in (({"action": "set", "suffix": "nodots"}, "two labels"),
