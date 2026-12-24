@@ -4,7 +4,7 @@ from fabriclib.common.errors import ValidationError
 from fabriclib.samba.change_signin_suffix import change_signin_suffix
 from fabriclib.system.apply_changes import apply_changes
 
-USAGE = """usage: fabricctl domain signin-suffix show                       the suffix of people's long names, and the others
+USAGE = """usage: fabricctl domain signin-suffix show                       the long names' suffix, and the others
        fabricctl domain signin-suffix set <suffix> [--no-apply]    people sign in as <name>@<suffix> too
        fabricctl domain signin-suffix add <suffix> [--no-apply]    another suffix the domain also accepts
        fabricctl domain signin-suffix remove <suffix> [--no-apply] a suffix stops being accepted
