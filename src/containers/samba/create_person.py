@@ -9,7 +9,7 @@ PERSON_KINDS = ("person", "first_admin", "admin", "guest")      # the ranges a p
 
 
 def create_person(samdb, lp, site, uid, first, last, email, password, gid, home_base, shell, must_change=True,
-                  kind="person", dc="", ou=""):
+                  kind="person", dc="", ou="", signin_suffix=""):
     """Purpose: a new person (manual 1.6.13.2, 1.6.3.9; 2.1.6.64): a user in OU=people, flat, named by its user name
              (or in the OU Create in... names, 2.1.6.101, where may_hold lets a person be),
              with their POSIX identity (a uid from the DC's range, never reused, 2.1.6.63), a member of their site's
@@ -22,7 +22,9 @@ def create_person(samdb, lp, site, uid, first, last, email, password, gid, home_
              /home); shell — str (e.g. /bin/bash); must_change — False only for a password the person chose themselves
              (the first admin's, in setup); kind — which range the uid comes from (2.1.6.46): person (default),
              first_admin (setup's first admin), admin, guest; dc — the DC whose range it comes from (the request's);
-             ou — an OU's path, or "" for OU=people.
+             ou — an OU's path, or "" for OU=people; signin_suffix — the suffix people's long names take
+             (1.6.3.21), or "": when the domain lists it, the person is `<uid>@<suffix>` from the start; when it
+             is not listed yet (set, not applied), they keep Samba's own long name until the apply's pass.
     Returns: {"uid", "uidNumber"}.
     Fails:   ldb.LdbError ERR_ENTRY_ALREADY_EXISTS when the user name or the e-mail address is taken anywhere in the
              domain; ERR_CONSTRAINT_VIOLATION when the policy refuses the password; ERR_INSUFFICIENT_ACCESS_RIGHTS;
@@ -46,4 +48,21 @@ def create_person(samdb, lp, site, uid, first, last, email, password, gid, home_
                   mailaddress=email,
                   uidnumber=number, gidnumber=gid, loginshell=shell, unixhome=f"{home_base}/{uid}", uid=uid)
     samdb.add_remove_group_members(site_group(site), [uid], add_members_operation=True)
+    suffix = str(signin_suffix or "").strip().lower()
+    if suffix and suffix in _listed_suffixes(samdb):
+        msg = ldb.Message(ldb.Dn(samdb, f"CN={uid},{where}"))
+        msg["userPrincipalName"] = ldb.MessageElement(f"{uid}@{suffix}", ldb.FLAG_MOD_REPLACE, "userPrincipalName")
+        samdb.modify(msg)
     return {"uid": uid, "uidNumber": number}
+
+
+def _listed_suffixes(samdb):
+    """Purpose: the sign-in suffixes the domain accepts now (`uPNSuffixes` on CN=Partitions), in lower case: a long
+             name is only ever given on a suffix that is already listed.
+    Inputs:  samdb — SamDB.
+    Returns: set of str.
+    Fails:   ldb.LdbError from the search.
+    Feeds:   create_person."""
+    found = samdb.search(base=f"CN=Partitions,{samdb.get_config_basedn()}", scope=ldb.SCOPE_BASE,
+                         attrs=["uPNSuffixes"])
+    return {str(x).lower() for x in found[0].get("uPNSuffixes", [])} if found else set()

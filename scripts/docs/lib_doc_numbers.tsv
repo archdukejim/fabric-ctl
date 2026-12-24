@@ -2016,6 +2016,7 @@ function	fabricctl-jinja|src/containers/samba/create_group.py|create_group	1
 function	fabricctl-jinja|src/containers/samba/create_host_group.py|create_host_group	1	
 function	fabricctl-jinja|src/containers/samba/create_machine.py|create_machine	1	
 function	fabricctl-jinja|src/containers/samba/create_ou.py|create_ou	1	
+function	fabricctl-jinja|src/containers/samba/create_person.py|_listed_suffixes	2	
 function	fabricctl-jinja|src/containers/samba/create_person.py|create_person	1	
 function	fabricctl-jinja|src/containers/samba/dc_info.py|dc_info	1	
 function	fabricctl-jinja|src/containers/samba/delete_ou.py|delete_ou	1	
