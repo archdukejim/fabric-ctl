@@ -1,0 +1,38 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Architectures: amd64 arm64
+Codename: testing
+Components: main
+Date: Thu, 24 Dec 2026 13:47:59 +0000
+Description: fabric release candidates, for testing before a release (manual 3.14.1)
+Label: fabric
+Origin: open-fabric
+Suite: testing
+MD5Sum:
+ b8067905625c50302a792d59ed0d4189             1481 main/binary-amd64/Packages
+ c5cf86658814fb25e2b144de5553771c              955 main/binary-amd64/Packages.gz
+ b8067905625c50302a792d59ed0d4189             1481 main/binary-arm64/Packages
+ c5cf86658814fb25e2b144de5553771c              955 main/binary-arm64/Packages.gz
+SHA1:
+ fab224a6ba659c906a850542bf1a5bd30272b2e4             1481 main/binary-amd64/Packages
+ e3ccfb3bf5965dfeff549662590aedbb97dcec73              955 main/binary-amd64/Packages.gz
+ fab224a6ba659c906a850542bf1a5bd30272b2e4             1481 main/binary-arm64/Packages
+ e3ccfb3bf5965dfeff549662590aedbb97dcec73              955 main/binary-arm64/Packages.gz
+SHA256:
+ 4f6c7c68f73dfbc46d69d29ce86aa6340aec554a5f990324988cb54c012ac750             1481 main/binary-amd64/Packages
+ aea2ea543e92f0de82f790e1b27aa73175ed4c3a62701cdd917320a06d4a7af6              955 main/binary-amd64/Packages.gz
+ 4f6c7c68f73dfbc46d69d29ce86aa6340aec554a5f990324988cb54c012ac750             1481 main/binary-arm64/Packages
+ aea2ea543e92f0de82f790e1b27aa73175ed4c3a62701cdd917320a06d4a7af6              955 main/binary-arm64/Packages.gz
+SHA512:
+ 278a2d2b9cc121012c12b1f7537b44ba4170b503405d04111a797fb75cbe47761b748e4ae7ae10761bb3c6131d8ce8f49d8f071bdbc074d19cf46170595862cb             1481 main/binary-amd64/Packages
+ d9575acf34af4e421824f48557a0b7e0ea2fe0eb2ef9302fe7e40d6a68c9979aa4da0530f7ab92e4e57a5a9be11f1ca3f0d6a4bcdde451cc0046cc39be3d5730              955 main/binary-amd64/Packages.gz
+ 278a2d2b9cc121012c12b1f7537b44ba4170b503405d04111a797fb75cbe47761b748e4ae7ae10761bb3c6131d8ce8f49d8f071bdbc074d19cf46170595862cb             1481 main/binary-arm64/Packages
+ d9575acf34af4e421824f48557a0b7e0ea2fe0eb2ef9302fe7e40d6a68c9979aa4da0530f7ab92e4e57a5a9be11f1ca3f0d6a4bcdde451cc0046cc39be3d5730              955 main/binary-arm64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQSZRsckkfyFSFrNh5vQ3y515ucyMAUCay0ijwAKCRDQ3y515ucy
+MHusAP95r4xypVTkMljcu6Gs0NpPku/OQT+BgnpCcBlxZRUzZgD/VkJr35N25K3c
+wammw5TJj+R1fx7U0FRUzDC58V042ww=
+=56SJ
+-----END PGP SIGNATURE-----

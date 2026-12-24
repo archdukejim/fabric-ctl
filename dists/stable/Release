@@ -1,0 +1,28 @@
+Architectures: amd64 arm64
+Codename: stable
+Components: main
+Date: Thu, 24 Dec 2026 13:47:57 +0000
+Description: fabric releases (manual 1.3.1.2, 2.1.1.2)
+Label: fabric
+Origin: open-fabric
+Suite: stable
+MD5Sum:
+ 7f14c04f19b45f266438421fba529698            11107 main/binary-amd64/Packages
+ d4bd82eaba482e7dc91af748dd8d9236             2325 main/binary-amd64/Packages.gz
+ 7f14c04f19b45f266438421fba529698            11107 main/binary-arm64/Packages
+ d4bd82eaba482e7dc91af748dd8d9236             2325 main/binary-arm64/Packages.gz
+SHA1:
+ bbdf03626decff67e2c6a61f8b29e7fa402ed771            11107 main/binary-amd64/Packages
+ 352103cd2a1a3b8905e959fe6bd0780a8d6ee86c             2325 main/binary-amd64/Packages.gz
+ bbdf03626decff67e2c6a61f8b29e7fa402ed771            11107 main/binary-arm64/Packages
+ 352103cd2a1a3b8905e959fe6bd0780a8d6ee86c             2325 main/binary-arm64/Packages.gz
+SHA256:
+ 0fdcb41c4fa6cbdf80b829dfbaf59645d3364b362bf118d3327f64899a1dc644            11107 main/binary-amd64/Packages
+ ea31b3588f8d94703dfe34a3ec3cceec73f8102daee28d8451fb47c9413eab09             2325 main/binary-amd64/Packages.gz
+ 0fdcb41c4fa6cbdf80b829dfbaf59645d3364b362bf118d3327f64899a1dc644            11107 main/binary-arm64/Packages
+ ea31b3588f8d94703dfe34a3ec3cceec73f8102daee28d8451fb47c9413eab09             2325 main/binary-arm64/Packages.gz
+SHA512:
+ 547be681a86f4295e30ec7368fd050087c4d7853dab8a98cb01872c2dd850ceaf494818206ca732dbf686c65d6c79bc54b90bdfc766e31d7108ab90f94787037            11107 main/binary-amd64/Packages
+ ccb5357dda0cd34047c64ef75ca32e93e285666aa019648ce715162e7a5bb848a3418e02aa2e999c6d4d3009ec2264e9daf07e99e1d737a4d770562cc71272fb             2325 main/binary-amd64/Packages.gz
+ 547be681a86f4295e30ec7368fd050087c4d7853dab8a98cb01872c2dd850ceaf494818206ca732dbf686c65d6c79bc54b90bdfc766e31d7108ab90f94787037            11107 main/binary-arm64/Packages
+ ccb5357dda0cd34047c64ef75ca32e93e285666aa019648ce715162e7a5bb848a3418e02aa2e999c6d4d3009ec2264e9daf07e99e1d737a4d770562cc71272fb             2325 main/binary-arm64/Packages.gz
