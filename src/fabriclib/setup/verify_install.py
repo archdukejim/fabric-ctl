@@ -12,6 +12,7 @@ from fabriclib.common.doh_query import doh_query
 from fabriclib.common.dot_query import dot_query
 from fabriclib.common.paths import CERT_RENEWAL_FILE, DB_ROTATION_FILE, ISSUED_CERTS_FILE
 from fabriclib.common.sudo_owner import sudo_owner
+from fabriclib.common.unit_settled import unit_settled
 from fabriclib.consent.allowed_to_change import allowed_to_change
 from fabriclib.consent.plan_local_admin import plan_local_admin
 from fabriclib.consent.plan_trust import plan_trust
@@ -48,6 +49,21 @@ def _curl(url, host, ip, port, root_ca, client_cert=False):
                           *ca, "--resolve", f"{host}:{port}:{ip}", url],
                          capture_output=True, text=True)
     return res.returncode, res.stdout
+
+
+def _service(unit, wait=60):
+    """Purpose: whether a unit is running, judged once systemd is done moving it (2.3.1.63). A unit systemd is
+             starting or stopping is neither up nor failed: fabric-firewall, a oneshot that setup's commands
+             restart, read as "activating" for a moment and failed doctor on a slow host. It is waited for, a
+             minute at most, and judged by where it ends.
+    Inputs:  unit — systemd unit name; wait — seconds to wait for a unit that is moving.
+    Returns: (bool running, str its state, with the sub state when it is not running).
+    Fails:   never.
+    Feeds:   checks."""
+    state, sub = unit_settled(unit, timeout=wait, pause=1.0)
+    if state == "active":
+        return True, state
+    return False, (state or "unknown") + (f" ({sub})" if sub else "")
 
 
 def _db_rotation(path=DB_ROTATION_FILE, now=None):
@@ -260,8 +276,7 @@ def checks(ctx):
                  "bind9-resolver", "adguard-filter", "fabric-apps-auth", "fabric-agent", "fabric-federation",
                  "fabric-web", "fabric-firewall"):
         if os.path.exists(f"/etc/systemd/system/{unit}.service"):
-            active = subprocess.run(["systemctl", "is-active", unit], capture_output=True, text=True).stdout.strip()
-            add(f"service {unit}", active == "active", active)
+            add(f"service {unit}", *_service(unit))
     return results
 
 
