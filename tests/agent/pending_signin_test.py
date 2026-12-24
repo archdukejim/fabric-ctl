@@ -72,11 +72,12 @@ try:
     check("positive: clear needs no suffix", calls[-1][1:3] == ("clear", ""), calls[-1])
     for body, why in (({"action": "set", "suffix": ["a.test"]}, "a suffix that is not text"),
                       ({"action": 1, "suffix": "a.test"}, "an action that is not text"),
-                      ({"action": "set", "suffix": "a.test", "extras": []}, "a key it does not take")):
+                      ({"action": "set", "suffix": "a.test", "extras": []}, "a key it does not take"),
+                      ({"action": "rename", "suffix": "a.test"}, "an action that is none of the four")):
         seen = len(calls)
         said = refusal(m_domain.post_domain, ROUTE, "alice", body, "alice", {"domain:admin"})
-        check(f"negative: {why} is refused before the unit is reached", "action (set, add, remove or clear)" in said
-              and len(calls) == seen, said)
+        check(f"negative: {why} is refused before the unit is reached", ("action (set, add, remove or clear)" in said
+              or "is not one of set, add, remove, clear" in said) and len(calls) == seen, said)
 finally:
     m_domain.change_signin_suffix = real
 

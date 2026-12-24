@@ -10,6 +10,7 @@ from fabriclib.domain.move_machine import move_machine
 from fabriclib.domain.set_machine_site import set_machine_site
 from fabriclib.domain.set_machine_type import set_machine_type
 from fabriclib.samba.change_signin_suffix import change_signin_suffix
+from fabriclib.samba.next_signin_suffixes import ACTIONS as SIGNIN_ACTIONS
 from fabriclib.samba.clear_gpo_policy import clear_gpo_policy
 from fabriclib.samba.gpo_overview import gpo_overview
 from fabriclib.samba.read_policy_changes import read_policy_changes
@@ -61,6 +62,8 @@ def post_domain(route, actor, data, caller=None, perms=None):
         if set(data) - {"action", "suffix", "actor"} or not all(isinstance(data.get(k, ""), str)
                                                                 for k in ("action", "suffix")):
             raise ValidationError("the sign-in suffix: action (set, add, remove or clear) and suffix, as text")
+        if data.get("action") not in SIGNIN_ACTIONS:      # said before the caller's check, as the policy's values are
+            raise ValidationError(f"sign-in suffix: {data.get('action')!r} is not one of {', '.join(SIGNIN_ACTIONS)}")
         return change_signin_suffix(actor, data.get("action", ""), data.get("suffix", ""), caller=caller,
                                     source="web")
     v = load_vars()
