@@ -1,0 +1,4 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+src/containers/samba/create_person.py	50210753cdc516bcad6bf72ce70f5d432f32e8c6	2026-12-24	
+src/fabriclib/directory/create_person.py	7c96229c11b4c7db491840cd0bea9e49c950f5ac	2026-12-24	
+src/fabriclib/directory/ensure_admin.py	e7f0cff751a12921823e6168393415347e7205ed	2026-12-24	
