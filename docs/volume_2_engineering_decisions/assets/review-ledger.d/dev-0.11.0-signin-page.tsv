@@ -14,3 +14,4 @@ tests/keycloak/run.py	a03b1b3db5fcb6ab6597d2e9a09bfc9655c4ffa2	2026-12-24
 tests/keycloak/signin_page.py	6457550739558931cfa1391b3ba82a5d642289bc	2026-12-24	
 tests/keycloak/signin_probe.py	7cf47cb360107e3ef1754a50a469615bb9e99084	2026-12-24	
 tests/keycloak/signin_theme_test.py	e248dd5e5faf6f45f05598b8542ddd215b44e8d2	2026-12-24	
+tests/render.py	4c365f7d3669fd06f554f122a3862e442fb20435	2026-12-24	
