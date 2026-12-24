@@ -1,7 +1,0 @@
-# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
-src/fabriclib/samba/README.md	5225ea05dc894fff460a3937a2e8b019e5e22bec	2026-12-24	
-src/fabriclib/samba/change_signin_suffix.py	4f01f1f786da7e2b48ac3c4083ec750223515296	2026-12-24	
-src/fabriclib/samba/run_domain_command.py	3c1fd0e4dc998ddb8c6162d79078d94569c9e61e	2026-12-24	
-src/fabriclib/samba/run_signin_suffix_command.py	c41bfca91ddd8944e702cf5004cfc1829c17ed37	2026-12-24	
-tests/samba/README.md	b12ca9375b86207d049be3e6b9556afc3f8a10ef	2026-12-24	
-tests/samba/signin_suffix_command_test.py	79d6f86b4ac1f8e77fc939a39c49cfda9bfdee6d	2026-12-24	

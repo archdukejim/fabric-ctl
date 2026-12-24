@@ -1,4 +1,0 @@
-# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
-config/VERSION	d9df1bbc0c7befdbc28d61efc28ed3e5c08d015f	2026-12-24	
-config/images.lock.yaml	afa9342a420e8ca0321a7a13f8ef145168752962	2026-12-24	
-tests/images/previous.yaml	4a4769c08cc6b20c4af538ac54979d01c53da7f3	2026-12-24	
