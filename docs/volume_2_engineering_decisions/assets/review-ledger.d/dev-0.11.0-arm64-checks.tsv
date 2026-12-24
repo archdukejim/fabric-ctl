@@ -1,0 +1,4 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+src/fabriclib/setup/verify_install.py	b165d2469a0b4d9a7c650263c5fa27aee77dc8ee	2026-12-24	
+tests/common/unit_settled_test.py	c1042f75300dc167eccaef04875b03df7726d523	2026-12-24	
+tests/sandbox/run.sh	cf7bcb62ffead0321283a07eba3b4cd65d9b9039	2026-12-24	
