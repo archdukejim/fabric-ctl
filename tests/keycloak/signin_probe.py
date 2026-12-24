@@ -8,7 +8,8 @@ Pipe, mounted beside this file). Not a test itself: tests/keycloak/run.py reads 
         url — the sign-in's address; resolve {name: address[:port]}; names [what is typed, ...];
         password_file — the person's password, read here and never printed
     prints one JSON line per name: {"typed", "sent" (the user name the page posted), "outcome" ("signed in",
-        "refused: <the page's words>" or "no answer"), "script" (the address of fabric's script on the page, or "")}
+        "refused: <the page's words>" or "no answer"), "script" (the address of fabric's script on the page, or ""),
+        "page" (after no answer: where the browser is and what the page says)}
 """
 import json
 import shutil
@@ -89,6 +90,11 @@ def one(scenario, typed, password):
             if out["outcome"] == "no answer" and refusal and out["sent"] is not None:
                 out["outcome"] = "refused: " + refusal[:120]
             time.sleep(0.3)
+        if out["outcome"] == "no answer":       # what the page shows, for the failure's detail
+            try:
+                out["page"] = value(cdp, s, "location.pathname + ' | ' + document.body.innerText.slice(0, 300)")
+            except RuntimeError as exc:
+                out["page"] = str(exc)
         return out
     finally:
         cdp.close()
