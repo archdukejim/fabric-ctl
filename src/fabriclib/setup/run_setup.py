@@ -154,6 +154,9 @@ def main(argv=None):
         if not (args.doctor or args.undo) and (args.step is None or any(s in NEEDS_INPUT for s in args.step)):
             require_terminal(args.non_interactive)
         invitation = read_join_invitation(args.join, args.non_interactive)
+        if args.admin_password_file and not os.path.isfile(args.admin_password_file):
+            # up front, before anything is changed: found late, it stopped setup at the admin step (2.3.1.63)
+            raise SetupError(f"--admin-password-file {args.admin_password_file}: no such file; nothing was changed")
     except SetupError as e:
         err(str(e))
         return 1

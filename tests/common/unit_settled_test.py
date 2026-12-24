@@ -49,5 +49,26 @@ ticks = iter(range(0, 10000, 400))
 check("negative: a unit that never settles is returned as it is at the timeout",
       settle([("activating", "start")], clock=lambda: next(ticks)), ("activating", "start"))
 check("negative: systemctl answers nothing: empty states, no wait", settle([("", "")]), ("", ""))
+
+# doctor's service check judges a unit once systemd is done moving it (2.3.1.63)
+import fabriclib.setup.verify_install as m_verify  # noqa: E402
+
+asked = []
+
+
+def doctor(state, sub):
+    m_verify.unit_settled = lambda unit, timeout, pause: (asked.append((unit, timeout)), (state, sub))[1]
+    return m_verify._service("fabric-firewall")
+
+
+check("positive: doctor waits for a unit that is starting, a minute at most, and passes it when it ends active",
+      (doctor("active", "exited"), asked[-1]), ((True, "active"), ("fabric-firewall", 60)))
+check("negative: a unit that ends failed is failed, with its sub state",
+      doctor("failed", "failed"), (False, "failed (failed)"))
+check("negative: a unit still starting after the wait is not passed: its state is said",
+      doctor("activating", "start"), (False, "activating (start)"))
+check("negative: a unit in its automatic-restart loop is not passed", doctor("activating", "auto-restart"),
+      (False, "activating (auto-restart)"))
+check("negative: systemctl answers nothing: not passed, said unknown", doctor("", ""), (False, "unknown"))
 print(f"\n{'all passed' if not FAILED else f'{FAILED} failed'}")
 sys.exit(1 if FAILED else 0)

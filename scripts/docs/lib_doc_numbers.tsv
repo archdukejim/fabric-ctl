@@ -1102,6 +1102,7 @@ file	fabriclib-rbac|src/fabriclib/rbac/user_permissions.py	2
 file	fabriclib-readcache|src/fabriclib/readcache/host_rules.py	1	
 file	fabriclib-readcache|src/fabriclib/readcache/kept_reads.py	2	
 file	fabriclib-samba|src/fabriclib/samba/allow_rodc_cache.py	33	
+file	fabriclib-samba|src/fabriclib/samba/change_signin_suffix.py	53	
 file	fabriclib-samba|src/fabriclib/samba/check_kerberos_policy.py	45	
 file	fabriclib-samba|src/fabriclib/samba/check_logon_policies.py	28	0.7.2 / 2026-10-19
 file	fabriclib-samba|src/fabriclib/samba/check_password_policy.py	23	
@@ -1138,6 +1139,7 @@ file	fabriclib-samba|src/fabriclib/samba/replication_status.py	19
 file	fabriclib-samba|src/fabriclib/samba/run_converge.py	17	
 file	fabriclib-samba|src/fabriclib/samba/run_domain_command.py	4	
 file	fabriclib-samba|src/fabriclib/samba/run_gpo_command.py	10	
+file	fabriclib-samba|src/fabriclib/samba/run_signin_suffix_command.py	54	
 file	fabriclib-samba|src/fabriclib/samba/set_domain_password_policy.py	5	
 file	fabriclib-samba|src/fabriclib/samba/set_gpo_policy.py	14	
 file	fabriclib-samba|src/fabriclib/samba/set_kerberos_policy.py	47	
@@ -2222,6 +2224,7 @@ function	fabricctl-jinja|src/containers/samba/paths.py|machine_type_dn	10
 function	fabricctl-jinja|src/containers/samba/paths.py|organisation_dn	4	0.7.2 / 2026-10-19
 function	fabricctl-jinja|src/containers/samba/paths.py|plan_entry_dn	16	
 function	fabricctl-jinja|src/containers/samba/paths.py|relative	6	
+function	fabricctl-jinja|src/containers/samba/paths.py|signin_suffixes_dn	17	
 function	fabricctl-jinja|src/containers/samba/paths.py|site_dn	1	0.7.2 / 2026-10-19
 function	fabricctl-jinja|src/containers/samba/paths.py|site_record_dn	14	
 function	fabricctl-jinja|src/containers/samba/paths.py|sites_dn	13	
@@ -2715,6 +2718,7 @@ function	fabriclib-dns_filter|src/fabriclib/dns_filter/common/mem_mb.py|mem_mb	1
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/common/own_clients.py|own_clients	1	
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/common/parse_upstreams.py|parse_upstreams	1	
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/common/query_log_off.py|query_log_off	1	
+function	fabriclib-dns_filter|src/fabriclib/dns_filter/common/read_dnslog.py|log_state	2	
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/common/read_dnslog.py|read_dnslog	1	
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/common/resolver_paths.py|resolver_paths	1	
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/common/resolver_rndc.py|resolver_rndc	1	
@@ -3652,6 +3656,7 @@ function	fabriclib-readcache|src/fabriclib/readcache/kept_reads.py|pressure_sour
 function	fabriclib-readcache|src/fabriclib/readcache/kept_reads.py|read_pressure	3	
 function	fabriclib-readcache|src/fabriclib/readcache/kept_reads.py|read_psi	16	
 function	fabriclib-samba|src/fabriclib/samba/allow_rodc_cache.py|allow_rodc_cache	1	
+function	fabriclib-samba|src/fabriclib/samba/change_signin_suffix.py|change_signin_suffix	1	
 function	fabriclib-samba|src/fabriclib/samba/check_kerberos_policy.py|check_kerberos_policy	1	
 function	fabriclib-samba|src/fabriclib/samba/check_logon_policies.py|_groups	1	0.7.2 / 2026-10-19
 function	fabriclib-samba|src/fabriclib/samba/check_logon_policies.py|check_logon_policies	2	0.7.2 / 2026-10-19
@@ -3700,6 +3705,7 @@ function	fabriclib-samba|src/fabriclib/samba/run_domain_command.py|_show	4	0.7.2
 function	fabriclib-samba|src/fabriclib/samba/run_domain_command.py|run_domain_command	2	
 function	fabriclib-samba|src/fabriclib/samba/run_gpo_command.py|_files	1	
 function	fabriclib-samba|src/fabriclib/samba/run_gpo_command.py|run_gpo_command	2	
+function	fabriclib-samba|src/fabriclib/samba/run_signin_suffix_command.py|run_signin_suffix_command	1	
 function	fabriclib-samba|src/fabriclib/samba/set_domain_password_policy.py|set_domain_password_policy	1	
 function	fabriclib-samba|src/fabriclib/samba/set_gpo_policy.py|set_gpo_policy	1	
 function	fabriclib-samba|src/fabriclib/samba/set_kerberos_policy.py|set_kerberos_policy	1	
@@ -4193,6 +4199,7 @@ function	fabriclib-setup|src/fabriclib/setup/verify_install.py|_curl	1
 function	fabriclib-setup|src/fabriclib/setup/verify_install.py|_db_rotation	5	
 function	fabriclib-setup|src/fabriclib/setup/verify_install.py|_ldap_bind	2	0.5.0 / 2026-10-04
 function	fabriclib-setup|src/fabriclib/setup/verify_install.py|_records	6	
+function	fabriclib-setup|src/fabriclib/setup/verify_install.py|_service	7	
 function	fabriclib-setup|src/fabriclib/setup/verify_install.py|checks	3	
 function	fabriclib-setup|src/fabriclib/setup/verify_install.py|run	4	
 function	fabriclib-setup|src/fabriclib/setup/vlan_records_to_splits.py|_split	1	

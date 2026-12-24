@@ -85,5 +85,13 @@ with tempfile.TemporaryDirectory() as d:
           code == 1 and not reached and "--non-interactive" in out, (code, reached, out))
     code, out, reached = main("--deploy-base", d, "--step", "certs")
     check("positive: a step that needs no input runs with no terminal", code == 0 and ran == [["certs"]], (code, out))
+    ran.clear()
+    missing = os.path.join(d, "no-such-password-file")
+    code, out, reached = main("--deploy-base", d, "--non-interactive", "--admin-password-file", missing)
+    # covers: cli:setup -
+    check("negative: --admin-password-file naming a file that is not there: refused up front, saying so, exit 1, "
+          "no step run and nothing written (found late, it ended in a traceback at the admin step: 2.3.1.63)",
+          code == 1 and "no such file; nothing was changed" in out and missing in out and not ran
+          and "Traceback" not in out and not os.path.exists(os.path.join(d, "fabric")), (code, out))
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)

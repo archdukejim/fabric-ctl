@@ -161,6 +161,17 @@ check("unattended: refused, naming every key to add at once (0.7.1's admin name 
       and "webui_admin_last_name in the vars file" in said and "webui_admin_email" not in said, said)
 asked = []
 m_admin.ask_admin_fact = lambda key, cur: asked.append(key) or answers[key]
+gone = types.SimpleNamespace(**{**vars(ctx), "vars": {**ctx.vars, **answers}, "admin_password": None,
+                                "admin_password_file": os.path.join(tempfile.gettempdir(), "fabric-no-such-pw")})
+try:
+    m_admin.ask_first_admin(gone)
+    said = "accepted"
+except SetupError as e:
+    said = str(e)
+except OSError as e:
+    said = f"OSError: {e}"
+check("negative: a password file that is gone when the admin step reads it is a refusal naming the file, never a "
+      "traceback (2.3.1.63)", "cannot be read" in said and "fabric-no-such-pw" in said, said)
 ctx2, _, error = setup_vars(OLD, interactive=True)
 ctx2.non_interactive, ctx2.admin_password = False, "set"      # the password is asked after the facts
 ctx2.vars.update(install_webui=True, install_keycloak=True)

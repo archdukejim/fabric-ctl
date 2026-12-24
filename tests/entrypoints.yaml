@@ -411,6 +411,7 @@
 "cli:domain.ou": "src/fabriclib/samba/run_domain_command.py"
 "cli:domain.password-policy": "src/fabriclib/samba/run_domain_command.py"
 "cli:domain.person": "src/fabriclib/samba/run_domain_command.py"
+"cli:domain.signin-suffix": "src/fabriclib/samba/run_signin_suffix_command.py"
 "cli:domain.sort-machines": "src/fabriclib/samba/run_domain_command.py"
 "cli:domain.status": "src/fabriclib/samba/run_domain_command.py"
 "cli:federation": "src/fabriclib/cli.py"

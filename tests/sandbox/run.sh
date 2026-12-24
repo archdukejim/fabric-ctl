@@ -244,7 +244,12 @@ echo "--- traffic stays on the host (2.1.2.15): containers reach the DC on fabri
 DC_NAME=$(in_box "python3 -c 'import yaml; print(yaml.safe_load(open(\"/opt/fabric/config/vars.yaml\"))[\"hostname_dc\"])'")
 check "the DC listens for LDAPS on fabric_net's gateway (10.255.0.1) as well as the LAN address"     "in_box 'ss -ltn' | grep -q '10.255.0.1:636' && in_box 'ss -ltn' | grep -q '$IP:636'"
 check "Keycloak's LDAP federation and FreeRADIUS's LDAPS go to the gateway, never the LAN address" "in_box \"docker exec postgres psql -tA -U fabric_admin -d keycloak -c \\\"SELECT value FROM component_config WHERE name = 'connectionUrl'\\\"\" | grep -qx 'ldaps://10.255.0.1:636' && { ! in_box 'systemctl is-enabled freeradius' >/dev/null 2>&1 || in_box 'grep -q ldaps://10.255.0.1:636 /opt/freeradius/config/fabric-radius.json'; }"
-check "the DC's name in DNS is the LAN address only (the gateway it listens on never published)"     "[ \"\$(in_box 'dig +short @$IP $DC_NAME A' | sort -u)\" = '$IP' ]"
+# one dig, compared whole: a query lost on a slow runner read as a wrong answer, and nothing said what came back
+# (2.3.1.63). An empty answer is asked once more, and a failure prints what dig answered
+dc_a() { in_box "dig +short @$IP $DC_NAME A" | sort -u; }
+DC_A=$(dc_a); [ -n "$DC_A" ] || { sleep 3; DC_A=$(dc_a); }
+check "the DC's name in DNS is the LAN address only (the gateway it listens on never published)"     "[ '$DC_A' = '$IP' ]"
+[ "$DC_A" = "$IP" ] || echo "     dig answered: ${DC_A:-nothing, twice}"
 
 echo "--- DNS filter (the BIND resolver) in front of BIND"
 BIND_PORT=5053                      # dns_filter: bind moves BIND off 53
