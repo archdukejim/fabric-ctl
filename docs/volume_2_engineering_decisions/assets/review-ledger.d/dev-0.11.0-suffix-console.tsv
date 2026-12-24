@@ -1,0 +1,24 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+src/agent/pending_signin.py	309afc28a4ebb88ad9b2e18cada72eed82908516	2026-12-24	
+src/agent/pending_thing.py	5ed690487548eb087232bebea65e4b4f3bfb82f7	2026-12-24	
+src/agent/post_domain.py	f1e60f3c296593cf68d37b251476e265e149b6d5	2026-12-24	
+src/agent/post_pending.py	499b1cba55438e88d9d43b81e20df3bffdd6ce6b	2026-12-24	
+src/fabriclib/menu/edit_signin_suffix.py	b5b05f5d6ae580e9ccd6fd69e5cc8ab5938e458b	2026-12-24	
+src/fabriclib/menu/run_vars_menu.py	18aa1a7b7e862cbec276ffa378c8161aeab47c81	2026-12-24	
+src/fabriclib/rbac/required_permission.py	f4739680ad75686c891d6d04e4cf0bc92007c3d6	2026-12-24	
+src/fabriclib/samba/change_signin_suffix.py	dc7fd238317899c3522b7883754c1e3661d422eb	2026-12-24	
+src/fabriclib/samba/domain_overview.py	9286a131cc0f6cca25e0e874a1451d39851e1c73	2026-12-24	
+src/fabriclib/samba/domain_status.py	ae7881ae9405147c9dc3bfff132dbdd30163c67a	2026-12-24	
+src/fabriclib/samba/next_signin_suffixes.py	8ecb4629b9b909335befbca5e537f064e7305cd8	2026-12-24	
+src/webui/devpreview/fabric_rules.py	ef4f932a2e7846ad5b4bd80cafd2bf571ce14445	2026-12-24	
+src/webui/devpreview/fake_directory.py	144cbe428cc41a96d0096c8606343196be50a8a4	2026-12-24	
+src/webui/devpreview/fake_pending.py	b3868f8fc504cfd8d77e1f9472576a95363aca70	2026-12-24	
+src/webui/devpreview/sample_data.py	5881dbb4c7622a4b52195bd98a1b22bb823db06c	2026-12-24	
+src/webui/routes/directory_post.py	f62c8d3625770e6b8855ff7c7ec88cc3c364185d	2026-12-24	
+templates/webui-app/directory.html	4a10ddc828b6a46ea80b1e2529cb704043dfe1d1	2026-12-24	
+templates/webui-app/policies.html	50bf99f1621df2a802d03d0f7aad442d58604721	2026-12-24	
+tests/agent/pending_signin_test.py	549761f0e10c0c5fd589cfc367a9716080843301	2026-12-24	
+tests/menu/edit_signin_suffix_test.py	7158d1479e5b15f3d2fb3c5614737cf3558121ac	2026-12-24	
+tests/samba/domain.py	f708848a1e742df744cf9c803470a0984419499f	2026-12-24	
+tests/webui/test_container.py	a91ee26d31d475ba7a1584b24736de98367158da	2026-12-24	
+tests/webui/test_devserver.py	9df49959ec1def5071390942e5fabcfb6084d929	2026-12-24	

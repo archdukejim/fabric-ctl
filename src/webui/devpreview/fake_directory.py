@@ -1,5 +1,5 @@
 from webui.devpreview.fabric_rules import (ValidationError, check_kerberos_policy, check_password_policy, list_devices,
-                                           read_policy_changes)
+                                           next_signin_suffixes, read_policy_changes)
 from webui.devpreview.fake_ous import place_in
 from webui.devpreview.sample_data import SAMPLE_ACCESS, SAMPLE_DOMAIN, SAMPLE_GPO
 
@@ -214,7 +214,8 @@ def kerberos_policy(state):
 
 def _policy(state, route, body):
     """Purpose: The password policy (checked by fabriclib's own rules, as the agent does) and Group Policy, in memory.
-    Inputs:  state — DevState; route — ["domain", "password-policy"], ["domain", "kerberos", "policy"] or ["gpo",
+    Inputs:  state — DevState; route — ["domain", "password-policy"], ["domain", "kerberos", "policy"], ["domain",
+             "signin-suffix"] (the sign-in suffixes, by fabriclib's own rule: 1.6.3.21) or ["gpo",
              "search"|"set"|"clear"]; body — dict.
     Returns: the agent's answer, or None for another route.
     Fails:   ValidationError (a policy value; no fabriclib).
@@ -238,6 +239,18 @@ def _policy(state, route, body):
         state.data["kerberos_policy"] = policy
         state.log("AD_KERBEROS_POLICY", "(dev preview: in memory)")
         return {"policy": policy}
+    if route == ["domain", "signin-suffix"]:
+        if not next_signin_suffixes:
+            raise ValidationError("the dev preview from the image has no fabriclib; run it from a checkout")
+        now = SAMPLE_DOMAIN["signin"]
+        suffix, extras = next_signin_suffixes(body.get("action"), body.get("suffix"), SAMPLE_DOMAIN["status"]["domain"],
+                                              now["suffix"], now["extras"])
+        changed = (suffix, extras) != (now["suffix"], now["extras"])
+        SAMPLE_DOMAIN["signin"] = {"suffix": suffix, "extras": extras, "root": True}
+        SAMPLE_DOMAIN["status"]["signin_suffix"] = suffix
+        if changed:
+            state.log("AD_SIGNIN_SUFFIX", "(dev preview: in memory)")
+        return {"suffix": suffix, "extras": extras, "changed": changed}
     if route == ["gpo", "search"]:
         match = str(body.get("match", "")).lower()
         return {**SAMPLE_GPO, "match": match,

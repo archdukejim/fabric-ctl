@@ -195,6 +195,7 @@ SAMPLE_INFO = {"subject": "CN=device.home.arpa,OU=IT,O=Fabric", "issuer": "CN=Fa
                "not_before": "Sep 28 00:00:00 2026 GMT", "not_after": "Sep 28 00:00:00 2027 GMT", "sha256": _FP,
                "usage": "TLS Web Server Authentication, TLS Web Client Authentication", "is_ca": False}
 SAMPLE_DOMAIN = {"status": {"domain": "ad.home.arpa", "realm": "AD.HOME.ARPA", "netbios": "AD",
+                            "signin_suffix": "example.org",
                             "dc": "pi-core.ad.home.arpa", "running": True,
                             "roles": [f"{r}Role owner: CN=NTDS Settings,CN=DC-PI-CORE,CN=Servers,CN=lan,CN=Sites,"
                                       "CN=Configuration,DC=ad,DC=home,DC=arpa"
@@ -207,6 +208,7 @@ SAMPLE_DOMAIN = {"status": {"domain": "ad.home.arpa", "realm": "AD.HOME.ARPA", "
                             "maximum_age_days": 0, "lockout_threshold": 5, "lockout_minutes": 15,
                             "lockout_window_minutes": 15},
                  "site": "lan", "machines_error": "",
+                 "signin": {"suffix": "example.org", "extras": ["people.example.org"], "root": True},
                  "machines": [{"name": "host-1", "dns": "host-1.ad.home.arpa", "os": "Windows 11 Pro", "enabled": True,
                                "type": "server", "sites": ["lan"], "folder": "machines/servers",
                                "last_logon": "2026-10-05T08:12:00+00:00", "created": "2026-10-04", "dn": ""},

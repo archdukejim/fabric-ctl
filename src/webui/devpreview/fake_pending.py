@@ -136,6 +136,8 @@ def _thing(state, route, body):
         return SAMPLE_DOMAIN["policy"]
     if route == ["domain", "kerberos", "policy"]:
         return kerberos_policy(state)
+    if route == ["domain", "signin-suffix"]:
+        return {"suffix": SAMPLE_DOMAIN["signin"]["suffix"], "extras": list(SAMPLE_DOMAIN["signin"]["extras"])}
     if head == "radius":                              # a RADIUS client or a group mapping
         rows, key = ((SAMPLE_RADIUS["people"], "group") if route[1] == "people" else (SAMPLE_RADIUS["clients"], "name"))
         return _find(rows, key, route[2] if len(route) > 2 else body.get("group", ""))
@@ -166,7 +168,8 @@ def _thing(state, route, body):
 def _finish(state, page, routes):
     """Purpose: What a page's changes still need once done, as the agent's finish says it (nothing runs here).
     Inputs:  state — DevState; page — a page id; routes — the routes applied.
-    Returns: (what, fn(actor)) for the password policy, DNS' records, links and key removals, and the address
+    Returns: (what, fn(actor)) for the password policy and the sign-in suffixes, DNS' records, links and key
+             removals, and the address
              manager's pages; None otherwise. DNS' fn returns the agent's note on the landing page's certificate
              (2.1.8.29) when a record of the site's zone changed: the preview has no certificate, so it says it as a
              renamed alias would.
@@ -177,7 +180,8 @@ def _finish(state, page, routes):
             lambda actor: apps_applied(state)
     if page == "dns-filter":                           # applied once (1.12.3.17): nothing applied here
         return filter_finish(routes)[0], lambda actor: state.log("DNS_FILTER_APPLY", "dev preview: nothing applied")
-    if page == "policies" and ["domain", "password-policy"] in routes:
+    if page == "policies" and any(list(r) in (["domain", "password-policy"], ["domain", "signin-suffix"])
+                                  for r in routes):
         return "Write the policy into the domain (restarts only what changed)", lambda actor: None
     if page in ("networks", "options"):                # this site's plan applied once (1.10.4.40.3)
         return ("Apply this site's plan to Kea and the firewall (restarts only what changed)",

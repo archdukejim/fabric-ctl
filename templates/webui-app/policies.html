@@ -21,6 +21,30 @@
 its window, a minimum age below the maximum) when Policies is applied: the change waits for <strong>Apply</strong> in the top bar, which writes it into the domain; a refusal says why and changes nothing.</p>
 {% else %}<p class="muted small">Changed by an admin here or on the fabric host: <code>sudo fabricctl domain password-policy …</code>.</p>{% endif %}
 </section>
+{% set si = domain.signin or {} %}{% set st = domain.status or {} %}
+<section class="card"><h2>Sign-in suffix {% if si.suffix %}<span class="muted">{{ si.suffix }}</span>{% endif %}</h2>
+<p class="muted">A person's <strong>long name</strong> is their short name, an <code>@</code> and this suffix: a name of yours, not the AD domain's. The domain accepts the other suffixes below too.</p>
+<dl class="facts"><dt>A person signs in as</dt><dd><code>jim</code>{% if st.netbios %}, <code>{{ st.netbios }}\jim</code>{% endif %} or <code>jim@{{ si.suffix or st.domain }}</code></dd>
+<dt>People's suffix</dt><dd>{% if si.suffix %}{{ si.suffix }}{% else %}<span class="muted">none: the AD domain's own form, jim@{{ st.domain }}</span>{% endif %}</dd>
+<dt>Also accepted</dt><dd>{% if si.extras %}{% for x in si.extras %}<form method="post" action="/directory/domain/signin-suffix" class="inline"><input type="hidden" name="csrf" value="{{ ctx.csrf }}"><input type="hidden" name="action" value="remove"><input type="hidden" name="suffix" value="{{ x }}">{{ x }} <button class="ghost"{{ lock('domain:admin') }}{{ ' disabled' if not si.root }}>Remove</button></form>{% endfor %}{% else %}<span class="muted">none</span>{% endif %}</dd></dl>
+{% if si.root %}
+{% call p.locked('domain:admin') %}
+<form method="post" action="/directory/domain/signin-suffix" class="grid">
+<input type="hidden" name="csrf" value="{{ ctx.csrf }}">
+<label>Suffix<input name="suffix" required maxlength="64" placeholder="example.org" autocapitalize="none" spellcheck="false"></label>
+<label>What to do with it<select name="action"><option value="set">People's suffix: everyone's long name moves to it</option><option value="add">Also accept it: nobody's long name moves</option></select></label>
+<div><button>Save the suffix</button></div>
+</form>
+{% endcall %}
+{% if si.suffix or si.extras %}{% call p.locked('domain:admin') %}
+<form method="post" action="/directory/domain/signin-suffix">
+<input type="hidden" name="csrf" value="{{ ctx.csrf }}"><input type="hidden" name="action" value="clear">
+<button class="ghost">Clear every suffix</button> <span class="muted small">People are <code>jim@{{ st.domain }}</code> again.</span>
+</form>
+{% endcall %}{% endif %}
+<p class="muted small">Each change waits for <strong>Apply</strong> in the top bar, which lists the suffixes in the domain and moves people's long names; a suffix taken off stops being accepted. Windows, Kerberos (<code>kinit -E</code>), Wi-Fi and fabric's own sign-in page take the long name. On fabric's sign-in page, a person whose long name was set by hand signs in by their short name, and so does a browser with scripts off; that page restarts with the Apply (about a minute). The same from the fabric host: <code>sudo fabricctl domain signin-suffix …</code>.</p>
+{% else %}<p class="muted small">The sign-in suffixes are the domain's: they are changed on the root site.</p>{% endif %}
+</section>
 {% elif view == 'gpo' %}
 {% for kind, title, about in (('settings', 'admin settings', "Defaults for the machines and people, linked at OU=machines."), ('controls', 'controls', "Linked enforced at OU=machines: a GPO linked below cannot override or block these.")) %}
 <section class="card"><h2>Group Policy <span class="muted">fabric: {{ gpo.site }} {{ title }}</span></h2>

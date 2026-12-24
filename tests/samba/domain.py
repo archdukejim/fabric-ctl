@@ -909,6 +909,31 @@ for who, body, words in (("hd", {"minimum_length": 17}, "only a Directory Admini
     # covers: agent:post.domain.password-policy -
     check(f"POST /v1/domain/password-policy {body} as {who} refused ({words}), nothing saved",
           gone and words.lower() in why.lower() and V["ad_password_policy"]["minimum_length"] == 16, why)
+# the sign-in suffixes (1.6.3.21): the console's route, the Directory Administrators' alone like the policy
+done = m_domain.post_domain(["domain", "signin-suffix"], "alice", {"action": "set", "suffix": "People.Example.org"},
+                            "alice", {"domain:admin"})
+# covers: agent:post.domain.signin-suffix +
+check("POST /v1/domain/signin-suffix by a Directory Administrator: the suffix saved in lower case, audited as the web's",
+      done == {"suffix": "people.example.org", "extras": [], "changed": True}
+      and V["ad_signin_suffix"] == "people.example.org" and AUDIT[-1][1] == "AD_SIGNIN_SUFFIX"
+      and AUDIT[-1][3] == "web", (done, AUDIT[-1]))
+done = m_domain.post_domain(["domain", "signin-suffix"], "alice", {"action": "add", "suffix": "old.example.org"},
+                            "alice", {"domain:admin"})
+check("...another suffix added beside it", done["extras"] == ["old.example.org"]
+      and V["ad_signin_suffixes_extra"] == ["old.example.org"], done)
+for who, body, words in (("hd", {"action": "set", "suffix": "hd.example.org"}, "only a Directory Administrator"),
+                         ("alice", {"action": "set", "suffix": "nodots"}, "two labels"),
+                         ("alice", {"action": "add", "suffix": V["ad_domain"]}, "the AD domain itself"),
+                         ("alice", {"action": "remove", "suffix": "never.example.org"}, "is not listed"),
+                         ("alice", {"action": "rename", "suffix": "x.example.org"}, "is not one of")):
+    gone, why = refused(m_domain.post_domain, ["domain", "signin-suffix"], who, body, who, {"domain:admin"})
+    # covers: agent:post.domain.signin-suffix -
+    check(f"POST /v1/domain/signin-suffix {body} as {who} refused ({words}), nothing saved",
+          gone and words.lower() in why.lower() and V["ad_signin_suffix"] == "people.example.org"
+          and V["ad_signin_suffixes_extra"] == ["old.example.org"], why)
+done = m_domain.post_domain(["domain", "signin-suffix"], "alice", {"action": "clear"}, "alice", {"domain:admin"})
+check("...and cleared: the settings as an install that never set one", done["changed"]
+      and not V["ad_signin_suffix"] and not V["ad_signin_suffixes_extra"], done)
 gone, why = refused(add_grant, V, "hd", "hd-grant", {"who": ["helpdesk-lan"], "where": ["site-lan"],
                                                      "people": ["reset"]}, None, "web", DC, "hd")
 check("a grant made by anyone not a Directory Administrator refused (groups:admin alone is not enough)",

@@ -11,16 +11,17 @@ from fabriclib.menu.edit_category import edit_category
 from fabriclib.menu.edit_dns import edit_dns
 from fabriclib.menu.edit_links import edit_links
 from fabriclib.menu.edit_list_of_dicts import edit_list_of_dicts
+from fabriclib.menu.edit_signin_suffix import edit_signin_suffix
 from fabriclib.menu.mint_certificate_menu import mint_certificate_menu
 from fabriclib.menu.parse_value import parse_value
 from fabriclib.menu.save_menu_change import save_menu_change
 
-OWN_SCREENS = set(SERVICE_KEYS) | {"dns", "tsig_keys", "domain"}
+OWN_SCREENS = set(SERVICE_KEYS) | {"dns", "tsig_keys", "domain", "ad_signin_suffix", "ad_signin_suffixes_extra"}
 
 
 def run_vars_menu():
     """Purpose: `fabricctl --interactive` (and `fabricctl` alone): the vars editor — DNS, certificates, services,
-             TSIG keys, links, everything else; add or delete a setting; apply.
+             TSIG keys, links, everything else, the sign-in suffixes (1.6.3.21); add or delete a setting; apply.
     Inputs:  none; this install's vars.yaml; prompts on stdin.
     Returns: never normally: sys.exit(0) on q/quit/exit or after an apply.
     Fails:   sys.exit with the apply's code when it fails; OSError saving; EOFError from input().
@@ -34,14 +35,14 @@ def run_vars_menu():
         os.system("clear")
         print(f"{BOLD}--- Interactive Variables Editor ---{NC}\n")
         for i, title in enumerate(("DNS Configuration", "Mint Certificates", "Docker & Services", "TSIG Keys",
-                                   "Landing Page Links", "Advanced Configuration"), 1):
+                                   "Landing Page Links", "Advanced Configuration", "Sign-in Suffix"), 1):
             print(f"  {BOLD}{i}{NC}) {title}")
         print("\nOptions:")
         print(f"  {BOLD}a{NC}    Add new variable")
         print(f"  {BOLD}d{NC}    Delete variable")
         print(f"  {BOLD}apply{NC} Save and Apply changes")
         print(f"  {BOLD}q{NC}    Quit without applying\n")
-        choice = ask("menu.main.option", "Select a category (1-6), or option: ").lower()
+        choice = ask("menu.main.option", "Select a category (1-7), or option: ").lower()
 
         if choice in ("q", "quit", "exit"):
             print("Exiting.")
@@ -86,3 +87,5 @@ def run_vars_menu():
             edit_links()
         elif choice == "6":
             edit_category("Advanced Configuration", data, lambda d: [k for k in d if k not in OWN_SCREENS])
+        elif choice == "7":
+            edit_signin_suffix(data)
