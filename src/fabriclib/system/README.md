@@ -3,6 +3,8 @@
 | File | What |
 |---|---|
 | `version_info.py` | Installed fabric version and build stamp (`VERSION` and `BUILD` of the tree it runs from) |
+| `list_endpoints.py` | Where this site's services are, for a product that builds on fabric: sign-in, ACME, the root CA, DNS, LDAP and time; never a secret (GET /v1/endpoints) |
+| `run_endpoints_command.py` | `fabricctl endpoints [--json]`: prints them |
 | `service_status.py` | Every installed fabric service: systemd state and container health (for `status` and the web UI) |
 | `apply_changes.py` | Render + deploy + reload changed services (`interactive.py --apply`, as `fabricctl --apply`), under the vars lock, audited |
 | `apply_failure.py` | What a job says when its apply did not finish: the last 10 lines, and the full output in a root-only log the message names (2.1.8.31) |

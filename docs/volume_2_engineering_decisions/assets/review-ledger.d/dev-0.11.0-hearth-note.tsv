@@ -1,6 +1,21 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
-docs/pending/dev-0.11.0-hearth-note/1.3.3.NEW-endpoints-call.md	80bed4864bc2816cc5552af7de70a1f36c05f065	2026-12-24	
-docs/pending/dev-0.11.0-hearth-note/2.1.3.NEW-endpoints-call.md	22f6f1ef2cfb31e7a2f9bf0257e35f255845f541	2026-12-24	
+docs/pending/dev-0.11.0-hearth-note/1.3.3.NEW-endpoints-call.md	f0657118d8e4a84ad171400fb2e8010ebcc42dfc	2026-12-24	
+docs/pending/dev-0.11.0-hearth-note/2.1.3.NEW-endpoints-call.md	25e877f50db0536459b4307cc40c0f99475c8556	2026-12-24	
 docs/pending/dev-0.11.0-hearth-note/2.1.3.NEW-project-permissions.md	18578ddd72865b024495dac6feab6eb2c3a0ed36	2026-12-24	
+docs/pending/dev-0.11.0-hearth-note/4.3.1.NEW-find-endpoints.md	ebfb9178b8162d78fe96cd5c50abac2429b11156	2026-12-24	
 docs/volume_1_description_and_architecture/1.1.4-roadmap.md	bb4babf15c9446324393a21d2d23797648f3bcb0	2026-12-24	
+docs/volume_1_description_and_architecture/1.3.3-agent-api.md	7ad5d245afd7a5b4ccb411d5a1bb7f0af56390b6	2026-12-24	
 docs/volume_2_engineering_decisions/2.1.3-fabricctl.md	ba79884f93de5c33ad15acd8cf499610950439be	2026-12-24	
+src/agent/get_route.py	2fdb651ff96cd0581af00626d66911ff5cad48b6	2026-12-24	
+src/fabriclib/cli.py	83be915dd46cf2de0642fc60108573c23c42813b	2026-12-24	
+src/fabriclib/rbac/permissions.py	4cd442638a4ce55cba87399eee0f301b7b5716f8	2026-12-24	
+src/fabriclib/rbac/required_permission.py	64fd7bed86b30f05cab9302914959209721ffef8	2026-12-24	
+src/fabriclib/system/README.md	dc98c02f35b98187c8bd090b29cd9441fdf34f48	2026-12-24	
+src/fabriclib/system/list_endpoints.py	5f4985adeb9d7a2a42dc7cdf500d3c7a97a18a35	2026-12-24	
+src/fabriclib/system/run_endpoints_command.py	db7a5870dacf7d5c20cac8f1b1721f7eef212ad8	2026-12-24	
+tests/README.md	ae368e2f0cb97ccf052522ae3038080a53429379	2026-12-24	
+tests/pki/run.py	6487f5d0a7a886a9eb854dbfc1907d7673ae9f51	2026-12-24	
+tests/run-all.sh	4120209fd2b78c0a95a51df2cd8ad0b968e02000	2026-12-24	
+tests/system/README.md	12f83e113d26b57cd74bdd155712778ac8933699	2026-12-24	
+tests/system/list_endpoints_test.py	bf247b48b1d0ae382f41c941cfab077a64325afb	2026-12-24	
+tests/webui/test_container.py	3d9b168cba2ff6a4bb490aa80f70259993ea0fa1	2026-12-24	

@@ -1445,10 +1445,11 @@ for path, roles, perm, ids in (("/v1/zones", PKI_OPS, "dns:read", "agent:get.zon
                                ("/v1/pki/ca", DNS_ONLY, "pki:read", "agent:get.pki.ca"),
                                ("/v1/pki/issued", DNS_ONLY, "pki:read", "agent:get.pki.issued"),
                                ("/v1/pki/acme", DNS_ONLY, "pki:read", "agent:get.pki.acme"),
-                               ("/v1/cert-warnings", DNS_ONLY, "status:read", "agent:get.cert-warnings")):
+                               ("/v1/cert-warnings", DNS_ONLY, "status:read", "agent:get.cert-warnings"),
+                               ("/v1/endpoints", DNS_ONLY, "endpoints:read", "agent:get.endpoints")):
     out = agent_call("GET", path, "carol", roles)
     # covers: agent:get.zones agent:get.zones.* agent:get.reverse-zones agent:get.tsig agent:get.pki.ca -
-    # covers: agent:get.pki.issued agent:get.pki.acme agent:get.cert-warnings -
+    # covers: agent:get.pki.issued agent:get.pki.acme agent:get.cert-warnings agent:get.endpoints -
     check(f"refused: GET {path} without {perm} ({ids}): 403, the permission named",
           " 403 " in out and f"you need the permission {perm}" in out, out)
 out = agent_call("GET", "/v1/reminders", "carol", AUDITOR_ROLES)
