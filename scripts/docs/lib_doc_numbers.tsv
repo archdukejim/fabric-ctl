@@ -1,5 +1,6 @@
 # fabric: numbers of the function reference (manual 1.17.1.2). Written by gen_lib_doc.py; never edit.
 file	fabricctl-agent|src/agent/apply_filter_now.py	48	
+file	fabricctl-agent|src/agent/authorize_client.py	68	
 file	fabricctl-agent|src/agent/backup_file.py	53	
 file	fabricctl-agent|src/agent/bundle_checks.py	54	
 file	fabricctl-agent|src/agent/change_dns_filter.py	49	
@@ -89,8 +90,10 @@ file	fabricctl-jinja|src/containers/samba/authorize_action.py	116
 file	fabricctl-jinja|src/containers/samba/browse_ou.py	162	
 file	fabricctl-jinja|src/containers/samba/change_own_password.py	117	
 file	fabricctl-jinja|src/containers/samba/check_grant.py	103	
+file	fabricctl-jinja|src/containers/samba/client_tool.py	176	
 file	fabricctl-jinja|src/containers/samba/compile_grants.py	104	
 file	fabricctl-jinja|src/containers/samba/converge.py	13	
+file	fabricctl-jinja|src/containers/samba/create_client_account.py	177	
 file	fabricctl-jinja|src/containers/samba/create_group.py	118	
 file	fabricctl-jinja|src/containers/samba/create_host_group.py	77	
 file	fabricctl-jinja|src/containers/samba/create_machine.py	46	
@@ -131,6 +134,7 @@ file	fabricctl-jinja|src/containers/samba/ensure_sudo_rule.py	47	0.7.2 / 2026-10
 file	fabricctl-jinja|src/containers/samba/ensure_tier_policies.py	100	
 file	fabricctl-jinja|src/containers/samba/ensure_top_tier.py	95	
 file	fabricctl-jinja|src/containers/samba/explain_grants.py	107	
+file	fabricctl-jinja|src/containers/samba/find_client.py	178	
 file	fabricctl-jinja|src/containers/samba/find_gpo.py	79	
 file	fabricctl-jinja|src/containers/samba/find_machine.py	53	
 file	fabricctl-jinja|src/containers/samba/find_person.py	68	
@@ -150,6 +154,7 @@ file	fabricctl-jinja|src/containers/samba/host_groups.py	80
 file	fabricctl-jinja|src/containers/samba/id_layout.py	73	
 file	fabricctl-jinja|src/containers/samba/legacy_logon_groups.py	81	0.7.2 / 2026-10-19
 file	fabricctl-jinja|src/containers/samba/link_device_cert.py	34	
+file	fabricctl-jinja|src/containers/samba/list_client_accounts.py	179	
 file	fabricctl-jinja|src/containers/samba/list_groups.py	126	
 file	fabricctl-jinja|src/containers/samba/list_host_groups.py	82	
 file	fabricctl-jinja|src/containers/samba/list_machines.py	54	
@@ -193,6 +198,7 @@ file	fabricctl-jinja|src/containers/samba/read_site_tree.py	146
 file	fabricctl-jinja|src/containers/samba/read_sites.py	65	
 file	fabricctl-jinja|src/containers/samba/read_usn.py	153	
 file	fabricctl-jinja|src/containers/samba/refresh_sudo_hosts.py	85	
+file	fabricctl-jinja|src/containers/samba/remove_client_account.py	180	
 file	fabricctl-jinja|src/containers/samba/remove_device.py	37	
 file	fabricctl-jinja|src/containers/samba/remove_gpo.py	113	
 file	fabricctl-jinja|src/containers/samba/remove_gpo.py (gone 0.7.2 / 2026-10-19)	86	0.7.2 / 2026-10-19
@@ -295,6 +301,19 @@ file	fabriclib-breakglass|src/fabriclib/breakglass/rename_host.py	7
 file	fabriclib-breakglass|src/fabriclib/breakglass/reset_break_glass.py	5	
 file	fabriclib-breakglass|src/fabriclib/breakglass/run_admin_command.py	6	
 file	fabriclib-breakglass|src/fabriclib/breakglass/write_break_glass_file.py	4	
+file	fabriclib-clients|src/fabriclib/clients/add_client.py	1	
+file	fabriclib-clients|src/fabriclib/clients/call_limit.py	2	
+file	fabriclib-clients|src/fabriclib/clients/client_known.py	3	
+file	fabriclib-clients|src/fabriclib/clients/client_names.py	4	
+file	fabriclib-clients|src/fabriclib/clients/client_request.py	5	
+file	fabriclib-clients|src/fabriclib/clients/client_roles.py	6	
+file	fabriclib-clients|src/fabriclib/clients/client_routes.py	7	
+file	fabriclib-clients|src/fabriclib/clients/list_clients.py	8	
+file	fabriclib-clients|src/fabriclib/clients/remove_client.py	9	
+file	fabriclib-clients|src/fabriclib/clients/rotate_client.py	10	
+file	fabriclib-clients|src/fabriclib/clients/run_client_command.py	11	
+file	fabriclib-clients|src/fabriclib/clients/verify_client_token.py	12	
+file	fabriclib-clients|src/fabriclib/clients/write_client_secret.py	13	
 file	fabriclib-common|src/fabriclib/common/apply_intent.py	30	
 file	fabriclib-common|src/fabriclib/common/ask.py	28	
 file	fabriclib-common|src/fabriclib/common/console.py	1	
@@ -913,6 +932,7 @@ file	fabriclib-keycloak|src/fabriclib/keycloak/install_sso_keytab.py	27
 file	fabriclib-keycloak|src/fabriclib/keycloak/keycloak_admin.py	14	
 file	fabriclib-keycloak|src/fabriclib/keycloak/list_app_clients.py	23	
 file	fabriclib-keycloak|src/fabriclib/keycloak/quote.py	15	
+file	fabriclib-keycloak|src/fabriclib/keycloak/realm_verifier.py	38	
 file	fabriclib-keycloak|src/fabriclib/keycloak/remove_app_client.py	24	
 file	fabriclib-keycloak|src/fabriclib/keycloak/remove_retired_client.py	32	
 file	fabriclib-keycloak|src/fabriclib/keycloak/render_signin_theme.py	36	
@@ -1376,10 +1396,12 @@ file	fabriclib-system|src/fabriclib/system/control_stack.py	2
 file	fabriclib-system|src/fabriclib/system/host_networks.py	9	
 file	fabriclib-system|src/fabriclib/system/host_ram_gb.py	8	
 file	fabriclib-system|src/fabriclib/system/host_reminders.py	14	
+file	fabriclib-system|src/fabriclib/system/list_endpoints.py	17	
 file	fabriclib-system|src/fabriclib/system/memory_limit_mb.py	11	
 file	fabriclib-system|src/fabriclib/system/plan_memory.py	12	
 file	fabriclib-system|src/fabriclib/system/relaxed_settings.py	6	
 file	fabriclib-system|src/fabriclib/system/render_template_file.py	3	
+file	fabriclib-system|src/fabriclib/system/run_endpoints_command.py	18	
 file	fabriclib-system|src/fabriclib/system/service_status.py	4	
 file	fabriclib-system|src/fabriclib/system/show_app_states.py	16	
 file	fabriclib-system|src/fabriclib/system/show_memory_plan.py	13	
@@ -1483,6 +1505,7 @@ file	webui|src/webui/agentclient/dns_filter_overview.py	146
 file	webui|src/webui/agentclient/domain_overview.py	125	
 file	webui|src/webui/agentclient/explain_grants.py	248	
 file	webui|src/webui/agentclient/federation_overview.py	130	
+file	webui|src/webui/agentclient/forward_call.py	338	
 file	webui|src/webui/agentclient/gpo_change.py	126	
 file	webui|src/webui/agentclient/gpo_overview.py	127	
 file	webui|src/webui/agentclient/hold_change.py	211	
@@ -1632,6 +1655,7 @@ file	webui|src/webui/oidc.py	76
 file	webui|src/webui/routes/access_page.py	252	
 file	webui|src/webui/routes/account_page.py	222	
 file	webui|src/webui/routes/account_post.py	223	
+file	webui|src/webui/routes/api_call.py	339	
 file	webui|src/webui/routes/apps_page.py	331	
 file	webui|src/webui/routes/apps_post.py	332	
 file	webui|src/webui/routes/backups_page.py	322	
@@ -1754,6 +1778,8 @@ file	webui|src/webui/views/stepca.py	118
 file	webui|src/webui/views/tree.py	298	
 file	webui|src/webui/views/tsig_result.py	119	
 function	fabricctl-agent|src/agent/apply_filter_now.py|apply_filter_now	1	
+function	fabricctl-agent|src/agent/authorize_client.py|authorize_client	2	
+function	fabricctl-agent|src/agent/authorize_client.py|call_address	1	
 function	fabricctl-agent|src/agent/backup_file.py|backup_file	1	
 function	fabricctl-agent|src/agent/bundle_checks.py|BundleChecks.__init__	1	
 function	fabricctl-agent|src/agent/bundle_checks.py|BundleChecks._run	2	
@@ -2014,12 +2040,15 @@ function	fabricctl-jinja|src/containers/samba/check_grant.py|_group_refused	2
 function	fabricctl-jinja|src/containers/samba/check_grant.py|_list	1	
 function	fabricctl-jinja|src/containers/samba/check_grant.py|_sites	5	
 function	fabricctl-jinja|src/containers/samba/check_grant.py|check_grant	4	
+function	fabricctl-jinja|src/containers/samba/client_tool.py|run	1	
 function	fabricctl-jinja|src/containers/samba/compile_grants.py|_set_rights	2	
 function	fabricctl-jinja|src/containers/samba/compile_grants.py|_sets	1	
 function	fabricctl-jinja|src/containers/samba/compile_grants.py|_sids	4	
 function	fabricctl-jinja|src/containers/samba/compile_grants.py|compile_grants	3	
 function	fabricctl-jinja|src/containers/samba/converge.py|_sid	1	0.5.0 / 2026-10-05
 function	fabricctl-jinja|src/containers/samba/converge.py|converge	2	
+function	fabricctl-jinja|src/containers/samba/create_client_account.py|_taken	1	
+function	fabricctl-jinja|src/containers/samba/create_client_account.py|create_client_account	2	
 function	fabricctl-jinja|src/containers/samba/create_group.py|create_group	1	
 function	fabricctl-jinja|src/containers/samba/create_host_group.py|create_host_group	1	
 function	fabricctl-jinja|src/containers/samba/create_machine.py|create_machine	1	
@@ -2112,6 +2141,7 @@ function	fabricctl-jinja|src/containers/samba/ensure_tier_policies.py|ensure_tie
 function	fabricctl-jinja|src/containers/samba/ensure_top_tier.py|ensure_top_tier	1	
 function	fabricctl-jinja|src/containers/samba/explain_grants.py|_account	1	
 function	fabricctl-jinja|src/containers/samba/explain_grants.py|explain_grants	2	
+function	fabricctl-jinja|src/containers/samba/find_client.py|find_client	1	
 function	fabricctl-jinja|src/containers/samba/find_gpo.py|find_gpo	1	
 function	fabricctl-jinja|src/containers/samba/find_machine.py|find_machine	1	
 function	fabricctl-jinja|src/containers/samba/find_person.py|find_person	1	
@@ -2171,6 +2201,7 @@ function	fabricctl-jinja|src/containers/samba/id_layout.py|laid_out	1	0.7.2 / 20
 function	fabricctl-jinja|src/containers/samba/legacy_logon_groups.py|_has_group	1	0.7.2 / 2026-10-19
 function	fabricctl-jinja|src/containers/samba/legacy_logon_groups.py|legacy_logon_groups	2	0.7.2 / 2026-10-19
 function	fabricctl-jinja|src/containers/samba/link_device_cert.py|link_device_cert	1	
+function	fabricctl-jinja|src/containers/samba/list_client_accounts.py|list_client_accounts	1	
 function	fabricctl-jinja|src/containers/samba/list_groups.py|list_groups	1	
 function	fabricctl-jinja|src/containers/samba/list_host_groups.py|list_host_groups	1	
 function	fabricctl-jinja|src/containers/samba/list_machines.py|_when	1	0.8.0 / 2026-10-23
@@ -2278,6 +2309,7 @@ function	fabricctl-jinja|src/containers/samba/read_sites.py|read_sites	1
 function	fabricctl-jinja|src/containers/samba/read_usn.py|read_usn	1	
 function	fabricctl-jinja|src/containers/samba/refresh_sudo_hosts.py|_computed_group	2	
 function	fabricctl-jinja|src/containers/samba/refresh_sudo_hosts.py|refresh_sudo_hosts	1	
+function	fabricctl-jinja|src/containers/samba/remove_client_account.py|remove_client_account	1	
 function	fabricctl-jinja|src/containers/samba/remove_device.py|remove_device	1	
 function	fabricctl-jinja|src/containers/samba/remove_gpo.py|remove_gpo	2	
 function	fabricctl-jinja|src/containers/samba/remove_gpo.py|remove_gpo (gone 0.7.2 / 2026-10-19)	1	0.7.2 / 2026-10-19
@@ -2429,6 +2461,28 @@ function	fabriclib-breakglass|src/fabriclib/breakglass/run_admin_command.py|_ren
 function	fabriclib-breakglass|src/fabriclib/breakglass/run_admin_command.py|_reset	2	
 function	fabriclib-breakglass|src/fabriclib/breakglass/run_admin_command.py|run_admin_command	1	
 function	fabriclib-breakglass|src/fabriclib/breakglass/write_break_glass_file.py|write_break_glass_file	1	
+function	fabriclib-clients|src/fabriclib/clients/add_client.py|_keycloak_client	1	
+function	fabriclib-clients|src/fabriclib/clients/add_client.py|add_client	2	
+function	fabriclib-clients|src/fabriclib/clients/call_limit.py|CallLimit.__init__	1	
+function	fabriclib-clients|src/fabriclib/clients/call_limit.py|CallLimit.allow	2	
+function	fabriclib-clients|src/fabriclib/clients/client_known.py|client_known	1	
+function	fabriclib-clients|src/fabriclib/clients/client_names.py|actor_of	2	
+function	fabriclib-clients|src/fabriclib/clients/client_names.py|client_id	1	
+function	fabriclib-clients|src/fabriclib/clients/client_names.py|name_of	3	
+function	fabriclib-clients|src/fabriclib/clients/client_request.py|client_request	1	
+function	fabriclib-clients|src/fabriclib/clients/client_roles.py|client_roles	1	
+function	fabriclib-clients|src/fabriclib/clients/client_routes.py|_matches	1	
+function	fabriclib-clients|src/fabriclib/clients/client_routes.py|client_body_refused	3	
+function	fabriclib-clients|src/fabriclib/clients/client_routes.py|client_may_call	2	
+function	fabriclib-clients|src/fabriclib/clients/client_routes.py|client_permissions	5	
+function	fabriclib-clients|src/fabriclib/clients/client_routes.py|client_routes	4	
+function	fabriclib-clients|src/fabriclib/clients/list_clients.py|list_clients	1	
+function	fabriclib-clients|src/fabriclib/clients/remove_client.py|remove_client	1	
+function	fabriclib-clients|src/fabriclib/clients/rotate_client.py|rotate_client	1	
+function	fabriclib-clients|src/fabriclib/clients/run_client_command.py|_row	1	
+function	fabriclib-clients|src/fabriclib/clients/run_client_command.py|run_client_command	2	
+function	fabriclib-clients|src/fabriclib/clients/verify_client_token.py|verify_client_token	1	
+function	fabriclib-clients|src/fabriclib/clients/write_client_secret.py|write_client_secret	1	
 function	fabriclib-common|src/fabriclib/common/apply_intent.py|apply_intent	1	
 function	fabriclib-common|src/fabriclib/common/ask.py|_check	1	
 function	fabriclib-common|src/fabriclib/common/ask.py|_read	6	
@@ -3364,6 +3418,7 @@ function	fabriclib-keycloak|src/fabriclib/keycloak/install_sso_keytab.py|install
 function	fabriclib-keycloak|src/fabriclib/keycloak/keycloak_admin.py|keycloak_admin	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/list_app_clients.py|list_app_clients	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/quote.py|q	1	
+function	fabriclib-keycloak|src/fabriclib/keycloak/realm_verifier.py|realm_verifier	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/remove_app_client.py|remove_app_client	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/remove_retired_client.py|remove_retired_client	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/render_signin_theme.py|render_signin_theme	1	
@@ -3379,7 +3434,7 @@ function	fabriclib-keycloak|src/fabriclib/keycloak/signin_levels.py|signin_level
 function	fabriclib-keycloak|src/fabriclib/keycloak/signin_page_suffixes.py|signin_page_suffixes	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/step.py|step	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/user_has_role.py|user_has_role	1	
-function	fabriclib-keycloak|src/fabriclib/keycloak/verify_user_token.py|_client	1	
+function	fabriclib-keycloak|src/fabriclib/keycloak/verify_user_token.py|_client	1	0.11.0 / 2026-12-25
 function	fabriclib-keycloak|src/fabriclib/keycloak/verify_user_token.py|verify_user_token	2	
 function	fabriclib-ldap|src/fabriclib/ldap/add_device.py|add_device	1	0.5.0 / 2026-10-04
 function	fabriclib-ldap|src/fabriclib/ldap/add_role.py|add_role	1	0.5.0 / 2026-10-04
@@ -4245,6 +4300,8 @@ function	fabriclib-system|src/fabriclib/system/host_networks.py|host_networks	1
 function	fabriclib-system|src/fabriclib/system/host_ram_gb.py|host_ram_gb	1	
 function	fabriclib-system|src/fabriclib/system/host_reminders.py|_reminders	1	
 function	fabriclib-system|src/fabriclib/system/host_reminders.py|host_reminders	2	
+function	fabriclib-system|src/fabriclib/system/list_endpoints.py|_root	1	
+function	fabriclib-system|src/fabriclib/system/list_endpoints.py|list_endpoints	2	
 function	fabriclib-system|src/fabriclib/system/memory_limit_mb.py|memory_limit_mb	1	
 function	fabriclib-system|src/fabriclib/system/plan_memory.py|_floor	3	
 function	fabriclib-system|src/fabriclib/system/plan_memory.py|_installed	1	
@@ -4253,6 +4310,8 @@ function	fabriclib-system|src/fabriclib/system/plan_memory.py|_weight	4
 function	fabriclib-system|src/fabriclib/system/plan_memory.py|plan_memory	5	
 function	fabriclib-system|src/fabriclib/system/relaxed_settings.py|relaxed_settings	1	
 function	fabriclib-system|src/fabriclib/system/render_template_file.py|render_template_file	1	
+function	fabriclib-system|src/fabriclib/system/run_endpoints_command.py|_lines	1	
+function	fabriclib-system|src/fabriclib/system/run_endpoints_command.py|run_endpoints_command	2	
 function	fabriclib-system|src/fabriclib/system/service_status.py|_active	3	
 function	fabriclib-system|src/fabriclib/system/service_status.py|_health	1	
 function	fabriclib-system|src/fabriclib/system/service_status.py|service_status	2	
@@ -4406,6 +4465,7 @@ function	webui|src/webui/agentclient/dns_filter_overview.py|dns_filter_overview	
 function	webui|src/webui/agentclient/domain_overview.py|domain_overview	1	
 function	webui|src/webui/agentclient/explain_grants.py|explain_grants	1	
 function	webui|src/webui/agentclient/federation_overview.py|federation_overview	1	
+function	webui|src/webui/agentclient/forward_call.py|forward_call	1	
 function	webui|src/webui/agentclient/gpo_change.py|gpo_change	1	
 function	webui|src/webui/agentclient/gpo_overview.py|gpo_overview	1	
 function	webui|src/webui/agentclient/hold_change.py|hold_change	1	
@@ -4693,6 +4753,7 @@ function	webui|src/webui/oidc.py|KeycloakOIDC.finish_login	6
 function	webui|src/webui/oidc.py|KeycloakOIDC.logout_url	8	
 function	webui|src/webui/oidc.py|KeycloakOIDC.refresh	7	
 function	webui|src/webui/oidc.py|KeycloakOIDC.start_login	5	
+function	webui|src/webui/oidc.py|KeycloakOIDC.verify_client_token	11	
 function	webui|src/webui/oidc.py|KeycloakOIDC.verify_id_token	10	
 function	webui|src/webui/oidc.py|b64url_decode	1	
 function	webui|src/webui/oidc.py|b64url_encode	2	
@@ -4701,6 +4762,8 @@ function	webui|src/webui/routes/access_page.py|access_page	1
 function	webui|src/webui/routes/account_page.py|_factors_url	1	
 function	webui|src/webui/routes/account_page.py|account_page	2	
 function	webui|src/webui/routes/account_post.py|account_post	1	
+function	webui|src/webui/routes/api_call.py|_answer	1	
+function	webui|src/webui/routes/api_call.py|api_call	2	
 function	webui|src/webui/routes/apps_page.py|apps_page	1	
 function	webui|src/webui/routes/apps_post.py|_app	1	
 function	webui|src/webui/routes/apps_post.py|_stored	2	
@@ -4889,6 +4952,7 @@ page	fabricctl-lib	4
 page	fabriclib-access	37	
 page	fabriclib-backup	44	
 page	fabriclib-breakglass	34	
+page	fabriclib-clients	46	
 page	fabriclib-common	5	
 page	fabriclib-consent	6	
 page	fabriclib-core	7	

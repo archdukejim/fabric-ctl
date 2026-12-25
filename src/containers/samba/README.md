@@ -125,6 +125,11 @@ and mounted read-only. `converge.py` runs as root inside the DC on its own datab
 | `ship_grants.py` | The grants a fresh install ships (1.6.13.5), made once at the root; 0.9.0's `network-plan` (1.6.13.12) once too, on an upgraded 0.8.0 domain as well |
 | `grants_tool.py` | The grants' entry point (as root, like gpo_tool): list, show, add, set, remove, compile, explain, reaching |
 | `authorize_action.py` | fabric-agent's check (1.6.12.17): the caller's tier, the grants' people, machines and networks rights (at a site, 1.6.13.12), a group's two levels; refused with why |
+| `find_client.py` | A product's client by its account: `client-<name>` in OU=service-accounts, nowhere else (1.3.3.3.1) |
+| `create_client_account.py` | A client's account made: disabled, a random password nobody is given, a uid from the service range; refused when a person, group, machine or account has the name |
+| `remove_client_account.py` | A client's account deleted, and with it its place in every group |
+| `list_client_accounts.py` | The clients the directory holds, each with its groups |
+| `client_tool.py` | The clients' entry point (as root, like grants_tool): list, add, remove |
 | `group_kind.py` | A group's kind: AD's, a tier's, a bundle's, fabric's, filled, computed, a machine group, an admin's own |
 | `group_store.py` | A group's managers and controls in `CN=groups,CN=fabric,CN=System` (one `msDS-App-Configuration` per group, by objectGUID) |
 | `local_admin_store.py` | The local-admin switches in `CN=local-admin,CN=fabric,CN=System` (one `msDS-App-Configuration` per target: `dc-host-<dc>`; off when absent), with the alert's acknowledgement until the switch next changes |

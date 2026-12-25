@@ -2,7 +2,7 @@
 no network) by fabriclib/grants/grant_request:
     docker exec -i samba python3 /fabric/grants_tool.py < request.json
 The request on stdin: {"op": "list"|"show"|"add"|"set"|"remove"|"compile"|"explain"|"reaching"|"authorize"|
-"managed"|"domain_admin", "dc" (the DC
+"managed"|"domain_admin"|"client", "dc" (the DC
 asking, dc-NNNN),
 "writable_root" (bool: this is the root's writable DC, where grants are changed and compiled), …}. Prints one JSON
 object: {"result": …} or {"error": message} (exit 0 either way)."""
@@ -15,6 +15,7 @@ from compile_grants import compile_grants
 from domain_admin import domain_admin
 from ensure_grant_sudo import rule_name
 from explain_grants import explain_grants
+from find_client import PREFIX, find_client
 from reaching_grants import reaching_grants
 from grant_members import excluded, reach
 from grant_names import FIELDS, TEMPLATES, where_group, who_group
@@ -70,7 +71,8 @@ def run(req):
     Returns: list: {"grants": [summaries], "templates": TEMPLATES}; show: one summary with names; add, set: {"grant",
              "changed"}; remove: {"name", "changed"}; compile: {"changed"}; explain: explain_grants' result;
              reaching: reaching_grants'; authorize: authorize_action's; managed: managed_groups';
-             domain_admin: {"member"}.
+             domain_admin: {"member"}; client ("name": whether the directory has that product's client, asked by
+             fabric-agent at each of its calls): {"known"}.
     Fails:   ValueError for a request refused (its message is shown); ldb.LdbError, OSError.
     Feeds:   this script's main."""
     samdb, lp = open_samdb(CONF)
@@ -98,6 +100,8 @@ def run(req):
         caller = req.get("caller")
         return authorize_action(samdb, str(caller) if caller is not None else None, str(req.get("action", "")),
                                 req.get("target") or {}, [str(b) for b in req.get("bundles") or []])
+    if op == "client":                       # whether a product's client has its account (1.3.3.3.4): a read
+        return {"known": find_client(samdb, PREFIX + str(req.get("name", ""))) is not None}
     if op not in ("add", "set", "remove", "compile"):
         raise ValueError(f"unknown operation {op}")
     if not req.get("writable_root"):

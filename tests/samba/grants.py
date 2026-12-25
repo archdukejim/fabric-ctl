@@ -704,6 +704,102 @@ code, out = grant("remove", "lan-net")
 check("grant remove lan-net: alice no longer holds plan at lan", code == 0
       and authorized("alice", "plan", "lan").startswith("refused"), out)
 
+print("--- a product's client (1.3.3.3.1, 1.3.3.3.4): its account, and fabric-agent's check of it")
+from fabriclib.clients.client_known import client_known  # noqa: E402
+from fabriclib.clients.client_request import client_request  # noqa: E402
+
+
+def client(op, **fields):
+    """One operation on the clients' accounts in the DC: its result, or why it is refused."""
+    try:
+        return client_request(V, {"op": op, **fields}, DC)
+    except ValidationError as e:
+        return f"refused: {e}"
+
+
+def may(caller, action, target):
+    """fabric-agent's check of any action, as the DC answers it: its answer, or why it is refused."""
+    try:
+        return grant_request(V, {"op": "authorize", "caller": caller, "action": action, "target": target,
+                                 "bundles": []}, DC)
+    except ValidationError as e:
+        return f"refused: {e}"
+
+
+made = client("add", name="pxe", description="the boot server")
+entry = ldb("(sAMAccountName=client-pxe)", "userAccountControl", "uidNumber", "description", "loginShell")
+check("client add: client-pxe in OU=service-accounts, disabled, its password never expiring, a uid from the DC's "
+      "service range, no shell", isinstance(made, dict) and made.get("account") == "client-pxe"
+      and "CN=client-pxe,OU=service-accounts," in entry and "userAccountControl: 66050" in entry
+      and f"uidNumber: {made['uid']}" in entry and 20001 <= made["uid"] % 1000000 <= 39999
+      and "loginShell: /usr/sbin/nologin" in entry and "description: the boot server" in entry, (made, entry))
+samba_tool("computer", "add", "pxebox")
+samba_tool("user", "add", "client-odd", "--random-password")       # among the people: no client, whatever its name
+for name, words in (("pxe", "a client pxe exists"), ("alice", "alice is the name of an account of the domain"),
+                    ("ops", "ops is the name of a group of the domain"),
+                    ("pxebox", "pxebox is the name of a machine of the domain"),
+                    ("odd", "client-odd exists outside OU=service-accounts")):
+    said = client("add", name=name)
+    check(f"refused: a client named {name} ({words}), nothing made",
+          isinstance(said, str) and words in said and (name == "pxe" or "OU=service-accounts" not in ldb(
+              f"(sAMAccountName=client-{name})", "dn")), said)
+check("the directory is asked whether a client is known: the one made is; one never made and an account of that name "
+      "outside OU=service-accounts are not", client_known(V, "pxe", DC) and not client_known(V, "nobody", DC)
+      and not client_known(V, "odd", DC))
+check("refused: a caller named as a client the directory does not have, or has only outside OU=service-accounts",
+      "the client nobody is not one of this domain's" in authorized("client:nobody", "plan", "lan")
+      and "the client odd is not one of this domain's" in authorized("client:odd", "plan", "lan"))
+check("refused: a client with no grant holds no networks right anywhere",
+      authorized("client:pxe", "plan", "lan").startswith("refused: no grant gives you networks plan at lan"))
+samba_tool("group", "add", "boot-clients", "--groupou=OU=groups")
+joined = m_group.set_person_group(V, "test", "boot-clients", "client-pxe", True, secrets=SECRETS, container=DC)
+check("a client is put in a group as `fabricctl domain group members <group> add client-<name>` does it (root, through "
+      "fabric-agent's check and the DC's agent account)", joined.get("member") and joined.get("changed"), joined)
+code, out = grant("add", "pxe-net", "--who", "boot-clients", "--networks", "plan", "--sites", "lan")
+check("a grant whose who is a group holding the client gives it that networks right at that site: tier client",
+      code == 0 and may("client:pxe", "networks:plan", {"site": "lan"}) == {"tier": "client", "by": "grant pxe-net"},
+      (out, may("client:pxe", "networks:plan", {"site": "lan"})))
+check("...and nothing beyond it: another site, another right, every site",
+      authorized("client:pxe", "plan", "lab").startswith("refused: no grant gives you networks plan at lab")
+      and authorized("client:pxe", "options", "lan").startswith("refused: no grant gives you networks options")
+      and authorized("client:pxe", "plan", "all").startswith("refused"))
+check("client list: the client with the groups it was put in, not those the grants compile from them",
+      client("list") == [{"name": "pxe", "description": "the boot server", "groups": ["boot-clients"]}], client("list"))
+check("...the disabled account is in the compiled group of a grant to every account (desktops: Domain Users), which "
+      "gives a client nothing: no networks right, and it cannot sign in",
+      "grant-desktops-who" in ldb("(sAMAccountName=client-pxe)", "memberOf")
+      and authorized("client:pxe", "scan", "lan").startswith("refused: no grant gives you"))
+samba_tool("group", "addmembers", "directory-admins", "client-pxe")
+samba_tool("group", "addmembers", "ops", "client-pxe")
+for action, target in (("domain:admin", {}), ("groups:admin", {}), ("groups:admin", {"name": "ops"}),
+                       ("groups:members", {"name": "ops", "member": "bob", "add": True}),
+                       ("people:reset", {"name": "alice"}), ("people:add", {"groups": ["ops"]}),
+                       ("machines:add", {"groups": []}), ("machines:remove", {"name": "pxebox"})):
+    said = may("client:pxe", action, target)
+    check(f"refused: a client asking for {action}, though put in directory-admins and ops: it holds no tier",
+          isinstance(said, str) and "is a product's client: it holds no tier" in said, said)
+check("...and in directory-admins it still holds no networks right a grant did not give it",
+      authorized("client:pxe", "plan", "lab").startswith("refused: no grant gives you")
+      and authorized("client:pxe", "plan", "all").startswith("refused"))
+check("a client is no Domain Admin", not is_domain_admin(V, "client:pxe", DC))
+samba_tool("group", "removemembers", "directory-admins", "client-pxe")
+samba_tool("group", "removemembers", "ops", "client-pxe")
+said = may("adam", "people:reset", {"name": "client-pxe"})
+check("refused: a Directory Administrator resetting a client's password through fabric-agent (it is no person)",
+      isinstance(said, str) and "fabric's own accounts" in said, said)
+check("client remove: the account gone, and at once the directory no longer knows it, no grant reaches it",
+      client("remove", name="pxe") == {"removed": True} and "client-pxe" not in ldb("(sAMAccountName=client-pxe)", "dn")
+      and not client_known(V, "pxe", DC)
+      and "the client pxe is not one of this domain's" in authorized("client:pxe", "plan", "lan"))
+check("...removing it again removes nothing, and the account outside OU=service-accounts is never touched",
+      client("remove", name="pxe") == {"removed": False} and client("remove", name="odd") == {"removed": False}
+      and "CN=client-odd," in ldb("(sAMAccountName=client-odd)", "dn"))
+check("refused: an operation the tool does not have", "unknown operation" in str(client("rename", name="pxe")))
+grant("remove", "pxe-net")
+samba_tool("group", "delete", "boot-clients")
+samba_tool("computer", "delete", "pxebox")
+samba_tool("user", "delete", "client-odd")
+
 print("--- Domain Admins, for the console's Backups page (1.3.7.12)")
 samba_tool("group", "add", "backup-ops", "--groupou=OU=groups")
 samba_tool("group", "addmembers", "backup-ops", "bob")

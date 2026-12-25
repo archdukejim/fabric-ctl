@@ -11,6 +11,7 @@
   fabricctl certs issued         certificates issued by hand, client certificates and site CAs
   fabricctl acme info|enroll|list|remove
                                  ACME from fabric's CA for machines on the LAN (DNS-01 keys)
+  fabricctl endpoints [--json]   where this site's services are, for a product that builds on fabric
   fabricctl certs revoke <serial|name> [--reason R]
                                  revoke one: published in the CRL at once
   fabricctl tsig list|add|update|set-secret|rotate|remove
@@ -51,6 +52,8 @@
   fabricctl move prepare|status|cancel
                                  the host's next address announced to the machines fabric manages (manual 4.2.4.2)
   fabricctl sso add|list|remove  apps (Proxmox VE, TrueNAS, …) signing people in through Keycloak
+  fabricctl client add|list|show|rotate|remove
+                                 products that call fabric's API at /api/v1/ on the console's name
   fabricctl apps list|add|set|enable|disable|remove|apply|prestart
                                  proxied apps: your own web apps behind fabric's nginx (manual 1.8.10)
   fabricctl security [raise|lower|kerberos]
@@ -115,6 +118,7 @@ from fabriclib.samba.run_gpo_command import run_gpo_command  # noqa: E402
 from fabriclib.sizing.run_sizing_command import run_sizing_command, show_sizing  # noqa: E402
 from fabriclib.dns.run_tsig_command import run_tsig_command  # noqa: E402
 from fabriclib.keycloak.run_sso_command import run_sso_command  # noqa: E402
+from fabriclib.clients.run_client_command import run_client_command  # noqa: E402
 from fabriclib.proxy.run_apps_command import run_apps_command  # noqa: E402
 from fabriclib.security.run_security_command import run_security_command  # noqa: E402
 from fabriclib.settings.run_settings_command import run_settings_command  # noqa: E402
@@ -134,6 +138,7 @@ from fabriclib.setup.run_uninstall_command import run_uninstall_command  # noqa:
 from fabriclib.system.control_stack import control_stack  # noqa: E402
 from fabriclib.vault.run_vault_command import run_vault_command  # noqa: E402
 from fabriclib.pki.run_acme_command import run_acme_command  # noqa: E402
+from fabriclib.system.run_endpoints_command import run_endpoints_command  # noqa: E402
 from fabriclib.pki.run_certs_command import run_certs_command  # noqa: E402
 from fabriclib.pki.show_cert_warnings import show_cert_warnings  # noqa: E402
 from fabriclib.system.show_relaxed_settings import show_relaxed_settings  # noqa: E402
@@ -285,6 +290,8 @@ def main(argv):
         return run_images_command(SetupContext(deploy_base=_base(args)).load_state(), args)
     if cmd == "vault":
         return run_vault_command(SetupContext(deploy_base=_base(args)).load_state().vars, args)
+    if cmd == "endpoints":
+        return run_endpoints_command(SetupContext(deploy_base=_base(args)).load_state().vars, _without_base(args))
     if cmd == "acme":
         return run_acme_command(SetupContext(deploy_base=_base(args)), _without_base(args))
     if cmd == "certs":
@@ -317,6 +324,8 @@ def main(argv):
         return 0
     if cmd == "tsig":
         return run_tsig_command(args)
+    if cmd == "client":
+        return run_client_command(args)
     if cmd == "sso":
         return run_sso_command(args)
     if cmd == "apps":

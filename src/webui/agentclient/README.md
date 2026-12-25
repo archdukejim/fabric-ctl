@@ -25,6 +25,7 @@ The fabric-agent API client: one file per agent route (JSON over the agent's uni
 | `ca_summary.py` | The CA certificates, where devices fetch them, and the signing limits, for the Step-CA page. Agent route: GET /v1/pki/ca (pki:read). |
 | `host_changes.py` | What fabric may change on this host, by group (approved, declined with what that leaves unmanaged). Agent route: GET /v1/host-changes (status:read). |
 | `connection.py` | Make every later agent call from this thread carry `token`, which fabric-agent verifies and checks permissions against. |
+| `forward_call.py` | Pass a product's client's call to fabric-agent as it came, marked as come through `/api/`, with the address it came from; never the session's token. |
 | `constants.py` | (constants) |
 | `convert_cert.py` | Re-package a certificate (and optional key) into other formats. Agent route: POST /v1/pki/convert (pki:issue). |
 | `create_person.py` | Create a person in Keycloak with a one-time password. Agent route: POST /v1/people (people:create). |

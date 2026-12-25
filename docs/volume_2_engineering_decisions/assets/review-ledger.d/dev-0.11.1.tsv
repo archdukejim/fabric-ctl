@@ -1,0 +1,26 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+docs/volume_1_description_and_architecture/1.17.14-fabriclib-keycloak.md	33be5e90935160854da4cb3644f72ca6e0f50083	2026-12-25	
+docs/volume_1_description_and_architecture/1.17.19-fabriclib-pki.md	abeba046959472f1959081982c57927594dcf9ef	2026-12-25	
+docs/volume_1_description_and_architecture/1.17.2-fabricctl-agent.md	5e1286d092709678d0dba348007a6cc3d9b18891	2026-12-25	
+docs/volume_1_description_and_architecture/1.17.21-fabriclib-rbac.md	4391e74cb1c882fae12333bfc1d3d3b7076d0628	2026-12-25	
+docs/volume_1_description_and_architecture/1.17.22-fabriclib-secrets.md	56c1c925b47b52313864fa35bd1bd4f2436ae282	2026-12-25	
+docs/volume_1_description_and_architecture/1.17.25-fabriclib-system.md	6f273182c057ec958dc6a931743c1761580bfa6d	2026-12-25	
+docs/volume_1_description_and_architecture/1.17.29-webui.md	2068e591666fe07000ef10b347a3ea729471bcf0	2026-12-25	
+docs/volume_1_description_and_architecture/1.17.3-fabricctl-jinja.md	c794ae2f1a1842e28ef44b16fc2cd2ec24312cfc	2026-12-25	
+docs/volume_1_description_and_architecture/1.17.36-fabriclib-grants.md	5243922be2670feb6548413f479409b3e943f3fe	2026-12-25	
+docs/volume_1_description_and_architecture/1.17.46-fabriclib-clients.md	952274f06ca734009592e325f1541d710502c696	2026-12-25	
+docs/volume_1_description_and_architecture/1.17.5-fabriclib-common.md	f377dc6dad68acb442a251c5618d29453aa91ab6	2026-12-25	
+docs/volume_1_description_and_architecture/README.md	cf1625aeb4d0d324abaa0e9af29800e32bd7f0df	2026-12-25	
+docs/volume_2_engineering_decisions/2.1.3-fabricctl.md	7fd01f99b79133301e71b4451d5570bee7115495	2026-12-25	
+docs/volume_4_operations/4.3.1-fabricctl.md	0a7cfc1d5edb81b8fe384eddbff277ce388f6959	2026-12-25	
+scripts/docs/lib_doc_numbers.tsv	e578462b5d9cd7296a46c9e3bddeb3891258a9e9	2026-12-25	
+src/agent/get_route.py	155b1eed60d98337c7dbe237d3d5f7b4d70205cd	2026-12-25	
+src/fabriclib/clients/run_client_command.py	cc7558e6349107f572530bb67fb883f81d95f44a	2026-12-25	
+src/fabriclib/rbac/permissions.py	9cf77d7aed1839b41a359c3e96048e2e3be42e12	2026-12-25	
+src/fabriclib/system/list_endpoints.py	568a3a118f3432ad7222899c81ad1ea3dd0c9501	2026-12-25	
+src/fabriclib/system/run_endpoints_command.py	ccf1ec3c0b22bde0ea5cecf524f2404faeaf2d92	2026-12-25	
+tests/README.md	88d436d6de787a366f19f52a9004a664fe9fd8cf	2026-12-25	
+tests/entrypoints.yaml	0f9524b0d83e585234a903bbc350fde9d6a8f836	2026-12-25	
+tests/keycloak/client_command.py	d831e9f5d31b42ee9afaf2e1b1aa8f9f79863815	2026-12-25	
+tests/system/README.md	f176bd4684fe6d26cc4a2876a9c184b1a59017b2	2026-12-25	
+tests/system/list_endpoints_test.py	186fc6ca0393f8f05f355faca19149e2db66300a	2026-12-25	

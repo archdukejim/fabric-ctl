@@ -1474,10 +1474,11 @@ for path, roles, perm, ids in (("/v1/zones", PKI_OPS, "dns:read", "agent:get.zon
                                ("/v1/pki/ca", DNS_ONLY, "pki:read", "agent:get.pki.ca"),
                                ("/v1/pki/issued", DNS_ONLY, "pki:read", "agent:get.pki.issued"),
                                ("/v1/pki/acme", DNS_ONLY, "pki:read", "agent:get.pki.acme"),
-                               ("/v1/cert-warnings", DNS_ONLY, "status:read", "agent:get.cert-warnings")):
+                               ("/v1/cert-warnings", DNS_ONLY, "status:read", "agent:get.cert-warnings"),
+                               ("/v1/endpoints", DNS_ONLY, "endpoints:read", "agent:get.endpoints")):
     out = agent_call("GET", path, "carol", roles)
     # covers: agent:get.zones agent:get.zones.* agent:get.reverse-zones agent:get.tsig agent:get.pki.ca -
-    # covers: agent:get.pki.issued agent:get.pki.acme agent:get.cert-warnings -
+    # covers: agent:get.pki.issued agent:get.pki.acme agent:get.cert-warnings agent:get.endpoints -
     check(f"refused: GET {path} without {perm} ({ids}): 403, the permission named",
           " 403 " in out and f"you need the permission {perm}" in out, out)
 out = agent_call("GET", "/v1/reminders", "carol", AUDITOR_ROLES)
@@ -1487,6 +1488,120 @@ out = agent_call("GET", "/v1/reminders", "carol", ("fabric:dns:read",))
 # covers: agent:get.reminders -
 check("refused: GET /v1/reminders without status:read (403, the permission named)",
       " 403 " in out and "you need the permission status:read" in out, out)
+
+# ---- the API for other products (manual 1.3.3.3): /api/v1/… on the console's own server, a product's client's
+# access token in place of a session, verified by fabric-agent as a client's and never as a person's. No DC runs
+# here, so a call that passes every other check is refused at the last one (fail closed); a client made, its real
+# token and the grant are tests/keycloak's and tests/samba/grants.py's.
+API_FROM = {**ALICE, "X-Real-IP": "192.168.7.77"}
+
+
+def client_token(name="pxe", roles=("fabric:dhcp:read",), **claims):
+    now = int(time.time())
+    return sign_jwt({"iss": ISSUER, "typ": "Bearer", "azp": f"client-{name}", "sub": "sa1", "iat": now,
+                     "exp": now + 300, "preferred_username": f"service-account-client-{name}",
+                     "roles": list(roles), **claims})
+
+
+def api(method, path, token=None, body=None, headers=API_FROM):
+    """A product's call through the door: (status, the JSON answer, the answer's Content-Type)."""
+    h = dict(headers)
+    if token:
+        h["Authorization"] = f"Bearer {token}"
+    if body is not None:
+        h["Content-Type"] = "application/json"
+    c = UConn("x")
+    c.request(method, path, body=json.dumps(body) if body is not None else None, headers=h)
+    r = c.getresponse()
+    raw = r.read().decode()
+    try:
+        return r.status, json.loads(raw), r.getheader("Content-Type")
+    except ValueError:
+        return r.status, raw[:200], r.getheader("Content-Type")
+
+
+# covers: web:get.api.* web:post.api.* -
+st, out, ctype = api("GET", "/api/v1/version")
+check("the door, no token: 401 in JSON, said; nothing is asked of fabric-agent as a person",
+      st == 401 and "no token" in out["error"] and ctype == "application/json", (st, out, ctype))
+st, out, _ = api("GET", "/api/v1/version", headers={"X-Real-IP": "192.168.7.77"})
+check("...without the client certificate the console requires: 403 in JSON",
+      st == 403 and "client certificate" in out["error"], (st, out))
+now = int(time.time())
+person = sign_jwt({"iss": ISSUER, "aud": "fabric-webui", "azp": "fabric-webui", "sub": "u1", "iat": now,
+                   "exp": now + 300, "preferred_username": "alice", "roles": list(ADMIN_ROLES)})
+st, out, _ = api("GET", "/api/v1/version", person)
+check("refused: a person's ID token on /api/ (401: not an access token), an administrator's included",
+      st == 401 and "not an access token" in out["error"], (st, out))
+st, out, _ = api("GET", "/api/v1/version", sign_jwt({
+    "iss": ISSUER, "typ": "Bearer", "azp": "fabric-webui", "sub": "u1", "iat": now, "exp": now + 300,
+    "preferred_username": "alice", "roles": list(ADMIN_ROLES)}))
+check("refused: a person's access token of the console's own client (401: not issued to a client)",
+      st == 401 and "not issued to a client" in out["error"], (st, out))
+st, out, _ = api("GET", "/api/v1/version", client_token(azp="app-proxmox",
+                                                         preferred_username="service-account-app-proxmox"))
+check("refused: the token of a single sign-on app, which is no client (401)",
+      st == 401 and "not issued to a client" in out["error"], (st, out))
+st, out, _ = api("GET", "/api/v1/version", client_token(preferred_username="alice"))
+check("refused: a person's token got through a client's Keycloak client (401: not a client's own token)",
+      st == 401 and "not a client's own token" in out["error"], (st, out))
+st, out, _ = api("GET", "/api/v1/version", client_token(iss="https://sso.test/realms/other"))
+check("refused: a token of another realm (401: issuer mismatch)", st == 401 and "issuer mismatch" in out["error"],
+      (st, out))
+st, out, _ = api("GET", "/api/v1/version", client_token(exp=now - 600))
+check("refused: an expired token (401)", st == 401 and "token expired" in out["error"], (st, out))
+h, p_, s_ = client_token().split(".")
+forged = b64u(json.dumps({"iss": ISSUER, "typ": "Bearer", "azp": "client-pxe", "exp": now + 300,
+                          "roles": ["fabric:dhcp:write"]}).encode())
+st, out, _ = api("GET", "/api/v1/version", f"{h}.{forged}.{s_}")
+check("refused: a token whose claims were changed after signing (401: bad signature)",
+      st == 401 and "bad token signature" in out["error"], (st, out))
+for path, why in (("/api/v1/zones", "a route with a permission the client could never hold"),
+                  ("/api/v1/people", "people"), ("/api/v1/ipam/scan", "scans"), ("/api/v1/audit", "the audit log")):
+    st, out, _ = api("GET", path, client_token(roles=tuple(ADMIN_ROLES)))
+    check(f"refused: GET {path} is not marked for clients ({why}): 403, whatever roles the token carries",
+          st == 403 and "not open to products' clients" in out["error"], (st, out))
+for path, body in (("/api/v1/apply", {}), ("/api/v1/networks/lan/block", {"number": "3"}),
+                   ("/api/v1/networks/lan/access/guest", {"dns": "allow"}), ("/api/v1/ipam/sync", {}),
+                   ("/api/v1/ipam/classes", {"action": "add"}), ("/api/v1/pending/networks/apply", {}),
+                   ("/api/v1/tsig", {"name": "x"}), ("/api/v1/pki/sign", {})):
+    st, out, _ = api("POST", path, client_token(roles=("fabric:dhcp:read", "fabric:dhcp:write")), body)
+    check(f"refused: POST {path} is never a client's (403), nothing run",
+          st == 403 and "not open to products' clients" in out["error"], (st, out))
+st, out, _ = api("GET", "/api/v1/networks", client_token(roles=()))
+check("refused: a marked route whose permission the client lacks (403, the permission named)",
+      st == 403 and out["error"] == "you need the permission dhcp:read", (st, out))
+st, out, _ = api("POST", "/api/v1/networks/lan/subnets", client_token(), {"vlan": "10", "cidr": "10.9.0.0/24"})
+check("...a change with dhcp:read alone: 403, dhcp:write named",
+      st == 403 and out["error"] == "you need the permission dhcp:write", (st, out))
+st, out, _ = api("GET", "/api/v1/version", client_token())
+check("a call that passes every check but the directory's: refused (503, said) while no DC can be asked whether the "
+      "client still exists (fail closed)", st == 503 and "directory cannot be asked" in out["error"], (st, out))
+st, out, _ = api("GET", "/api/v2/version", client_token())
+st2, out2, _ = api("GET", "/api/v1/../v1/version", client_token())
+check("a path that is not /api/v1/<route>: 404, not passed on", st == 404 and st2 == 404, (st, out, st2, out2))
+st, hd, _, body = req("GET", "/dns/zones", {**ALICE, "Authorization": f"Bearer {client_token()}"})
+check("a client's token on a page opens nothing: the console asks for a sign-in (303 to /login)",
+      st == 303 and hd.get("Location") == "/login", (st, hd.get("Location")))
+c = UConn("x")
+c.request("POST", "/api/v1/networks/lan/subnets", body=b"x" * (64 * 1024 + 1),
+          headers={**API_FROM, "Authorization": f"Bearer {client_token()}", "Content-Type": "application/json"})
+r = c.getresponse()
+check("a body over 64 KiB: 400, never passed on", r.status == 400 and "too large" in r.read().decode(), r.status)
+api_audit = [ln for ln in open(f"{W}/fabric/archive/audit.log").read().splitlines() if "API_CALL" in ln]
+check("each call of a verified client is one audit line: the client, the path, the address it came from, the status; "
+      "a call whose token was refused names no client and is not one",
+      any("User: client:pxe (api) | Action: API_CALL | GET /v1/networks from=192.168.7.77 status=403" in ln
+          for ln in api_audit)
+      and any("POST /v1/apply from=192.168.7.77 status=403" in ln for ln in api_audit)
+      and any("GET /v1/version from=192.168.7.77 status=503" in ln for ln in api_audit)
+      and not any("alice" in ln or "app-proxmox" in ln for ln in api_audit), api_audit[-6:])
+seen = [api("GET", "/api/v1/zones", client_token("flood"))[0] for _ in range(125)]
+check("the limit: a client's 121st call within a minute is 429, said; another client is not held by it",
+      seen[:120] == [403] * 120 and set(seen[120:]) == {429}
+      and api("GET", "/api/v1/zones", client_token("calm"))[0] == 403, (seen[:3], seen[118:]))
+st, out, _ = api("GET", "/api/v1/zones", client_token("flood"))
+check("...and it says the number", st == 429 and "120 a minute" in out["error"], (st, out))
 for path in ("/v1/host-groups", "/v1/sudo"):
     out = agent_call("GET", path, "carol", PKI_OPS)
     # covers: agent:get.host-groups agent:get.sudo -

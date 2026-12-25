@@ -74,7 +74,7 @@ class KeycloakOIDC:
                  <public_url>/oidc/callback).
         Returns: None (constructor); the JWKS cache starts empty.
         Fails:   never — it only stores and formats values.
-        Feeds:   server.App.__init__ (self.oidc) and fabriclib/keycloak/verify_user_token._client (fabric-agent).
+        Feeds:   server.App.__init__ (self.oidc) and fabriclib/keycloak/realm_verifier (fabric-agent).
         """
         self.client = client
         self.realm_path = f"/realms/{urllib.parse.quote(realm)}"
@@ -242,6 +242,53 @@ class KeycloakOIDC:
             (float(claims.get("exp", 0)) > now - CLOCK_SKEW, "token expired"),
             (float(claims.get("iat", now)) < now + CLOCK_SKEW, "token issued in the future"),
             (nonce is None or hmac.compare_digest(str(claims.get("nonce", "")), nonce), "nonce mismatch"),
+        ]
+        for ok, msg in checks:
+            if not ok:
+                raise OIDCError(msg)
+        return claims
+
+    def verify_client_token(self, token, prefix):
+        """Purpose: Verify the access token of a product's client (manual 1.3.3.3.2) and return its claims: RS256
+                 signature against the realm JWKS, issuer, expiry, issue time, that it is an access token, and that it
+                 was issued to a Keycloak client whose id starts with `prefix` acting as itself (its service
+                 account), not to a person through it. Kept apart from verify_id_token, so neither kind of token
+                 passes as the other: a person's ID token is no access token, and a client's token names no
+                 audience of the console.
+        Inputs:  token — str, compact JWT; prefix — str, what a product's client id starts with ("client-").
+        Returns: the claims dict; `azp` is the client's id.
+        Fails:   OIDCError with 'malformed token', 'unexpected alg <alg>', 'bad token signature', 'issuer mismatch',
+                 'not an access token', 'not issued to a client', 'not a client's own token', 'token expired' or
+                 'token issued in the future'; OIDCError from _key. Not wrapped: ValueError / TypeError from float()
+                 on a non-numeric exp or iat.
+        Feeds:   fabriclib/clients/verify_client_token (fabric-agent authenticates each call through /api/ with it).
+        Notes:   60 s clock skew (CLOCK_SKEW) on exp and iat; a missing exp is expired. Keycloak names a client's
+                 service account `service-account-<client id>`; a token carrying another user name is a person's.
+        """
+        try:
+            header_b64, payload_b64, sig_b64 = token.split(".")
+            header = json.loads(b64url_decode(header_b64))
+            claims = json.loads(b64url_decode(payload_b64))
+            signature = b64url_decode(sig_b64)
+            if not isinstance(header, dict) or not isinstance(claims, dict):
+                raise ValueError("not an object")
+        except (ValueError, AttributeError) as exc:
+            raise OIDCError("malformed token") from exc
+        if header.get("alg") != "RS256":
+            raise OIDCError(f"unexpected alg {header.get('alg')}")
+        n, e = self._key(header.get("kid"))
+        if not rs256_verify(f"{header_b64}.{payload_b64}".encode(), signature, n, e):
+            raise OIDCError("bad token signature")
+        now = time.time()
+        azp = claims.get("azp")
+        user = claims.get("preferred_username")
+        checks = [
+            (claims.get("iss") == self.issuer, "issuer mismatch"),
+            (claims.get("typ") == "Bearer", "not an access token"),
+            (isinstance(azp, str) and azp.startswith(prefix) and len(azp) > len(prefix), "not issued to a client"),
+            (user is None or user == f"service-account-{azp}", "not a client's own token"),
+            (float(claims.get("exp", 0)) > now - CLOCK_SKEW, "token expired"),
+            (float(claims.get("iat", now)) < now + CLOCK_SKEW, "token issued in the future"),
         ]
         for ok, msg in checks:
             if not ok:

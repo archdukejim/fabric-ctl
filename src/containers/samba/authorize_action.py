@@ -10,8 +10,9 @@ from group_kind import group_kind
 from group_names import DIRECTORY_ADMINS
 from group_store import read_managers
 from directory_scope import in_an_ou, is_fabric_host_dn, is_person_dn
+from find_client import ACTOR, PREFIX, find_client
 
-RANK = {"delegated": 1, "directory": 2, "enterprise": 3}
+RANK = {"client": 0, "delegated": 1, "directory": 2, "enterprise": 3}      # a product's client holds no tier
 # an action on one person or machine -> (the grant's category, the right in it)
 PEOPLE = {"people:edit": "edit", "people:reset": "reset", "people:unlock": "unlock", "people:disable": "disable",
           "people:remove": "add", "people:add": "add"}
@@ -41,13 +42,20 @@ def _account(samdb, name, computer=False):
 def _caller_tier(samdb, t, caller):
     """Purpose: the caller's tier: root on a fabric host acts for the Enterprise Admin (as for the tiers' password
              policies and the local accounts, 1.6.12.16); a person in AD's top tier is the Enterprise Admin's tier; a
-             Directory Administrator theirs; anyone else is delegated.
-    Inputs:  samdb — SamDB; t — tiers(); caller — user name, or None (root).
+             Directory Administrator theirs; anyone else is delegated. A product's client (`client:<name>`, manual
+             1.3.3.3.1) is below them all: "client", found by its account in OU=service-accounts.
+    Inputs:  samdb — SamDB; t — tiers(); caller — user name, `client:<name>`, or None (root).
     Returns: (tier str, the caller's dn or None).
-    Fails:   ValueError for a caller who is not a person of the domain, or one of fabric's own accounts.
+    Fails:   ValueError for a caller who is not a person of the domain, one of fabric's own accounts, or a client
+             the directory does not have.
     Feeds:   authorize_action."""
     if caller is None:
         return "enterprise", None
+    if caller.startswith(ACTOR):
+        found = find_client(samdb, PREFIX + caller[len(ACTOR):])
+        if found is None:
+            raise ValueError(f"the client {caller[len(ACTOR):]} is not one of this domain's (manual 1.3.3.3.4)")
+        return "client", str(found.dn).lower()
     found = _account(samdb, caller)
     if found is None:
         raise ValueError(f"you ({caller}) are not a person of the domain")
@@ -191,9 +199,11 @@ def authorize_action(samdb, caller, action, target, bundles=()):
              it, with that right; a site's address plan, DHCP options and scans through an allowing grant with that
              networks right at the site (1.6.13.12); a group's scope and managers are the tier above it, its members
              that tier or its managers within their controls. Some accounts are nobody's through fabric-agent: AD's
-             top tier (managed on the DC's host), fabric's own accounts and hosts, the DCs.
-    Inputs:  samdb — SamDB (read only); caller — the signed-in person's user name, or None (root on a fabric host,
-             acting for the Enterprise Admin); action — "people:edit|reset|unlock|disable|remove|add",
+             top tier (managed on the DC's host), fabric's own accounts and hosts, the DCs. A product's client
+             (1.3.3.3.1) holds no tier and no right over people, machines or groups: only a grant's networks rights.
+    Inputs:  samdb — SamDB (read only); caller — the signed-in person's user name, `client:<name>` for a product's
+             client, or None (root on a fabric host, acting for the Enterprise Admin); action —
+             "people:edit|reset|unlock|disable|remove|add",
              "machines:add|move|disable|remove|groups", "networks:plan|options|scan", "groups:admin",
              "groups:members" or "domain:admin";
              target — {"name"} (a person, a machine or a group), {"groups": [names]} (people:add, machines:add: the
@@ -201,12 +211,16 @@ def authorize_action(samdb, caller, action, target, bundles=()):
              option set and every site), {"name", "member", "add"} (groups:members), {} (domain:admin, or
              groups:admin for a new group); bundles — the names of the groups carrying a fabric role bundle (their
              members are the Directory Administrators' to manage, 1.8.2).
-    Returns: {"tier": the caller's tier, "by": "tier", "manager" or "grant <names>"}.
+    Returns: {"tier": the caller's tier ("client" for a product's client), "by": "tier", "manager" or
+             "grant <names>"}.
     Fails:   ValueError saying why it is refused (shown to the caller as it is); ldb.LdbError.
     Feeds:   grants_tool (op "authorize")."""
     t = tiers(samdb)
     tier, caller_dn = _caller_tier(samdb, t, caller)
     target = target or {}
+    if tier == "client" and not action.startswith("networks:"):
+        raise ValueError(f"{caller} is a product's client: it holds no tier and no right over people, machines or "
+                         f"groups, only what a grant's networks rights give its groups (manual 1.3.3.3.1)")
     if action == "domain:admin" or (action == "groups:admin" and not target.get("name")):
         if RANK[tier] < RANK["directory"]:
             raise ValueError("only a Directory Administrator may do this (2.1.6.68)")
