@@ -49,6 +49,9 @@ services:
       # Kerberos sign-in (manual 2.3.6.2.6.2): the site's keytab and krb5.conf (install_sso_keytab); the folder is made
       # by setup before the first start, empty until the DC has exported the keytab
       - {{ deploy_base_dir }}/keycloak/kerberos:/etc/keycloak/kerberos:ro
+      # fabric's sign-in page (manual 1.6.3.21): Keycloak's own, with the script that sends a long name as the
+      # short one (install_keycloak_theme, before the first start)
+      - {{ deploy_base_dir }}/keycloak/themes/fabric:/opt/keycloak/themes/fabric:ro
     networks:
       fabric_net:
         ipv4_address: "{{ ip_keycloak }}"

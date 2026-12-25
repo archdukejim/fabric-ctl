@@ -17,6 +17,7 @@ file	fabricctl-agent|src/agent/pending_apps.py	63
 file	fabricctl-agent|src/agent/pending_dns.py	41	
 file	fabricctl-agent|src/agent/pending_filter.py	50	
 file	fabricctl-agent|src/agent/pending_networks.py	42	
+file	fabricctl-agent|src/agent/pending_signin.py	67	
 file	fabricctl-agent|src/agent/pending_store.py	36	
 file	fabricctl-agent|src/agent/pending_thing.py	33	
 file	fabricctl-agent|src/agent/pending_tsig.py	51	
@@ -370,6 +371,7 @@ file	fabriclib-deploy|src/fabriclib/deploy/install_bind9_files.py	9
 file	fabriclib-deploy|src/fabriclib/deploy/install_directory_sync_timer.py	10	0.5.0 / 2026-10-04
 file	fabriclib-deploy|src/fabriclib/deploy/install_dirsrv_seed.py	11	0.5.0 / 2026-10-04
 file	fabriclib-deploy|src/fabriclib/deploy/install_fabric_tree.py	12	
+file	fabriclib-deploy|src/fabriclib/deploy/install_keycloak_theme.py	37	
 file	fabriclib-deploy|src/fabriclib/deploy/install_nginx_config.py	13	
 file	fabriclib-deploy|src/fabriclib/deploy/install_openbao_config.py	14	
 file	fabriclib-deploy|src/fabriclib/deploy/install_runtime_dirs.py	15	
@@ -913,12 +915,14 @@ file	fabriclib-keycloak|src/fabriclib/keycloak/list_app_clients.py	23
 file	fabriclib-keycloak|src/fabriclib/keycloak/quote.py	15	
 file	fabriclib-keycloak|src/fabriclib/keycloak/remove_app_client.py	24	
 file	fabriclib-keycloak|src/fabriclib/keycloak/remove_retired_client.py	32	
+file	fabriclib-keycloak|src/fabriclib/keycloak/render_signin_theme.py	36	
 file	fabriclib-keycloak|src/fabriclib/keycloak/require_password_change.py	16	0.5.0 / 2026-10-04
 file	fabriclib-keycloak|src/fabriclib/keycloak/reset_sign_in.py	17	0.5.0 / 2026-10-04
 file	fabriclib-keycloak|src/fabriclib/keycloak/retire_old_admin_role.py	31	0.7.2 / 2026-10-20
 file	fabriclib-keycloak|src/fabriclib/keycloak/run_sso_command.py	25	
 file	fabriclib-keycloak|src/fabriclib/keycloak/sign_out_person.py	29	
 file	fabriclib-keycloak|src/fabriclib/keycloak/signin_levels.py	28	
+file	fabriclib-keycloak|src/fabriclib/keycloak/signin_page_suffixes.py	37	
 file	fabriclib-keycloak|src/fabriclib/keycloak/step.py	18	
 file	fabriclib-keycloak|src/fabriclib/keycloak/user_has_role.py	19	
 file	fabriclib-keycloak|src/fabriclib/keycloak/verify_user_token.py	20	
@@ -984,6 +988,7 @@ file	fabriclib-menu|src/fabriclib/menu/edit_dns.py	4
 file	fabriclib-menu|src/fabriclib/menu/edit_dns_zone.py	5	
 file	fabriclib-menu|src/fabriclib/menu/edit_links.py	6	
 file	fabriclib-menu|src/fabriclib/menu/edit_list_of_dicts.py	7	
+file	fabriclib-menu|src/fabriclib/menu/edit_signin_suffix.py	14	
 file	fabriclib-menu|src/fabriclib/menu/edit_zone_links.py	13	
 file	fabriclib-menu|src/fabriclib/menu/mint_certificate_menu.py	8	
 file	fabriclib-menu|src/fabriclib/menu/parse_value.py	9	
@@ -1130,6 +1135,7 @@ file	fabriclib-samba|src/fabriclib/samba/list_conflicts.py	18
 file	fabriclib-samba|src/fabriclib/samba/logon_ou_path.py	30	0.7.2 / 2026-10-19
 file	fabriclib-samba|src/fabriclib/samba/logon_overview.py	31	0.7.2 / 2026-10-19
 file	fabriclib-samba|src/fabriclib/samba/netbios_problem.py	50	
+file	fabriclib-samba|src/fabriclib/samba/next_signin_suffixes.py	55	
 file	fabriclib-samba|src/fabriclib/samba/password_meets_policy.py	24	
 file	fabriclib-samba|src/fabriclib/samba/prepare_site.py	16	
 file	fabriclib-samba|src/fabriclib/samba/read_in_dc.py	49	
@@ -1817,6 +1823,8 @@ function	fabricctl-agent|src/agent/pending_networks.py|networks_key	8
 function	fabricctl-agent|src/agent/pending_networks.py|networks_page_of	1	
 function	fabricctl-agent|src/agent/pending_networks.py|networks_site	3	
 function	fabricctl-agent|src/agent/pending_networks.py|networks_state	7	
+function	fabricctl-agent|src/agent/pending_signin.py|signin_suffix_change	1	
+function	fabricctl-agent|src/agent/pending_signin.py|signin_suffixes_set	2	
 function	fabricctl-agent|src/agent/pending_store.py|PendingStore.__init__	1	
 function	fabricctl-agent|src/agent/pending_store.py|PendingStore._expire	10	
 function	fabricctl-agent|src/agent/pending_store.py|PendingStore._mark	8	
@@ -2016,6 +2024,7 @@ function	fabricctl-jinja|src/containers/samba/create_group.py|create_group	1
 function	fabricctl-jinja|src/containers/samba/create_host_group.py|create_host_group	1	
 function	fabricctl-jinja|src/containers/samba/create_machine.py|create_machine	1	
 function	fabricctl-jinja|src/containers/samba/create_ou.py|create_ou	1	
+function	fabricctl-jinja|src/containers/samba/create_person.py|_listed_suffixes	2	
 function	fabricctl-jinja|src/containers/samba/create_person.py|create_person	1	
 function	fabricctl-jinja|src/containers/samba/dc_info.py|dc_info	1	
 function	fabricctl-jinja|src/containers/samba/delete_ou.py|delete_ou	1	
@@ -2534,6 +2543,7 @@ function	fabriclib-deploy|src/fabriclib/deploy/install_bind9_files.py|install_bi
 function	fabriclib-deploy|src/fabriclib/deploy/install_directory_sync_timer.py|install_directory_sync_timer	1	0.5.0 / 2026-10-04
 function	fabriclib-deploy|src/fabriclib/deploy/install_dirsrv_seed.py|install_dirsrv_seed	1	0.5.0 / 2026-10-04
 function	fabriclib-deploy|src/fabriclib/deploy/install_fabric_tree.py|install_fabric_tree	1	
+function	fabriclib-deploy|src/fabriclib/deploy/install_keycloak_theme.py|install_keycloak_theme	1	
 function	fabriclib-deploy|src/fabriclib/deploy/install_nginx_config.py|install_nginx_config	1	
 function	fabriclib-deploy|src/fabriclib/deploy/install_openbao_config.py|install_openbao_config	1	
 function	fabriclib-deploy|src/fabriclib/deploy/install_runtime_dirs.py|install_runtime_dirs	1	
@@ -3356,6 +3366,7 @@ function	fabriclib-keycloak|src/fabriclib/keycloak/list_app_clients.py|list_app_
 function	fabriclib-keycloak|src/fabriclib/keycloak/quote.py|q	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/remove_app_client.py|remove_app_client	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/remove_retired_client.py|remove_retired_client	1	
+function	fabriclib-keycloak|src/fabriclib/keycloak/render_signin_theme.py|render_signin_theme	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/require_password_change.py|require_password_change	1	0.5.0 / 2026-10-04
 function	fabriclib-keycloak|src/fabriclib/keycloak/reset_sign_in.py|_q	1	0.5.0 / 2026-10-04
 function	fabriclib-keycloak|src/fabriclib/keycloak/reset_sign_in.py|reset_sign_in	2	0.5.0 / 2026-10-04
@@ -3365,6 +3376,7 @@ function	fabriclib-keycloak|src/fabriclib/keycloak/run_sso_command.py|run_sso_co
 function	fabriclib-keycloak|src/fabriclib/keycloak/sign_out_person.py|sign_out_person	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/signin_levels.py|admin_level	2	
 function	fabriclib-keycloak|src/fabriclib/keycloak/signin_levels.py|signin_level	1	
+function	fabriclib-keycloak|src/fabriclib/keycloak/signin_page_suffixes.py|signin_page_suffixes	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/step.py|step	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/user_has_role.py|user_has_role	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/verify_user_token.py|_client	1	
@@ -3453,6 +3465,7 @@ function	fabriclib-menu|src/fabriclib/menu/edit_links.py|edit_links	2
 function	fabriclib-menu|src/fabriclib/menu/edit_links.py|links_file	1	
 function	fabriclib-menu|src/fabriclib/menu/edit_list_of_dicts.py|_typed	1	
 function	fabriclib-menu|src/fabriclib/menu/edit_list_of_dicts.py|edit_list_of_dicts	2	
+function	fabriclib-menu|src/fabriclib/menu/edit_signin_suffix.py|edit_signin_suffix	1	
 function	fabriclib-menu|src/fabriclib/menu/edit_zone_links.py|_pick	1	
 function	fabriclib-menu|src/fabriclib/menu/edit_zone_links.py|_said	3	
 function	fabriclib-menu|src/fabriclib/menu/edit_zone_links.py|_servers	2	
@@ -3690,6 +3703,7 @@ function	fabriclib-samba|src/fabriclib/samba/list_conflicts.py|list_conflicts	1
 function	fabriclib-samba|src/fabriclib/samba/logon_ou_path.py|logon_ou_path	1	0.7.2 / 2026-10-19
 function	fabriclib-samba|src/fabriclib/samba/logon_overview.py|logon_overview	1	0.7.2 / 2026-10-19
 function	fabriclib-samba|src/fabriclib/samba/netbios_problem.py|netbios_problem	1	
+function	fabriclib-samba|src/fabriclib/samba/next_signin_suffixes.py|next_signin_suffixes	1	
 function	fabriclib-samba|src/fabriclib/samba/password_meets_policy.py|password_meets_policy	1	
 function	fabriclib-samba|src/fabriclib/samba/prepare_site.py|prepare_site	1	
 function	fabriclib-samba|src/fabriclib/samba/read_in_dc.py|read_in_dc	1	

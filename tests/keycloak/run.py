@@ -26,6 +26,7 @@ sys.path[0:0] = [os.path.join(REPO, "src"), REPO, os.path.join(REPO, "tests", "s
 from start_dc import IMAGE as SAMBA_IMAGE, start_dc  # noqa: E402
 import test_run as testrun  # noqa: E402
 from soft_passkey import SoftPasskey  # noqa: E402
+import signin_page  # noqa: E402
 from fabriclib.directory.ensure_admin import ensure_admin  # noqa: E402
 from fabriclib.directory.run_op import run_op  # noqa: E402
 from fabriclib.keycloak.admin_client import Admin  # noqa: E402
@@ -204,8 +205,10 @@ if missing:                                   # check() keeps 400 characters; th
 sh(["chown", "-R", "1000", krb_dir])
 shutil.copytree(krb_dir, os.path.join(W, "opt", "keycloak", "kerberos"))
 image = sh([sys.executable, os.path.join(REPO, "tests", "image_ref.py"), "keycloak"]).stdout.strip()
+# fabric's sign-in page (1.6.3.21), rendered as deploy renders it and mounted where the compose file mounts it
+theme = signin_page.render_theme(os.path.join(W, "theme"), v)
 sh(["docker", "run", "-d", "--name", KC, *testrun.labels(), "--network", NET, "--ip", KC_IP,
-    "-v", f"{krb_dir}:/etc/keycloak/kerberos:ro",
+    "-v", f"{krb_dir}:/etc/keycloak/kerberos:ro", "-v", f"{theme}:/opt/keycloak/themes/fabric:ro",
     "-e", "JAVA_OPTS_APPEND=-Djava.security.krb5.conf=/etc/keycloak/kerberos/krb5.conf",
     "-e", "KC_BOOTSTRAP_ADMIN_USERNAME=admin", "-e", "KC_BOOTSTRAP_ADMIN_PASSWORD=KcAdmin1",
     "-e", f"KC_HOSTNAME={HOST}", "-e", "KC_PROXY_HEADERS=xforwarded", "-e", "KC_HEALTH_ENABLED=true",
@@ -273,6 +276,8 @@ def steps(flow):
 
 
 realm_rep = kc.call("GET", R)[1]
+check("the realm's sign-in page is fabric's (1.6.3.21)", realm_rep.get("loginTheme") == "fabric",
+      realm_rep.get("loginTheme"))
 signin, admin_flow = steps("fabric-signin"), steps("fabric-admin-signin")
 check("sign-in flows (2.1.6.23): fabric-signin is the realm's, fabric-admin-signin the web UI's",
       realm_rep["browserFlow"] == "fabric-signin"
@@ -664,6 +669,13 @@ fred_kc = kc.call("GET", f"{R}/users?username=fred&exact=true")[1]
 sessions = kc.call("GET", f"{R}/users/{fred_kc[0]['id']}/sessions")[1] if fred_kc else []
 check("a person signs in through Keycloak (a session held)", "code=" in location and sessions,
       (st, location[:120], page[:200]))
+# fabric's sign-in page in a real browser: a long name is sent as the short one (1.6.3.21)
+lena_pw = "Le-" + random_password(20)
+person("lena")
+sh(["docker", "exec", DC, "samba-tool", "user", "setpassword", "lena", f"--newpassword={lena_pw}", "-s",
+    "/data/etc/smb.conf"])
+signin_page.check_long_names(check, NET, {HOST: f"{KC_IP}:8443"}, APP_AUTH, "lena", lena_pw, v["ad_domain"],
+                             os.path.join(W, "signin-page"))
 def _no_sessions(user_id):
     """No Keycloak session for the user: none listed, or the user gone (Keycloak drops its copy of a person its
     filter, enabled people only, no longer finds: 2.1.6.83)."""

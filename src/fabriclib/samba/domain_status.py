@@ -36,9 +36,11 @@ def _ssh_on(config_dir):
 def domain_status(v, config_dir=None):
     """Purpose: what `fabricctl domain status` shows (manual 4.6.5): the domain, this DC and whether it runs, the
              domain-wide roles it holds, the password policy in force.
-    Inputs:  v — rendered vars: ad_domain, ad_realm, ad_netbios, hostname_dc; config_dir — the install's config
+    Inputs:  v — rendered vars: ad_domain, ad_realm, ad_netbios, ad_signin_suffix, hostname_dc;
+             config_dir — the install's config
              folder (the local-admin record; default <INSTALL_DIR>/config).
-    Returns: dict {"domain", "realm", "netbios", "dc", "running" (bool), "roles" [str], "role_summary"
+    Returns: dict {"domain", "realm", "netbios", "signin_suffix" (people's long names take it, or "": 1.6.3.21),
+             "dc", "running" (bool), "roles" [str], "role_summary"
              (summarize_roles: the roles named plainly), "policy" [str], "local_admin_ssh" (bool: this host's
              local-admin let in over SSH, a relaxation, 2.1.7.19)}.
     Fails:   never (a DC that does not answer shows as not running, with no roles or policy).
@@ -51,6 +53,7 @@ def domain_status(v, config_dir=None):
     facts = _facts(v)
     roles = facts["roles"]
     return {"domain": v.get("ad_domain"), "realm": v.get("ad_realm"), "netbios": v.get("ad_netbios"),
+            "signin_suffix": str(v.get("ad_signin_suffix") or ""),      # people's long names (1.6.3.21)
             "dc": v.get("hostname_dc"), "running": state == "healthy", "roles": roles,
             "role_summary": summarize_roles(roles, v.get("hostname_dc")),
             "policy": facts["policy"],

@@ -802,6 +802,31 @@ for form, why in (({"lockout_minutes": "5", "lockout_window_minutes": "15"}, "at
     check(f"password policy refused at Apply ({why}): said why (before the caller's check), vars.yaml unchanged",
           why in body and open(f"{W}/fabric/config/vars.yaml").read() == vars_before, body[-2000:])
     req("POST", "/changes/policies/discard", POSTH, {"csrf": csrf}, cookie=session)
+# the sign-in suffixes (1.6.3.21): on Policies with the password policy, held for the same Apply
+body = req("GET", "/directory/policies", ALICE, cookie=session)[3]
+check("Policies shows the sign-in suffix with its form, and the three forms a person may type",
+      'action="/directory/domain/signin-suffix"' in body and "<h2>Sign-in suffix" in body
+      and "A person signs in as" in body, body[-3000:])
+# covers: web:post.directory.domain.signin-suffix +
+st, hd, _sc, pbody = req("POST", "/directory/domain/signin-suffix", POSTH,
+                         {"csrf": csrf, "action": "set", "suffix": "People.Example.org"}, cookie=session)
+check("sign-in suffix from the console: held for Policies' Apply by the real agent, vars.yaml unchanged", st == 303
+      and "Waiting for Apply: Set the sign-in suffix to people.example.org"
+      in urllib.parse.unquote_plus(hd.get("Location", ""))
+      and open(f"{W}/fabric/config/vars.yaml").read() == vars_before, (st, hd.get("Location"), pbody[-600:]))
+body = applied("policies", session)
+check("Apply: refused by fabric-agent without a DC to check the caller (fail closed), said in the queue; the change "
+      "still pending; vars.yaml unchanged", "the domain controller is not running" in body
+      and "Set the sign-in suffix to people.example.org" in body
+      and open(f"{W}/fabric/config/vars.yaml").read() == vars_before, body[-2500:])
+req("POST", "/changes/policies/discard", POSTH, {"csrf": csrf}, cookie=session)
+# covers: web:post.directory.domain.signin-suffix -
+req("POST", "/directory/domain/signin-suffix", POSTH, {"csrf": csrf, "action": "rename", "suffix": "x.example.org"},
+    cookie=session)
+body = applied("policies", session)
+check("sign-in suffix refused at Apply (an action that is none of the four): said why, vars.yaml unchanged",
+      "is not one of" in body and open(f"{W}/fabric/config/vars.yaml").read() == vars_before, body[-2000:])
+req("POST", "/changes/policies/discard", POSTH, {"csrf": csrf}, cookie=session)
 st, hd, sc, body = req("GET", "/audit", ALICE, cookie=session)
 # covers: web:get.audit agent:get.audit agent:post.events +
 check("audit log records web actions with user", "User: alice (web) | Action: DNS_ADD" in body
@@ -1327,6 +1352,10 @@ check("auditor token: may not link a record from the landing page (403, dns:writ
 out = agent_call("POST", "/v1/domain/password-policy", "carol", AUDITOR_ROLES, {"minimum_length": 4})
 check("auditor token: may not change the password policy (403, domain:admin)", " 403 " in out and "domain:admin" in out,
       out)
+out = agent_call("POST", "/v1/domain/signin-suffix", "carol", AUDITOR_ROLES, {"action": "set", "suffix": "x.example.org"})
+# covers: agent:post.domain.signin-suffix -
+check("auditor token: may not change the sign-in suffixes (403, domain:admin)", " 403 " in out
+      and "domain:admin" in out and "x.example.org" not in open(f"{W}/fabric/config/vars.yaml").read(), out)
 out = agent_call("POST", "/v1/domain/password-policy", "carol", bundle_roles("fabric-equipment-operator"),
                  {"minimum_length": 4})
 check("equipment operator token: may not change it either (domain:admin is the admins' only)",

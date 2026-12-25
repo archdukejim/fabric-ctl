@@ -16,6 +16,7 @@ The vars editor: `fabricctl --interactive` (and `fabricctl` alone), `--print` an
 | `edit_category.py` | A category screen: list its settings, edit one (immutable ones refused) |
 | `edit_links.py` | The landing page links (`link-vars.yaml`) |
 | `mint_certificate_menu.py` | Describe an extra certificate, record it in `extra_certs` and mint it (`pki/mint_extra_cert`) |
+| `edit_signin_suffix.py` | The Sign-in Suffix screen (1.6.3.21): set, add, remove or clear, through `samba/change_signin_suffix` |
 | `save_menu_change.py` | Save the working copy under the vars lock and audit the change; who is acting |
 | `parse_value.py` | Typed text → YAML value (null, booleans, integers) |
 | `constants.py` | Immutable and network-sensitive settings, the services screen's keys, the list editors' fields |

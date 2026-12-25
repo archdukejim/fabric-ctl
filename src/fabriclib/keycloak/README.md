@@ -24,7 +24,9 @@ client these files use.
 | `admin_client.py` | `Admin`: the admin REST client (logs in as the master-realm admin, TLS pinned to the fabric root CA) |
 | `quote.py` | `q`: URL-quote one path or query component |
 | `step.py` | One progress line of the configuration |
-| `ensure_realm.py` | The realm with its login protections (brute-force lockout, no e-mail login) |
+| `ensure_realm.py` | The realm with its login protections (brute-force lockout, no e-mail login) and its sign-in page, fabric's (1.6.3.21) |
+| `signin_page_suffixes.py` | The names after the `@` that fabric's sign-in page takes off a typed name: the sign-in suffix, the extras, the AD domain |
+| `render_signin_theme.py` | fabric's sign-in page rendered into the render folder: Keycloak's own page with one script, named with its content's hash |
 | `ensure_user_profile.py` | The realm's user profile: an e-mail address optional (2.1.6.93) |
 | `ensure_ldap_federation.py` | The user federation to the domain (AD mode, LDAPS to the site's DC; created, or updated in place) |
 | `ensure_group_mapper.py` | The LDAP group mapper, and a sync of the directory's groups |

@@ -967,11 +967,11 @@ check("the Administrator signs in with fabric's generated password", admin.retur
       admin.stderr)
 
 # S2.4: people, as the DC's agent (manual 1.6.3.4, 1.6.3.9, 1.6.13.2)
-def mk(uid, email=None, pw=None, site_v=None, sec=None):
+def mk(uid, email=None, pw=None, site_v=None, sec=None, suffix=""):
     return run_op(site_v or v, sec or SECRETS, "create_person",
                   {"uid": uid, "first": uid.title(), "last": "Test", "email": email or f"{uid}@lan.test",
                    "password": pw or ("Pw-" + random_password(20)), "gid": 5000, "home_base": "/home",
-                   "shell": "/bin/bash"}, container=DC)
+                   "shell": "/bin/bash", **({"signin_suffix": suffix} if suffix else {})}, container=DC)
 
 
 alice = mk("alice")
@@ -1144,9 +1144,31 @@ smb_long = sh(["docker", "run", "--rm", "--network", NET, "-v", f"{W}/erin-long.
 check("SMB (NTLM) by the long name", smb_long.returncode == 0 and "ad.lan.test" in smb_long.stdout,
       (smb_long.stdout + smb_long.stderr)[-300:])
 frank = mk("frank")
-check("a person made after the suffix is set takes the long name at the next convergence",
+check("a person made after the suffix is set, by a host whose settings do not name it (another site's), takes the "
+      "long name at the next convergence",
       any(c.startswith("long names set") and "frank" in c for c in converge_domain(sv, FED, SECRETS, container=DC))
       and upn("frank") == ["frank@lan-people.test"], (frank, upn("frank")))
+grace = mk("grace", suffix="LAN-people.test")
+check("a person made where the settings name the suffix has the long name from the start: no apply needed, and the "
+      "next convergence changes nothing", upn("grace") == ["grace@lan-people.test"]
+      and not any("long names" in c for c in converge_domain(sv, FED, SECRETS, container=DC)), upn("grace"))
+henry = mk("henry", suffix="not-applied.test")
+check("negative: a suffix that is set but not on the domain's list yet (not applied) is never given: the person "
+      "keeps Samba's own long name until the apply", upn("henry") != ["henry@not-applied.test"], upn("henry"))
+import fabriclib.directory.create_person as m_person  # noqa: E402
+sent = []
+real_run_op, real_sync, real_audit = m_person.run_op, m_person.sync_grants, m_person.write_audit
+m_person.run_op = lambda v_, sec, op, args, container: sent.append(args)
+m_person.sync_grants = lambda *a, **k: None
+m_person.write_audit = lambda *a, **k: None
+try:
+    m_person.create_person(sv, "test", "ivy", "Ivy", "Test", "ivy@lan.test", secrets=SECRETS, container=DC)
+    m_person.create_person(v, "test", "jack", "Jack", "Test", "jack@lan.test", secrets=SECRETS, container=DC)
+finally:
+    m_person.run_op, m_person.sync_grants, m_person.write_audit = real_run_op, real_sync, real_audit
+check("fabric's own create (People page, `fabricctl people add`) sends the settings' suffix with the request, and "
+      "nothing of it when none is set", sent[0].get("signin_suffix") == "lan-people.test"
+      and "signin_suffix" not in sent[1], sent)
 # 1.6.3.21: fabric records each suffix it listed, in its own state, and takes off only those. An administrator's own
 # suffix, added with Windows' tools, is never fabric's to remove
 def recorded():

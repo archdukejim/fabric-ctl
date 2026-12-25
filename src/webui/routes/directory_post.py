@@ -220,7 +220,8 @@ def directory_post(h, sess, parts, form):
              'groups'|'keytab'] (_machine's forms), ['gpo', 'set'|'clear'] (form
              policy, el_<element> values, disabled), ['hostgroups'|'sudo', …] (_host_access' forms),
              ['domain', 'password-policy'] (form: POLICY_FIELDS' keys, complexity on|off), ['domain', 'kerberos',
-             'policy'] (form: KERBEROS_FIELDS' keys, whole numbers; held on Kerberos' Apply), ['groups', '_new' |
+             'policy'] (form: KERBEROS_FIELDS' keys, whole numbers; held on Kerberos' Apply), ['domain',
+             'signin-suffix'] (form: action set|add|remove|clear, suffix; held on Policies' Apply), ['groups', '_new' |
              <name>, ''|'delete'|'managers'|'members'] (_group's forms), ['ous', '_new' | '_form', ''|'rename'|
              'delete'] (_ou's forms), ['grants', '_new' | <name>, ''|'delete'] (_grant's forms), ['devices'|'roles',
              …] (device_post's forms); form — dict.
@@ -261,6 +262,9 @@ def directory_post(h, sess, parts, form):
     if kind == "domain" and name == "password-policy" and not op:
         values = {k: form[k] for k in [f for f, _ in POLICY_FIELDS] + ["complexity"] if k in form}
         return held(h, "/directory/policies", "domain/password-policy", values)
+    if kind == "domain" and name == "signin-suffix" and not op:      # the sign-in suffixes (1.6.3.21)
+        return held(h, "/directory/policies", "domain/signin-suffix",
+                    {"action": form.get("action", ""), "suffix": form.get("suffix", "").strip()})
     if kind == "domain" and name == "kerberos" and op == "policy" and len(parts) == 3:
         values = {k: int(form[k]) if form[k].strip().isdigit() else form[k] for k, *_ in KERBEROS_FIELDS if k in form}
         return held(h, "/directory/kerberos", "domain/kerberos/policy", values)

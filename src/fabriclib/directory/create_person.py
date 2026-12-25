@@ -20,7 +20,8 @@ def create_person(v, actor, uid, first, last, email, source="web", secrets=None,
              their POSIX identity from the DC's range, in this site's `site-<name>`, and a one-time password they
              change at their first sign-in (Keycloak asks; then TOTP enrolment).
     Inputs:  v — fabric vars (site_name, ad_password_policy, ldap_groups (the users gid), posix_home_base,
-             posix_login_shell); actor — str, for the audit; uid — ^[a-z][a-z0-9._-]{1,31}$; first, last — letters and
+             posix_login_shell, ad_signin_suffix: the long name's suffix, 1.6.3.21);
+             actor — str, for the audit; uid — ^[a-z][a-z0-9._-]{1,31}$; first, last — letters and
              simple punctuation, 1-60; email — an address with a dotted domain; source — audit source; secrets —
              fabric's secrets (default: load_secrets()); caller — the signed-in person's user name (fabric-agent's
              check: a grant's people add whose where groups are all among the new person's, site-<site>, or a
@@ -49,7 +50,9 @@ def create_person(v, actor, uid, first, last, email, source="web", secrets=None,
     run_op(v, secrets if secrets is not None else load_secrets(), "create_person",
            {"uid": uid, "first": first, "last": last, "email": email, "password": password, "gid": users_gid,
             "home_base": v.get("posix_home_base") or "/home", "shell": v.get("posix_login_shell") or "/bin/bash",
-            **({"ou": ou} if ou else {})},
+            **({"ou": ou} if ou else {}),
+            # their long name from the start, where a sign-in suffix is set and applied (1.6.3.21)
+            **({"signin_suffix": v["ad_signin_suffix"]} if v.get("ad_signin_suffix") else {})},
            container)
     write_audit(actor, "PERSON_CREATE", f"user={uid}" + (f" ou={ou}" if ou else ""), source)
     sync_grants(v, actor, source, container, quiet=True)      # their site's group reaches grants at once (1.6.13.4)

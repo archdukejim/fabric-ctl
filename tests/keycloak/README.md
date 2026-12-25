@@ -6,3 +6,6 @@
 | `sso_command.py` | `fabricctl sso` in its own process: each `--json` answer parsed, a person signed in with the parsed values, every refusal with stdout empty, the text output as it was before `--json`, Keycloak stopped |
 | `client_command.py` | `fabricctl client` in its own process against the suite's Keycloak and DC: a client made, its real client-credentials token decided as fabric-agent decides it, every refusal with nothing made, a rotation, a removal while its token still runs, Keycloak stopped |
 | `soft_passkey.py` | A software passkey (ES256, user verification, attestation none) for Keycloak's WebAuthn forms |
+| `signin_page.py` | fabric's sign-in page in a real browser (1.6.3.21), part of `run.py`: the theme rendered from the real templates, a person signed in by each form of their name, other `@` names left as typed |
+| `signin_probe.py` | Run in the test browser image by `signin_page.py`: types a name at Keycloak's page in headless Chromium and prints what the page sent and what came of it |
+| `signin_theme_test.py` | The sign-in page's names, the rendered theme and its installation (in the `deploy` suite) |
