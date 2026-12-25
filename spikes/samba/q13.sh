@@ -36,7 +36,7 @@ printf '[General]\r\nVersion=1\r\n' | docker exec -i s0-dc sh -c "cat > '$POL/GP
 dx samba-tool ntacl sysvolreset "${C[@]}" >/dev/null 2>&1
 # a Samba member in house2's OU applies it
 docker rm -f s0-member >/dev/null 2>&1
-docker run -d --name s0-member --hostname member1.ad.lan.test --network s0net --ip 10.88.0.92 --dns "$DC_IP" \
+docker run -d --name s0-member --hostname member1.ad.lan.test --network s0net --ip 10.97.0.92 --dns "$DC_IP" \
     --entrypoint sleep s0/dc infinity >/dev/null
 mx() { docker exec s0-member "$@"; }
 mx sh -c 'mkdir -p /etc/samba && printf "[global]\n workgroup = LAN\n realm = AD.LAN.TEST\n security = ADS\n kerberos method = secrets and keytab\n apply group policies = yes\n" > /etc/samba/smb.conf'

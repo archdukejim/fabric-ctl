@@ -8,6 +8,6 @@ RUN apt-get update \
  && groupmod -o -g 600 bind && usermod -o -u 600 -g 600 -d /nonexistent bind \
  && mkdir -p /run/named /var/cache/bind && chown -R bind:bind /run/named /var/cache/bind
 COPY named.conf db.lan.test /etc/bind/
-COPY dlz.sh /usr/local/bin/
+COPY --chmod=755 dlz.sh /usr/local/bin/
 USER bind
 ENTRYPOINT ["/usr/local/bin/dlz.sh"]

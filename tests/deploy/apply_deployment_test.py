@@ -34,9 +34,10 @@ def check(name, ok, detail=""):
 STATES = []
 
 
-def run(kea_on, kea_refuses, kea_files=frozenset(), unit_restart=frozenset(), start=True):
+def run(kea_on, kea_refuses, kea_files=frozenset(), unit_restart=frozenset(), start=True, theme=None):
     """The engine with its steps stood in for; returns (steps in order, exit code or None, printed text); the state
-    restart_changed (or finish_without_start) was given is the last of STATES."""
+    restart_changed (or finish_without_start) was given is the last of STATES. theme: None for an install without
+    Keycloak, else whether its sign-in page's files changed."""
     calls = []
     results = {"install_service_units": {"restart": set(unit_restart), "stopped": set(), "rebuild": False,
                                          "daemon_reload": False},
@@ -61,10 +62,13 @@ def run(kea_on, kea_refuses, kea_files=frozenset(), unit_restart=frozenset(), st
     saved = {n: getattr(ad, n) for n in INSTALLS + ("render_deployment", "verify_published_images",
                                                    "check_kea_files", "restart_changed", "renew_landing_cert",
                                                    "allowed_to_change", "plan_services", "deploy_paths",
-                                                   "service_user", "apply_intent", "finish_without_start")}
+                                                   "service_user", "apply_intent", "finish_without_start",
+                                                   "install_keycloak_theme")}
     for n in INSTALLS:
         setattr(ad, n, step(n))
-    ad.render_deployment = lambda paths, rotate=False: {"secrets": {}, "final_vars": {"install_kea": kea_on}, "context":
+    ad.install_keycloak_theme = lambda *a: (calls.append("install_keycloak_theme"), bool(theme))[1]
+    ad.render_deployment = lambda paths, rotate=False: {"secrets": {}, "final_vars": {
+        "install_kea": kea_on, "install_keycloak": theme is not None}, "context":
                                           {"federation_links": []}, "jinja_env": None, "units": [],
                                           "tsig_keys": [], "dns_digest": None, "kea_old": None}
     ad.verify_published_images = lambda *a: False
@@ -123,6 +127,17 @@ calls, code, out = run(kea_on=True, kea_refuses=True)
 check("negative: a refused apply lets the apply intent go too", calls[-1] == "intent let go" and code == 1, calls)
 calls, code, out = run(kea_on=False, kea_refuses=True)
 check("positive: with DHCP off Kea's files are not checked", "check_kea_files" not in calls and code is None, calls)
+
+calls, code, out = run(kea_on=False, kea_refuses=False, theme=True)
+check("positive: Keycloak's sign-in page changed (a sign-in suffix set or taken off, 1.6.3.21): Keycloak is "
+      "restarted, since it reads a theme once", "install_keycloak_theme" in calls
+      and "keycloak" in STATES[-1]["restart"], (calls, STATES[-1]))
+calls, code, out = run(kea_on=False, kea_refuses=False, theme=False)
+check("negative: the page as it was: installed again, Keycloak not restarted",
+      "install_keycloak_theme" in calls and "keycloak" not in STATES[-1]["restart"], STATES[-1])
+calls, code, out = run(kea_on=False, kea_refuses=False)
+check("negative: an install without Keycloak has no sign-in page installed", "install_keycloak_theme" not in calls,
+      calls)
 
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)

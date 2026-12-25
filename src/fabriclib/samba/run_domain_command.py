@@ -7,6 +7,7 @@ from fabriclib.directory.add_machine import add_machine
 from fabriclib.directory.sort_machines import sort_machines
 from fabriclib.domain.run_group_command import run_group_command
 from fabriclib.domain.run_kerberos_command import run_kerberos_command
+from fabriclib.samba.run_signin_suffix_command import run_signin_suffix_command
 from fabriclib.domain.run_machine_command import run_machine_command
 from fabriclib.domain.run_ou_command import run_ou_command
 from fabriclib.domain.run_person_command import run_person_command
@@ -34,6 +35,7 @@ USAGE = """usage: fabricctl domain status                    the Windows domain:
        fabricctl domain ou list|create|rename|delete ...   the admin's own folders (1.6.12.7)
        fabricctl domain machine move|type|sites|keytab ...   a computer (1.6.12.6, 1.6.12.9)
        fabricctl domain kerberos show|spns|policy ...   the realm, its service principals, the ticket policy (1.6.12.9)
+       fabricctl domain signin-suffix show|set|add|remove|clear ...   people's long names, <name>@<suffix> (1.6.3.21)
        fabricctl domain host-managed [--scheduled]   this fabric host's management (Kerberos for SSH, the
            domain's names from fabric's DNS) applied or removed as its account's fabric-managed membership says
   password-policy without options shows the policy in the settings; with options it changes those values (the whole
@@ -45,7 +47,8 @@ USAGE = """usage: fabricctl domain status                    the Windows domain:
 
 # the D4 commands (manual 1.6.12.12), each its own parser
 SUBCOMMANDS = {"person": run_person_command, "group": run_group_command, "ou": run_ou_command,
-               "machine": run_machine_command, "kerberos": run_kerberos_command}
+               "machine": run_machine_command, "kerberos": run_kerberos_command,
+               "signin-suffix": run_signin_suffix_command}
 # --tier's names -> the tiers' policies' keys (2.1.6.71)
 TIER_NAMES = {"enterprise-admin": "enterprise_admin", "directory-admins": "directory_admins"}
 # option -> (policy key, type)
@@ -157,7 +160,7 @@ def run_domain_command(v, args):
         return 0
     if args[0] == "status":
         s = domain_status(v)
-        print(f"domain {s['domain']} (realm {s['realm']}, NetBIOS {s['netbios']})")
+        print(f"domain {s['domain']} (realm {s['realm']}, Domain short name {s['netbios']})")
         print(f"this DC {s['dc']}: {'running' if s['running'] else 'NOT running'}")
         for line in s["roles"]:
             print(f"  {line}")

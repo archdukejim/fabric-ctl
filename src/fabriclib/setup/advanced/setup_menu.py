@@ -1,6 +1,7 @@
 from fabriclib.common.ask import ask
 from fabriclib.common.console import BOLD, NC, YELLOW, heading
 from fabriclib.samba.suggested_ad_domain import suggested_ad_domain
+from fabriclib.samba.suggested_netbios import suggested_netbios
 from fabriclib.setup.advanced.menu_items import menu_items
 from fabriclib.setup.common.network_problem import network_problem
 from fabriclib.setup.common.valid_setting import valid_setting
@@ -80,6 +81,9 @@ def setup_menu(ctx, networks=None):
                 continue
             if not ctx.vars.get("ad_domain"):
                 ctx.vars["ad_domain"] = suggested_ad_domain(str(ctx.vars.get("domain") or ""))
+            if not ctx.vars.get("ad_netbios") and not ctx.join_invitation:      # the suggestion shown (1.6.3.20)
+                ctx.vars["ad_netbios"] = suggested_netbios(ctx.vars["ad_domain"], ctx.vars.get("hostname"),
+                                                           ctx.vars.get("dc_name"))
             return
         if answer.isdigit() and 1 <= int(answer) <= len(items):
             items[int(answer) - 1]["ask"]()

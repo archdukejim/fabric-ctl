@@ -3,8 +3,10 @@
 Answers the questions of manual 2.3.6.1.5 (Samba AD replacing 389-DS) with real containers. Never merged into
 `src/` (global Rule 4); results are recorded in the manual (2.3.6.1.7).
 
-Run in a Linux/WSL shell with Docker, from the repository root. Everything is named `s0-*` (containers, the
-network `s0net`, images `s0/*`) and kept in `/var/tmp/s0`; nothing else is touched.
+Run in a Linux shell with Docker, from the repository root: since 2.1.1.99 on the build VM (manual 3.1.5.14).
+Everything is named `s0-*` (containers, the network `s0net`, images `s0/*`) and kept in `/var/tmp/s0`; nothing else
+is touched. `s0net` is `10.97.0.0/24` (`10.88.0.0/24` until 2026-12-20: that is the lab's own network, which the
+build VM sits on).
 
 | File | What |
 |---|---|
@@ -26,6 +28,10 @@ network `s0net`, images `s0/*`) and kept in `/var/tmp/s0`; nothing else is touch
 | `q16.sh` | Q16 (per-site log-on rights from a GPO, enforced by SSSD; explicit and blanket overrides) |
 | `admx.py`, `q13.sh` | Q13 (an ADMX/ADML parser and Registry.pol writer; a member applies the policy) |
 | `q3-q6.sh` | Q3 (fabric's schema, a device and a network in AD) and Q6 (an RODC: replication, cached sign-in with the root DC down, refusals) |
+| `q17.sh`, `upn-pass.py` | Q17 (a sign-in suffix on a domain that exists: Kerberos, SMB, a Linux member, Keycloak, PEAP; the pass over people run twice; manual 2.1.6.123.6) |
+| `q18.sh`, `bind-trust/` | Q18 (two domains under a shared root, the lab trusting the LAN one way: what crosses the trust, and its removal; manual 2.1.6.123.8) |
+| `q19.sh` | Q19 (a password's hash carried from an old domain onto the same person in a new one: NTLM, Kerberos, and what a first sign-in repairs; manual 2.1.9.30) |
+| `q20.sh`, `bind-q20/` | Q20 (what same-domain mode's design rests on: file zones beneath the DLZ zone, a split network, lego and certbot through the ACME alias, the publisher's writes and a member's refusal; manual 1.4.1.15.5) |
 
 ```bash
 sudo bash spikes/samba/q1-q2.sh
@@ -55,5 +61,18 @@ sudo bash spikes/samba/q9.sh
 sudo bash spikes/samba/q11.sh
 ```
 
-Keep the WSL distribution running for the whole run (a background `sleep`): if it idles out, Docker restarts
-and every container stops.
+```bash
+sudo bash spikes/samba/q17.sh
+```
+
+```bash
+sudo bash spikes/samba/q18.sh
+```
+
+```bash
+sudo bash spikes/samba/q19.sh
+```
+
+```bash
+sudo bash spikes/samba/q20.sh
+```

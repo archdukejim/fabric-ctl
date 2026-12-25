@@ -47,7 +47,7 @@ write_rights() {  # SIDs allowed to log on (local and remote): GptTmpl.inf as Wi
 write_rights "$H2SID"
 # a house2 machine
 docker rm -f s0-linux2 >/dev/null 2>&1
-docker run -d --name s0-linux2 --hostname linux2.ad.lan.test --network s0net --ip 10.88.0.91 --dns "$DC_IP" \
+docker run -d --name s0-linux2 --hostname linux2.ad.lan.test --network s0net --ip 10.97.0.91 --dns "$DC_IP" \
     s0/client sleep infinity >/dev/null
 lx() { docker exec s0-linux2 "$@"; }
 lx sh -c 'printf "[libdefaults]\n default_realm = AD.LAN.TEST\n dns_lookup_kdc = true\n rdns = false\n" > /etc/krb5.conf'

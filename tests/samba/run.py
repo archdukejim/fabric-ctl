@@ -56,6 +56,21 @@ try:
     check("a complete configuration passes", True)
 except ValidationError as e:
     check("a complete configuration passes", False, e)
+# covers: setting:ad_signin_suffix setting:ad_signin_suffixes_extra +
+try:
+    check_samba_settings({**GOOD, "ad_signin_suffix": "lan.test", "ad_signin_suffixes_extra": ["people.example"]})
+    check("a sign-in suffix and an extra pass: the organisation's own name, and another (1.6.3.21)", True)
+except ValidationError as e:
+    check("a sign-in suffix and an extra pass: the organisation's own name, and another (1.6.3.21)", False, e)
+# covers: setting:ad_signin_suffix setting:ad_signin_suffixes_extra -
+check("refused: a sign-in suffix of one label; the AD domain itself; an extra equal to the suffix; an extra listed "
+      "twice; extras that are not a list",
+      refused({**GOOD, "ad_signin_suffix": "family"}, "ad_signin_suffix: ")
+      and refused({**GOOD, "ad_signin_suffix": "ad.lan.test"}, "is the AD domain itself")
+      and refused({**GOOD, "ad_signin_suffix": "lan.test", "ad_signin_suffixes_extra": ["LAN.test"]},
+                  "ad_signin_suffixes_extra: the sign-in suffix lan.test is listed already")
+      and refused({**GOOD, "ad_signin_suffixes_extra": ["a.test", "a.test"]}, "listed already")
+      and refused({**GOOD, "ad_signin_suffixes_extra": "a.test"}, "must be a list"))
 # covers: setting:ad_domain -
 check("refused: no AD domain (it has no default)", refused({**GOOD, "ad_domain": ""}, "ad_domain is required"))
 check("refused: an AD domain of one label", refused({**GOOD, "ad_domain": "ad"}, "not a valid DNS domain"))
@@ -66,14 +81,15 @@ check("accepted: any other domain, not only the suggested ad.<domain>",
 check("refused: a parent of fabric's domain", refused({**GOOD, "ad_domain": "test.x", "domain": "lan.test.x"},
                                                        "parent of fabric's domain"))
 # covers: setting:ad_netbios -
-check("refused: a NetBIOS domain name over 15 characters",
-      refused({**GOOD, "ad_netbios": "A" * 16}, "at most 15"))
+check("refused: a Domain short name over 15 characters, of digits only, or the host's own name (1.6.3.20)",
+      refused({**GOOD, "ad_netbios": "A" * 16}, "at most 15") and refused({**GOOD, "ad_netbios": "12345"}, "only digits")
+      and refused({**GOOD, "ad_netbios": "PI-CORE"}, "this host's own name"))
 # covers: setting:dc_name -
 check("refused: a DC name Windows cannot use as its NetBIOS name (2.1.6.45)",
       refused({**GOOD, "dc_name": "a-very-long-dc-name"}, "1-15 letters")
       and refused({**GOOD, "dc_name": "dc_1"}, "1-15 letters") and refused({**GOOD, "dc_name": "-dc"}, "hyphen")
       and refused({**GOOD, "dc_name": "12345"}, "only digits") and refused({**GOOD, "dc_name": ""}, "1-15"))
-check("refused: the domain's own NetBIOS name as the DC's", refused({**GOOD, "dc_name": "ad"}, "NetBIOS name"))
+check("refused: the Domain short name as the DC's", refused({**GOOD, "dc_name": "ad"}, "is the Domain short name"))
 check("accepted: a long host name: the DC has its own name now (2.1.6.45)",
       not refused({**GOOD, "hostname": "a-very-long-host-name"}, ""))
 # covers: setting:ad_password_policy -

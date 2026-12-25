@@ -26,6 +26,7 @@ installs what changed and restarts or reloads what is affected.
 | `install_fabric_tree.py` | fabric itself, the secrets file, vars, link vars, web pages and the manual's docs |
 | `install_service_units.py` | Each service's compose file, image build context and systemd wrapper; which to restart or rebuild |
 | `install_openbao_config.py` | OpenBao's folders and config |
+| `install_keycloak_theme.py` | fabric's sign-in page where Keycloak's container reads it; a change restarts Keycloak (1.6.3.21) |
 | `install_nginx_config.py` | nginx's config and `fabric.target` |
 | `install_bind9_files.py` | BIND's folders and config; the zones whose records changed |
 | `install_webui_files.py` | The web UI's folders and config; fabric-agent's unit |

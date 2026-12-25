@@ -52,6 +52,16 @@ def fabric_dn(samdb):
     return f"CN=fabric,CN=System,{samdb.domain_dn()}"
 
 
+def signin_suffixes_dn(samdb):
+    """Purpose: fabric's record of the sign-in suffixes it listed (1.6.3.21): one entry for each, so a
+             suffix is only ever taken off the domain's list when fabric put it there.
+    Inputs:  samdb — SamDB.
+    Returns: str "CN=signin-suffixes,CN=fabric,CN=System,<domain>".
+    Fails:   never.
+    Feeds:   ensure_signin_suffixes."""
+    return f"CN=signin-suffixes,{fabric_dn(samdb)}"
+
+
 def dc_record_dn(samdb, dc):
     """Purpose: a DC's record (2.1.6.79): its id range, the ranges' marks and its site.
     Inputs:  samdb — SamDB; dc — the DC's name (dc-NNNN).

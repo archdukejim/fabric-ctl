@@ -204,7 +204,8 @@ def _prepare_domain(v, site, dc_type, networks, registry, host_name="", old_name
              joining site's host's name, which its DC's may not be (2.1.6.51; "" from an older fabric: not checked);
              old_name — the DC name a joiner older than 0.8.0 sends ("" from a newer one, which is given its name
              here).
-    Returns: {"ad_domain", "dc_type", "dc_name" (the joining site's DC's name: the lowest dc-NNNN that no computer
+    Returns: {"ad_domain", "ad_netbios" (the Domain short name, the domain's: 1.6.3.20), "dc_type", "dc_name" (the
+             joining site's DC's name: the lowest dc-NNNN that no computer
              of the domain has, no DC record holds and no site was given, its host's name passed over, 2.1.6.65),
              "dc_count" (how many DCs the domain has once this one joins: its DCs and the names given to sites not
              joined yet, with this one), "dc_host", "dc_address", "id_range" (the DC's, by its number), "join_user",
@@ -234,7 +235,8 @@ def _prepare_domain(v, site, dc_type, networks, registry, host_name="", old_name
     accounts = {kind: random_password() for kind in ("agent", "keycloak", "radius")}
     join_password = random_password()
     prepare_site(v, site, networks, dc_name, dc_type, accounts, join_password)
-    return {"ad_domain": v["ad_domain"], "dc_type": dc_type, "dc_name": dc_name, "dc_count": dc_count,
+    return {"ad_domain": v["ad_domain"], "ad_netbios": v.get("ad_netbios") or "", "dc_type": dc_type,
+            "dc_name": dc_name, "dc_count": dc_count,
             "dc_host": v["hostname_dc"], "dc_address": v["host_ip"], "id_range": dc_id_range(dc_name),
             "join_user": f"fabric-join-{site}", "join_password": join_password, "accounts": accounts,
             "groups": v.get("ldap_groups") or []}

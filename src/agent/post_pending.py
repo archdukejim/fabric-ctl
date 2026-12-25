@@ -60,7 +60,8 @@ def _finish(page, routes=()):
              setting, written into the domain's services, restarting only what changed, health-gated (manual
              1.8.6.5, 1.6.12.10, 2.1.14.15).
     Inputs:  page — a page id; routes — the routes of the changes being applied.
-    Returns: (what, fn(actor)) for "policies" when the password policy is among them, for "kerberos" when the
+    Returns: (what, fn(actor)) for "policies" when the password policy or a sign-in suffix (1.6.3.21) is among
+             them, for "kerberos" when the
              ticket policy is (written into the DC's KDC, 1.6.12.9), and for "zones" when a record, a landing-page link
              or a TSIG key's removal is (_finish_dns), for "apps" always (apps_finish: nginx alone, 1.8.10.10),
              for "networks" and "options" when this site's plan or
@@ -77,8 +78,9 @@ def _finish(page, routes=()):
         return filter_finish(routes)
     if page in ("networks", "options"):        # the address manager: this site's plan applied once
         return _finish_plan(page, routes)
-    wanted = {"policies": ["domain", "password-policy"], "kerberos": ["domain", "kerberos", "policy"]}.get(page)
-    if wanted is None or wanted not in [list(r) for r in routes]:
+    wanted = {"policies": (["domain", "password-policy"], ["domain", "signin-suffix"]),
+              "kerberos": (["domain", "kerberos", "policy"],)}.get(page)
+    if wanted is None or not any(list(r) in wanted for r in routes):
         return None
 
     def write(actor):

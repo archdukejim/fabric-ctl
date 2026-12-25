@@ -107,6 +107,7 @@ POST = {
     ("machines", "*", "move"): "machines:admin", ("machines", "*", "type"): "machines:admin",
     ("machines", "*", "sites"): "machines:admin", ("machines", "*", "keytab"): "machines:admin",
     ("domain", "password-policy"): "domain:admin", ("domain", "kerberos", "policy"): "domain:admin",
+    ("domain", "signin-suffix"): "domain:admin",      # the sign-in suffixes (1.6.3.21)
     ("domain", "grants"): "groups:admin", ("domain", "grants", "sync"): "groups:admin",
     ("domain", "grants", "*"): "groups:admin", ("domain", "grants", "*", "delete"): "groups:admin",
     ("gpo", "search"): "domain:read", ("gpo", "set"): "gpo:admin", ("gpo", "clear"): "gpo:admin",
