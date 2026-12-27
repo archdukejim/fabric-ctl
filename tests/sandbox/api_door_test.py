@@ -33,7 +33,7 @@ REALM = V.get("webui_realm") or V["domain"]
 SITE = V.get("site_name", "")
 NAME, GROUP, GRANT = "e2edoor", "e2e-door-clients", "e2e-door-plan"
 SECRET_FILE = f"/root/fabric-clients/{NAME}.secret"
-AUDIT = os.path.join(V["deploy_base_dir"], "archive", "audit.log")
+AUDIT = "/opt/fabric/archive/audit.log"          # the install's own folder (common/paths.AUDIT_FILE)
 TMP = tempfile.mkdtemp()
 FAILED = 0
 

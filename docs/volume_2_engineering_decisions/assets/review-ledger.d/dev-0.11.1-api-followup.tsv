@@ -3,5 +3,5 @@ docs/volume_1_description_and_architecture/1.3.3-agent-api.md	6093223ecaf08d4d10
 docs/volume_2_engineering_decisions/2.1.3-fabricctl.md	6b0b52514af824a210e408b99ce480bfe987badc	2026-12-27	
 tests/entrypoints-gaps.txt	1ce96a56060bbb7661daceca7b89910048329712	2026-12-27	
 tests/sandbox/README.md	171f1621b46c62a6e6f2f5f9f98a75e50da378dd	2026-12-27	
-tests/sandbox/api_door_test.py	cb03a6c197a12fec7c5de0ffd75662640750f9db	2026-12-27	
+tests/sandbox/api_door_test.py	38c6e8b65763ccbc67d413a87189c5ecd5ffee29	2026-12-27	
 tests/sandbox/run.sh	4747ea0771d2b8fbdc1ccce9771e5c72a154f749	2026-12-27	
