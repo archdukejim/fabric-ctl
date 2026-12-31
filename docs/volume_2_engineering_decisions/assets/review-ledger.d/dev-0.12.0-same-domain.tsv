@@ -1,3 +1,5 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
-src/containers/samba/zone_publish_plan.py	6316d4ed06716c7a8984f5a512a84aaf220655f2	2026-12-31	
-tests/samba/zone_publish_plan_test.py	3792998eb6c5b36ee32233910d94a53233ee8aba	2026-12-31	
+docs/pending/dev-0.12.0-same-domain/2.1.1.NEW-0120-branch.md	5a63c1751f085abcfac41a8141bebbc34abe4d8c	2026-12-31	
+docs/pending/dev-0.12.0-same-domain/2.1.4.NEW-apex-records.md	3c0f6b5cc01580f01cfdaac052208cab632cd5ef	2026-12-31	
+src/containers/samba/zone_publish_plan.py	77871f760229b6995a0750fd62141a8289dabab2	2026-12-31	
+tests/samba/zone_publish_plan_test.py	47487388e13007ddcd29da9d0c21e59c3b5f44e5	2026-12-31	
