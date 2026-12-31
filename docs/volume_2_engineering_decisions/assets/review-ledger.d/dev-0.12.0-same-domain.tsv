@@ -1,6 +1,6 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
 docs/pending/dev-0.12.0-same-domain/2.1.1.NEW-0120-branch.md	5a63c1751f085abcfac41a8141bebbc34abe4d8c	2026-12-31	
-docs/pending/dev-0.12.0-same-domain/2.1.3.NEW-rebuild-keeps-ca-dns.md	83578d71c0d667c612996cf199d173178d2eff54	2026-12-31	
+docs/pending/dev-0.12.0-same-domain/2.1.3.NEW-rebuild-keeps-ca-dns.md	49aab6c12479ab448d19509ac04ef75becd82ed5	2026-12-31	
 docs/pending/dev-0.12.0-same-domain/2.1.4.NEW-apex-records.md	3c0f6b5cc01580f01cfdaac052208cab632cd5ef	2026-12-31	
 src/containers/samba/zone_publish_plan.py	77871f760229b6995a0750fd62141a8289dabab2	2026-12-31	
 tests/samba/zone_publish_plan_test.py	47487388e13007ddcd29da9d0c21e59c3b5f44e5	2026-12-31	
