@@ -1,0 +1,3 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+src/containers/samba/zone_publish_plan.py	6316d4ed06716c7a8984f5a512a84aaf220655f2	2026-12-31	
+tests/samba/zone_publish_plan_test.py	3792998eb6c5b36ee32233910d94a53233ee8aba	2026-12-31	
