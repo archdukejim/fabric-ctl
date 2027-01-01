@@ -10,7 +10,7 @@ from fabriclib.dns.normalize_tsig_keys import normalize_tsig_keys
 MAIN = "dynamic_zone_var"                       # the domain's own zone in `dns:`
 TARGETS = ("canonical", "exchange", "target")   # the fields of a record that name another host
 THERE = "one of that name is there already, and is left as it is"
-# same-domain mode: the domain's own name is the DC's for these types (2.1.4 "apex records", manual 1.4.1.15.2)
+# same-domain mode: the domain's own name is the DC's for these types (2.1.4.20, manual 1.4.1.15.2)
 DC_TYPES = ("A", "AAAA", "CNAME")
 DC_NAME = ("in same-domain mode the domain's own name answers with the domain controller's address: an address "
            "or alias there is not carried (give the service a name of its own)")
