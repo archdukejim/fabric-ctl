@@ -11,3 +11,4 @@
 | `edit_tsig_names_test.py` | A key's names edited (`dns/edit_tsig_names`, 2.1.4.13): added and removed one at a time, a record with its aliases whole, a Custom key's scope and types; every refusal of 1.4.1.9.3, nothing changed; a removed record dropped from an ACME key and a rename followed (2.1.4.12). In the `zone` suite |
 | `split/` | Split DNS's tests (2.1.4.16): its own README |
 | `links/` | Linked zones' tests (2.1.4.19): its own README |
+| `ad_zone/` | Same-domain mode's publish step (1.4.1.15): its own README |

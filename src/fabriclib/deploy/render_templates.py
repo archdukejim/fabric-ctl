@@ -5,6 +5,7 @@ from fabriclib.common.errors import ValidationError
 from fabriclib.dns.rfc2136_settings import rfc2136_settings
 from fabriclib.dns.split.split_answers import split_answers
 from fabriclib.keycloak.render_signin_theme import render_signin_theme
+from fabriclib.samba.same_domain import same_domain
 
 BIND_CONFIG = ("named.conf", "named.conf.acl", "named.conf.logs", "named.conf.options", "named.conf.tls",
                "named.conf.zones", "named.conf.keys", "rndc.key")
@@ -74,6 +75,8 @@ def render_templates(paths, jinja_env, context, final_vars, secrets, tsig_keys, 
         render(f"bind9/config/{name}.j2", f"bind9/config/{name}", split_views=split)
     for key, records in (final_vars.get("dns") or {}).items():
         zone = final_vars.get("domain") if key == "dynamic_zone_var" else key
+        if key == "dynamic_zone_var" and same_domain(final_vars):
+            continue                            # AD's zone: no file; the DC publishes the records (1.4.1.15)
         render("bind9/data/zone.j2", f"bind9/data/db.{zone}", zone_name=zone, zone_records=records)
     for s in rpzs:                              # each network's own answers, an RPZ installed and reloaded as a zone
         render("bind9/data/split.rpz.j2", f"bind9/data/db.{s['rpz']}", split=s)

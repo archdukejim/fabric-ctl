@@ -4,6 +4,9 @@
 {% for zone_key, zone_records in dns.items() %}
 {% set zone_name = domain if zone_key == 'dynamic_zone_var' else zone_key %}
 {% set _ = local_zones.append(zone_name) %}
+{# same-domain mode (manual 1.4.1.15): the domain's own zone is AD's, answered from the DC's database through DLZ;
+   it has no file and no zone statement here, and fabric's records are published into it by the DC #}
+{% if not (zone_name == domain and (ad_domain | default('', true)) | lower == domain | lower) %}
 zone "{{ zone_name }}" {
     type master;
     file "/var/lib/bind/db.{{ zone_name }}";
@@ -65,6 +68,7 @@ zone "{{ zone_name }}" {
     };
 };
 
+{% endif %}
 {% endfor %}
 {% if install_kea | default(false) and (dhcp | default({})).ddns | default(true) %}
 {% set ddns_zone = ((dhcp | default({})).ddns_subdomain | default('dhcp')) ~ '.' ~ domain %}

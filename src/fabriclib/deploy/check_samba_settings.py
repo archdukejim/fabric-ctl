@@ -17,13 +17,14 @@ _NETBIOS = re.compile(r"^[A-Z0-9][A-Z0-9-]{0,14}$")
 def check_samba_settings(v):
     """Purpose: refuse a Windows-domain configuration fabric cannot provision correctly (manual 1.6.5, 1.1.9.8),
              before anything is rendered: the domain (2.1.6.11), the NetBIOS names, the password policy (2.1.6.13).
-    Inputs:  v — rendered settings: ad_domain, domain, dc_name, ad_netbios, ad_signin_suffix,
+    Inputs:  v — rendered settings: ad_domain, ad_same_domain_ack, domain, dc_name, ad_netbios, ad_signin_suffix,
              ad_signin_suffixes_extra, ad_password_policy,
              ad_tier_password_policies, ad_kerberos_policy, ad_old_password_minutes, ad_rpc_ports, host_join_domain,
              host_machine_password_renew_days.
     Returns: None.
     Fails:   ValidationError naming the first problem: no or an invalid ad_domain; ad_domain equal to fabric's domain
-             (same-domain mode was dropped, 2.1.6.11) or a parent of it; a Domain short name Windows cannot use
+             (same-domain mode, 1.6.3.19) without ad_same_domain_ack: true beside it; the name above fabric's domain
+             (parent mode, not built); a Domain short name Windows cannot use
              (more than 15 characters, only digits, or this host's own name: netbios_problem, 1.6.3.20); a DC name
              it cannot have (dc_name_problem, 2.1.6.45); a sign-in suffix that is not a DNS name of two labels
              or more, is the AD domain itself or is listed twice, or a list of extras that is not a list
@@ -42,12 +43,14 @@ def check_samba_settings(v):
     if (len(labels) < 2 or not all(_LABEL.match(x) for x in labels) or len(ad) > 253
             or labels[-1] in ("local", "localhost")):
         raise ValidationError(f"ad_domain {ad!r} is not a valid DNS domain of two labels or more")
-    if ad == domain:
-        raise ValidationError(f"ad_domain cannot be fabric's own domain ({ad}): the AD zone is always a zone of its "
-                              f"own (2.1.6.11); suggested: {suggested_ad_domain(domain) or 'a sibling of it'}")
+    if ad == domain and v.get("ad_same_domain_ack") is not True:
+        raise ValidationError(f"ad_domain is fabric's own domain ({ad}): that is same-domain mode, where fabric's "
+                              "DNS records are kept in the directory and the choice is permanent, as the AD domain "
+                              "is (manual 1.6.3.19). Set ad_same_domain_ack: true beside it to confirm, or name a "
+                              f"separate AD domain ({suggested_ad_domain(domain) or 'a sibling of ' + domain})")
     if domain.endswith("." + ad):
-        raise ValidationError(f"ad_domain {ad} is a parent of fabric's domain {domain}: AD's zone would hold "
-                              "fabric's (2.1.6.11)")
+        raise ValidationError(f"ad_domain {ad} is the name above fabric's domain {domain}: that is parent mode, "
+                              "which is not built (manual 1.6.3.19). Use fabric's own domain, or a name beside it")
     if not _NETBIOS.match(str(v.get("ad_netbios") or "")):
         raise ValidationError(f"ad_netbios, the Domain short name, {v.get('ad_netbios')!r}: at most 15 letters, "
                               "digits or hyphens, in upper case")

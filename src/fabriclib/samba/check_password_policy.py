@@ -16,7 +16,7 @@ def check_password_policy(policy):
     Inputs:  policy — dict: POLICY_KEYS and complexity.
     Returns: None.
     Fails:   ValidationError naming the first problem, with the values given.
-    Feeds:   deploy/check_samba_settings (before anything is rendered); setup/ask_ad_domain (as the questions are
+    Feeds:   deploy/check_samba_settings (before anything is rendered); setup (as the questions are
              answered, so they are asked again at once)."""
     missing = sorted((set(POLICY_KEYS) | {"complexity"}) - set(policy))
     if missing:

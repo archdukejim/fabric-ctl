@@ -1,11 +1,11 @@
 from fabriclib.common.ask import ask
 from fabriclib.common.console import BOLD, NC, YELLOW, heading
-from fabriclib.samba.suggested_ad_domain import suggested_ad_domain
 from fabriclib.samba.suggested_netbios import suggested_netbios
 from fabriclib.setup.advanced.menu_items import menu_items
 from fabriclib.setup.common.network_problem import network_problem
 from fabriclib.setup.common.valid_setting import valid_setting
 from fabriclib.setup.detect_network import detect_network
+from fabriclib.setup.take_ad_domain import take_ad_domain
 
 SECTIONS = {"required": "Required (setup cannot proceed until each has a value):",
          "before": "Before the install:",
@@ -79,8 +79,8 @@ def setup_menu(ctx, networks=None):
                 if problem:
                     print(f"    {YELLOW}the network: {problem}{NC}")
                 continue
-            if not ctx.vars.get("ad_domain"):
-                ctx.vars["ad_domain"] = suggested_ad_domain(str(ctx.vars.get("domain") or ""))
+            if not ctx.join_invitation:
+                take_ad_domain(ctx)             # the DNS domain's name as it is now (2.1.6.126)
             if not ctx.vars.get("ad_netbios") and not ctx.join_invitation:      # the suggestion shown (1.6.3.20)
                 ctx.vars["ad_netbios"] = suggested_netbios(ctx.vars["ad_domain"], ctx.vars.get("hostname"),
                                                            ctx.vars.get("dc_name"))

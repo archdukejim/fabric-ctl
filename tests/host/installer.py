@@ -31,9 +31,8 @@ HOST_IP, DOMAIN = os.environ["HOST_IP"], os.environ.get("DOMAIN", "home.arpa")
 # VM's 10.88.0.0/24, so setup asked about the subnet instead: the 0.10.0 rc's rehearsal, 2.3.1.57)
 FOREIGN_IP = os.environ.get("FOREIGN_IP") or HOST_IP.rsplit(".", 1)[0] + (".251" if HOST_IP.endswith(".250") else ".250")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "src"))
-from fabriclib.samba.suggested_ad_domain import suggested_ad_domain  # noqa: E402
 from fabriclib.samba.suggested_dc_name import suggested_dc_name  # noqa: E402
-AD = suggested_ad_domain(DOMAIN)        # what Enter takes (2.1.6.11: a sibling of a domain of three labels or more)
+AD = DOMAIN                             # same-domain mode (2.1.6.126): the AD domain is the domain's own name, not asked
 ADMIN = "rehearse.admin"                # the first Directory Administrator, named (2.1.6.69: no default)
 OUT = os.environ.get("OUT", "/tmp/fabric-tests/installer")
 SSH = ["ssh", "-o", "BatchMode=yes", "-i", KEY, TARGET]
@@ -64,8 +63,7 @@ PROMPTS = [
     ("first", r"Their first name.*\]: $"),
     ("last", r"Their last name.*\]: $"),
     ("email", r"Their e-mail address.*\]: $"),
-    ("ad_domain", r"Windows \(AD\) domain.*: $"),
-    ("ad_netbios", r"Domain short name.*: $"),                          # 1.6.3.20: asked after the AD domain
+    ("ad_netbios", r"Domain short name.*: $"),                          # 1.6.3.20: the AD domain itself is not asked
     ("min_length", r"Minimum password length.*: $"),
     ("history", r"Previous passwords remembered.*: $"),
     ("min_age", r"Days before a new password may be changed.*: $"),
@@ -152,7 +150,6 @@ bad = {
     "first": ["", "<b>", "Rehearse"],
     "last": ["", "Admin"],
     "email": ["nope", ""],
-    "ad_domain": [DOMAIN, DOMAIN.split(".")[-1], "ad.local", "ad_x." + DOMAIN, ""],
     "ad_netbios": ["this-name-is-too-long", "12345", "j_j", ""],
     # too short (the default policy: 12), containing the user name, then two that differ, then a good one twice
     "admin_pw": ["short", "x" + ADMIN.title() + "-9", "Good-Pass-1234", "Good-Pass-1234"],
@@ -180,8 +177,6 @@ EXPECT = [
     ("...their last name: none, refused", "not a valid webui_admin_last_name", 1),
     ("...their e-mail address: not one, refused; none taken (it is optional, 2.1.6.93)",
      "not a valid webui_admin_email", 1),
-    ("fabric's own domain, its parent, .local, an underscore: refused as the AD domain",
-     "a domain of two labels or more", 4),
     ("16 characters and more, an underscore: refused as the Domain short name (1.6.3.20)",
      "1 to 15 letters, digits or hyphens", 2),
     ("...digits only, refused", "not only digits", 1),
@@ -190,7 +185,7 @@ EXPECT = [
     ("...typed differently the second time, asked again", "the two differ", 1),
 ]
 for name, needle, count in EXPECT:
-    # covers: ask:setup.vars.* ask:setup.ad_domain ask:setup.admin_password ask:setup.admin_password_again -
+    # covers: ask:setup.vars.* ask:setup.admin_password ask:setup.admin_password_again -
     # covers: ask:setup.ad_netbios setting:ad_netbios -
     # covers: setting:domain setting:hostname setting:host_ip setting:lan_cidr setting:lan_gateway -
     # covers: setting:friendly_name setting:webui_admin_user setting:ad_domain -
@@ -206,8 +201,10 @@ check("the start, the plan and the menu ask again after an answer that is no cho
       and "'99' is not on the list: a number from 1 to" in text, names)
 check("no separate consent question: the plan lists every host change and Proceed is the one yes (2.1.2.18)",
       "consent" not in names and "Packages (required)" in text and "[P]roceed allows all of these" in text, names)
-check(f"the Enter defaults: the suggested AD domain ({AD}) and the host name it found",
-      f"[{AD}]" in text and guess_host in text, (AD, guess_host))
+check(f"the AD domain is not asked: it is the domain's own name ({AD}), said with what that means (2.1.6.126); the "
+      "host name it found is offered",
+      "ad_domain" not in names and f"Windows (AD) domain: {AD}, the same name" in text
+      and "kept in the directory" in text and guess_host in text, (AD, guess_host))
 # covers: cli:setup -
 check("declining the ports fabric needs in the menu with ufw on stops setup before any step, saying why "
       "(2.1.2.12, 2.1.2.13)",
@@ -237,7 +234,7 @@ check("Advanced: the menu's Proceed waits for the organisation and the first adm
 check("the plan lists the ports and securing, in order, and the host's own rules under Not made (kept)",
       0 <= text.rfind("Ports fabric needs (recommended)") < text.rfind("Secure this host (recommended)")
       and "The host's own firewall rules: the host's own rules stay" in text, text[-3000:])
-# covers: cli:setup ask:setup.mode ask:setup.menu ask:setup.consent.* ask:setup.vars.* ask:setup.ad_domain +
+# covers: cli:setup ask:setup.mode ask:setup.menu ask:setup.consent.* ask:setup.vars.* +
 # covers: ask:setup.admin_password ask:setup.admin_password_again ask:setup.plan +
 check("with everything allowed, setup finishes (fabric is ready)", code == 0 and "fabric is ready" in text,
       (code, text[-1500:]))

@@ -1,35 +1,37 @@
-import re
-
-from fabriclib.common.ask import ask
 from fabriclib.common.console import NC, YELLOW
-from fabriclib.samba.suggested_ad_domain import suggested_ad_domain
-from fabriclib.setup.permanent_mark import permanent_mark
+from fabriclib.samba.dc_provisioned import dc_provisioned
 
-_LABEL = re.compile(r"^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$")    # as check_samba_settings takes them
+# said before the domain is taken (manual 1.6.3.19): what same-domain mode means, and that it is for good
+WARNING = ("fabric's DNS records of {domain} are kept in the directory. A TSIG key cannot write names of the domain "
+           "itself; each certificate by DNS gets a small zone for its challenge name. This is permanent, as the "
+           "domain's name is.")
+# home.arpa works and is nobody's own: two fabrics left on it cannot later trust each other (2.1.6.126)
+SHARED = ("{domain} is every home network's name: it works, and two fabrics that both keep it cannot later trust "
+          "each other. A domain name of your own avoids that.")
 
 
-def ask_ad_domain(ctx):
-    """Purpose: the directory's question (manual 1.6.3, 1.1.9.8), asked by setup when it is not set: the AD domain
-             (2.1.6.11: chosen once, permanent; a sibling of fabric's domain suggested). Fabric's directory is a Samba
-             AD domain on every install. Its password policy is not asked: a new domain starts from the default
-             (collect_vars, 2.1.6.35; 2.1.2.16).
-    Inputs:  ctx — SetupContext; reads and sets ctx.vars ad_domain; domain for the suggestion. Interactive.
-    Returns: None; ctx.vars["ad_domain"] set (the question marked "⚠ Permanent", 2.1.2.20; Enter takes the value
-             already set or the suggestion; a domain AD cannot use is refused, saying why, and asked again).
-    Fails:   EOFError from input().
-    Feeds:   setup/collect_vars."""
+def take_ad_domain(ctx):
+    """Purpose: a new install's AD domain (manual 1.6.3.19, decision 2.1.6.126): it is the install's own domain
+             name, so nothing is asked. Setup offers no separate AD domain; a vars file that names one keeps it
+             (an install in apart mode). What the domain's name may be is the domain question's own check
+             (valid_setting: two labels or more, never .local), which is all an AD domain needs of it.
+             An AD domain setup itself took (its acknowledgement says so) follows the domain's name while the
+             domain controller does not exist yet: a setup run again with another domain name must not leave the
+             first name behind as a separate AD domain.
+    Inputs:  ctx — SetupContext; reads ctx.vars domain, ad_domain and ad_same_domain_ack, and ctx.deploy_base
+             (whether the domain exists); sets ad_domain and ad_same_domain_ack.
+    Returns: None; two lines printed when the domain is taken: what same-domain mode means, and, for home.arpa,
+             that the name is shared.
+    Fails:   never.
+    Feeds:   setup/collect_vars, setup/advanced/setup_menu."""
     domain = str(ctx.vars.get("domain") or "").lower()
-    current = str(ctx.vars.get("ad_domain") or "").lower()
-    suggestion = current or suggested_ad_domain(domain)
-    while True:
-        answer = ask("setup.ad_domain", f"    Windows (AD) domain{permanent_mark('ad_domain')}"
-                                        f"{f' [{suggestion}]' if suggestion else ''}: ").lower()
-        chosen = answer or suggestion
-        labels = chosen.split(".")
-        if (chosen and chosen != domain and len(labels) >= 2 and all(_LABEL.match(x) for x in labels)
-                and len(chosen) <= 253 and not domain.endswith("." + chosen)
-                and labels[-1] not in ("local", "localhost")):
-            ctx.vars["ad_domain"] = chosen
-            break
-        print(f"    {YELLOW}a domain of two labels or more (letters, digits, hyphens), not .local, not {domain} itself "
-              f"nor a parent of it{NC}")
+    ad = str(ctx.vars.get("ad_domain") or "").lower()
+    if ad == domain and ad:
+        return
+    if ad and (ctx.vars.get("ad_same_domain_ack") is not True or dc_provisioned(getattr(ctx, "deploy_base", ""))):
+        return                                 # a vars file's own AD domain, or a domain that exists: kept
+    ctx.vars["ad_domain"] = domain
+    ctx.vars["ad_same_domain_ack"] = True
+    print(f"    Windows (AD) domain: {domain}, the same name. {WARNING.format(domain=domain)}")
+    if domain == "home.arpa" or domain.endswith(".home.arpa"):
+        print(f"    {YELLOW}{SHARED.format(domain=domain)}{NC}")

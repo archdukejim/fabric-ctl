@@ -205,6 +205,11 @@ dhcp: {{ dhcp | default({}, true) | to_json }}
 # setup asks both, and check_settings refuses an install without them.
 {% set _ad = (ad_domain | default('', true)) | lower %}
 ad_domain: "{{ _ad }}"
+{# same-domain mode (manual 1.6.3.19): the AD domain is fabric's own domain. Written only when confirmed, so a file
+   that names the two alike by mistake is refused instead of building a domain that cannot be renamed. #}
+{% if ad_same_domain_ack | default(false) is true %}
+ad_same_domain_ack: true
+{% endif %}
 ad_realm: "{{ _ad | upper }}"
 ad_base_dn: "{{ _ad.split('.') | map('regex_replace', '^', 'DC=') | join(',') if _ad else '' }}"
 ad_netbios: "{{ (ad_netbios | default(_ad.split('.')[0], true))[:15] | upper }}"
