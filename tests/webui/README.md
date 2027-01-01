@@ -11,5 +11,6 @@
 | `test_apps.py` | Web server · Proxied apps in the dev preview: each form held and applied, and refused; read-only for an auditor, refused without `proxy:read` |
 | `test_theme.py` | The theme builder in the dev preview (1.8.6.NEW-modern-look): a palette, a main colour and what follows it, one on its own, the other mode, Fix, saved and back to the site's; the site's theme refused to anyone but an administrator; what is not a colour never reaches a stylesheet |
 | `multipart_stream_test.py` | The upload's multipart reader: parts exact whatever piece size cuts a boundary; cut short or not multipart refused |
+| `api_call_test.py` | The door of the API for other products: what is passed to fabric-agent and what is answered without asking it. fabric-agent stood in for |
 | `session_end_test.py` | The session's end on the page (1.8.2), the production handler over HTTP with a two-second idle limit: the timer's values, the timed stylesheet, Stay signed in and its refusals, the end (to the sign-in, the session dropped), a window closed while the session lives |
 | `theme_tokens_test.py` | The theme's 30 colours (1.4.2.NEW-hosted-pages): the console's and the other pages' copies are the same, and the shared look names none of its own |

@@ -15,6 +15,7 @@ A full install from the `.deb` in a disposable systemd + Docker container
 | `web_guided_drive.py` | Its checks, run beside the sandbox |
 | `Dockerfile` | The sandbox image (systemd + Docker-in-Docker) |
 | `login_test.py` | Real sign-in through nginx, Keycloak (password change, TOTP) and the web UI, and the refusals; OpenBao's UI through Keycloak; a role bundle through a directory group; adding a person and resetting a sign-in |
+| `api_door_test.py` | The API for other products, the whole chain: a client made on the host, Keycloak's token, the plan read and changed through nginx, the web control, fabric-agent and the DC; refused without a grant and after removal |
 | `rfc2136_test.sh` | `nsupdate` with a TSIG key: allowed name accepted and served, other names and wrong keys refused |
 | `certs_page_test.sh` | The certificate page: formats, MIME types, plain HTTP by name and IP |
 | `set_lock.py` | Pretend a newer validated image list arrived (edit the installed `images.lock.yaml`) |

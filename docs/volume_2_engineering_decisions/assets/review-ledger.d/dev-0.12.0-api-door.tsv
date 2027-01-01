@@ -1,0 +1,9 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+config/images.lock.yaml	bc51a7580edfd555a452ce29b6607fd1b1ca44d1	2027-01-01	
+docs/volume_1_description_and_architecture/1.1.4-roadmap.md	a9e8d94d7397a1a49ed22fbd25f9f114a3a2c172	2027-01-01	
+docs/volume_1_description_and_architecture/1.17.47-fabriclib-clients.md	b9bba7feff3f07c04015f23b82bcbdbf471122f3	2027-01-01	
+docs/volume_1_description_and_architecture/1.3.3-agent-api.md	6d3e228f3e907c153edf91c62c0c40b986430c8d	2027-01-01	
+docs/volume_2_engineering_decisions/2.1.10-dhcp.md	ffe16575603d1339403f371659f9088ee6a18abe	2027-01-01	
+docs/volume_2_engineering_decisions/2.1.3-fabricctl.md	4855e4c298daad1511da377abbf0ef16e7136ca1	2027-01-01	
+src/webui/handler.py	bc14ad3b37d0fe381e405de0321ce0c412702379	2027-01-01	
+tests/webui/README.md	30a133c8699e4a27567070366ee57e5692c56525	2027-01-01	

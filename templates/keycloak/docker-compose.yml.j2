@@ -10,6 +10,7 @@ services:
       context: {{ deploy_base_dir }}/keycloak/build
       args:
         BASE_IMAGE: "{{ image_keycloak }}"
+        JDK_IMAGE: "{{ image_jdk }}"
 {% endif %}
     container_name: keycloak
     # to the host journal (fabric-web, openbao, … by name): `docker logs` still works,

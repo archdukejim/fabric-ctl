@@ -87,7 +87,7 @@ step("certificate", "create", "Fabric Test Intermediate CA", "/home/step/certs/i
 ROOT, INTER = f"{data}/certs/root_ca.crt", f"{data}/certs/intermediate_ca.crt"
 
 V = {"deploy_base_dir": W, "domain": "lan.test", "host_ip": "192.168.7.53", "hostname_landing": "info.lan.test",
-     "hostname_stepca": "ca.lan.test",
+     "hostname_stepca": "ca.lan.test", "hostname_keycloak": "sso.lan.test",
      "image_stepca": IMAGE, "service_users": {"step": {"uid": STEP_UID, "gid": STEP_UID}},
      "dns": {"dynamic_zone_var": {"zone_authority": True, "A": [{"name": "fabric", "ip": "192.168.7.53"}]},
              "7.168.192.in-addr.arpa": {"PTR": [{"name": "53", "target": "fabric.lan.test."}]}}}
@@ -403,6 +403,15 @@ st, res = agent_call("GET", "/v1/pki/acme")
 check("agent: GET /v1/pki/acme: the ACME directory and the machines with a DNS-01 key",
       st == 200 and any("https://ca.lan.test/acme/acme/directory" in line for line in res["info"])
       and [m["fqdn"] for m in res["machines"]] == ["nas.lan.test"] and res["domain"] == "lan.test", (st, res))
+st, res = agent_call("GET", "/v1/endpoints")
+root_sha = sh(["openssl", "x509", "-in", ROOT, "-noout", "-fingerprint", "-sha256"]).stdout.strip().split("=", 1)[1]
+# covers: agent:get.endpoints +
+check("agent: GET /v1/endpoints: where the site's services are, the real root's fingerprint, and no secret",
+      st == 200 and res["acme"]["directory"] == "https://ca.lan.test/acme/acme/directory"
+      and res["oidc"]["issuer"] == "https://sso.lan.test/realms/lan.test" and res["ca"]["root_sha256"] == root_sha
+      and res["ca"]["root_pem"].startswith("-----BEGIN CERTIFICATE-----") and res["dns"]["domain"] == "lan.test"
+      and res["ldap"] is None and not any("secret" in k or "password" in k for part in res.values() if part
+                                          for k in part), (st, res))
 before = config_files()
 st, res = agent_call("POST", "/v1/tsig/ghost/rotate")
 # covers: agent:post.tsig.*.rotate -

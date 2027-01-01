@@ -8,7 +8,7 @@ from fabriclib.federation.common.is_root_site import is_root_site
 
 
 # a held process may answer (2.1.8.35)
-READS = {"list", "show", "explain", "reaching", "managed", "authorize", "domain_admin"}
+READS = {"list", "show", "explain", "reaching", "managed", "authorize", "domain_admin", "client"}
 
 
 def grant_request(v, request, container="samba"):

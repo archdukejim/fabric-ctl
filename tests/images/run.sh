@@ -73,6 +73,15 @@ check "an empty base refuses to build (nothing unpinned)" \
     "! BASE_DEBIAN= \"\${BAKE[@]}\" bind9 >\"\$W/unpinned.log\" 2>&1 && grep -q 'should not be blank' \"\$W/unpinned.log\""
 
 check "every image builds" "\"\${BAKE[@]}\" --load >\"\$W/build.log\" 2>&1 || { tail -20 \"\$W/build.log\"; false; }"
+# Keycloak's image carries fabric's sign-in step, compiled in the pinned JDK image (manual 1.3.7.16.3)
+# covers: setting:image_jdk +
+check "Keycloak's image carries fabric's sign-in step, and is labelled with the JDK image it was compiled in" \
+    "docker run --rm --entrypoint sh \"\$REGISTRY/keycloak:\$TAG\" -c 'test -s /opt/keycloak/providers/fabric-signin.jar' \
+     && [ \"\$(docker image inspect -f '{{index .Config.Labels \"org.fabric.jdk\"}}' \"\$REGISTRY/keycloak:\$TAG\")\" = \"\$BASE_JDK\" ] \
+     && echo \"\$BASE_JDK\" | grep -q '@sha256:'"
+# covers: setting:image_jdk -
+check "negative: without a JDK image Keycloak's image does not build (nothing unpinned)" \
+    "! BASE_JDK= \"\${BAKE[@]}\" keycloak >\"\$W/nojdk.log\" 2>&1 && grep -q 'should not be blank' \"\$W/nojdk.log\""
 for name in "${IMAGES[@]}"; do
     check "$name passes the smoke test" "bash packaging/images/smoke-test.sh $name $REGISTRY/$name:$TAG"
 done

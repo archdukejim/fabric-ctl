@@ -205,10 +205,27 @@ if missing:                                   # check() keeps 400 characters; th
 sh(["chown", "-R", "1000", krb_dir])
 shutil.copytree(krb_dir, os.path.join(W, "opt", "keycloak", "kerberos"))
 image = sh([sys.executable, os.path.join(REPO, "tests", "image_ref.py"), "keycloak"]).stdout.strip()
+# fabric's sign-in step (1.3.7.16.3): compiled by the image's own build stage, in the pinned JDK image, and put
+# where fabric's image carries it (the suite runs Keycloak unbuilt, in dev mode, which loads it at start)
+jdk = sh([sys.executable, os.path.join(REPO, "tests", "image_ref.py"), "jdk"]).stdout.strip()
+STEP = testrun.name("fabric-test/keycloak-step")
+built = sh(["docker", "build", "-q", "--target", "step", "--build-arg", f"BASE_IMAGE={image}", "--build-arg",
+            f"JDK_IMAGE={jdk}", "-t", STEP, os.path.join(REPO, "packaging", "images", "keycloak")], ok=False)
+holder = testrun.name("keycloak-step")
+sh(["docker", "create", "--name", holder, *testrun.labels(), STEP, "true"], ok=False)
+step_jar = os.path.join(W, "fabric-signin.jar")
+sh(["docker", "cp", f"{holder}:/fabric-signin.jar", step_jar], ok=False)
+testrun.remove("container", holder)
+sh(["docker", "rmi", STEP], ok=False)          # this run's own tag, by its exact name
+# covers: setting:image_jdk +
+check("fabric's sign-in step compiles in the pinned JDK image, against this Keycloak's jars, without a warning",
+      built.returncode == 0 and os.path.getsize(step_jar) > 1000 and "@sha256:" in jdk, built.stderr[-600:])
+os.chmod(step_jar, 0o644)
 # fabric's sign-in page (1.6.3.21), rendered as deploy renders it and mounted where the compose file mounts it
 theme = signin_page.render_theme(os.path.join(W, "theme"), v)
 sh(["docker", "run", "-d", "--name", KC, *testrun.labels(), "--network", NET, "--ip", KC_IP,
     "-v", f"{krb_dir}:/etc/keycloak/kerberos:ro", "-v", f"{theme}:/opt/keycloak/themes/fabric:ro",
+    "-v", f"{step_jar}:/opt/keycloak/providers/fabric-signin.jar:ro",
     "-e", "JAVA_OPTS_APPEND=-Djava.security.krb5.conf=/etc/keycloak/kerberos/krb5.conf",
     "-e", "KC_BOOTSTRAP_ADMIN_USERNAME=admin", "-e", "KC_BOOTSTRAP_ADMIN_PASSWORD=KcAdmin1",
     "-e", f"KC_HOSTNAME={HOST}", "-e", "KC_PROXY_HEADERS=xforwarded", "-e", "KC_HEALTH_ENABLED=true",
@@ -279,6 +296,17 @@ realm_rep = kc.call("GET", R)[1]
 check("the realm's sign-in page is fabric's (1.6.3.21)", realm_rep.get("loginTheme") == "fabric",
       realm_rep.get("loginTheme"))
 signin, admin_flow = steps("fabric-signin"), steps("fabric-admin-signin")
+OWN, STOCK = "fabric-username-password-form", "auth-username-password-form"
+mappers = {m["name"]: m["config"] for m in
+           kc.call("GET", f"{R}/components?parent={ldap[0]['id']}"
+                          "&type=org.keycloak.storage.ldap.mappers.LDAPStorageMapper")[1]}
+mark = mappers.get("fabric rekey pending", {})
+check("both sign-in flows check the password by fabric's step (1.3.7.16.3), never Keycloak's own beside it",
+      signin.get(OWN) == admin_flow.get(OWN) == "ALTERNATIVE" and STOCK not in signin and STOCK not in admin_flow,
+      (signin, admin_flow))
+check("...and the directory link reads a carried person's mark, always from the directory",
+      mark.get("ldap.attribute") == ["fabricRekeyPending"] and mark.get("user.model.attribute") == ["fabric_rekey_pending"]
+      and mark.get("always.read.value.from.ldap") == ["true"], sorted(mappers))
 check("sign-in flows (2.1.6.23): fabric-signin is the realm's, fabric-admin-signin the web UI's",
       realm_rep["browserFlow"] == "fabric-signin"
       and client["authenticationFlowBindingOverrides"].get("browser") == flows.get("fabric-admin-signin"),
@@ -853,9 +881,38 @@ check("negative: with the last app that signs in gone, the client is deleted; a 
       remove_retired_client(kc, REALM, "fabric-apps") is True and not kc.call("GET", f"{R}/clients?clientId=fabric-apps")[1]
       and remove_retired_client(kc, REALM, "fabric-apps") is False)
 
+# ---- products' clients (fabricctl client, manual 1.3.3.3): the command in its own process, the token Keycloak gives
+# a client checked as fabric-agent checks it, and a client removed while its token still runs
+import json  # noqa: E402
+
+import agent.authorize_client as door  # noqa: E402
+import client_command  # noqa: E402
+from fabriclib.clients.client_request import client_request  # noqa: E402
+
+DOOR = os.path.join(W, "door")              # what fabric-agent reads to check a token: the console's Keycloak settings
+os.makedirs(os.path.join(DOOR, "webui", "config"), exist_ok=True)
+os.makedirs(os.path.join(DOOR, "stepca", "data", "certs"), exist_ok=True)
+with open(os.path.join(DOOR, "webui", "config", "webui.json"), "w") as f:
+    json.dump({"keycloak": {"ip": KC_IP, "port": 8443, "hostname": HOST, "realm": REALM,
+                            "client_id": "fabric-webui"}}, f)
+shutil.copy(root_ca, os.path.join(DOOR, "stepca", "data", "certs", "root_ca.crt"))
+door_v = {**pv, "deploy_base_dir": DOOR}
+door.load_vars = lambda: door_v
+real_known = door.client_known
+door.client_known = lambda v_, name: real_known(v_, name, DC)        # fabric-agent's DC is the host's `samba`
+cl = client_command.ClientCommand(W, {**pv, "install_keycloak": True, "ip_keycloak": KC_IP, "hostname_keycloak": HOST,
+                                      "webui_realm": REALM}, ps, DC)
+kc._auth()
+client_command.check_answers(
+    check, cl, kc, REALM, oidc, token_path, door.authorize_client,
+    lambda request: client_request(pv, request, DC), kc.token,
+    lambda name: add_app_client(kc, REALM, SSO_V, name, [f"https://{name}.lan.test/cb"]),
+    lambda name: remove_app_client(kc, REALM, name))
+
 # last: it stops Keycloak
 sh(["docker", "stop", KC])
 sso_command.check_stopped(check, sso)
+client_command.check_stopped(check, cl)
 
 if not os.environ.get("KEYCLOAK_TEST_KEEP"):
     cleanup()

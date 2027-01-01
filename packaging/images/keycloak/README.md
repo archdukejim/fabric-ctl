@@ -6,5 +6,6 @@ its base differs (`fabriclib/images/needs_rebuild.py`).
 
 | File | What |
 |---|---|
-| `Dockerfile` | Runs `kc.sh build` with fabric's build-time options on `BASE_IMAGE` (pinned `image_keycloak`), so the container starts `--optimized` with a read-only root; label `org.fabric.base` |
+| `Dockerfile` | Compiles fabric's sign-in step in a first stage on `JDK_IMAGE` (pinned `image_jdk`), then runs `kc.sh build` with it and fabric's build-time options on `BASE_IMAGE` (pinned `image_keycloak`), so the container starts `--optimized` with a read-only root; labels `org.fabric.base`, `org.fabric.jdk` |
+| `provider/` | The sign-in step's sources: Keycloak's password step, which also makes a carried person's Kerberos keys at their first sign-in (1.3.7.16.3) |
 | `.dockerignore` | Keeps `__pycache__` and `*.pyc` out of the build context |
