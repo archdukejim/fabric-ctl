@@ -77,6 +77,8 @@ dns_filter: bind
 ntp_set_clock: false        # the sandbox shares the PC's kernel clock
 tsig_keys:
 - { name: npm, records: [npm], secret: "$TSIG_SECRET", acls: [npm-updaters] }
+radius_clients:                # an access point: it holds its copy of the shared secret fabric makes
+- { name: ap-hall, address: 10.81.0.40 }
 dns:
   dynamic_zone_var:            # replaces the default zone entry: zone_authority kept (else no ns.<domain>)
     zone_authority: true
@@ -156,6 +158,8 @@ check "listed, not carried: the address at the domain's own name, which is the d
      && ! answer lan.test | grep -qw 10.81.0.21"
 check "kept: the TSIG key with its secret (a certificate client's settings file is still right)" \
     "[ \"\$(t2136)\" = '4 passed, 0 failed' ]"
+check "kept: the RADIUS client's shared secret (an access point's settings are still right)" \
+    "same 's[\"radius secret\"]' && grep -q '1 RADIUS client(s) kept (ap-hall)' '$OUT/carry-before.log'"
 check "kept: the person's uid number, and her e-mail address" "same 's[\"person\"][\"uidNumber\"]' && same 's[\"person\"][\"mail\"]'"
 check "kept: the admin's group with its gid, and her in it" \
     "same 's[\"group\"][\"gidNumber\"]' && state '$OUT/after.json' 's[\"person\"][\"memberOf\"]' | grep -q 'CN=crew'"

@@ -4,6 +4,7 @@
     python3 rebuild_state.py read       what must be the same after the rebuild, as JSON
 The person's password is read from /root/person-pw and the client's secret from /root/client-secret (0600, made by
 the test); neither is printed."""
+import hashlib
 import json
 import os
 import subprocess
@@ -104,6 +105,9 @@ def read(v, s):
     cams = next((x for x in plan["subnets"] if x["cidr"] == CAMS), {})
     print(json.dumps({
         "ad_domain": v["ad_domain"], "root": root,
+        # the access point's shared secret: compared, never printed
+        "radius secret": hashlib.sha256(str((s.get("radius_secrets") or {}).get("ap-hall") or "").encode())
+        .hexdigest()[:16] if (s.get("radius_secrets") or {}).get("ap-hall") else None,
         "person": json.loads(in_dc(LOOK, {"name": PERSON}) or "null"),
         "group": json.loads(in_dc(LOOK, {"name": GROUP}) or "null"),
         # the plan's entries as they were made, without what is the install's own (the site, the read's time)

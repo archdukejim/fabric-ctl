@@ -88,7 +88,7 @@ V = {"domain": D, "ad_domain": f"ad.{D}", "hostname": "fabric", "host_ip": "10.0
      "hostname_stepca": f"ca.{D}", "image_stepca": "smallstep/step-ca:1", "ad_netbios": "AD",
      "deploy_base_dir": old_base, "friendly_name": "Example", "install_kea": True, "ca_name": "Example CA",
      "cert_root_ca_days": 3650, "backup_keep": 5, "dns_filter": True, "signin_kerberos": True,
-     "radius_clients": [{"name": "ap-hall", "ip": "10.0.0.30"}, {"name": "ap-new", "ip": "10.0.0.31"}],
+     "radius_clients": [{"name": "ap-hall", "address": "10.0.0.30"}, {"name": "ap-new", "address": "10.0.0.31"}],
      "dns_fabric_own": {"A": [{"name": "fabric", "ip": "10.0.0.2"}], "CNAME": []},
      "dns": {"dynamic_zone_var": {"zone_authority": True,
                                   "A": [{"name": "fabric", "ip": "10.0.0.2"}, {"name": "npm", "ip": "10.0.0.7"},
