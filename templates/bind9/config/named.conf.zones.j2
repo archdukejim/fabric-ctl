@@ -70,6 +70,22 @@ zone "{{ zone_name }}" {
 
 {% endif %}
 {% endfor %}
+{% for cz in challenge_zones | default([]) %}
+// same-domain mode (manual 1.4.1.15.4): AD's zone takes no TSIG update, so this challenge name is a zone of its own,
+// answered before AD's; only its key writes here (BIND's journal), fabric never rewrites the records
+zone "{{ cz.zone }}" {
+    type master;
+    file "/var/lib/bind/db.{{ cz.zone }}";
+    allow-query { {% for acl_name in bind_acls.keys() %}"{{ acl_name }}"; {% endfor %}};
+    allow-transfer { none; };
+    update-policy {
+{% for g in cz.grants %}
+        grant "{{ g.key }}" name {{ cz.zone }}. {{ g.types | join(' ') }};
+{% endfor %}
+    };
+};
+
+{% endfor %}
 {% if install_kea | default(false) and (dhcp | default({})).ddns | default(true) %}
 {% set ddns_zone = ((dhcp | default({})).ddns_subdomain | default('dhcp')) ~ '.' ~ domain %}
 {% set kea_names = [kea_ddns_key | default('kea-ddns', true)] + ([kea_ddns_old.name] if kea_ddns_old | default(none)

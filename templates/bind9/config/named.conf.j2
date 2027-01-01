@@ -41,6 +41,7 @@ include "/etc/bind-samba/dlz.conf";
    zone always was; a network's view has no zone to point at and reaches it through the resolver #}
 {% set ad_is_domain = (ad_domain | default('', true)) | lower == domain | lower %}
 {% for zone_key in dns.keys() if not (zone_key == 'dynamic_zone_var' and ad_is_domain) %}{% set _ = zone_names.append(domain if zone_key == 'dynamic_zone_var' else zone_key) %}{% endfor %}
+{% for cz in challenge_zones | default([]) %}{% set _ = zone_names.append(cz.zone) %}{% endfor %}
 {% if install_kea | default(false) and (dhcp | default({})).ddns | default(true) %}
 {% set _ = zone_names.append(((dhcp | default({})).ddns_subdomain | default('dhcp')) ~ '.' ~ domain) %}
 {% endif %}

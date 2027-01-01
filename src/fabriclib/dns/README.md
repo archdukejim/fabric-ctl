@@ -47,6 +47,7 @@ seconds (`publish_zone_list.py`).
 | `edit_tsig_names.py` | A key's names added or removed one at a time, a record with its aliases added or removed whole, a Custom key's scope and types; every refusal of 1.4.1.9.3 (2.1.4.13) |
 | `zone_records_for.py` | A zone's records found by the zone's name (a key's `domain`) |
 | `record_aliases.py` | An A or AAAA record's aliases in its zone: every CNAME pointing at it, chains included, loops cut (2.1.4.14) |
+| `file_zones.py` | The zones BIND serves from a rendered file, with their records: not the domain's own in same-domain mode, and each challenge zone then (1.4.1.15) |
 | `alias_grants.py` | What each key's `records_with_aliases` grants as the zone is now: BIND's grants at every render, and the key's page (2.1.4.14) |
 | `key_record_choices.py` | The zone's A, AAAA and CNAME names a key's names are picked from, an address with its aliases (2.1.4.12) |
 | `tsig_key_mode.py` | A key's mode as shown: ACME (DNS-01) when it holds no more than ACME mode gives, else Custom (2.1.4.12) |

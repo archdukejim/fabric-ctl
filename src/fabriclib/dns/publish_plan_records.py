@@ -15,6 +15,7 @@ from fabriclib.deploy.render_templates import BIND_CONFIG
 from fabriclib.deploy.render_vars import render_vars
 from fabriclib.dns.ad_zone.publish_ad_zone import publish_ad_zone
 from fabriclib.dns.changed_names import changed_names
+from fabriclib.dns.file_zones import file_zones
 from fabriclib.dns.find_changed_zones import find_changed_zones
 from fabriclib.dns.served_serial import served_serial
 from fabriclib.dns.install_zone_file import install_zone_file
@@ -23,7 +24,6 @@ from fabriclib.dns.rndc import rndc
 from fabriclib.dns_filter.deploy_resolver import deploy_resolver
 from fabriclib.dns_filter.flush_published_names import flush_published_names
 from fabriclib.ipam.options.watch_state import save_watch_state
-from fabriclib.samba.same_domain import same_domain
 from fabriclib.secrets.load_secrets import load_secrets
 
 SECRET_FILES = ("named.conf.keys", "rndc.key")
@@ -51,12 +51,9 @@ def _render(env, context, final_vars, reverse, out):
     try:
         conf = {name: env.get_template(f"bind9/config/{name}.j2").render(**context) for name in BIND_CONFIG}
         files = {}
-        for key, records in (final_vars.get("dns") or {}).items():
-            zone = final_vars["domain"] if key == "dynamic_zone_var" else key
-            if key == "dynamic_zone_var" and same_domain(final_vars):
-                continue                    # AD's zone: no file; its records are published in the DC (1.4.1.15)
+        for zone, records in file_zones(final_vars, context):      # not AD's own zone in same-domain mode (1.4.1.15)
             files[zone] = env.get_template("bind9/data/zone.j2").render(
-                {**context, "zone_name": zone, "zone_records": records or {}})
+                {**context, "zone_name": zone, "zone_records": records})
         for zone, ptrs in reverse["zones"].items():
             files[zone] = env.get_template("bind9/data/reverse-zone.j2").render(
                 **context, reverse_zone_name=zone, ptr_records=ptrs)
