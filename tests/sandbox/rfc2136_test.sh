@@ -24,7 +24,10 @@ update "$SECRET" "_acme-challenge.$HOST.$ZONE." "$token"
 check "RFC2136 update with the embedded key accepted" "[ $? = 0 ]"
 check "the TXT record is served" "dig +short TXT -p $PORT @$SERVER _acme-challenge.$HOST.$ZONE | grep -q $token"
 update "$SECRET" "_acme-challenge.other.$ZONE." "x"
-check "name outside the key's grant refused" "[ $? != 0 ] && grep -qi refused '$tmp/out'"
+# REFUSED by the zone's policy; NOTAUTH in same-domain mode, where a name with no challenge zone is AD's, which a
+# TSIG key never writes (1.4.1.15.4). Either way nothing is written
+check "name outside the key's grant refused" "[ $? != 0 ] && grep -qiE 'refused|notauth' '$tmp/out' \
+    && [ -z \"\$(dig +short TXT -p $PORT @$SERVER _acme-challenge.other.$ZONE)\" ]"
 update "$(printf 'wrongwrongwrongwrongwrongwrongwr' | base64)" "_acme-challenge.$HOST.$ZONE." "x"
 check "wrong secret refused" "[ $? != 0 ]"
 update "$SECRET" "_acme-challenge.$HOST.$ZONE." ""   # clean up like certbot does

@@ -547,7 +547,7 @@ host_account() { in_box "docker exec samba ldbsearch -H /data/private/sam.ldb '(
 # covers: cli:setup +
 check "setup made the host a member with its own account: the keytab holds FABRIC-SBX\$'s keys only, never the DC's (0600), sssd runs" \
     "[ \"\$(in_box 'stat -c %a /etc/krb5.keytab /etc/sssd/sssd.conf' | sort -u)\" = 600 ] \
-     && in_box 'klist -k /etc/krb5.keytab' | grep -qF " FABRIC-SBX\$@$REALM" && ! in_box 'klist -k /etc/krb5.keytab' | grep -qi 'DC-FABRIC-SBX' \
+     && in_box 'klist -k /etc/krb5.keytab' | grep -qF ' FABRIC-SBX\$@$REALM' && ! in_box 'klist -k /etc/krb5.keytab' | grep -qi 'DC-FABRIC-SBX' \
      && ! in_box 'klist -k /etc/krb5.keytab' | grep -qi krbtgt \
      && in_box 'systemctl is-active sssd' | grep -qx active"
 # sssd starts its responders itself; the packages' socket units masked, none failed (1.6.7.8, 2.1.6.95)
