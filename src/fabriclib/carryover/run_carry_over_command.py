@@ -5,6 +5,7 @@ import sys
 from fabriclib.backup.bundle_key_from import bundle_key_from
 from fabriclib.backup.read_backup_key import read_backup_key
 from fabriclib.backup.read_build import read_build
+from fabriclib.carryover.carried_settings import carried_settings
 from fabriclib.carryover.carry_dns import carry_dns
 from fabriclib.carryover.carry_people import carry_people
 from fabriclib.carryover.carry_plan import carry_plan
@@ -13,6 +14,7 @@ from fabriclib.carryover.carry_record import read_carry_record, write_carry_reco
 from fabriclib.carryover.check_source import check_source
 from fabriclib.carryover.parts import BEFORE_SETUP, BUILT, ORDER, WORK_DIR
 from fabriclib.carryover.place_ca import place_ca
+from fabriclib.carryover.place_radius_secrets import place_radius_secrets
 from fabriclib.carryover.plan_carry_over import plan_carry_over
 from fabriclib.carryover.read_source import read_source
 from fabriclib.carryover.write_settings_file import write_settings_file
@@ -126,6 +128,11 @@ def _run(args, base, config_dir, path, version, set_up, actor, work_dir):
                         "kept": f"{out['path']} is there already and differs: left as it is (remove it to have "
                                 "it written again)"}[out["state"]])
             print(f"  {did[-1]}\n  Run setup with it: sudo fabricctl setup --file {out['path']}")
+            kept = place_radius_secrets(config_dir, carried_settings(old, before)[0], old_secrets) \
+                if part == "settings" else []
+            if kept:                         # an access point holds its copy: a new one would lock it out
+                did.append(f"the shared secret of {len(kept)} RADIUS client(s) kept ({', '.join(kept)})")
+                print(f"  {did[-1]}")
         if part == "pki":
             out = place_ca(base, config_dir, path, identity, manifest, old_secrets)
             did.append(f"the CA {'is in place already' if out['state'] == 'same' else 'put in place'} "

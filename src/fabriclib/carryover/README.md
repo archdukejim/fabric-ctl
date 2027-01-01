@@ -22,6 +22,7 @@ bundle (manual [1.3.7.16](../../../docs/volume_1_description_and_architecture/1.
 | `parts.py` | The parts, where each runs, and the settings never carried |
 | `place_ca.py` | The `pki` part: the old CA unpacked, checked against the manifest and put in place before setup |
 | `plan_changes.py` | The `plan` part as one change to this site's plan: each entry checked by the plan's own rules, what is added, what is left and why |
+| `place_radius_secrets.py` | With the `settings` part: each carried RADIUS client's shared secret put into fabric's secrets before setup, so access points keep working |
 | `plan_carry_over.py` | What each part would do here, with nothing changed |
 | `read_source.py` | The source's `vars.yaml` and fabric's own secrets, read in RAM |
 | `run_carry_over_command.py` | `fabricctl carry-over plan\|run\|status`: routes, asks and prints |
