@@ -13,6 +13,7 @@ Every page (Jinja2 templates in ../templates, autoescaped, no inline script or s
 | `nav_menu.py` | The navigation down the left for one person: the entries they may see, each linked to its first page they may see, the page shown's entry open. |
 | `continue_page.py` | The 'Signed in' page that moves on to the target with a meta refresh and a link. |
 | `css.py` | The whole stylesheet (static/webui-app/app.css), served as /static/app.css (light and dark colour schemes). |
+| `favicon.py` | The browser tab's icon, fabric's symbol (static/webui-app/favicon.svg), served as /static/favicon.svg. |
 | `ended_page.py` | The page a window shows once its timer ran out while the session was in use in another window. |
 | `timer_css.py` | The two delays of a page's session warning as a stylesheet, /static/timer.css (no inline style, no script). |
 | `directory.py` | The Directory's pages and 802.1X's devices and roles: the Overview. |

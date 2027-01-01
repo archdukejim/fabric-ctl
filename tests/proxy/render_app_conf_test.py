@@ -67,6 +67,10 @@ slow = render_app_conf(ENV, normalize_proxied_apps({**V, "proxied_apps": [
     {"name": "slow", "upstream": {"host": "slow", "port": 80}, "sign_in": False,
      "custom": "location /up/ {\n  proxy_connect_timeout 30s;\n}"}]})[0], "lab.example")
 up = slow[slow.index("location /up/ {"):]
+check("positive: no answer from the app, or from the gate, shows fabric's page, served on the app's own name past the gate",
+      all(f"error_page {s} /.fabric/error-{s}.html;" in t for s in (403, 429, 500, 502, 504) for t in (g, slow))
+      and "location ^~ /.fabric/ {\n        auth_request off;\n        alias /srv/www/shared/;" in g, g)
+check("negative: the app's own errors are never replaced", "proxy_intercept_errors" not in g + slow)
 check("positive: a custom location's own connect timeout replaces fabric's 5 s there (never set twice)",
       up.count("proxy_connect_timeout") == 1 and "proxy_connect_timeout 30s;" in up, up)
 

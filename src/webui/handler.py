@@ -192,6 +192,8 @@ class Handler(BaseHTTPRequestHandler):
 
             if path == "/static/app.css" and method == "GET":
                 return self.send(200, views.css(), "text/css; charset=utf-8")
+            if path == "/static/favicon.svg" and method == "GET":   # the tab's icon, signed in or not
+                return self.send(200, views.favicon(), "image/svg+xml")
             if path == "/static/timer.css" and method == "GET":     # a page's session warning, timed (1.8.2)
                 return self.send(200, views.timer_css(query), "text/css; charset=utf-8")
             if path == "/session/ended" and method == "GET":        # a page's own timer ran out: never counts as use

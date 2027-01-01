@@ -142,9 +142,10 @@ http {
         location = /style.css {
             root /srv/www/shared;
         }
-        # the setup site's look the landing and certificate pages share (manual 1.4.2.7)
+        # the pages' shared look and colours (manual 1.4.2.7); asked again each time, so a new theme shows at once
         location /shared/ {
             root /srv/www;
+            expires -1;
         }
 {{ landing_path() }}
         # the page's manual link: HTTPS at the host's own name (this name or address may have no certificate)
@@ -229,9 +230,10 @@ http {
         location = /style.css {
             alias /srv/www/shared/style.css;
         }
-        # the setup site's look the landing and certificate pages share (manual 1.4.2.7)
+        # the pages' shared look and colours (manual 1.4.2.7); asked again each time, so a new theme shows at once
         location /shared/ {
             root /srv/www;
+            expires -1;
         }
         location = /certs {
             return 301 /certs/;
@@ -266,9 +268,10 @@ http {
         location = /style.css {
             alias /srv/www/shared/style.css;
         }
-        # the setup site's look the landing and certificate pages share (manual 1.4.2.7)
+        # the pages' shared look and colours (manual 1.4.2.7); asked again each time, so a new theme shows at once
         location /shared/ {
             root /srv/www;
+            expires -1;
         }
 
         location / {
@@ -332,6 +335,11 @@ http {
         ssl_certificate /etc/nginx/certs/{{ hostname_keycloak }}/fullchain.pem;
         ssl_certificate_key /etc/nginx/certs/{{ hostname_keycloak }}/privkey.pem;
 
+        # the sign-in page's colours and the tab's symbol (manual 1.4.2.NEW-hosted-pages)
+        location /shared/ {
+            root /srv/www;
+            expires -1;
+        }
         location / {
             set $keycloak_backend "https://keycloak:8443";
             proxy_pass $keycloak_backend;

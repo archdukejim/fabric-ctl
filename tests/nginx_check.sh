@@ -40,6 +40,7 @@ echo '<p>landing</p><script>fetch("/certs/ca-certs.json")</script>' > "$W/www/la
 echo 'crl' > "$W/www/certs/crl/intermediate.crl"
 echo 'body{}' > "$W/www/shared/style.css"
 echo 'main{}' > "$W/www/shared/site.css"
+for s in 500 502 504; do echo "fabric page $s" > "$W/www/shared/error-$s.html"; done
 chmod -R a+rX "$W"
 TR=(python3 "$(dirname "$0")/common/test_run.py")      # per-run names and labels (manual 3.1.2.6)
 C="$("${TR[@]}" name fabric-nginx-check)-$$"
@@ -94,5 +95,16 @@ check "negative: the manual is not served over plain HTTP on the landing names (
 check "a proxied app's name on port 80 goes to HTTPS" "$(get "grafana.$DOMAIN" /x?y=1)" "301 https://grafana.$DOMAIN/x?y=1"
 check "negative: a disabled app's name is not served as an app (the landing page's, as any other name)" \
   "$(get "old.$DOMAIN" /)" "302 http://old.$DOMAIN/info/"
+# no answer from an app, or from the sign-in gate, shows fabric's page with its status (1.4.2.NEW-hosted-pages): here
+# neither runs. Its files are open on the app's own name, past the gate; nothing else of the web server's is
+app() { docker exec "$C" curl -sk -o /tmp/body -w '%{http_code}' --resolve "$1.$DOMAIN:443:127.0.0.1" "https://$1.$DOMAIN$2" || true; }
+r=$(app grafana /); b=$(body)
+check "an app whose sign-in gate does not answer: refused with fabric's page" "$r|$b" "500|fabric page 500"
+r=$(app wiki /); b=$(body)
+check "an app that does not answer: fabric's page" "$r|$b" "50[24]|fabric page 50[24]"
+r=$(app grafana /.fabric/site.css); b=$(body)
+check "the page's look is served on the app's name without signing in" "$r|$b" "200|main{}"
+r=$(app grafana /.fabric/../certs/crl/intermediate.crl); b=$(body)
+check "negative: nothing beside the shared files is (the gate still asked)" "$r|$b" "500|fabric page 500"
 [ "$FAILED" = 0 ] || { echo "FAIL nginx: served HTTP"; exit 1; }
 echo "PASS nginx: served HTTP"

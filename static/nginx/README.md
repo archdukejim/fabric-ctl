@@ -2,4 +2,4 @@
 
 | File | What |
 |---|---|
-| `style.css` | The manual viewer's stylesheet (installed as `jinja/nginx/www/shared/style.css`); the landing and certificate pages take the setup site's since 0.10.3 (1.4.2.7) |
+| `style.css` | The manual viewer's own rules (the volumes as tabs, the manual's text), on the look every page shares (`static/setup-site/`, 1.4.2.NEW-hosted-pages); installed as `jinja/nginx/www/shared/style.css` |

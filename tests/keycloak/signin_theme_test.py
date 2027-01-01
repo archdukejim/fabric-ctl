@@ -59,6 +59,22 @@ try:
     check("positive: the theme is Keycloak's own page with this one script, named with its content's hash",
           "parent=keycloak.v2\n" in props and f"scripts=js/long-name.js?v={version}\n" in props
           and re.fullmatch(r"[0-9a-f]{12}", version), props)
+    css = re.search(r"^styles=css/styles\.css css/theme\.css\?v=([0-9a-f]{12}) css/signin\.css\?v=([0-9a-f]{12})$", props, re.M)
+    with open(os.path.join(REPO, "static", "setup-site", "theme.css"), encoding="utf-8") as f:
+        colours = f.read()
+    with open(os.path.join(theme, "resources", "css", "theme.css"), encoding="utf-8") as f:
+        check("positive: the page takes Keycloak's own look, then the site's colours, then fabric's look, and the "
+              "colours are the other pages' own file", css and f.read() == colours, props)
+    with open(os.path.join(theme, "resources", "css", "signin.css"), encoding="utf-8") as f:
+        look = f.read()
+    check("positive: the site's theme reaches the page without Keycloak's restart: the colours and the tab's symbol are "
+          "the web server's", re.sub(r"/\*.*?\*/", "", look, flags=re.S).lstrip().startswith(
+              '@import url("/shared/theme.css");')
+          and "favicons.symbol=../../../../shared/favicon.svg\n" in props, props)
+    used = set(re.findall(r"var\((--(?!pf-)[a-z0-9-]+)\)", look))
+    check("negative: the look names no colour the theme lacks, and sets none but the scanned code's white",
+          used and used <= set(re.findall(r"(--[a-z0-9-]+):", colours))
+          and set(re.findall(r"#[0-9a-f]{6}\b", look)) == {"#ffffff"}, used)
     check("positive: rendered again, nothing differs", rendered(V) == (version, script, props))
     again = rendered({**V, "ad_signin_suffix": "new.test"})
     check("positive: a changed suffix is a changed script and a changed address (no browser runs the old list)",

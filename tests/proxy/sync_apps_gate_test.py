@@ -82,6 +82,10 @@ check("wanted: the files (secrets root 0600 with both secrets, the settings with
       and CALLS == [("install", ["fabric-apps-auth"]), ("client", "client-secret-x"),
                     ("start", "fabric-apps-auth", "apps-auth", True)]
       and out == {"gate": "started", "client": "created", "warning": ""}, (out, CALLS, oct(env_mode)))
+page = open(os.path.join(folder, "templates", "error.html")).read()
+check("wanted: the gate's error page is fabric's, with the parts oauth2-proxy fills in",
+      "{{ .Message }}" in page and "{{ .StatusCode }}" in page and "{%" not in page and 'href="/.fabric/theme.css"' in page
+      and 'custom_templates_dir = "/etc/oauth2-proxy/templates"' in cfg and "Last updated" not in page, page)
 CALLS.clear()
 sg.sync_apps_gate(PATHS, V, S, ENV, UNITS, admin=admin)
 check("again with nothing changed: no restart asked", CALLS[-1] == ("start", "fabric-apps-auth", "apps-auth", False),

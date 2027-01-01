@@ -389,8 +389,8 @@ st, _, _, body = req("GET", "/account", ALICE, cookie=plain)
 check("...My account: the password form and the sign-in factors' link to Keycloak's own page; their details "
       "refused by fabric-agent without a DC, said on the page; the navigation holds My account alone",
       st == 200 and 'action="/account/password"' in body and "/realms/" in body and "account-security/signing-in"
-      in body and "could not be read" in body and re.findall(r'<li class="entry[^"]*"><a href="[^"]+"[^>]*>([^<]+)',
-                                                              body) == ["My account"], body[-2500:])
+      in body and "could not be read" in body and re.findall(
+          r'<li class="entry[^"]*"><a href="[^"]+"[^>]*>(?:<svg.*?</svg>)?([^<]+)', body) == ["My account"], body[-2500:])
 st, _, _, body = req("GET", "/account/groups", ALICE, cookie=plain)
 # covers: web:get.account.groups +
 check("...Groups I manage: the page, the DC's refusal said on it", st == 200 and "Groups I manage" in body

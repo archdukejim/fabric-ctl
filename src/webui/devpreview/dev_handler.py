@@ -146,6 +146,8 @@ class DevHandler(BaseHTTPRequestHandler):
         with self.state.lock:
             if path == "/static/app.css" and method == "GET":
                 return self.send(200, views.css(), "text/css; charset=utf-8")
+            if path == "/static/favicon.svg" and method == "GET":
+                return self.send(200, views.favicon(), "image/svg+xml")
             if path == "/static/timer.css" and method == "GET":
                 return self.send(200, views.timer_css(query), "text/css; charset=utf-8")
             if path == "/session/ended" and method == "GET":    # no sign-in here: the page a closed window shows

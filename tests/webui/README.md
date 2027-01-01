@@ -11,3 +11,4 @@
 | `test_apps.py` | Web server · Proxied apps in the dev preview: each form held and applied, and refused; read-only for an auditor, refused without `proxy:read` |
 | `multipart_stream_test.py` | The upload's multipart reader: parts exact whatever piece size cuts a boundary; cut short or not multipart refused |
 | `session_end_test.py` | The session's end on the page (1.8.2), the production handler over HTTP with a two-second idle limit: the timer's values, the timed stylesheet, Stay signed in and its refusals, the end (to the sign-in, the session dropped), a window closed while the session lives |
+| `theme_tokens_test.py` | The theme's 30 colours (1.4.2.NEW-hosted-pages): the console's and the other pages' copies are the same, and the shared look names none of its own |

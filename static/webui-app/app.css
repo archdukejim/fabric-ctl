@@ -1,52 +1,56 @@
-/* the Sandstone palette (decision 2.1.8.34, manual 1.8.8.6): warm stone neutrals with a cobalt accent, light and dark
-   following the browser's setting; every pair measured at WCAG 2.2 AA (2.3.8.4.5). Nothing below names a colour. */
-:root{--bg:#f6f4f0;--surface:#fffdfa;--surface-2:#efebe4;--border:#e0d9ce;--border-strong:#8a7f70;--text:#221d17;
---muted:#5f5649;--accent:#1f58b5;--accent-hover:#17468f;--on-accent:#ffffff;--accent-soft:#e3ecfa;--ok:#2c7a2f;
---ok-soft:#e7f3e3;--warn:#935000;--warn-soft:#fbefd9;--bad:#b3261e;--bad-soft:#fbe8e5;--focus:#1f58b5;
---seg-gateway:#1f58b5;--seg-static:#8a3fa8;--seg-dhcp:#3a8a3d;--seg-reserved:#b46a00;--chart-queries:#4a78c2;
---chart-blocked:#c4471f;--banner:#935000;--on-banner:#ffffff;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#14120f;--surface:#1c1a16;--surface-2:#25221d;--border:#353029;
---border-strong:#706658;--text:#efe9e0;--muted:#b1a696;--accent:#86aef5;--accent-hover:#a9c6fa;--on-accent:#0e1f3d;
---accent-soft:#1d2a42;--ok:#78c66f;--ok-soft:#172814;--warn:#e9a84d;--warn-soft:#2f2312;--bad:#f38a78;
---bad-soft:#371a14;--focus:#a9c6fa;--seg-gateway:#86aef5;--seg-static:#cf96e6;--seg-dhcp:#78c66f;
---seg-reserved:#e9a84d;--chart-queries:#86aef5;--chart-blocked:#f38a78;--banner:#e9a84d;--on-banner:#1a1205}}
+/* the theme's 30 colours (manual 1.8.6.NEW-modern-look): Sandstone with a teal accent, light and dark following the
+   device's setting (2.1.8.NEW-hosted-look). A theme is these same names again; nothing below this block names a colour. */
+:root{--bg:#f6f4f0;--surface:#fffdfa;--raised:#efebe4;--border:#e0d9ce;--field:#8a7f70;--side:#efebe4;
+--side-text:#4a4237;--side-on:#fffdfa;--side-on-text:#0b625c;--text:#221d17;--muted:#5f5649;--link:#0b625c;
+--accent1:#0b625c;--accent2:#8a3fa8;--accent3:#935000;--accent-soft:#dff0ec;--focus:#0b625c;--button:#0b625c;
+--button-hover:#084a45;--button-text:#ffffff;--good:#2c7a2f;--good-soft:#e7f3e3;--warn:#935000;
+--warn-soft:#fbefd9;--bad:#b3261e;--bad-soft:#fbe8e5;--queries:#2a9083;--blocked:#c4471f;--symbol:#0b625c;
+--thread:#2a9f90;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#14120f;--surface:#1c1a16;--raised:#25221d;--border:#353029;--field:#706658;--side:#1c1a16;
+--side-text:#b1a696;--side-on:#12312d;--side-on-text:#8af2e0;--text:#efe9e0;--muted:#b1a696;--link:#3fc2b2;
+--accent1:#3fc2b2;--accent2:#cf96e6;--accent3:#e9a84d;--accent-soft:#12312d;--focus:#8af2e0;--button:#3fc2b2;
+--button-hover:#8af2e0;--button-text:#04201d;--good:#78c66f;--good-soft:#172814;--warn:#e9a84d;
+--warn-soft:#2f2312;--bad:#f38a78;--bad-soft:#371a14;--queries:#3fc2b2;--blocked:#f38a78;--symbol:#16a394;
+--thread:#8af2e0}}
 *{box-sizing:border-box}
-/* one type scale: 12 / 13 / 15 / 17 / 22 / 28 px */
+/* one type scale: 12 / 13 / 15 / 17 / 24 / 28 px */
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .opt{margin-left:6px;font-size:12px;padding:0 6px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-weight:400}
 .subtabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .subtab{padding:4px 12px;border:1px solid var(--border);border-radius:999px;text-decoration:none;color:var(--text);background:var(--surface)}
-.subtab.active{border-color:var(--accent);color:var(--accent)}
-h1{font-size:22px;line-height:1.25;margin:8px 0 12px}h2{font-size:17px;line-height:1.3;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
-a{color:var(--accent);text-underline-offset:2px}a:hover{color:var(--accent-hover)}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;margin:0 0 16px;overflow-x:auto;overflow-y:hidden}
+.subtab.active{border-color:var(--accent-soft);background:var(--accent-soft);color:var(--link);font-weight:600}
+h1{font-size:24px;line-height:1.25;letter-spacing:-.02em;margin:4px 0 16px}h2{font-size:17px;letter-spacing:-.01em;line-height:1.3;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+a{color:var(--link);text-underline-offset:2px}a:hover{color:var(--button-hover)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;margin:0 0 16px;overflow-x:auto;overflow-y:hidden}
 .narrow{max-width:520px;margin:48px auto}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.tile{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
 .tile-head{display:flex;align-items:center;gap:10px}
 .light{display:inline-block;vertical-align:middle;flex:none;width:10px;height:10px;border-radius:50%;background:var(--muted)}
-.light.ok{background:var(--ok)}.light.warn{background:var(--warn)}.light.bad{background:var(--bad)}
+.light.ok{background:var(--good)}.light.warn{background:var(--warn)}.light.bad{background:var(--bad)}
 .bad-text{color:var(--bad)}.warn-text{color:var(--warn)}
 .blank{font-style:italic;color:var(--muted);margin:0 0 8px}
 .blank-card{min-height:320px}
 table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:8px;border-bottom:1px solid var(--border);vertical-align:middle}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
 th{color:var(--muted);font-weight:500;font-size:13px}
 td form{margin:0;display:inline-flex;gap:6px;align-items:center;vertical-align:middle}
 td form+form{margin-left:6px}
 td:has(>form){white-space:nowrap}
 .num{text-align:right;font-variant-numeric:tabular-nums}
-.pill{display:inline-block;padding:1px 10px;border:1px solid var(--border-strong);border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
-.pill.ok{color:var(--ok);background:var(--ok-soft);border-color:var(--ok)}.pill.bad{color:var(--bad);background:var(--bad-soft);border-color:var(--bad)}
-.pill.warn{color:var(--warn);background:var(--warn-soft);border-color:var(--warn)}
+/* a status is a word, its colour and a dot: never colour alone */
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border:1px solid var(--border);background:var(--raised);border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill:is(.ok,.bad,.warn){border-color:transparent}.pill:is(.ok,.bad,.warn)::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.ok{color:var(--good);background:var(--good-soft)}.pill.bad{color:var(--bad);background:var(--bad-soft)}
+.pill.warn{color:var(--warn);background:var(--warn-soft)}
 .muted,.crumb{color:var(--muted)}
 /* one notice shape for every message (1.8.8.6): results, warnings, relaxed security, finish setting up */
-.flash{padding:12px 16px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);margin:0 0 12px}
+.flash{padding:12px 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);margin:0 0 12px}
 .flash>:first-child{margin-top:0}.flash>:last-child{margin-bottom:0}
-.flash.ok{background:var(--ok-soft);border-color:var(--ok)}.flash.ok strong{color:var(--ok)}
-.flash.bad{background:var(--bad-soft);border-color:var(--bad)}.flash.bad strong{color:var(--bad)}
-.flash.info{background:var(--accent-soft);border-color:var(--accent)}
+.flash.ok{background:var(--good-soft);border-color:transparent}.flash.ok strong{color:var(--good)}
+.flash.bad{background:var(--bad-soft);border-color:transparent}.flash.bad strong{color:var(--bad)}
+.flash.info{background:var(--accent-soft);border-color:transparent}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;align-items:end}
 /* a form's buttons: a row of their own along the bottom, the full width, whatever their number (1.8.8.6) */
 .grid>div:has(>button,>.btn,>a){grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
@@ -56,14 +60,14 @@ td:has(>form){white-space:nowrap}
 table.console-only{table-layout:fixed}col.c-key{width:34%}col.c-now{width:18%}col.c-how{width:48%}
 .flash h2{margin:0 0 8px}.flash ul{margin:8px 0;padding-left:20px}
 label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:var(--text)}
-input,select{font:inherit;min-height:36px;padding:6px 10px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--text)}
-input[type=checkbox],input[type=radio]{min-height:0;accent-color:var(--accent)}
+input,select{font:inherit;min-height:36px;padding:6px 10px;border:1px solid var(--field);border-radius:8px;background:var(--surface);color:var(--text)}
+input[type=checkbox],input[type=radio]{min-height:0;accent-color:var(--button)}
 input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 /* buttons: one height (36 px; 30 px in a list's row) and one radius for every kind, so a row of them lines up */
-button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 16px;border-radius:6px;font:inherit;font-weight:600;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer;text-decoration:none;white-space:nowrap}
-button:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 16px;border-radius:8px;font:inherit;font-weight:600;border:1px solid var(--button);background:var(--button);color:var(--button-text);cursor:pointer;text-decoration:none;white-space:nowrap}
+button:hover{background:var(--button-hover);border-color:var(--button-hover)}
 button.danger{background:var(--surface);color:var(--bad);border-color:var(--bad)}button.danger:hover{background:var(--bad-soft)}
-button.link{display:inline;min-height:0;background:none;border:none;color:var(--accent);padding:0;font-weight:400}
+button.link{display:inline;min-height:0;background:none;border:none;color:var(--link);padding:0;font-weight:400}
 td button,td .btn,.pendingbar button,.pendingbar .btn,.row-actions button{min-height:30px;padding:0 12px;font-size:13px}
 .apply{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .tiles+.apply{margin:16px 0}
@@ -73,27 +77,27 @@ code{font-size:13px}
 .kv dt{color:var(--muted);font-size:13px}.kv dd{margin:0;word-break:break-word}
 .fp{word-break:break-all}
 .secret{font-size:14px;padding:2px 6px;border:1px dashed var(--warn);border-radius:4px;word-break:break-all}
-.flash.warn{background:var(--warn-soft);border-color:var(--warn)}.flash.warn strong{color:var(--warn)}
+.flash.warn{background:var(--warn-soft);border-color:transparent}.flash.warn strong{color:var(--warn)}
 .stack{display:flex;flex-direction:column;gap:12px}
 .stack>h2,.stack>h3,.stack>p,.stack>table,.stack>ul{margin:0}
 .wide{grid-column:1/-1}
-fieldset{border:1px solid var(--border);border-radius:6px;display:flex;flex-wrap:wrap;gap:12px;padding:8px 12px}
+fieldset{border:1px solid var(--border);border-radius:10px;display:flex;flex-wrap:wrap;gap:12px;padding:8px 12px}
 legend{font-size:13px;color:var(--muted)}
 label.check,label:has(>input[type=checkbox]),label:has(>input[type=radio]){flex-direction:row;align-items:center;gap:8px;color:var(--text)}
-textarea{font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;width:100%;padding:8px 10px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--text)}
-details{margin-top:8px}summary{cursor:pointer;color:var(--accent)}
+textarea{font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;width:100%;padding:8px 10px;border:1px solid var(--field);border-radius:8px;background:var(--surface);color:var(--text)}
+details{margin-top:8px}summary{cursor:pointer;color:var(--link)}
 .downloads{list-style:none;padding:0;margin:0 0 8px;display:flex;flex-direction:column;gap:8px}
-a.btn{background:var(--surface);color:var(--accent);border-color:var(--border-strong)}a.btn:hover{background:var(--surface-2)}
-button.ghost{background:var(--surface);color:var(--accent);border-color:var(--border-strong)}button.ghost:hover{background:var(--surface-2)}
+a.btn{background:var(--surface);color:var(--text);border-color:var(--field)}a.btn:hover{background:var(--raised)}
+button.ghost{background:var(--surface);color:var(--text);border-color:var(--field)}button.ghost:hover{background:var(--raised)}
 /* a list's checkbox on the DNS filter page: a real one in the lists form, sent by Apply changes (manual 1.12.3.17); read-only, a mark */
-input.tickbox{width:22px;height:22px;margin:0;accent-color:var(--accent);cursor:pointer}
-span.tick{display:inline-block;width:22px;height:22px;min-height:0;padding:0;line-height:20px;text-align:center;background:var(--surface);color:var(--on-accent);border:1px solid var(--border-strong);border-radius:4px}
-span.tick.on{background:var(--accent);border-color:var(--accent)}
+input.tickbox{width:22px;height:22px;margin:0;accent-color:var(--button);cursor:pointer}
+span.tick{display:inline-block;width:22px;height:22px;min-height:0;padding:0;line-height:20px;text-align:center;background:var(--surface);color:var(--button-text);border:1px solid var(--field);border-radius:4px}
+span.tick.on{background:var(--button);border-color:var(--accent1)}
 .applyline{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0}
 .row-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
-.sections{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:0 0 16px;overflow-x:auto;overflow-y:hidden}
-.section{flex:none;padding:8px 12px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
-.section:hover{color:var(--text)}.section.active{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+.sections{display:flex;gap:4px;margin:0 0 16px;overflow-x:auto;overflow-y:hidden}
+.section{flex:none;padding:6px 12px;border-radius:8px;color:var(--muted);font-weight:500;text-decoration:none;white-space:nowrap}
+.section:hover{background:var(--raised);color:var(--text)}.section.active{background:var(--accent-soft);color:var(--link);font-weight:600}
 .picker{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
 .small{font-size:13px}.tiny{font-size:12px}
 .steps li{margin:8px 0}.steps pre{margin-top:6px}
@@ -101,12 +105,12 @@ label.perm{flex-basis:100%}
 button:disabled,.btn.disabled{opacity:.45;cursor:not-allowed}
 fieldset.locked{border:0;padding:0;margin:0;min-width:0}fieldset.locked :is(input,select,textarea):disabled{opacity:.6;cursor:not-allowed}
 a.danger-link,a.btn.danger-link{color:var(--bad);border-color:var(--bad)}
-.devbanner{margin:0;padding:6px 16px;text-align:center;font-weight:600;font-size:13px;background:var(--banner);color:var(--on-banner)}
+.devbanner{margin:0;padding:6px 16px;text-align:center;font-weight:600;font-size:13px;background:var(--warn);color:var(--surface)}
 .big{font-size:28px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
 /* the DNS filter's hours: queries and blocked as two bars in SVG (no inline style under the CSP, 1.8.8.6) */
 svg.hourbar{display:block;width:100%;min-width:120px;height:14px}
-.hourbar .track{fill:var(--surface-2)}.hourbar .q{fill:var(--chart-queries)}.hourbar .b{fill:var(--chart-blocked)}
-.key.q{background:var(--chart-queries)}.key.b{background:var(--chart-blocked)}
+.hourbar .track{fill:var(--raised)}.hourbar .q{fill:var(--queries)}.hourbar .b{fill:var(--blocked)}
+.key.q{background:var(--queries)}.key.b{background:var(--blocked)}
 table.hours td{padding:3px 8px}
 /* the record form (2.1.2.22): priority for MX and SRV, weight and port for SRV only; a browser without :has drops
    these rules and shows every field (the server checks each type's own) */
@@ -121,21 +125,23 @@ table.records .inline{display:flex;flex-wrap:wrap;gap:6px}table.records .inline 
 table.records .inline input.num{flex:0 0 5.5em}
 .networks,.splitbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 12px}.networks form.inline,.splitbar form.inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.checks{display:inline-flex;flex-wrap:wrap;gap:4px 12px}.checks label{display:flex;gap:6px;align-items:center;white-space:nowrap;font-size:.9em}.checks input{width:auto;flex:none}
 .iconbtn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;margin-left:4px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text);cursor:pointer;vertical-align:middle}
-.iconbtn:hover,.iconbtn:focus-visible{background:var(--surface-2)}
+.iconbtn:hover,.iconbtn:focus-visible{background:var(--raised)}
 .iconbtn.danger{color:var(--bad)}
 svg.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* the frame (manual 1.8.6.2): a bar across the top, the navigation down the left, as Cockpit lays it out (its layout
    ideas only, none of its CSS); under 768 px the navigation folds behind the Menu button, a checkbox: no script */
 .topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 16px;border-bottom:1px solid var(--border);background:var(--surface)}
-.brand{font-weight:700;color:var(--text);text-decoration:none}
-.install{color:var(--text)}.version{font-size:13px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;color:var(--text);text-decoration:none}.brand:hover{color:var(--text)}
+/* fabric's symbol (2.1.8.NEW-symbol): the f and its thread in the theme's two colours */
+svg.symbol{flex:none;width:26px;height:26px}.symbol .f{fill:var(--symbol)}.symbol .thread{fill:var(--thread)}
+.install{color:var(--muted);font-size:13px}.version{font-size:13px}
 .spacer{flex:1}
 .navtoggle{position:absolute;opacity:0;width:1px;height:1px;margin:0}
-label.navbutton{display:none;flex-direction:row;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--border-strong);border-radius:6px;color:var(--text);cursor:pointer;font-size:15px}
+label.navbutton{display:none;flex-direction:row;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--field);border-radius:8px;color:var(--text);cursor:pointer;font-size:15px}
 .navtoggle:focus-visible~.topbar .navbutton{outline:2px solid var(--focus);outline-offset:2px}
 .usermenu{position:relative;margin:0}.usermenu summary{color:var(--text);list-style:none}
 .usermenu summary::after{content:" ▾";color:var(--muted)}
-.usermenu .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:10;min-width:160px;display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:8px}
+.usermenu .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:10;min-width:180px;display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .usermenu .menu form{margin:0}
 /* the site selector (1.8.6.12): this site's name as a menu beside the host's; the federation's tree nested inside */
 .sitepick{position:relative;margin:0}.sitepick summary{color:var(--text);list-style:none;font-weight:600;cursor:pointer}
@@ -144,21 +150,24 @@ label.navbutton{display:none;flex-direction:row;align-items:center;min-height:36
 .sitepick ul{list-style:none;margin:0;padding:0}.sitepick ul ul{padding-left:18px;border-left:1px solid var(--border);margin-left:4px}
 .sitepick li{padding:4px 0}.sitepick li .light{margin-right:6px}.sitepick .muted{font-size:13px}
 .frame{display:flex;align-items:stretch;min-height:calc(100vh - 50px)}
-.side{flex:none;width:220px;background:var(--surface);border-right:1px solid var(--border);padding:8px 0}
+.side{flex:none;width:224px;background:var(--side);color:var(--side-text);padding:12px 10px}
 .side ul{list-style:none;margin:0;padding:0}
-.side a{display:block;padding:8px 16px;color:var(--text);text-decoration:none}
-.side a:hover{background:var(--surface-2);color:var(--text)}
+.side a{display:flex;align-items:center;gap:10px;min-height:36px;padding:4px 10px;border-radius:8px;color:var(--side-text);font-weight:500;text-decoration:none}
+.side svg.icon{flex:none;stroke-width:1.75}.side .count{margin-left:auto}
+.side a:hover{background:var(--side-on);color:var(--side-on-text)}
 .side .entry.open>a{font-weight:600}
-.side .pages a{padding:6px 16px 6px 28px;color:var(--muted);border-left:3px solid transparent}
-.side .pages a.active,.side .entry.open>a[aria-current]{color:var(--text);background:var(--accent-soft);border-left:3px solid var(--accent)}
+.side .pages a{min-height:32px;padding-left:38px;font-weight:400}
+.side .pages a.active,.side .entry.open>a[aria-current]{background:var(--side-on);color:var(--side-on-text);font-weight:600}
 .count{display:inline-block;min-width:18px;padding:0 6px;border-radius:999px;background:var(--warn);color:var(--surface);font-size:12px;font-weight:700;text-align:center}
-main{flex:1;min-width:0;max-width:1100px;padding:16px}
+main{flex:1;min-width:0;max-width:1136px;padding:24px 28px 40px}
 main.bare{max-width:1100px;margin:0 auto}
+/* a page with nothing but a message (an error, signing in): one card in the middle */
+.card.narrow{padding:32px}.card.narrow svg.symbol{width:44px;height:44px;margin-bottom:16px}
 @media (max-width:767px){
 label.navbutton{display:inline-flex}
 .topbar{position:relative}.sitepick{position:static}.sitepick .menu{left:8px;right:8px;top:100%;min-width:0;max-width:none}
 .frame{flex-direction:column}
-.side{display:none;width:100%;border-right:0;border-bottom:1px solid var(--border)}
+.side{display:none;width:100%}main{padding:16px}
 .navtoggle:checked~.frame .side{display:block}
 .install,.version{font-size:13px}
 }
@@ -189,7 +198,7 @@ input,select,textarea{max-width:100%}
 .kv,.facts dl{grid-template-columns:1fr}
 }
 /* Apply per page (manual 1.8.6.5): the top bar's pending changes, the Review page's changes and queue */
-.pendingbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 4px 4px 12px;border:1px solid var(--warn);background:var(--warn-soft);border-radius:8px}
+.pendingbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 4px 4px 12px;background:var(--warn-soft);border-radius:10px}.pendingbar>a:first-child{color:var(--warn)}
 .pendingbar form{margin:0}
 .change-old{color:var(--muted);text-decoration:line-through}.change-new{font-weight:600}
 .qstate{white-space:nowrap}
@@ -197,16 +206,16 @@ input,select,textarea{max-width:100%}
 /* the setup wizard's steps (1.8.8.6): a numbered row, the current one marked by more than colour */
 .stepper{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;counter-reset:step}
 .stepper li{counter-increment:step;display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--muted);font-size:13px}
-.stepper li::before{content:counter(step);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--surface-2);color:var(--muted);font-size:12px;font-weight:700}
-.stepper li[aria-current]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
-.stepper li[aria-current]::before{background:var(--accent);color:var(--on-accent)}
+.stepper li::before{content:counter(step);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--raised);color:var(--muted);font-size:12px;font-weight:700}
+.stepper li[aria-current]{border-color:var(--accent1);background:var(--accent-soft);color:var(--link);font-weight:600}
+.stepper li[aria-current]::before{background:var(--button);color:var(--button-text)}
 .stepper a{color:inherit;text-decoration:none}
 .pager{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
 /* DHCP · Networks (manual 1.10.4.40.1): a subnet's ranges as a bar (SVG, so no inline style), its legend and rows */
 svg.netbar{display:block;width:100%;height:12px;margin:4px 0;border:1px solid var(--border);border-radius:3px}
 svg.netbar.tall{height:28px}
-.seg-gateway{fill:var(--seg-gateway);background:var(--seg-gateway)}.seg-static{fill:var(--seg-static);background:var(--seg-static)}
-.seg-dhcp{fill:var(--seg-dhcp);background:var(--seg-dhcp)}.seg-reserved{fill:var(--seg-reserved);background:var(--seg-reserved)}
+.seg-gateway{fill:var(--text);background:var(--text)}.seg-static{fill:var(--accent2);background:var(--accent2)}
+.seg-dhcp{fill:var(--accent1);background:var(--accent1)}.seg-reserved{fill:var(--accent3);background:var(--accent3)}
 .seg-none{fill:var(--border);background:var(--border)}.use{fill:var(--text);fill-opacity:.55;background:var(--text)}
 .legend{font-size:13px;color:var(--muted)}.key{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:middle}
 tr.overridden td{text-decoration:line-through;color:var(--muted)}tr.overridden td:last-child{text-decoration:none}
@@ -224,3 +233,5 @@ tr.current td:first-child{font-weight:600}.subnet{margin:0 0 6px}
 .session-warn .session-left{height:4px;width:100%;background:var(--warn);transform-origin:left;animation:session-left 60s linear 604800s forwards}
 @keyframes session-warn{to{visibility:visible}}
 @keyframes session-left{to{transform:scaleX(0)}}
+/* banners across the whole window keep square corners; a search form on its own stands clear of the card under it */
+.sizing-banner{margin:0;border-width:0;border-radius:0}main>form:not(.kept){margin:0 0 16px}

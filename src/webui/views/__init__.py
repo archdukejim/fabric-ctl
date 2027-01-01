@@ -9,6 +9,7 @@ from webui.views.audit import audit  # noqa: F401
 from webui.views.bind9 import bind9  # noqa: F401
 from webui.views.continue_page import continue_page  # noqa: F401
 from webui.views.css import css  # noqa: F401
+from webui.views.favicon import favicon  # noqa: F401
 from webui.views.ended_page import ended_page  # noqa: F401
 from webui.views.timer_css import timer_css  # noqa: F401
 from webui.views.directory import directory  # noqa: F401

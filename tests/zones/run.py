@@ -144,6 +144,7 @@ try:
     shutil.copytree(f"{REPO}/templates", f"{W}/fabric/jinja", ignore=ignore)
     for src, dest in (("static/nginx/style.css", "nginx/www/shared"), ("static/vendor/marked.min.js", "nginx/www/manual"),
                       ("static/vendor/mermaid.min.js", "nginx/www/manual"), ("static/setup-site/site.css", "nginx/www/shared"),
+                      ("static/setup-site/theme.css", "nginx/www/shared"), ("static/setup-site/favicon.svg", "nginx/www/shared"),
                       ("static/setup-site/site.js", "nginx/www/shared")):   # as packaging/deb/assemble-tree.sh does
         shutil.copy(f"{REPO}/{src}", f"{W}/fabric/jinja/{dest}/")
     for f in ("VERSION", "images.lock.yaml"):

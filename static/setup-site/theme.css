@@ -1,0 +1,15 @@
+/* the colours of every page fabric serves but the console (manual 1.4.2.NEW-hosted-pages): the theme's 30 names, as
+   static/webui-app/app.css has them (tests/webui/theme_tokens_test.py keeps the two the same). Sandstone ships; a site
+   theme is this file written again. */
+:root{--bg:#f6f4f0;--surface:#fffdfa;--raised:#efebe4;--border:#e0d9ce;--field:#8a7f70;--side:#efebe4;
+--side-text:#4a4237;--side-on:#fffdfa;--side-on-text:#0b625c;--text:#221d17;--muted:#5f5649;--link:#0b625c;
+--accent1:#0b625c;--accent2:#8a3fa8;--accent3:#935000;--accent-soft:#dff0ec;--focus:#0b625c;--button:#0b625c;
+--button-hover:#084a45;--button-text:#ffffff;--good:#2c7a2f;--good-soft:#e7f3e3;--warn:#935000;
+--warn-soft:#fbefd9;--bad:#b3261e;--bad-soft:#fbe8e5;--queries:#2a9083;--blocked:#c4471f;--symbol:#0b625c;
+--thread:#2a9f90;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#14120f;--surface:#1c1a16;--raised:#25221d;--border:#353029;--field:#706658;--side:#1c1a16;
+--side-text:#b1a696;--side-on:#12312d;--side-on-text:#8af2e0;--text:#efe9e0;--muted:#b1a696;--link:#3fc2b2;
+--accent1:#3fc2b2;--accent2:#cf96e6;--accent3:#e9a84d;--accent-soft:#12312d;--focus:#8af2e0;--button:#3fc2b2;
+--button-hover:#8af2e0;--button-text:#04201d;--good:#78c66f;--good-soft:#172814;--warn:#e9a84d;
+--warn-soft:#2f2312;--bad:#f38a78;--bad-soft:#371a14;--queries:#3fc2b2;--blocked:#f38a78;--symbol:#16a394;
+--thread:#8af2e0}}

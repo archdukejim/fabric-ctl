@@ -1,0 +1,19 @@
+{# what an app's name shows when fabric's web server has no answer from the app (manual 1.4.2.NEW-hosted-pages): what
+   happened, and the way on. One file per status, deploy/render_templates; shown by nginx/app.conf.j2 #}
+{% set assets = '/.fabric' %}
+{% set render_date = '' %}
+{% extends "./base.html.j2" %}
+
+{% block title %}{{ heading }} &mdash; {{ friendly_name | default(ca_name) }}{% endblock %}
+{% block header_subtitle %}Apps{% endblock %}
+{% block back_link %}{% endblock %}
+
+{% block content %}
+<section>
+<h1>{{ heading }}</h1>
+<p>{{ explanation }}</p>
+<p class="row"><a class="button" href="">Try again</a>
+<a class="button secondary" href="https://{{ (hostname ~ '.' ~ domain) | lower }}/info/">What this network offers</a></p>
+<p class="small">Status {{ status }}</p>
+</section>
+{% endblock %}

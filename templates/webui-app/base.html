@@ -1,7 +1,8 @@
-<!doctype html>
+{% from "symbols.html" import symbol, nav_icon %}<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}fabric-ctl · web control{% endblock %}</title>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
 <link rel="stylesheet" href="/static/app.css">{% set own %}{% block head %}{% endblock %}{% endset %}{{ own }}
 {# the session's end on the page (manual 1.8.2): at the end the browser leaves the page, so nothing of it stays on
    the screen; a minute before, the warning below shows. No script: a meta refresh and a timed stylesheet.
@@ -16,7 +17,7 @@
 <input type="checkbox" id="navtoggle" class="navtoggle" aria-controls="sidenav" aria-label="Show the navigation">
 <header class="topbar">
   <label for="navtoggle" class="navbutton">Menu</label>
-  <a class="brand" href="/">fabric-ctl</a>
+  <a class="brand" href="/">{{ symbol() }}fabric-ctl</a>
   {% set v = ctx.version or {} %}
   <span class="install">{{ v.host or '' }}{% if v.host and v.domain %} · {% endif %}{{ v.domain or '' }}</span>
   {# one site per console (manual 1.8.6.14): no site selector; the install's name above says which #}
@@ -51,7 +52,7 @@
 <div class="frame">
 <nav class="side" id="sidenav" aria-label="Navigation"><ul>
 {% for e in nav %}
-  <li class="entry{{ ' open' if e.open }}"><a href="{{ e.href }}"{% if e.open and e.pages | length == 1 %} aria-current="page"{% endif %}>{{ e.label }}{% if e.pending %} <span class="count" title="changes pending">{{ e.pending }}</span>{% endif %}</a>
+  <li class="entry{{ ' open' if e.open }}"><a href="{{ e.href }}"{% if e.open and e.pages | length == 1 %} aria-current="page"{% endif %}>{{ nav_icon(e.id) }}{{ e.label }}{% if e.pending %} <span class="count" title="changes pending">{{ e.pending }}</span>{% endif %}</a>
   {% if e.open and e.pages | length > 1 %}<ul class="pages">
   {% for p in e.pages %}<li><a href="{{ p.href }}"{% if p.active %} class="active" aria-current="page"{% endif %}>{{ p.label }}{% if p.pending %} <span class="count" title="changes pending">{{ p.pending }}</span>{% endif %}</a></li>
   {% endfor %}</ul>{% endif %}</li>
@@ -59,7 +60,7 @@
 </ul></nav>
 <main>
 {% else %}
-<header class="topbar"><a class="brand" href="/">fabric-ctl</a></header>
+<header class="topbar"><a class="brand" href="/">{{ symbol() }}fabric-ctl</a></header>
 <main class="bare">
 {% endif %}
 {% if msg %}<p class="flash ok" role="status">{{ msg }}</p>{% endif %}

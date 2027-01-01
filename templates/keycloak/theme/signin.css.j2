@@ -1,0 +1,78 @@
+/* fabric's sign-in pages (manual 1.4.2.NEW-hosted-pages): Keycloak's own pages in the site's colours. Only looks: no
+   template of Keycloak's is replaced, so its upgrades keep working. Keycloak reads its theme once, at its start, so the
+   colours come from the web server on this same name; the copy beside this file (css/theme.css, loaded before it)
+   stands in when that one does not answer. */
+@import url("/shared/theme.css");
+html.login-pf {
+  --pf-v5-global--FontFamily--text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --pf-v5-global--FontFamily--heading: var(--pf-v5-global--FontFamily--text);
+  --pf-v5-global--Color--100: var(--text); --pf-v5-global--Color--200: var(--muted);
+  --pf-v5-global--BackgroundColor--100: var(--surface); --pf-v5-global--BackgroundColor--200: var(--raised);
+  --pf-v5-global--BorderColor--100: var(--border); --pf-v5-global--BorderColor--200: var(--border);
+  --pf-v5-global--primary-color--100: var(--button); --pf-v5-global--primary-color--200: var(--button-hover);
+  --pf-v5-global--link--Color: var(--link); --pf-v5-global--link--Color--hover: var(--button-hover);
+  --pf-v5-global--danger-color--100: var(--bad); --pf-v5-global--danger-color--200: var(--bad);
+  --pf-v5-global--warning-color--100: var(--warn); --pf-v5-global--warning-color--200: var(--warn);
+  --pf-v5-global--success-color--100: var(--good); --pf-v5-global--success-color--200: var(--good);
+}
+html.login-pf body { background: var(--bg); color: var(--text); font-size: 15px; }
+html.login-pf :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+html.login-pf a { color: var(--link); } html.login-pf a:hover { color: var(--button-hover); }
+
+/* the symbol and the site's name over one card */
+.login-pf .pf-v5-c-login { min-height: 100vh; padding: 24px 16px; background: none; }
+.login-pf .pf-v5-c-login__container { display: block; width: 100%; max-width: 420px; margin: 8vh auto 0; padding: 0; }
+.login-pf .pf-v5-c-login__header { margin: 0 0 20px; padding: 0; }
+.login-pf #kc-header-wrapper { position: relative; padding-top: 58px; color: var(--text) !important; font-size: 17px; font-weight: 600; letter-spacing: -.01em; text-transform: none; }
+.login-pf #kc-header-wrapper::before, .login-pf #kc-header-wrapper::after { content: ""; position: absolute; top: 0; left: calc(50% - 22px); width: 44px; height: 44px; }
+.login-pf #kc-header-wrapper::before { background: var(--symbol); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M17 57.5V18A18 18 0 0 1 35 0H51.5A2.5 2.5 0 0 1 54 2.5V10.5A2.5 2.5 0 0 1 51.5 13H35A5 5 0 0 0 30 18V57.5A2.5 2.5 0 0 1 27.5 60H19.5A2.5 2.5 0 0 1 17 57.5Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.login-pf #kc-header-wrapper::after { background: var(--thread); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M3 24H12.5A2 2 0 0 1 14.5 26V35A2 2 0 0 1 12.5 37H3A2 2 0 0 1 1 35V26A2 2 0 0 1 3 24ZM34.5 24H57A2 2 0 0 1 59 26V35A2 2 0 0 1 57 37H34.5A2 2 0 0 1 32.5 35V26A2 2 0 0 1 34.5 24Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.login-pf .pf-v5-c-login__main { margin: 0; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: none; }
+.login-pf .pf-v5-c-login__main-header { padding: 28px 28px 4px; border-top: 0; }
+.login-pf .pf-v5-c-login__main-body { padding: 12px 28px 28px; }
+.login-pf .pf-v5-c-login__main-footer { padding: 0 28px; }
+.login-pf .pf-v5-c-login__main-footer:not(:has(*)) { display: none; }
+.login-pf #kc-page-title { color: var(--text); font-size: 22px; font-weight: 700; line-height: 1.3; letter-spacing: -.02em; }
+
+/* fields, whatever their state; the input fills its box, so the box is what shows the focus */
+.login-pf .pf-v5-c-form__label-text { font-size: 14px; font-weight: 600; }
+.login-pf .pf-v5-c-form-control { min-height: 40px; color: var(--text); background: var(--surface); border: 1px solid var(--field); border-radius: 8px; }
+.login-pf .pf-v5-c-form-control::before, .login-pf .pf-v5-c-form-control::after { border: 0; }
+.login-pf .pf-v5-c-form-control > :is(input, select, textarea) { padding: 8px 12px; color: inherit; background: transparent; border-radius: 8px; outline-offset: 0; }
+.login-pf .pf-v5-c-form-control > select option { color: var(--text); background: var(--surface); }
+.login-pf .pf-v5-c-form-control > input:-webkit-autofill { -webkit-text-fill-color: var(--text); box-shadow: inset 0 0 0 40px var(--surface); }
+.login-pf .pf-v5-c-form-control.pf-m-readonly { background: var(--raised); }
+.login-pf .pf-v5-c-form-control.pf-m-error { border-color: var(--bad); }
+.login-pf .pf-v5-c-input-group { gap: 8px; }
+.login-pf .pf-v5-c-check__input { accent-color: var(--button); }
+.login-pf .pf-v5-c-check__label { color: var(--text); }
+.login-pf .pf-v5-c-helper-text__item-text { color: var(--muted); }
+.login-pf .pf-v5-c-helper-text__item-text.pf-m-error, .login-pf .pf-v5-c-form__label-required, .login-pf .pf-v5-c-form-control__icon { color: var(--bad); }
+
+.login-pf .pf-v5-c-button { min-height: 40px; border: 1px solid transparent; border-radius: 8px; font-size: 15px; font-weight: 600; }
+.login-pf .pf-v5-c-button::after { border: 0; }
+.login-pf .pf-v5-c-button.pf-m-primary { color: var(--button-text); background: var(--button); }
+.login-pf .pf-v5-c-button.pf-m-primary:hover { background: var(--button-hover); }
+.login-pf .pf-v5-c-button:is(.pf-m-secondary, .pf-m-control) { color: var(--text); background: var(--surface); border-color: var(--field); }
+.login-pf .pf-v5-c-button:is(.pf-m-secondary, .pf-m-control):hover { background: var(--raised); }
+.login-pf .pf-v5-c-button.pf-m-link { color: var(--link); }
+.login-pf .pf-v5-c-button:disabled { opacity: .6; }
+
+/* messages: a coloured card with words, never colour alone */
+.login-pf .pf-v5-c-alert { padding: 12px 14px; color: var(--text); background: var(--raised); border: 0; border-radius: 10px; }
+.login-pf .pf-v5-c-alert :is(.pf-v5-c-alert__title, .pf-v5-c-alert__icon) { color: inherit; }
+.login-pf .pf-v5-c-alert.pf-m-danger { color: var(--bad); background: var(--bad-soft); }
+.login-pf .pf-v5-c-alert.pf-m-warning { color: var(--warn); background: var(--warn-soft); }
+.login-pf .pf-v5-c-alert.pf-m-success { color: var(--good); background: var(--good-soft); }
+
+/* choosing another way, one-time password devices, codes */
+.login-pf :is(.pf-v5-c-data-list, .pf-v5-c-data-list__item, .pf-v5-c-tile, .pf-v5-c-panel) { color: var(--text); background: var(--surface); border-color: var(--border); border-radius: 10px; }
+.login-pf .pf-v5-c-data-list__item:hover { background: var(--raised); }
+.login-pf .pf-v5-c-tile::before { border-color: var(--field); border-radius: 10px; }
+.login-pf .pf-v5-c-tile.pf-m-selected { background: var(--accent-soft); }
+.login-pf .pf-v5-c-tile.pf-m-selected::before { border-color: var(--accent1); }
+.login-pf .pf-v5-c-tile :is(.pf-v5-c-tile__title, .pf-v5-c-tile__icon) { color: inherit; }
+.login-pf .kc-login-tooltip .kc-tooltip-text { color: var(--surface); background: var(--text); box-shadow: none; border-radius: 6px; }
+.login-pf .kc-login-tooltip .kc-tooltip-text::after { border-right-color: var(--text); }
+/* a code to scan needs its white border in the dark too */
+.login-pf #kc-totp-secret-qr-code { max-width: 100%; padding: 12px; background: #ffffff; border-radius: 10px; }

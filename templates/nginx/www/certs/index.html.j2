@@ -30,6 +30,7 @@
 {% block header_subtitle %}{{ cert_org }} &mdash; Certificate Authority for {{ domain }}{% endblock %}
 
 {% block content %}
+<div>
 <h1>Trust this network's certificate authority</h1>
 <p class="small">
   Every service on <strong>{{ domain }}</strong> uses certificates from this CA. Install the
@@ -40,6 +41,7 @@
   To check a fingerprint independently of this page, on the fabric host:
   <code>openssl x509 -noout -fingerprint -sha256 -in /opt/stepca/data/certs/root_ca.crt</code>.
 </p>
+</div>
 
 {% for cert in [('root-ca', 'Root CA', 'Trust anchor — install this on every device'),
                 ('intermediate-ca', 'Intermediate CA', 'Signs every service certificate — for chain-building devices')] %}
@@ -66,6 +68,7 @@
 </section>
 {% endfor %}
 
+<section>
 <h2>Chain bundles</h2>
 <p class="small">Both certificates in one file, for devices that import a whole chain.</p>
 <p class="row">
@@ -73,6 +76,9 @@
   <a class="button secondary" href="ca-chain.pem" target="_blank">PEM chain (.pem)</a>
 </p>
 
+</section>
+
+<section>
 <h2>Trust the root on each system</h2>
 
 <details id="tab-windows">
@@ -164,6 +170,8 @@ crypto pki authenticate {{ domain_file | upper }}-ROOT
     <tr><th>ca-certs.json</th><td>Subjects, validity and fingerprints (machine-readable)</td></tr>
   </table>
 </details>
+
+</section>
 
 <section id="join">
 <h2>Join the domain</h2>

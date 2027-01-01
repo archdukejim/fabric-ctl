@@ -1,35 +1,35 @@
-{% extends "./layout.html.j2" %}
+{% extends "../shared/base.html.j2" %}
+{% set wide = true %}
 
 {% block title %}{{ friendly_name | default(ca_name) }} &mdash; Infrastructure Manual{% endblock %}
 
 {% block extra_head %}
+  <link rel="stylesheet" href="/style.css">
   <script src="marked.min.js"></script>
   <script src="mermaid.min.js"></script>
   <script>
     if (typeof mermaid !== 'undefined') {
-      mermaid.initialize({ startOnLoad: false });
+      mermaid.initialize({ startOnLoad: false, theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'neutral' });
     }
   </script>
 {% endblock %}
 
-{% block header_subtitle %}{{ friendly_name | default(ca_name) }} &mdash; Operations & Documentation{% endblock %}
+{% block header_subtitle %}Manual{% endblock %}
+
+{% block back_link %}<p class="small"><a href="/">&larr; Back to Landing Portal</a></p>{% endblock %}
 
 {% block content %}
-    <div class="tabs-wrapper">
-      <div class="tabs" id="doc-tabs">
-        <button class="tab" data-doc="README.md">Index</button>
-        <button class="tab" data-doc="volume_1_description_and_architecture/README.md">1 Architecture</button>
-        <button class="tab" data-doc="volume_2_engineering_decisions/README.md">2 Decisions</button>
-        <button class="tab" data-doc="volume_3_installation/README.md">3 Installation</button>
-        <button class="tab" data-doc="volume_4_operations/README.md">4 Operations</button>
-      </div>
-    </div>
+    <nav class="tabs" id="doc-tabs" aria-label="Volumes">
+      <button type="button" class="tab" data-doc="README.md">Index</button>
+      <button type="button" class="tab" data-doc="volume_1_description_and_architecture/README.md">1 Architecture</button>
+      <button type="button" class="tab" data-doc="volume_2_engineering_decisions/README.md">2 Decisions</button>
+      <button type="button" class="tab" data-doc="volume_3_installation/README.md">3 Installation</button>
+      <button type="button" class="tab" data-doc="volume_4_operations/README.md">4 Operations</button>
+    </nav>
 
-    <div class="card active">
-      <div id="markdown-content">
-        <p>Loading the manual…</p>
-      </div>
-    </div>
+    <section id="markdown-content">
+      <p>Loading the manual…</p>
+    </section>
 {% endblock %}
 
 {% block extra_scripts %}
@@ -55,7 +55,9 @@
         const volume = path.split('/')[0];
         document.querySelectorAll('.tab').forEach(t => {
             const doc = t.getAttribute('data-doc');
-            t.classList.toggle('active', doc === path || (doc.includes('/') && doc.split('/')[0] === volume));
+            const active = doc === path || (doc.includes('/') && doc.split('/')[0] === volume);
+            t.classList.toggle('active', active);
+            if (active) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
         });
     }
 
@@ -100,7 +102,7 @@
             if (push && location.hash !== hash) history.pushState(null, '', hash);
             if (anchor) scrollToAnchor(anchor); else window.scrollTo(0, 0);
         } catch (error) {
-            contentDiv.innerHTML = '<p style="color:var(--error);">Failed to load ' + path + '.</p>';
+            contentDiv.innerHTML = '<p class="error" role="alert">Failed to load ' + path + '.</p>';
             console.error('Error fetching doc:', error);
         }
     }
