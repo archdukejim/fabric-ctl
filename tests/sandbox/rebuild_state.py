@@ -3,27 +3,35 @@ tests/lab/rebuild_campaign.sh), as root on the fabric host:
     python3 rebuild_state.py prepare    a person with a password of her own, an admin's group, and what an admin
                                         made by hand in Keycloak: a client with a secret, an identity provider
     python3 rebuild_state.py read       what must be the same after the rebuild, as JSON
+    python3 rebuild_state.py rekey      on the rebuilt install: the carried person's Kerberos keys (1.3.7.16.3), as
+                                        JSON: no ticket and the mark before; a wrong password at Keycloak's form
+                                        changes nothing; one sign-in there gives a ticket and removes the mark
 The person's password is read from /root/person-pw and the client's secret from /root/client-secret (0600, made by
 the test); neither is printed. prepare keeps the password Keycloak reads the old directory with in
 /root/old-directory-pw (0600): read proves it opens nothing afterwards. REBUILD_CAMS and REBUILD_CAM name the
 plan's subnet and address where the sandbox's do not fit (the lab)."""
 import base64
 import hashlib
+import html
 import json
 import os
 import re
 import subprocess
 import sys
+import urllib.parse
 
 sys.path[0:0] = ["/opt/fabric/lib", "/opt/fabric/lib/webui"]
 from fabriclib.common.load_vars import load_vars  # noqa: E402
+from fabriclib.directory.add_machine import add_machine  # noqa: E402
 from fabriclib.directory.create_person import create_person  # noqa: E402
+from fabriclib.directory.list_machines import list_machines  # noqa: E402
 from fabriclib.directory.run_op import run_op  # noqa: E402
 from fabriclib.grants.add_grant import add_grant  # noqa: E402
 from fabriclib.ipam.add_address import add_address  # noqa: E402
 from fabriclib.ipam.add_vlan import add_vlan  # noqa: E402
 from fabriclib.ipam.common.site_plan import site_plan  # noqa: E402
 from fabriclib.ipam.read_plan import read_plan  # noqa: E402
+from fabriclib.ipam.rules.set_access import set_access  # noqa: E402
 from fabriclib.keycloak.keycloak_admin import keycloak_admin  # noqa: E402
 from fabriclib.secrets.load_secrets import load_secrets  # noqa: E402
 
@@ -42,6 +50,12 @@ try:
     print('signed-in')
 except Exception:
     print('refused')
+"""
+PWD_SET = """
+import ldb
+r = samdb.search(base=str(samdb.domain_dn()), scope=ldb.SCOPE_SUBTREE,
+                 expression='(sAMAccountName=%s)' % G['name'], attrs=['pwdLastSet'])
+print(str(r[0]['pwdLastSet'][0]) if r else '')
 """
 LOOK = """
 import ldb
@@ -78,9 +92,13 @@ def prepare(v, s):
     run_op(v, s, "create_host_group", {"name": "lab"})
     run_op(v, s, "add_sudo_rule", {"name": "crew-restart", "users": [f"%{GROUP}"],
                                    "commands": ["/usr/bin/systemctl"], "run_as": ["root"], "hosts": "hosts-lab"})
+    # a machine of the old domain, as one made ahead of its join: the rebuild lists it as still to join (2.1.3.14)
+    add_machine(v, "test", "lab-pc", source="test", secrets=s, type="desktop")
     # the address plan, which lives in the directory: a VLAN with its subnet, and an address published in DNS
     add_vlan(v, "test", "20", "cams", subnet=CAMS, dhcp=False, purpose="the cameras", source="test")
     add_address(v, "test", CAM, "static", name="cam1", owner="alice", dns=True, source="test")
+    # what the cameras' VLAN reaches: a row the site keeps, which a rebuild must not lose (2.1.3.14)
+    set_access(v, "test", "20", {"dns": "allow", "ntp": "allow"}, secrets=s, source="cli")
     kc, realm = keycloak_admin(v, s)
     kc.call("POST", f"/{realm}/clients",
             {"clientId": CLIENT, "secret": secret("/root/client-secret"), "publicClient": False,
@@ -138,11 +156,14 @@ def read(v, s):
         "radius secret": hashlib.sha256(str((s.get("radius_secrets") or {}).get("ap-hall") or "").encode())
         .hexdigest()[:16] if (s.get("radius_secrets") or {}).get("ap-hall") else None,
         "person": json.loads(in_dc(LOOK, {"name": PERSON}) or "null"),
+        # the domain's machines other than fabric's own hosts: one before the rebuild, none made by it
+        "machines": sorted(m["name"] for m in list_machines(v, s) if not m["folder"].startswith("fabric-hosts")),
         "group": json.loads(in_dc(LOOK, {"name": GROUP}) or "null"),
         # the plan's entries as they were made, without what is the install's own (the site, the read's time)
         "plan": {"block": plan["block"], "vlan": [x for x in plan["vlans"] if x["id"] == 20],
                  "subnet": {k: cams.get(k) for k in ("name", "cidr", "vlan", "gateway", "dhcp", "id", "kind")},
-                 "ranges": cams.get("ranges"), "addresses": cams.get("addresses")},
+                 "ranges": cams.get("ranges"), "addresses": cams.get("addresses"),
+                 "rules": [r for r in plan.get("rules") or [] if r.get("net") == "20"]},
         "grant": json.loads(in_dc("from grant_store import read_grant\n"
                                   "print(json.dumps(read_grant(samdb, G['name'])))", {"name": GRANT}) or "null"),
         "sudo rule": json.loads(in_dc(
@@ -166,6 +187,74 @@ def read(v, s):
     }, indent=1))
 
 
+def ticket(v):
+    """Whether the DC gives the person a Kerberos ticket for the password she knows (kinit, the password on stdin)."""
+    res = subprocess.run(["docker", "exec", "-i", "-e", "KRB5CCNAME=/tmp/rebuild-cc", "samba", "kinit",
+                          f"{PERSON}@{v['ad_domain'].upper()}"], input=secret("/root/person-pw") + "\n",
+                         capture_output=True, text=True)
+    return res.returncode == 0
+
+
+def form_signin(v, password):
+    """The person at Keycloak's own sign-in form, as a browser: the form fetched, then posted with its cookies.
+    Returns (the form's status, the answer's status, whether the answer goes back to the app)."""
+    from webui.tlsclient import PinnedHTTPSConnection
+    realm = v.get("webui_realm") or v["domain"]
+    ca = os.path.join(v["deploy_base_dir"], "stepca", "data", "certs", "root_ca.crt")
+    cookies = {}
+
+    def request(method, url, form=None):
+        parts = urllib.parse.urlsplit(url)
+        conn = PinnedHTTPSConnection(v["ip_keycloak"], 8443, v["hostname_keycloak"], ca)
+        headers = {"Host": v["hostname_keycloak"], "X-Forwarded-Proto": "https",
+                   "X-Forwarded-Host": v["hostname_keycloak"],
+                   "Cookie": "; ".join(f"{k}={val}" for k, val in cookies.items())}
+        body = urllib.parse.urlencode(form) if form is not None else None
+        if body:
+            headers["Content-Type"] = "application/x-www-form-urlencoded"
+        conn.request(method, parts.path + ("?" + parts.query if parts.query else ""), body=body, headers=headers)
+        res = conn.getresponse()
+        for value in res.msg.get_all("Set-Cookie") or []:
+            name, _, rest = value.partition("=")
+            cookies[name] = rest.split(";")[0]
+        return res.status, res.getheader("Location") or "", res.read().decode(errors="replace")
+
+    query = urllib.parse.urlencode({"client_id": CLIENT, "redirect_uri": "https://app.example/cb",
+                                    "response_type": "code", "scope": "openid"})
+    first, _, page = request("GET", f"/realms/{realm}/protocol/openid-connect/auth?{query}")
+    action = re.search(r'<form[^>]*id="kc-form-login"[^>]*action="([^"]+)"', page)
+    if not action:
+        return first, 0, False
+    status, location, _ = request("POST", html.unescape(action.group(1)),
+                                  {"username": PERSON, "password": password, "credentialId": ""})
+    return first, status, location.startswith("https://app.example/cb")
+
+
+def marked(v, s):
+    """Whether the People page's list marks the person as still to sign in at fabric's page."""
+    people = run_op(v, s, "list_people", {})
+    return [u.get("rekey") for u in people.get("users", []) if u["uid"] == PERSON]
+
+
+def rekey(v, s):
+    kc, realm = keycloak_admin(v, s)
+    flows = [e.get("providerId") for e in kc.call("GET", f"/{realm}/authentication/flows/fabric-signin/executions")[1]]
+    out = {"password step": [p for p in flows if p and "password-form" in p],
+           "ticket before": ticket(v), "marked before": marked(v, s),
+           "pwdLastSet before": in_dc(PWD_SET, {"name": PERSON})}
+    out["wrong password"] = form_signin(v, "not-" + secret("/root/person-pw"))
+    out["ticket after a wrong password"] = ticket(v)
+    out["marked after a wrong password"] = marked(v, s)
+    out["sign-in"] = form_signin(v, secret("/root/person-pw"))
+    out["ticket after"] = ticket(v)
+    out["marked after"] = marked(v, s)
+    out["pwdLastSet moved"] = in_dc(PWD_SET, {"name": PERSON}) != out.pop("pwdLastSet before")
+    once = in_dc(PWD_SET, {"name": PERSON})
+    out["second sign-in"] = form_signin(v, secret("/root/person-pw"))
+    out["second sign-in set nothing"] = in_dc(PWD_SET, {"name": PERSON}) == once
+    print(json.dumps(out, indent=1))
+
+
 if __name__ == "__main__":
     vars_ = load_vars()
-    {"prepare": prepare, "read": read}[sys.argv[1]](vars_, load_secrets(v=vars_))
+    {"prepare": prepare, "read": read, "rekey": rekey}[sys.argv[1]](vars_, load_secrets(v=vars_))

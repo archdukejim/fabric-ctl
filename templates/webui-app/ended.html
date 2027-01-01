@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}This window was closed · fabric-ctl{% endblock %}{% block body %}
+<section class="card"><h1>This window was closed</h1>
+<p>Nothing was done in this window for {{ minutes }} minute{{ '' if minutes == 1 else 's' }}, so the page it showed was taken off the screen.
+You are still signed in: the console was in use in another window.</p>
+<p><a class="btn" href="{{ back }}">Back to the page</a></p></section>
+{% endblock %}

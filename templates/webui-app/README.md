@@ -25,6 +25,7 @@ The page templates (Jinja2, rendered by `views/render_page.py` with autoescape; 
 | `policies.html` | Directory · Policies: the password policy, Group Policy, the sudo rules |
 | `people.html` | Directory · People: the list, a person's page, Add person |
 | `error.html` | The error page |
+| `ended.html` | The page a window shows once its timer ran out while the session lives elsewhere: no data, a link back |
 | `freeradius.html` | The freeradius page |
 | `dns_filter.html` | The DNS filter tab |
 | `kea.html` | The kea page |

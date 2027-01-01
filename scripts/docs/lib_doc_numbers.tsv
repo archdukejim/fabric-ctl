@@ -315,6 +315,7 @@ file	fabriclib-breakglass|src/fabriclib/breakglass/run_admin_command.py	6
 file	fabriclib-breakglass|src/fabriclib/breakglass/write_break_glass_file.py	4	
 file	fabriclib-carryover|src/fabriclib/carryover/carried_settings.py	1	
 file	fabriclib-carryover|src/fabriclib/carryover/carry_dns.py	2	
+file	fabriclib-carryover|src/fabriclib/carryover/carry_machines.py	22	
 file	fabriclib-carryover|src/fabriclib/carryover/carry_over.py	20	
 file	fabriclib-carryover|src/fabriclib/carryover/carry_people.py	3	
 file	fabriclib-carryover|src/fabriclib/carryover/carry_plan.py	4	
@@ -323,6 +324,7 @@ file	fabriclib-carryover|src/fabriclib/carryover/carry_record.py	6
 file	fabriclib-carryover|src/fabriclib/carryover/carry_request.py	7	
 file	fabriclib-carryover|src/fabriclib/carryover/carry_status.py	21	
 file	fabriclib-carryover|src/fabriclib/carryover/check_source.py	8	
+file	fabriclib-carryover|src/fabriclib/carryover/dump_machines.py	23	
 file	fabriclib-carryover|src/fabriclib/carryover/dump_people.py	9	
 file	fabriclib-carryover|src/fabriclib/carryover/dump_plan.py	10	
 file	fabriclib-carryover|src/fabriclib/carryover/dump_realm.py	11	
@@ -964,6 +966,7 @@ file	fabriclib-keycloak|src/fabriclib/keycloak/ensure_mfa_flow.py	7	0.6.0 / 2026
 file	fabriclib-keycloak|src/fabriclib/keycloak/ensure_openbao_client.py	8	
 file	fabriclib-keycloak|src/fabriclib/keycloak/ensure_rbac_roles.py	9	
 file	fabriclib-keycloak|src/fabriclib/keycloak/ensure_realm.py	10	
+file	fabriclib-keycloak|src/fabriclib/keycloak/ensure_rekey_mapper.py	38	
 file	fabriclib-keycloak|src/fabriclib/keycloak/ensure_signin_flows.py	26	
 file	fabriclib-keycloak|src/fabriclib/keycloak/ensure_user_profile.py	34	
 file	fabriclib-keycloak|src/fabriclib/keycloak/ensure_webui_client.py	11	
@@ -973,7 +976,7 @@ file	fabriclib-keycloak|src/fabriclib/keycloak/install_sso_keytab.py	27
 file	fabriclib-keycloak|src/fabriclib/keycloak/keycloak_admin.py	14	
 file	fabriclib-keycloak|src/fabriclib/keycloak/list_app_clients.py	23	
 file	fabriclib-keycloak|src/fabriclib/keycloak/quote.py	15	
-file	fabriclib-keycloak|src/fabriclib/keycloak/realm_verifier.py	38	
+file	fabriclib-keycloak|src/fabriclib/keycloak/realm_verifier.py	39	
 file	fabriclib-keycloak|src/fabriclib/keycloak/remove_app_client.py	24	
 file	fabriclib-keycloak|src/fabriclib/keycloak/remove_retired_client.py	32	
 file	fabriclib-keycloak|src/fabriclib/keycloak/render_signin_theme.py	36	
@@ -1552,7 +1555,7 @@ file	webui|src/webui/agentclient/dns_filter_overview.py	146
 file	webui|src/webui/agentclient/domain_overview.py	125	
 file	webui|src/webui/agentclient/explain_grants.py	248	
 file	webui|src/webui/agentclient/federation_overview.py	130	
-file	webui|src/webui/agentclient/forward_call.py	338	
+file	webui|src/webui/agentclient/forward_call.py	343	
 file	webui|src/webui/agentclient/gpo_change.py	126	
 file	webui|src/webui/agentclient/gpo_overview.py	127	
 file	webui|src/webui/agentclient/hold_change.py	211	
@@ -1694,6 +1697,7 @@ file	webui|src/webui/devpreview/sample_radius_guides.py	68
 file	webui|src/webui/devpreview/sample_result.py	69	
 file	webui|src/webui/handler.py	71	
 file	webui|src/webui/httpio/cookie_header.py	72	
+file	webui|src/webui/httpio/local_path.py	338	
 file	webui|src/webui/httpio/multipart_stream.py	327	
 file	webui|src/webui/httpio/read_cookie.py	73	
 file	webui|src/webui/httpio/read_form.py	74	
@@ -1702,7 +1706,7 @@ file	webui|src/webui/oidc.py	76
 file	webui|src/webui/routes/access_page.py	252	
 file	webui|src/webui/routes/account_page.py	222	
 file	webui|src/webui/routes/account_post.py	223	
-file	webui|src/webui/routes/api_call.py	339	
+file	webui|src/webui/routes/api_call.py	344	
 file	webui|src/webui/routes/apps_page.py	331	
 file	webui|src/webui/routes/apps_post.py	332	
 file	webui|src/webui/routes/backups_page.py	322	
@@ -1772,6 +1776,8 @@ file	webui|src/webui/session/find_session.py	96
 file	webui|src/webui/session/finish_login.py	97	
 file	webui|src/webui/session/page_context.py	98	
 file	webui|src/webui/session/renew_session.py	99	
+file	webui|src/webui/session/session_ended.py	339	
+file	webui|src/webui/session/session_ends.py	340	
 file	webui|src/webui/session/start_login.py	100	
 file	webui|src/webui/tlsclient.py	101	
 file	webui|src/webui/views/access.py	253	
@@ -1791,6 +1797,7 @@ file	webui|src/webui/views/dhcp_options.py	288
 file	webui|src/webui/views/directory.py	123	
 file	webui|src/webui/views/dirsrv.py	108	0.5.0 / 2026-10-05
 file	webui|src/webui/views/dns_filter.py	151	
+file	webui|src/webui/views/ended_page.py	341	
 file	webui|src/webui/views/error_page.py	109	
 file	webui|src/webui/views/federation.py	131	
 file	webui|src/webui/views/freeradius.py	110	
@@ -1822,6 +1829,7 @@ file	webui|src/webui/views/settings.py	199
 file	webui|src/webui/views/settings_plan.py	200	
 file	webui|src/webui/views/sites.py	260	
 file	webui|src/webui/views/stepca.py	118	
+file	webui|src/webui/views/timer_css.py	342	
 file	webui|src/webui/views/tree.py	298	
 file	webui|src/webui/views/tsig_result.py	119	
 function	fabricctl-agent|src/agent/apply_filter_now.py|apply_filter_now	1	
@@ -2083,6 +2091,7 @@ function	fabricctl-jinja|src/containers/samba/browse_ou.py|browse_ou	6
 function	fabricctl-jinja|src/containers/samba/carry_grants_in.py|carry_grants_in	1	
 function	fabricctl-jinja|src/containers/samba/carry_people_in.py|_account	1	
 function	fabricctl-jinja|src/containers/samba/carry_people_in.py|_make_person	4	
+function	fabricctl-jinja|src/containers/samba/carry_people_in.py|_mark_rekey	6	
 function	fabricctl-jinja|src/containers/samba/carry_people_in.py|_number_taken	2	
 function	fabricctl-jinja|src/containers/samba/carry_people_in.py|_replace	3	
 function	fabricctl-jinja|src/containers/samba/carry_people_in.py|carry_people_in	5	
@@ -2491,6 +2500,7 @@ function	fabriclib-backup|src/fabriclib/backup/old_address_uses.py|_hits	1
 function	fabriclib-backup|src/fabriclib/backup/old_address_uses.py|old_address_uses	2	
 function	fabriclib-backup|src/fabriclib/backup/open_bundle_key.py|open_bundle_key	1	
 function	fabriclib-backup|src/fabriclib/backup/open_section.py|open_section	1	
+function	fabriclib-backup|src/fabriclib/backup/pack_section.py|_pack	2	
 function	fabriclib-backup|src/fabriclib/backup/pack_section.py|pack_section	1	
 function	fabriclib-backup|src/fabriclib/backup/pause_unit.py|pause_unit	1	
 function	fabriclib-backup|src/fabriclib/backup/postgres_login.py|postgres_login	1	
@@ -2541,6 +2551,7 @@ function	fabriclib-carryover|src/fabriclib/carryover/carried_settings.py|carried
 function	fabriclib-carryover|src/fabriclib/carryover/carry_dns.py|_apply	2	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_dns.py|_asked_once	1	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_dns.py|carry_dns	3	
+function	fabriclib-carryover|src/fabriclib/carryover/carry_machines.py|carry_machines	1	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_over.py|_show	1	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_over.py|carry_over	2	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_people.py|carry_people	1	
@@ -2556,6 +2567,7 @@ function	fabriclib-carryover|src/fabriclib/carryover/carry_record.py|write_carry
 function	fabriclib-carryover|src/fabriclib/carryover/carry_request.py|carry_request	1	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_status.py|carry_status	1	
 function	fabriclib-carryover|src/fabriclib/carryover/check_source.py|check_source	1	
+function	fabriclib-carryover|src/fabriclib/carryover/dump_machines.py|dump_machines	1	
 function	fabriclib-carryover|src/fabriclib/carryover/dump_people.py|dump_people	2	
 function	fabriclib-carryover|src/fabriclib/carryover/dump_people.py|settings_groups	1	
 function	fabriclib-carryover|src/fabriclib/carryover/dump_plan.py|dump_plan	1	
@@ -2572,6 +2584,7 @@ function	fabriclib-carryover|src/fabriclib/carryover/plan_carry_over.py|plan_car
 function	fabriclib-carryover|src/fabriclib/carryover/plan_changes.py|_entries	3	
 function	fabriclib-carryover|src/fabriclib/carryover/plan_changes.py|_holds	1	
 function	fabriclib-carryover|src/fabriclib/carryover/plan_changes.py|_options	2	
+function	fabriclib-carryover|src/fabriclib/carryover/plan_changes.py|_rules	5	
 function	fabriclib-carryover|src/fabriclib/carryover/plan_changes.py|plan_changes	4	
 function	fabriclib-carryover|src/fabriclib/carryover/read_source.py|_load	1	
 function	fabriclib-carryover|src/fabriclib/carryover/read_source.py|read_source	2	
@@ -3534,6 +3547,7 @@ function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_rbac_roles.py|_q	1
 function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_rbac_roles.py|_role	2	
 function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_rbac_roles.py|ensure_rbac_roles	3	
 function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_realm.py|ensure_realm	1	
+function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_rekey_mapper.py|ensure_rekey_mapper	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_signin_flows.py|_ensure_shape	3	
 function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_signin_flows.py|_shape	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_signin_flows.py|_unbind	5	
@@ -3564,7 +3578,7 @@ function	fabriclib-keycloak|src/fabriclib/keycloak/signin_levels.py|signin_level
 function	fabriclib-keycloak|src/fabriclib/keycloak/signin_page_suffixes.py|signin_page_suffixes	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/step.py|step	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/user_has_role.py|user_has_role	1	
-function	fabriclib-keycloak|src/fabriclib/keycloak/verify_user_token.py|_client	1	0.11.0 / 2027-01-01
+function	fabriclib-keycloak|src/fabriclib/keycloak/verify_user_token.py|_client	1	0.12.0 / 2027-01-01
 function	fabriclib-keycloak|src/fabriclib/keycloak/verify_user_token.py|verify_user_token	2	
 function	fabriclib-ldap|src/fabriclib/ldap/add_device.py|add_device	1	0.5.0 / 2026-10-04
 function	fabriclib-ldap|src/fabriclib/ldap/add_role.py|add_role	1	0.5.0 / 2026-10-04
@@ -4878,6 +4892,7 @@ function	webui|src/webui/handler.py|Handler.redirect	4
 function	webui|src/webui/handler.py|Handler.send	3	
 function	webui|src/webui/handler.py|Handler.send_stream	11	
 function	webui|src/webui/httpio/cookie_header.py|cookie_header	1	
+function	webui|src/webui/httpio/local_path.py|local_path	1	
 function	webui|src/webui/httpio/multipart_stream.py|MultipartStream.__init__	1	
 function	webui|src/webui/httpio/multipart_stream.py|MultipartStream._fill	2	
 function	webui|src/webui/httpio/multipart_stream.py|MultipartStream.next_part	3	
@@ -5019,6 +5034,8 @@ function	webui|src/webui/session/find_session.py|find_session	1
 function	webui|src/webui/session/finish_login.py|finish_login	1	
 function	webui|src/webui/session/page_context.py|page_context	1	
 function	webui|src/webui/session/renew_session.py|renew_session	1	
+function	webui|src/webui/session/session_ended.py|session_ended	1	
+function	webui|src/webui/session/session_ends.py|session_ends	1	
 function	webui|src/webui/session/start_login.py|start_login	1	
 function	webui|src/webui/tlsclient.py|PinnedHTTPSConnection.__init__	1	
 function	webui|src/webui/tlsclient.py|PinnedHTTPSConnection.connect	2	
@@ -5046,6 +5063,7 @@ function	webui|src/webui/views/dirsrv.py|dirsrv	1	0.5.0 / 2026-10-05
 function	webui|src/webui/views/dns_filter.py|_ago	1	
 function	webui|src/webui/views/dns_filter.py|_first_fetch_pending	3	
 function	webui|src/webui/views/dns_filter.py|dns_filter	2	
+function	webui|src/webui/views/ended_page.py|ended_page	1	
 function	webui|src/webui/views/error_page.py|error_page	1	
 function	webui|src/webui/views/federation.py|federation	1	
 function	webui|src/webui/views/freeradius.py|freeradius	1	
@@ -5083,6 +5101,8 @@ function	webui|src/webui/views/settings.py|settings	1
 function	webui|src/webui/views/settings_plan.py|settings_plan	1	
 function	webui|src/webui/views/sites.py|sites	1	
 function	webui|src/webui/views/stepca.py|stepca	1	
+function	webui|src/webui/views/timer_css.py|_seconds	1	
+function	webui|src/webui/views/timer_css.py|timer_css	2	
 function	webui|src/webui/views/tree.py|tree	1	
 function	webui|src/webui/views/tsig_result.py|tsig_result	1	
 page	fabricctl-agent	2	

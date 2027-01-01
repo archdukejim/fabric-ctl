@@ -16,6 +16,7 @@ variable "REVISION" { default = "" }
 variable "BASE_DEBIAN" { default = "" }
 variable "BASE_STEPCA" { default = "" }
 variable "BASE_GOLANG" { default = "" }
+variable "BASE_JDK" { default = "" }
 variable "BASE_KEYCLOAK" { default = "" }
 variable "KEA_VERSION" { default = "" }
 variable "KEA_REPO" { default = "" }
@@ -67,7 +68,7 @@ target "kea" {
 target "keycloak" {
   inherits = ["_fabric"]
   context  = "${CONTEXTS}/keycloak"
-  args     = { BASE_IMAGE = BASE_KEYCLOAK }
+  args     = { BASE_IMAGE = BASE_KEYCLOAK, JDK_IMAGE = BASE_JDK }
   tags     = ["${REGISTRY}/keycloak:${TAG}"]
 }
 

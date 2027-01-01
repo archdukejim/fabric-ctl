@@ -3,6 +3,7 @@ import os
 from fabriclib.backup.bundle_key_from import bundle_key_from
 from fabriclib.carryover.carried_settings import carried_settings
 from fabriclib.carryover.carry_dns import carry_dns
+from fabriclib.carryover.carry_machines import carry_machines
 from fabriclib.carryover.carry_people import carry_people
 from fabriclib.carryover.carry_plan import carry_plan
 from fabriclib.carryover.carry_realm import carry_realm
@@ -11,7 +12,7 @@ from fabriclib.carryover.check_source import check_source
 from fabriclib.carryover.parts import BEFORE_SETUP, BUILT, WORK_DIR
 from fabriclib.carryover.place_ca import place_ca
 from fabriclib.carryover.place_radius_secrets import place_radius_secrets
-from fabriclib.carryover.plan_carry_over import plan_carry_over
+from fabriclib.carryover.plan_carry_over import FIRST_SIGN_IN, plan_carry_over
 from fabriclib.carryover.read_source import read_source
 from fabriclib.carryover.write_settings_file import write_settings_file
 from fabriclib.common.errors import ValidationError
@@ -59,7 +60,7 @@ def carry_over(base, config_dir, path, key, version, actor, named=None, password
     print(f"{path}: {manifest.get('host')}, {manifest.get('made')}, fabric {manifest.get('fabric_version')}, "
           f"domain {manifest.get('domain')}, AD domain {manifest.get('ad_domain')}")
     plan = plan_carry_over(base, config_dir, manifest, old, set_up, source=(path, identity), passwords=passwords,
-                           people=carry_people, realm=carry_realm, plan=carry_plan,
+                           people=carry_people, realm=carry_realm, plan=carry_plan, machines=carry_machines,
                            carried=read_carry_record(config_dir, work_dir))
     parts = list(named) if named is not None else [p for p in BUILT if (p in BEFORE_SETUP) != set_up]
     _show(plan, parts if running else None)
@@ -112,10 +113,16 @@ def carry_over(base, config_dir, path, key, version, actor, named=None, password
                 sync_grants(v, actor, "cli", quiet=True)
             did, listed = got["added"], got["listed"]
             print(f"  people: {len(did)} added, {len(listed)} listed")
+            if passwords and did:
+                print(f"  {FIRST_SIGN_IN}")
         if part == "signin":
             got = carry_realm(config_dir, v, path, identity)
             did, listed = got["added"], got["listed"]
             print(f"  signin: the realm carried whole ({len(did) - 1} clients, providers and flows named above)")
+        if part == "machines":
+            got = carry_machines(v, path, identity)
+            did, listed = got["added"], got["listed"]
+            print(f"  machines: {len(listed)} still to join this domain")
         for what, why in listed:
             print(f"  left: {what} — {why}")
         out["left"][part] = len(listed)

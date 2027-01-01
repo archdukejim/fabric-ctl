@@ -2,6 +2,7 @@ import os
 
 from fabriclib.carryover.carried_settings import carried_settings
 from fabriclib.carryover.carry_dns import carry_dns
+from fabriclib.carryover.carry_machines import carry_machines
 from fabriclib.carryover.carry_people import carry_people
 from fabriclib.carryover.carry_plan import carry_plan
 from fabriclib.carryover.carry_realm import carry_realm
@@ -12,8 +13,13 @@ from fabriclib.dns.constants import RECORD_TYPES
 from fabriclib.pki.common.cert_fingerprint import cert_fingerprint
 
 
+# a carried hash gives no Kerberos keys: fabric's sign-in step makes them at the first sign-in (manual 1.3.7.16.3)
+FIRST_SIGN_IN = ("Kerberos (single sign-on, a ticket for a file share) works for each of them once they have signed "
+                 "in at fabric's sign-in page: send people there first. The console's People page marks who has not")
+
+
 def plan_carry_over(base, config_dir, manifest, old, set_up, request=zone_request, source=None, passwords=True,
-                    people=carry_people, realm=carry_realm, carried=None, plan=carry_plan):
+                    people=carry_people, realm=carry_realm, carried=None, plan=carry_plan, machines=carry_machines):
     """Purpose: what a carry-over from this source would do here, part by part, with nothing changed (manual
              1.3.7.16.2: each part shows what it will do before it does it). Of the bundle, only its settings and,
              on a set-up install, its people file are opened.
@@ -22,7 +28,8 @@ def plan_carry_over(base, config_dir, manifest, old, set_up, request=zone_reques
              for the names it holds (tests); source — (the bundle's path, its private key) for the people part's
              and sign-in parts'
              plans, or None to leave them unread; passwords — whether hashes would be carried; people, realm —
-             the people and sign-in parts' runners (tests); plan — the address plan part's (tests); carried —
+             the people and sign-in parts' runners (tests); plan — the address plan part's, machines — the machines
+             part's (tests); carried —
              the record of the parts run here before
              (carry_record's), or None.
     Returns: [{"part", "runs": bool (it can run here now), "skip": bool (it has nothing to do here: a run of
@@ -87,6 +94,7 @@ def plan_carry_over(base, config_dir, manifest, old, set_up, request=zone_reques
             lines += [f"left: {what} — {why}" for what, why in did["listed"]]
             if passwords:
                 lines.append("each person keeps their password (its hash is carried); --no-passwords leaves them out")
+                lines.append(FIRST_SIGN_IN)
         if part == "signin" and runs and (carried or {}).get("signin"):
             runs, skip = False, True
             lines.append(f"the realm was carried on {carried['signin'].get('when')}: it is not carried twice "
@@ -102,5 +110,10 @@ def plan_carry_over(base, config_dir, manifest, old, set_up, request=zone_reques
                              "at this install. Everyone is signed out")
                 lines += [f"carry: {what}" for what in did["added"]]
                 lines += [f"left: {what} — {why}" for what, why in did["listed"]]
+        if part == "machines" and runs and source:
+            did = machines(load_vars(os.path.join(config_dir, "vars.yaml")), source[0], source[1], dry=True)
+            lines.append("a list only: nothing is made for a machine here")
+            lines += [f"left: {what} — {why}" for what, why in did["listed"]] or [
+                "every machine the old domain had is joined here, or it had none"]
         out.append({"part": part, "runs": runs, "skip": skip, "lines": lines})
     return out

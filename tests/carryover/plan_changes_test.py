@@ -25,7 +25,11 @@ def check(name, ok, detail=""):
 
 EMPTY_SET = {"options": [], "option_defs": [], "client_classes": []}
 OLD = {
-    "site": "lan", "block": 7, "rules": [{"net": "iot"}], "rules_kept": True,
+    "site": "lan", "block": 7, "rules_kept": True,
+    # rows kept: the things' VLAN reaches DNS and DHCP, the cameras' the console, outside may ping; one row is for
+    # a VLAN the plan no longer has, and one names a service this release does not know
+    "rules": [{"net": "20", "dns": "allow", "dhcp": "allow", "telnet": "allow"}, {"net": "30", "web": "allow"},
+              {"net": "any", "ping": "allow"}, {"net": "99", "dns": "allow"}],
     "vlans": [{"id": 1, "location": "", "name": "lan", "purpose": "the house", "access": "full", "notes": ""},
               {"id": 20, "location": "", "name": "iot", "purpose": "", "access": "guest", "notes": "things"},
               {"id": 30, "location": "", "name": "cams", "purpose": "", "access": "full", "notes": ""}],
@@ -65,7 +69,8 @@ HERE = {"site": "hq", "block": None, "rules": [], "rules_kept": False,
 READ = {"sites": [{"name": "hq", "created": "x", "block": None}]}
 ORG = [{"site": "hq", "name": "lan", "cidr": "10.0.0.0/24", "kind": "lan", "allow_overlap": ""},
        {"site": "branch", "name": "far", "cidr": "10.9.9.0/24", "kind": "subnet", "allow_overlap": ""}]
-V = {"site_name": "hq", "dns": {"dynamic_zone_var": {"A": [{"name": "taken", "ip": "10.0.0.99"}]}}}
+V = {"site_name": "hq", "host_ip": "10.0.0.2", "lan_cidr": "10.0.0.0/24",
+     "dns": {"dynamic_zone_var": {"A": [{"name": "taken", "ip": "10.0.0.99"}]}}}
 
 before = copy.deepcopy(HERE)
 changes, added, listed = plan_changes(V, OLD, HERE, READ, ORG)
@@ -109,8 +114,30 @@ check("negative: a reservation whose MAC another reservation has is listed, not 
       ("address", "10.0.0.151") not in by and "address 10.0.0.151 of lan" in why, listed)
 check("negative: an address whose DNS name the settings already give is listed",
       "settings already name taken" in why.get("address 10.0.0.21 of lan", ""), listed)
-check("negative: the access rules are never carried, and the list says where to set them",
-      "Networks tab" in why.get("the site's access rules", "") and not any(c["what"] == "rules" for c in changes))
+ROWS = by[("rules", None)]["fields"]["rules"] if ("rules", None) in by else None
+check("positive: the access rules are carried as the site's rows, each with every service allowed or denied, an "
+      "unknown service dropped",
+      ROWS is not None and {r["net"]: sorted(s for s in r if r[s] == "allow") for r in ROWS}
+      == {"20": ["dhcp", "dns"], "any": ["ping"]} and all("telnet" not in r for r in ROWS)
+      and changes[-1]["what"] == "rules" and any(a.startswith("the site's access rules (2 networks") for a in added),
+      (ROWS, added))
+check("negative: a row for a VLAN that is here under another name, and one for a VLAN no plan has, are listed and "
+      "left out", "under the same name" in why.get("the access rules of 30", "")
+      and "under the same name" in why.get("the access rules of 99", ""), listed)
+# the host's VLAN (VLAN 1 holds 10.0.0.2) denied SSH by a carried row: what every change of the table refuses
+CUT = copy.deepcopy(OLD)
+CUT["rules"] = [{"net": "1", "dns": "allow", "web": "allow"}, {"net": "20", "dns": "allow"}]
+cut_changes, cut_added, cut_listed = plan_changes(V, CUT, copy.deepcopy(HERE), READ, ORG)
+check("negative: rows that would leave the host's VLAN without SSH are not carried, none of them, and the list "
+      "says why and where to set them",
+      not any(c["what"] == "rules" for c in cut_changes) and not any("access rules" in a for a in cut_added)
+      and "without ssh" in dict(cut_listed).get("the site's access rules", "")
+      and "Networks tab" in dict(cut_listed)["the site's access rules"]
+      and "--force" not in dict(cut_listed)["the site's access rules"], cut_listed)
+NONE = copy.deepcopy(OLD)
+NONE["rules"], NONE["rules_kept"] = [], False
+check("negative: an old site that kept no rows carries none: this site's own defaults stand",
+      not any(c["what"] == "rules" for c in plan_changes(V, NONE, copy.deepcopy(HERE), READ, ORG)[0]))
 
 # a second run, on the plan as the first left it
 AFTER = copy.deepcopy(HERE)
@@ -124,10 +151,18 @@ for name in ("lan", "iot"):
     sub["addresses"] = [c["fields"] for c in changes if c["what"] == "address" and c["subnet"] == name]
     AFTER["subnets"].append(sub)
 AFTER["site_options"] = by[("options", "hq")]["fields"]
+AFTER["rules"], AFTER["rules_kept"] = ROWS, True
 changes2, added2, listed2 = plan_changes(V, OLD, AFTER, {"sites": [{"name": "hq", "created": "x", "block": 7}]},
                                          ORG + [{"site": "hq", "name": "iot", "cidr": "10.7.20.0/24",
                                                  "kind": "dhcp", "allow_overlap": ""}])
-check("positive: a second run adds nothing", changes2 == [] and added2 == [], (changes2, added2))
+check("positive: a second run adds nothing, and says nothing of the rules it finds as it left them",
+      changes2 == [] and added2 == [] and "the site's access rules" not in dict(listed2), (changes2, added2, listed2))
+MINE = copy.deepcopy(AFTER)
+MINE["rules"] = [{"net": "20", "dns": "allow"}]
+mine = plan_changes(V, OLD, MINE, {"sites": [{"name": "hq", "created": "x", "block": 7}]}, ORG)
+check("negative: a site that keeps other rows of its own keeps them, and the list says so",
+      not any(c["what"] == "rules" for c in mine[0]) and "left as they are" in dict(mine[2]).get(
+          "the site's access rules", ""), mine[2])
 check("a second run lists what the first left", {w for w, _ in listed2} >= {"address 10.0.0.151 of lan",
                                                                            "subnet ghost (10.7.40.0/24)"}, listed2)
 

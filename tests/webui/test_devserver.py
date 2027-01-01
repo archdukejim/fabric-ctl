@@ -2016,4 +2016,33 @@ check(f"the production server has no dev switch ({len(prod_files)} files): never
       and "devpreview import" not in src and '"dev"' not in src and "DEV" not in src)
 check("dev server listens on 127.0.0.1 unless told otherwise",
       'default="127.0.0.1"' in open(os.path.join(UX_WEB, "devserver.py")).read())
+# --- the session's end on the page (manual 1.8.2): ?session=<seconds> shows it soon in the preview
+with serve():
+    page = get("/dns/zones?session=75")
+    check("a page with a session to end: it leaves itself two seconds after the end, for the page that was open",
+          '<meta http-equiv="refresh" content="77;url=/session/ended?next=/dns/zones%3Fsession%3D75">' in page, page[:500])
+    check("...its warning is timed by a stylesheet (a minute before), and offers to stay signed in on this page",
+          'href="/static/timer.css?warn=15&amp;shown=60"' in page and 'class="session-warn" role="alert"' in page
+          and "You will be signed out in one minute" in page and 'action="/session/keep"' in page
+          and 'name="next" value="/dns/zones?session=75"' in page and "<script" not in page, page[:2500])
+    page = get("/dns/zones?session=40&by=max")
+    check("a session at its longest life: the warning says it cannot be put off, and offers no button",
+          "Your session ends in 40 seconds" in page and "8 hours at most" in page
+          and 'action="/session/keep"' not in page and 'content="42;url=/session/ended' in page, page[:2500])
+    page = get("/dns/zones")
+    check("negative: a page without a session's end (the preview has no sign-in) carries no timer and no warning",
+          "/session/ended" not in page and "session-warn" not in page and "timer.css" not in page, page[:500])
+    st, loc, csp, body = req("GET", "/static/timer.css?warn=15&shown=60")
+    check("the timed stylesheet", st == 200 and ".session-warn{animation-delay:15s}" in body, (st, body))
+    st, loc, page = post("/session/keep", {"next": "/dns/zones"})
+    check("Stay signed in loads the page again", st == 303 and loc == "/dns/zones", (st, loc))
+    st, loc, page = post("/session/keep", {"next": "https://evil.test/"})
+    check("negative: Stay signed in never goes to another site", st == 303 and loc == "/", (st, loc))
+    st, loc, csp, body = req("GET", "/session/ended?next=/dns/zones")
+    check("the page a closed window shows: no frame, no data, the way back", st == 200
+          and "This window was closed" in body and 'href="/dns/zones"' in body and '<nav class="side"' not in body, body)
+    css = get("/static/app.css")
+    check("the warning is hidden until its time and needs no script (an animation shows it)",
+          ".session-warn{visibility:hidden" in css and "@keyframes session-warn{to{visibility:visible}}" in css, "")
+
 sys.exit(1 if FAILED else 0)
