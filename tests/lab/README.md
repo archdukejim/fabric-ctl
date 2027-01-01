@@ -18,6 +18,11 @@ lab of campaigns (manual 3.1.5).
 | `dot1x_scripts.sh` | The generated 802.1X scripts on a Windows VM's PowerShell 5.1 (manual 3.1.5.12, decision 2.1.11.4), from Git Bash: syntax and import only, never run |
 | `dot1x_scripts_make.py` | Generates both scripts by the console's own function, and the three broken ones the check must catch |
 | `dot1x_scripts_check.ps1` | Runs on the VM: the version is 5.1, both parse, each command, parameter and module resolves |
+| `rebuild_campaign.sh` | The lab's `rebuild` campaign (manual `3.1.5.17`, decision 2.1.3.13, the acceptance test of 1.3.7.16.5), from Git Bash: an install with the AD domain apart rebuilt in same-domain mode by the carry-over while a Caddy (HTTP-01), an nginx (DNS-01) and an app that signs people in through fabric run untouched on another VM; after it the same certificates, records and sign-in, and both proxies renew |
+| `rebuild_vars.yaml` | fabric's settings for the `rebuild` campaign's old install: the AD domain apart, the names the proxies serve and proxy to, no secret |
+| `rebuild_proxies.sh` | Runs on `ub26-2`: Caddy, nginx with certbot's rfc2136 plugin, what they proxy to and the app, set up once against the old install; `renew` makes both renew now |
+| `rebuild_app.py` | The campaign's app behind Caddy: signs a person in through fabric with its client secret and says who the token names; standard library only |
+| `rebuild_client.sh` | Runs on the router: what a client that trusts only the old root sees of fabric's DNS and of each proxy, one line per fact |
 | `linked_zones.sh` | Two whole fabrics that are not federated, each linking a zone of the other (2.1.4.19): names through the links from a machine without fabric, BIND's referral, `doctor`, the refusals, the other fabric stopped, a restart, the links removed (3.1.5.15) |
 | `linked_vars.yaml` | The second fabric's settings for `linked_zones.sh`, no secret in them |
 | `netboot_boot.sh` | Two machines with no system boot from fabric's netboot preset (design 1.10.4.49, point 4; manual 3.1.5, the netboot boot), from Git Bash: starts the build VM's part, then the machines, and stops them however it ends |

@@ -1,9 +1,13 @@
-"""The rebuild test's state on a set-up install (tests/sandbox/rebuild.sh), as root on the fabric host:
+"""The rebuild test's state on a set-up install (tests/sandbox/rebuild.sh, and the lab's rebuild campaign,
+tests/lab/rebuild_campaign.sh), as root on the fabric host:
     python3 rebuild_state.py prepare    a person with a password of her own, an admin's group, and what an admin
                                         made by hand in Keycloak: a client with a secret, an identity provider
     python3 rebuild_state.py read       what must be the same after the rebuild, as JSON
 The person's password is read from /root/person-pw and the client's secret from /root/client-secret (0600, made by
-the test); neither is printed."""
+the test); neither is printed. prepare keeps the password Keycloak reads the old directory with in
+/root/old-directory-pw (0600): read proves it opens nothing afterwards. REBUILD_CAMS and REBUILD_CAM name the
+plan's subnet and address where the sandbox's do not fit (the lab)."""
+import base64
 import hashlib
 import json
 import os
@@ -24,7 +28,8 @@ from fabriclib.pki.common.cert_fingerprint import cert_fingerprint  # noqa: E402
 from fabriclib.secrets.load_secrets import load_secrets  # noqa: E402
 
 PERSON, GROUP, CLIENT, IDP, GRANT = "alice", "crew", "rebuild-app", "rebuild-idp", "crew-desks"
-CAMS, CAM = "10.81.20.0/24", "10.81.20.5"
+CAMS, CAM = os.environ.get("REBUILD_CAMS", "10.81.20.0/24"), os.environ.get("REBUILD_CAM", "10.81.20.5")
+OLD_PW = "/root/old-directory-pw"
 SAMDB = "import json, sys; sys.path.insert(0, '/fabric'); G = json.load(sys.stdin)\n" \
         "from open_samdb import open_samdb; samdb, lp = open_samdb('/data/etc/smb.conf')\n"
 BIND = """
@@ -80,11 +85,19 @@ def prepare(v, s):
     kc.call("POST", f"/{realm}/clients",
             {"clientId": CLIENT, "secret": secret("/root/client-secret"), "publicClient": False,
              "directAccessGrantsEnabled": True, "redirectUris": ["https://app.example/cb"],
-             "protocol": "openid-connect"})
+             "protocol": "openid-connect",
+             # as an app that asks who is in which group: set by hand on the client, so it must be carried too
+             "protocolMappers": [{
+                 "name": "groups", "protocol": "openid-connect", "protocolMapper": "oidc-group-membership-mapper",
+                 "config": {"claim.name": "groups", "full.path": "false", "id.token.claim": "true",
+                            "access.token.claim": "true", "userinfo.token.claim": "true"}}]})
     kc.call("POST", f"/{realm}/identity-provider/instances",
             {"alias": IDP, "providerId": "oidc", "enabled": False,
              "config": {"clientId": "x", "clientSecret": "idp-" + secret("/root/client-secret"),
                         "authorizationUrl": "https://idp.example/a", "tokenUrl": "https://idp.example/t"}})
+    fd = os.open(OLD_PW, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(s["ad_keycloak_password"] + "\n")
     print("prepared")
 
 
@@ -105,6 +118,11 @@ def read(v, s):
               "password": secret("/root/person-pw")})
     with open(ca) as f:
         root = cert_fingerprint(f.read())
+    try:                                    # the groups the token names her in, as the app reads them
+        body = token["access_token"].split(".")[1]
+        groups = sorted(json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))).get("groups") or [])
+    except (KeyError, TypeError, IndexError, ValueError):
+        groups = None
     plan = site_plan(read_plan(v, s, of=v["site_name"]), v["site_name"])
     cams = next((x for x in plan["subnets"] if x["cidr"] == CAMS), {})
     print(json.dumps({
@@ -132,10 +150,14 @@ def read(v, s):
         # the group fabric computes for the grant: compiled after the carry, it holds who the grant reaches
         "grant reaches": (json.loads(in_dc(LOOK, {"name": f"grant-{GRANT}-who"}) or "null") or {}).get("member"),
         "person binds with her password": in_dc(BIND, {"user": PERSON, "password": secret("/root/person-pw")}),
+        # the password Keycloak read the old directory with: it opens the old install's, and nothing after
+        "old directory password binds": in_dc(BIND, {"user": f"fabric-keycloak-{v['dc_name']}",
+                                                     "password": secret(OLD_PW)}) if os.path.exists(OLD_PW) else None,
         "client secret is the known one": have == known,
         "identity provider": idp == 200,
         "signing keys": sorted(k["kid"] for k in keys.get("keys") or [] if k.get("kid")),
         "directory link": [(c.get("config") or {}).get("usersDn") for c in links],
+        "token groups": groups,
         "token": [status, sorted(token)[:1] if isinstance(token, dict) else str(token)[:80],
                   (token.get("error_description") if isinstance(token, dict) else "")],
     }, indent=1))

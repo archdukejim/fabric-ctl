@@ -1,0 +1,27 @@
+# fabric's settings for the lab's rebuild campaign (manual 3.1.5.17, decision 2.1.3.13): the old
+# install on g23-vm-ub24-1, its AD domain apart (ad.lab.test), with the names the proxies on g23-vm-ub26-2 serve and
+# proxy to. No secret here: the first admin's password is generated on the VM (3.1.5.9). DHCP stays off.
+domain: lab.test
+hostname: g23-vm-ub24-1
+host_ip: 10.88.0.10
+lan_cidr: 10.88.0.0/24
+lan_gateway: 10.88.0.2
+friendly_name: Fabric rebuild lab
+ad_domain: ad.lab.test
+ad_password_policy: {minimum_length: 14, complexity: true, history: 24, minimum_age_days: 0, maximum_age_days: 0, lockout_threshold: 10, lockout_minutes: 15, lockout_window_minutes: 15}
+install_keycloak: true
+install_webui: true
+webui_admin_user: lab.admin
+webui_admin_first_name: Lab
+webui_admin_last_name: Admin
+webui_admin_email: lab.admin@lab.test
+dns:
+  dynamic_zone_var:            # replaces the default zone entry: zone_authority kept (else no ns.<domain>)
+    zone_authority: true
+    # every name is the proxies' machine: Caddy (80, 443), nginx (8443), the app behind Caddy, what both proxy to
+    A:
+    - { name: caddy, ip: 10.88.0.21 }
+    - { name: app, ip: 10.88.0.21 }
+    - { name: nginx, ip: 10.88.0.21 }
+    - { name: backend, ip: 10.88.0.21 }
+    TXT: [{ name: "@", text: "rebuild-proof=1" }]
