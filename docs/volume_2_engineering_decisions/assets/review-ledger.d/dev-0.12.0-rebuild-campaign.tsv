@@ -1,0 +1,12 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+docs/pending/dev-0.12.0-rebuild-campaign/3.1.5.17.md	ed858ed6e523d33cc419b320f6003dc2478f70d7	2027-01-01	
+docs/volume_3_installation/3.1.5-hyperv-lab.md	01e79b85009c7e5bfbf6ce87252455d803131a0e	2027-01-01	
+scripts/lab/start_lab.ps1	e332748505a329b0878ff621a5a3a056d68be9f3	2027-01-01	
+tests/lab/README.md	3b47b93640dcf6fc9219213d7f1d4c12b8662b32	2027-01-01	
+tests/lab/rebuild_app.py	09b2f3e5c157c3e7bce7dd97ff11f20f47e74794	2027-01-01	
+tests/lab/rebuild_campaign.sh	e2f763d6bf05635a2bbaa29899f8f652e08b292b	2027-01-01	
+tests/lab/rebuild_client.sh	8196486a0259bf69021e2a7a777e8edf8cf12111	2027-01-01	
+tests/lab/rebuild_proxies.sh	37d86fdd4e24b5e105d2bf17da3c516a5e89e857	2027-01-01	
+tests/lab/rebuild_vars.yaml	5d4f2d2a6752b3075078fefa4dc9c1d35c793936	2027-01-01	
+tests/sandbox/rebuild.sh	0a83629fc8289f30d8adc609882a51e3d17f7eee	2027-01-01	
+tests/sandbox/rebuild_state.py	941245f846abb046d3d8f6c54b904c65d0f9d2e0	2027-01-01	
