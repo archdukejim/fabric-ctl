@@ -7,6 +7,7 @@ from fabriclib.backup.read_backup_key import read_backup_key
 from fabriclib.backup.read_build import read_build
 from fabriclib.carryover.carry_dns import carry_dns
 from fabriclib.carryover.carry_people import carry_people
+from fabriclib.carryover.carry_plan import carry_plan
 from fabriclib.carryover.carry_realm import carry_realm
 from fabriclib.carryover.carry_record import read_carry_record, write_carry_record
 from fabriclib.carryover.check_source import check_source
@@ -26,10 +27,10 @@ USAGE = """usage: fabricctl carry-over plan <bundle.fabric.tar> [--key-file PATH
                                 [--key-file PATH | --key-stdin]
        fabricctl carry-over status
   Takes what an old install held into a new one of another AD domain (manual 1.3.7.16). The file is a backup
-  bundle made by fabric 0.12.0 or later. Parts: settings and pki run before setup, dns and people once fabric is
-  set up, then signin (Keycloak's whole realm, once); each leaves what is here already and lists it, but
-  signin, which replaces this install's unused realm. People keep their passwords unless --no-passwords.
-  `plan` changes nothing."""
+  bundle made by fabric 0.12.0 or later. Parts: settings and pki run before setup; dns, plan (the address plan)
+  and people once fabric is set up, then signin (Keycloak's whole realm, once). Each leaves what is here already
+  and lists it, but signin, which replaces this install's unused realm. People keep their passwords unless
+  --no-passwords. `plan` changes nothing."""
 
 
 def _parts(args, set_up):
@@ -95,7 +96,7 @@ def _run(args, base, config_dir, path, version, set_up, actor, work_dir):
           f"domain {manifest.get('domain')}, AD domain {manifest.get('ad_domain')}")
     passwords = "--no-passwords" not in args
     plan = plan_carry_over(base, config_dir, manifest, old, set_up, source=(path, identity), passwords=passwords,
-                           people=carry_people, realm=carry_realm,
+                           people=carry_people, realm=carry_realm, plan=carry_plan,
                            carried=read_carry_record(config_dir, work_dir))
     _show(plan, parts)
     if not running:
@@ -134,6 +135,10 @@ def _run(args, base, config_dir, path, version, set_up, actor, work_dir):
             out = carry_dns(config_dir, old, old_secrets)
             did, listed = out["added"], out["listed"]
             print(f"  dns: {len(did)} added, {len(listed)} left")
+        if part == "plan":
+            out = carry_plan(v, path, identity, actor)
+            did, listed = out["added"], out["listed"]
+            print(f"  plan: {len(did)} added, {len(listed)} left")
         if part == "people":
             out = carry_people(v, path, identity, passwords=passwords)
             if out["added"]:                 # their site's group reaches the grants at once (1.6.13.4)

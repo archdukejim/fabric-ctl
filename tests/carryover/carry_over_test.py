@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 import fabriclib.backup.make_backup as mb  # noqa: E402
 import fabriclib.carryover.carry_dns as cd  # noqa: E402
 import fabriclib.carryover.carry_people as cp  # noqa: E402
+import fabriclib.carryover.carry_plan as cpl  # noqa: E402
 import fabriclib.carryover.carry_realm as cr  # noqa: E402
 import fabriclib.carryover.dump_realm as dr  # noqa: E402
 import fabriclib.carryover.read_source as rs  # noqa: E402
@@ -35,6 +36,7 @@ from fabriclib.backup.sections import ORDER  # noqa: E402
 from fabriclib.carryover.carried_settings import carried_settings  # noqa: E402
 from fabriclib.carryover.carry_record import read_carry_record, write_carry_record  # noqa: E402
 from fabriclib.carryover.check_source import check_source  # noqa: E402
+from fabriclib.carryover.dump_plan import dump_plan  # noqa: E402
 from fabriclib.carryover.parts import BUILT  # noqa: E402
 from fabriclib.carryover.place_ca import place_ca  # noqa: E402
 from fabriclib.carryover.write_settings_file import write_settings_file  # noqa: E402
@@ -110,6 +112,16 @@ PEOPLE = {"people": [{"uid": "alice", "uidNumber": 1000005, "hash": "aGFzaGhhc2h
 people_dir = os.path.join(tmp, "dumps", "directory")
 write(os.path.join(people_dir, "carry-over", "people.json"), json.dumps(PEOPLE))
 cp.PACKED = os.path.join(people_dir, "carry-over", "people.json").lstrip("/")
+OLD_PLAN = {"site": "lan", "block": 7, "rules": [], "rules_kept": False, "networks": [],
+            "vlans": [{"id": 20, "location": "", "name": "iot", "purpose": "", "access": "guest", "notes": ""}],
+            "subnets": [{"name": "iot", "cidr": "10.7.20.0/24", "vlan": 20, "location": "", "kind": "dhcp",
+                         "gateway": "10.7.20.1", "dhcp": True, "id": 2, "relay": "", "notes": "",
+                         "allow_overlap": "", "options": [], "netboot": None, "ranges": [],
+                         "addresses": [{"ip": "10.7.20.9", "kind": "reservation", "name": "bulb", "owner": "",
+                                        "mac": "aa:bb:cc:00:00:09", "notes": "", "dns": False, "options": [],
+                                        "netboot": None}]}]}
+write(os.path.join(people_dir, "carry-over", "plan.json"), json.dumps({"site": "lan", "plan": OLD_PLAN}))
+cpl.PACKED = os.path.join(people_dir, "carry-over", "plan.json").lstrip("/")
 REALM = {"realm": "lan.test", "clients": [{"clientId": "account"}, {"clientId": "grafana", "secret": "old-app-secret"}],
          "identityProviders": [{"alias": "corp"}],
          "authenticationFlows": [{"alias": "browser", "topLevel": True, "builtIn": True},
@@ -336,6 +348,60 @@ check("negative: a bundle made while its DC was not running holds no people: ref
                                                             request=new_dc, scratch_root=scratch)) or "")
       and os.listdir(scratch) == [])
 
+# --- the plan part: the plan's write and reads stood in for (the real DC is the sandbox's rebuild); its rules
+# run for real (tests/carryover/plan_changes_test.py has each of them)
+HERE_PLAN = {"site": "hq", "block": None, "rules": [], "rules_kept": False, "vlans": [], "subnets": [],
+             "networks": [], "domain_options": None, "site_options": {}}
+HERE_READ = {"sites": [{"name": "hq", "created": "x", "block": None}], "plans": {"hq": {}}, "option_sets": {}}
+edits, applies = [], []
+
+
+def edit(v, actor, site, event, change, source="cli", networks=False):
+    changes, _, detail, _ = change(dict(HERE_PLAN), HERE_READ, [])
+    edits.append({"actor": actor, "site": site, "event": event, "changes": changes, "detail": detail,
+                  "networks": networks})
+
+
+def carry_the_plan(bundle_path, dry=False):
+    return cpl.carry_plan(NEWV, bundle_path, bundle_key_from(bundle_path, passphrase=PASS), "pat", dry=dry,
+                          apply=lambda: applies.append(1), edit=edit, read=lambda v, of="": HERE_READ,
+                          networks=lambda v: [], scratch_root=scratch)
+
+
+out = carry_the_plan(src, dry=True)
+check("positive: a plan of the address plan names what would be added, and writes and applies nothing",
+      {"the site's number 7", "VLAN 20 (iot)", "subnet iot (10.7.20.0/24)", "address 10.7.20.9 of iot"}
+      <= set(out["added"]) and edits == [] and applies == [] and os.listdir(scratch) == [], out)
+out = carry_the_plan(src)
+check("positive: the old site's plan is written to this site's in one audited change, as the plan's own edits "
+      "are (every site's networks read for the overlap rule), then applied once",
+      len(edits) == 1 and edits[0]["event"] == "IPAM_PLAN_CARRIED" and edits[0]["site"] == ""
+      and edits[0]["networks"] is True and edits[0]["actor"] == "pat"
+      and [c["what"] for c in edits[0]["changes"]] == ["block", "vlan", "subnet", "address"]
+      and all(c["site"] == "hq" for c in edits[0]["changes"]) and applies == [1]
+      and "VLAN 20 (iot)" in out["added"] and edits[0]["detail"] == "carried=4 left=0", (edits, out))
+check("...and nothing of the file is left unpacked", os.listdir(scratch) == [], os.listdir(scratch))
+HERE_PLAN.update(block=7, vlans=list(OLD_PLAN["vlans"]), subnets=list(OLD_PLAN["subnets"]))
+out = carry_the_plan(src)
+check("positive: a second run adds nothing, writes no change and does not apply",
+      out == {"added": [], "listed": []} and edits[-1]["changes"] == [] and applies == [1], (out, applies))
+HERE_PLAN.update(block=None, vlans=[], subnets=[])
+check("negative: a bundle made while its DC was not running holds no address plan: refused, saying so",
+      "holds no address plan" in (refused(lambda: carry_the_plan(nopeople)) or "") and os.listdir(scratch) == [])
+write(os.path.join(people_dir, "carry-over", "plan.json"), json.dumps(["not", "a", "plan"]))
+notplan = bundle(META, "manual")
+write(os.path.join(people_dir, "carry-over", "plan.json"), json.dumps({"site": "lan", "plan": OLD_PLAN}))
+check("negative: a plan file that is not a plan is refused, and nothing is written",
+      "not a carry-over's" in (refused(lambda: carry_the_plan(notplan)) or "") and len(edits) == 2, edits)
+dumped = dump_plan({"site_name": "lan"}, os.path.join(tmp, "plan-dump"),
+                   read=lambda v, of="": {"sites": [{"name": "lan", "created": "x", "block": 7}],
+                                          "plans": {"lan": {"vlans": OLD_PLAN["vlans"], "subnets": []}}})
+held = json.load(open(dumped))
+check("the plan file a bundle gains: this site's plan with its number, written root-only",
+      held["site"] == "lan" and held["plan"]["block"] == 7 and held["plan"]["vlans"] == OLD_PLAN["vlans"]
+      and stat.S_IMODE(os.stat(dumped).st_mode) == 0o600
+      and stat.S_IMODE(os.stat(os.path.dirname(dumped)).st_mode) == 0o700, held)
+
 # --- the signin part: Keycloak stood in for (the real one is the sandbox's rebuild)
 calls = []
 
@@ -471,7 +537,7 @@ check("negative: the command refuses a wrong key", status == 1 and err.startswit
 status, out, err = run(["plan", src, "--key-file", keyfile], fresh, work2)
 check("positive: plan says what each part would do, and changes nothing",
       status == 0 and "settings written to a settings file" in out and f"root {FP}" in out
-      and out.count("runs once fabric is set up here") == 3
+      and out.count("runs once fabric is set up here") == 4
       and os.listdir(fresh) == [] and not os.path.exists(work2), out + err)
 # covers: ask:carry_over.confirm -
 status, out, _ = run(["run", src, "--key-file", keyfile], fresh, work2)
@@ -499,6 +565,9 @@ rcc.carry_people = lambda v, path, identity, passwords=True, dry=False: (
     asked_dc.append({"dry": dry, "passwords": passwords, "site": v.get("site_name")})
     or {"added": ["person alice"], "listed": [("alice in directory-admins", "a tier's group is never carried")]})
 rcc.sync_grants = lambda v, actor, source, quiet=False: asked_dc.append("grants")
+plan_runs = []
+rcc.carry_plan = lambda v, path, identity, actor="root", dry=False: (
+    plan_runs.append(dry) or {"added": ["VLAN 20 (iot)"], "listed": [("the site's access rules", "not carried")]})
 realm_runs = []
 rcc.carry_realm = lambda config_dir, v, path, identity, dry=False: (
     realm_runs.append(dry) or {"added": ["realm lan.test: its settings, roles and signing keys", "client grafana"],
@@ -509,6 +578,14 @@ check("positive: on the set-up install the plan shows the dns part, with what is
 check("positive: ...and the people it would add, what it leaves, and that passwords are kept; nothing is made",
       "add: person alice" in out and "alice in directory-admins" in out and "keeps their password" in out
       and asked_dc[-1] == {"dry": True, "passwords": True, "site": asked_dc[-1]["site"]}, out)
+check("positive: ...and the address plan's entries it would add and leave; nothing is written",
+      "plan:" in out and "add: VLAN 20 (iot)" in out and "left: the site's access rules" in out
+      and plan_runs == [True], out)
+status, out, err = run(["run", src, "--only", "plan", "--yes", "--key-file", keyfile], new_base, work2)
+record = json.load(open(os.path.join(new_config, "carry-over.json"))) if status == 0 else {}
+check("positive: run --only plan carries the address plan, and records and audits the part",
+      status == 0 and plan_runs[-1] is False and "plan: 1 added, 1 left" in out
+      and record.get("plan", {}).get("did") == ["VLAN 20 (iot)"] and audits[-1][1] == "CARRY_OVER_PLAN", out + err)
 # covers: cli:carry-over.run +
 status, out, err = run(["run", src, "--only", "people", "--no-passwords", "--yes", "--key-file", keyfile],
                        new_base, work2)

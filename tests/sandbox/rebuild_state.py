@@ -13,11 +13,17 @@ sys.path[0:0] = ["/opt/fabric/lib", "/opt/fabric/lib/webui"]
 from fabriclib.common.load_vars import load_vars  # noqa: E402
 from fabriclib.directory.create_person import create_person  # noqa: E402
 from fabriclib.directory.run_op import run_op  # noqa: E402
+from fabriclib.grants.add_grant import add_grant  # noqa: E402
+from fabriclib.ipam.add_address import add_address  # noqa: E402
+from fabriclib.ipam.add_vlan import add_vlan  # noqa: E402
+from fabriclib.ipam.common.site_plan import site_plan  # noqa: E402
+from fabriclib.ipam.read_plan import read_plan  # noqa: E402
 from fabriclib.keycloak.keycloak_admin import keycloak_admin  # noqa: E402
 from fabriclib.pki.common.cert_fingerprint import cert_fingerprint  # noqa: E402
 from fabriclib.secrets.load_secrets import load_secrets  # noqa: E402
 
-PERSON, GROUP, CLIENT, IDP = "alice", "crew", "rebuild-app", "rebuild-idp"
+PERSON, GROUP, CLIENT, IDP, GRANT = "alice", "crew", "rebuild-app", "rebuild-idp", "crew-desks"
+CAMS, CAM = "10.81.20.0/24", "10.81.20.5"
 SAMDB = "import json, sys; sys.path.insert(0, '/fabric'); G = json.load(sys.stdin)\n" \
         "from open_samdb import open_samdb; samdb, lp = open_samdb('/data/etc/smb.conf')\n"
 BIND = """
@@ -34,9 +40,9 @@ except Exception:
 LOOK = """
 import ldb
 r = samdb.search(base=str(samdb.domain_dn()), scope=ldb.SCOPE_SUBTREE,
-                 expression='(sAMAccountName=%s)' % G['name'], attrs=['uidNumber', 'gidNumber', 'memberOf', 'mail'])
+                 expression='(sAMAccountName=%s)' % G['name'], attrs=['uidNumber', 'gidNumber', 'memberOf', 'mail', 'member'])
 print(json.dumps({a: sorted(str(x).split(',')[0] for x in r[0].get(a, [])) for a in
-                  ('uidNumber', 'gidNumber', 'memberOf', 'mail')} if r else None))
+                  ('uidNumber', 'gidNumber', 'memberOf', 'mail', 'member')} if r else None))
 """
 
 
@@ -60,6 +66,11 @@ def prepare(v, s):
                 {"user": PERSON, "password": secret("/root/person-pw")}))
     run_op(v, s, "create_group", {"name": GROUP, "description": "The crew"})
     run_op(v, s, "add_group_member", {"group": GROUP, "uid": PERSON})
+    add_grant(v, "test", GRANT, {"description": "the crew at the desktops", "who": [GROUP],
+                                 "where": ["machines-desktops"], "signin": ["keyboard", "remote"]}, source="test")
+    # the address plan, which lives in the directory: a VLAN with its subnet, and an address published in DNS
+    add_vlan(v, "test", "20", "cams", subnet=CAMS, dhcp=False, purpose="the cameras", source="test")
+    add_address(v, "test", CAM, "static", name="cam1", owner="alice", dns=True, source="test")
     kc, realm = keycloak_admin(v, s)
     kc.call("POST", f"/{realm}/clients",
             {"clientId": CLIENT, "secret": secret("/root/client-secret"), "publicClient": False,
@@ -89,10 +100,20 @@ def read(v, s):
               "password": secret("/root/person-pw")})
     with open(ca) as f:
         root = cert_fingerprint(f.read())
+    plan = site_plan(read_plan(v, s, of=v["site_name"]), v["site_name"])
+    cams = next((x for x in plan["subnets"] if x["cidr"] == CAMS), {})
     print(json.dumps({
         "ad_domain": v["ad_domain"], "root": root,
         "person": json.loads(in_dc(LOOK, {"name": PERSON}) or "null"),
         "group": json.loads(in_dc(LOOK, {"name": GROUP}) or "null"),
+        # the plan's entries as they were made, without what is the install's own (the site, the read's time)
+        "plan": {"block": plan["block"], "vlan": [x for x in plan["vlans"] if x["id"] == 20],
+                 "subnet": {k: cams.get(k) for k in ("name", "cidr", "vlan", "gateway", "dhcp", "id", "kind")},
+                 "ranges": cams.get("ranges"), "addresses": cams.get("addresses")},
+        "grant": json.loads(in_dc("from grant_store import read_grant\n"
+                                  "print(json.dumps(read_grant(samdb, G['name'])))", {"name": GRANT}) or "null"),
+        # the group fabric computes for the grant: compiled after the carry, it holds who the grant reaches
+        "grant reaches": (json.loads(in_dc(LOOK, {"name": f"grant-{GRANT}-who"}) or "null") or {}).get("member"),
         "person binds with her password": in_dc(BIND, {"user": PERSON, "password": secret("/root/person-pw")}),
         "client secret is the known one": have == known,
         "identity provider": idp == 200,

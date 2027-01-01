@@ -3,9 +3,10 @@
 # The rebuild under another AD domain, end to end (manual 3.2.4.NEW-rebuild-other-ad-domain, 1.3.7.16): in a
 # disposable systemd + Docker sandbox (the sandbox suite's image, its own name, network and Docker volume),
 #   this checkout's package -> setup with the AD domain apart (ad.lan.test) -> a person with her own password, an
-#   admin's group, records, a TSIG key, a client and an identity provider made by hand in Keycloak
+#   admin's group with a grant, a VLAN and an address of the plan, records, a TSIG key, a client and an identity
+#   provider made by hand in Keycloak
 #   -> a bundle -> uninstall -> carry-over (settings, pki) -> setup in same-domain mode (lan.test)
-#   -> carry-over (dns, people, signin)
+#   -> carry-over (dns, plan, people, signin)
 #   -> the same CA, the same answers, the key's secret, the person's ids and password, the client's secret, the
 #      realm's signing keys; a second run adding nothing; doctor.
 #
@@ -135,10 +136,11 @@ echo "--- step 8: DNS, the people and single sign-on carried"
 in_box "fabricctl carry-over plan $B --key-file /root/bundle-pw" > "$OUT/plan-after.log" 2>&1
 check "the plan on the set-up install: the records, the person, the group, the realm's client; nothing made yet" \
     "grep -q 'add: person alice' '$OUT/plan-after.log' && grep -q 'add: group crew' '$OUT/plan-after.log' \
+     && grep -q 'add: subnet cams (10.81.20.0/24)' '$OUT/plan-after.log' && grep -q 'add: grant crew-desks' '$OUT/plan-after.log' \
      && grep -q 'carry: client rebuild-app (with its secret)' '$OUT/plan-after.log' \
      && grep -q 'second factors' '$OUT/plan-after.log' && [ -z \"\$(answer nas.lan.test)\" ]"
 in_box "fabricctl carry-over run $B --yes --key-file /root/bundle-pw" > "$OUT/carry-after.log" 2>&1
-check "the run carries dns, people and signin" \
+check "the run carries dns, the address plan, people and signin" \
     "grep -q '  dns: ' '$OUT/carry-after.log' && grep -q '  people: ' '$OUT/carry-after.log' \
      && grep -q '  signin: the realm carried whole' '$OUT/carry-after.log'"
 in_box 'python3 /root/rebuild_state.py read' > "$OUT/after.json" 2> "$OUT/after.err"
@@ -157,6 +159,11 @@ check "kept: the TSIG key with its secret (a certificate client's settings file 
 check "kept: the person's uid number, and her e-mail address" "same 's[\"person\"][\"uidNumber\"]' && same 's[\"person\"][\"mail\"]'"
 check "kept: the admin's group with its gid, and her in it" \
     "same 's[\"group\"][\"gidNumber\"]' && state '$OUT/after.json' 's[\"person\"][\"memberOf\"]' | grep -q 'CN=crew'"
+check "kept: the grant on her group, as it was, and compiled here (its computed group holds her, or her group)" \
+    "same 's[\"grant\"]' && state '$OUT/after.json' 's[\"grant reaches\"]' | grep -Eq 'CN=(alice|crew)'"
+check "kept: the address plan (the site's number, a VLAN, its subnet with its ranges, an address), and its name answers" \
+    "same 's[\"plan\"]' && [ \"\$(state '$OUT/after.json' 's[\"plan\"][\"addresses\"][0][\"name\"]')\" = cam1 ] \
+     && [ \"\$(answer cam1.lan.test)\" = '10.81.20.5 ' ]"
 check "kept: her password (she binds to the new directory with it)" \
     "[ \"\$(state '$OUT/after.json' 's[\"person binds with her password\"]')\" = signed-in ]"
 check "kept: the hand-made client's secret, the identity provider, the realm's signing keys" \

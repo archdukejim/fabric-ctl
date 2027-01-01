@@ -1,8 +1,8 @@
 """The carry-over's parts (manual 1.3.7.16.2, 1.3.7.NEW-file): their order, where each runs, and the settings that are
 never carried. Constants only; carried_settings and run_carry_over_command read them."""
 
-ORDER = ("settings", "pki", "dns", "people", "signin")
-BUILT = ("settings", "pki", "dns", "people", "signin")      # the parts this release runs
+ORDER = ("settings", "pki", "dns", "plan", "people", "signin")      # plan: the address plan (1.10.4)
+BUILT = ("settings", "pki", "dns", "plan", "people", "signin")      # the parts this release runs
 BEFORE_SETUP = ("settings", "pki")              # run on a host where fabric is installed and not set up
 WORK_DIR = "/root/fabric-carry-over"            # before setup: the settings file for setup, and the record
 RECORD = "carry-over.json"

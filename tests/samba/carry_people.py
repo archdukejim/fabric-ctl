@@ -1,7 +1,8 @@
 """The `samba` suite, the carry-over's people (manual 1.3.7.16.2, 1.3.7.16.3): two real DCs from fabric's image, of
-two AD domains. People and an admin's own group made in the old domain are exported by the old DC and made again by
-the new one. Proves: the same names and ids; fields and state; the groups each is put back into; a tier's group
-never given; a password carried as its hash signs in at the new domain where it is checked against the hash, and a
+two AD domains. People, an admin's own group and grants made in the old domain are exported by the old DC and made
+again by the new one. Proves: the same names and ids; fields and state; the groups each is put back into; a tier's
+group never given; a grant stored again, left when one of its name is here, listed when it names a group the domain
+lacks; a password carried as its hash signs in at the new domain where it is checked against the hash, and a
 wrong one does not; a second run adds nothing; each clash listed with nothing made; no hash carried on request; the
 hash in no log.
     sudo python3 tests/samba/carry_people.py          (FABRIC_TEST_KEEP=1 leaves the containers for a look)
@@ -103,7 +104,15 @@ in_dc(OLD, SAMDB + "samdb.add_remove_group_members('directory-admins', ['alice']
       "samdb.disable_account('(sAMAccountName=bob)')\nimport ldb\n"
       "m = ldb.Message(ldb.Dn(samdb, 'CN=alice,OU=people,' + str(samdb.domain_dn())))\n"
       "m['title'] = ldb.MessageElement('Captain', ldb.FLAG_MOD_REPLACE, 'title'); samdb.modify(m)\nprint('ok')")
-check("the old domain: alice signs in with her password", signs_in(OLD, "alice", PW["alice"]))
+GRANT = SAMDB + ("from check_grant import check_grant\nfrom grant_store import read_grant, write_grant\n"
+                 "write_grant(samdb, check_grant(samdb, G))\nprint(json.dumps(read_grant(samdb, G['name'])))")
+CREW_DESK = {"name": "crew-desks", "description": "the crew at the desktops", "who": ["crew"],
+             "where": ["machines-desktops"], "signin": ["keyboard", "remote"], "sudo": ["ALL"]}
+made = in_dc(OLD, GRANT, CREW_DESK)
+in_dc(OLD, GRANT, {"name": "old-site-desks", "who": ["site-lan"], "where": ["machines-desktops"],
+                   "signin": ["keyboard"]})
+check("the old domain: alice signs in with her password, and a grant names her group",
+      signs_in(OLD, "alice", PW["alice"]) and '"crew"' in made, made)
 
 # --- the export
 data = carry_request({"op": "export", "bundles": settings_groups(VO)}, OLD)
@@ -119,6 +128,8 @@ check("export: each person's groups with their kinds",
 check("export: the admin's own group with its gid and members; fabric's and the settings' groups are not exported",
       [(g["name"], g["members"]) for g in data["groups"]] == [("crew", ["alice", "bob"])]
       and data["groups"][0]["gid"], data["groups"])
+check("export: the grants, the ones every install ships among them",
+      {"crew-desks", "old-site-desks", "desktops"} <= {g["name"] for g in data.get("grants", [])}, data.get("grants"))
 check("export: the hash, never the password", len(alice.get("hash", "")) == 24 and PW["alice"] not in json.dumps(data))
 dumped = dump_people(VO, os.path.join(W, "dump"), request=lambda req: carry_request(req, OLD))
 check("the people file is written root-only, in a root-only folder",
@@ -132,11 +143,13 @@ def take(given, **more):
                           "bundles": settings_groups(VN), **more}, NEW)
 
 
+READ_GRANT = SAMDB + "from grant_store import read_grant\nprint(json.dumps(read_grant(samdb, G['name'])))"
 # --- the import
 plan = take(data, dry=True)
 check("a plan names what would be added, and makes nothing",
-      {"person alice", "person bob", "group crew", "alice in crew"} <= set(plan["added"])
-      and attr(NEW, "alice", "cn") is None and attr(NEW, "crew", "cn") is None, plan)
+      {"person alice", "person bob", "group crew", "alice in crew", "grant crew-desks"} <= set(plan["added"])
+      and attr(NEW, "alice", "cn") is None and attr(NEW, "crew", "cn") is None
+      and in_dc(NEW, READ_GRANT, {"name": "crew-desks"}) == "null", plan)
 did = take(data)
 got = attr(NEW, "alice", "uidNumber", "title", "mail", "memberOf", "userAccountControl", "pwdLastSet",
            "unixHomeDirectory", "userPrincipalName") or {}
@@ -168,8 +181,29 @@ check("the password is not due for a change (it was not in the old domain)", got
       got.get("pwdLastSet"))
 check("Kerberos refuses the carried password until it is set again (1.3.7.16.3: its keys cannot be made from a hash)",
       not signs_in(NEW, "alice", PW["alice"], kerberos=True))
+kept = json.loads(in_dc(NEW, READ_GRANT, {"name": "crew-desks"}) or "null") or {}
+check("positive: a grant is stored again as it was, on the group carried with it",
+      "grant crew-desks" in did["added"] and kept.get("who") == ["crew"] and kept.get("sudo") == ["ALL"]
+      and kept.get("signin") == ["keyboard", "remote"] and kept.get("description") == "the crew at the desktops",
+      (did, kept))
+why = dict(did["listed"])
+check("negative: a grant naming a group this domain does not have (the old site's) is listed with why, not stored",
+      "no group site-lan" in why.get("grant old-site-desks", "")
+      and in_dc(NEW, READ_GRANT, {"name": "old-site-desks"}) == "null", did["listed"])
+check("the grants every install ships are here already: neither added nor listed",
+      not any(w in ("grant desktops", "grant server-administrators") for w in (*did["added"], *why)), did)
 again = take(data)
 check("positive: a second run adds nothing", again["added"] == [], again)
+in_dc(NEW, GRANT, dict(CREW_DESK, sudo=[]))
+again = take(data)
+check("negative: a grant of that name changed here is left as it is, and listed",
+      "differs" in dict(again["listed"]).get("grant crew-desks", "") and "grant crew-desks" not in again["added"]
+      and json.loads(in_dc(NEW, READ_GRANT, {"name": "crew-desks"}))["sudo"] == [], again)
+try:
+    take(dict(data, grants=[{"who": ["crew"]}]))
+    check("negative: grants that are not named records are refused", False)
+except ValidationError as e:
+    check("negative: grants that are not named records are refused", "grants are not a carry-over's" in str(e), e)
 
 # --- clashes, and no passwords
 hash_ = alice["hash"]

@@ -3,6 +3,7 @@ import os
 from fabriclib.carryover.carried_settings import carried_settings
 from fabriclib.carryover.carry_dns import carry_dns
 from fabriclib.carryover.carry_people import carry_people
+from fabriclib.carryover.carry_plan import carry_plan
 from fabriclib.carryover.carry_realm import carry_realm
 from fabriclib.carryover.parts import BEFORE_SETUP, BUILT, ORDER
 from fabriclib.common.load_vars import load_vars
@@ -12,7 +13,7 @@ from fabriclib.pki.common.cert_fingerprint import cert_fingerprint
 
 
 def plan_carry_over(base, config_dir, manifest, old, set_up, request=zone_request, source=None, passwords=True,
-                    people=carry_people, realm=carry_realm, carried=None):
+                    people=carry_people, realm=carry_realm, carried=None, plan=carry_plan):
     """Purpose: what a carry-over from this source would do here, part by part, with nothing changed (manual
              1.3.7.16.2: each part shows what it will do before it does it). Of the bundle, only its settings and,
              on a set-up install, its people file are opened.
@@ -21,12 +22,14 @@ def plan_carry_over(base, config_dir, manifest, old, set_up, request=zone_reques
              for the names it holds (tests); source — (the bundle's path, its private key) for the people part's
              and sign-in parts'
              plans, or None to leave them unread; passwords — whether hashes would be carried; people, realm —
-             the people and sign-in parts' runners (tests); carried — the record of the parts run here before
+             the people and sign-in parts' runners (tests); plan — the address plan part's (tests); carried —
+             the record of the parts run here before
              (carry_record's), or None.
     Returns: [{"part", "runs": bool (it can run here now), "skip": bool (it has nothing to do here: a run of
              every part passes it by, where a part that is refused stops the run), "lines": [str]}] in the parts'
              order.
-    Fails:   ValidationError from carry_dns (a source that is not fabric's) or carry_people (the DC not running);
+    Fails:   ValidationError from carry_dns (a source that is not fabric's), carry_people or carry_plan (the DC
+             not running);
              OSError.
     Feeds:   carryover/run_carry_over_command (`plan`, and before `run` asks)."""
     feeds = manifest.get("carry_over") or []
@@ -73,6 +76,10 @@ def plan_carry_over(base, config_dir, manifest, old, set_up, request=zone_reques
             lines.append(f"the file holds {len(zones)} zone(s), "
                          f"{sum(len(z.get(t) or []) for z in zones for t in RECORD_TYPES)} record(s) and "
                          f"{len(old.get('tsig_keys') or [])} TSIG key(s)")
+        if part == "plan" and runs and source:
+            did = plan(load_vars(os.path.join(config_dir, "vars.yaml")), source[0], source[1], dry=True)
+            lines += [f"add: {what}" for what in did["added"]] or ["nothing to add"]
+            lines += [f"left: {what} — {why}" for what, why in did["listed"]]
         if part == "people" and runs and source:
             did = people(load_vars(os.path.join(config_dir, "vars.yaml")), source[0], source[1], passwords=passwords,
                          dry=True)

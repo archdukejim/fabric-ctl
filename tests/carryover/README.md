@@ -6,5 +6,6 @@ backup suite.
 
 | File | What |
 |---|---|
-| `carry_over_test.py` | A real bundle of an install in apart mode carried into a second one: the source's checks, what is read, the settings file, the CA put in place, the `dns` part with its apply and the DC stood in for, the `people` and `signin` parts with the DC and Keycloak stood in for (the real ones: `tests/samba/carry_people.py`, the sandbox's rebuild), the realm's export at bundle time, the record, the command and its refusals |
+| `carry_over_test.py` | A real bundle of an install in apart mode carried into a second one: the source's checks, what is read, the settings file, the CA put in place, the `dns` part with its apply and the DC stood in for, the `plan`, `people` and `signin` parts with the DC and Keycloak stood in for (the real ones: `tests/samba/carry_people.py`, the sandbox's rebuild), the realm's export at bundle time, the record, the command and its refusals |
+| `plan_changes_test.py` | The `plan` part as one change to a site's address plan, without a host, the plan's own rules run for real: what is added, what is listed and why (an overlap, a MAC held twice, a name the settings hold), a second run |
 | `merge_dns_test.py` | The `dns` part as a change to the settings, without a host: what is added, what is listed and why, a second run |
