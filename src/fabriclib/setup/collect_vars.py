@@ -175,7 +175,8 @@ def collect_vars(ctx, ask=True):
         if bad:
             if ctx.non_interactive:
                 raise SetupError(f"missing or invalid in the vars file: {', '.join(bad)}")
-            guess = {**detect_network(), "domain": "home.arpa"}
+            # a carry-over keeps the old install's domain unless the person types another (1.3.7.16.4)
+            guess = {**detect_network(), "domain": getattr(ctx, "carried_domain", None) or "home.arpa"}
             print("\n  A few details about this network:")
             for key in bad:
                 data[key] = ask_setting(key, data.get(key) or guess.get(key))

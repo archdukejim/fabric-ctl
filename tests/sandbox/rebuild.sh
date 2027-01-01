@@ -119,14 +119,14 @@ check "fabric is uninstalled, the package kept" "! in_box 'test -e /opt/fabric/c
 
 if [ "${ROUTE:-commands}" = question ]; then
 echo "--- step 5 to 8 as one run: setup's own question, answered in a terminal (1.3.7.16.4 as built)"
-# what a person types: yes to the carry-over, the bundle and its key, yes at its plan, then what is never carried
-# (3.2.4.2 step 7), the first administrator's password, and Proceed. Every other question gets Enter, its default
+# what a person types: yes to the carry-over, the bundle and its key, yes at its plan, the host's own settings
+# (3.2.4.2 step 7), the first administrator's password, and Proceed. Every other question gets Enter, its default:
+# the domain too, whose default is the old install's
 cat > "$OUT/rules.json" <<RULES
 [["Carry over from an install that exists", "y"],
  ["The bundle: its number", "$B"],
  ["The bundle's passphrase", {"file": "/root/bundle-pw"}],
  ["Carry these over", "y"],
- ["DNS domain \\\\(e\\\\.g\\\\.", "lan.test"],
  ["This host's name", "fabric-sbx"],
  ["This host's LAN address", "$IP"],
  ["LAN subnet \\\\(CIDR\\\\)", "$SUBNET"],
@@ -144,6 +144,8 @@ docker cp "$NAME:/root/setup-question.log" "$OUT/setup-new.log"
 in_box 'cat /opt/fabric/config/setup-run.yaml' > "$OUT/setup-run.yaml" 2>/dev/null
 # the checks below read the commands' three logs: on this route all of it is the one terminal's
 for f in plan carry-before plan-after carry-after; do cp "$OUT/setup-new.log" "$OUT/$f.log"; done
+check "the domain is asked with the old install's as its default, and Enter keeps it" \
+    "grep -q 'DNS domain .*\[lan.test\]: -> (Enter)' '$OUT/answers.log' && in_box 'grep -qx \"domain: lan.test\" /opt/fabric/config/vars.yaml'"
 check "setup asks the carry-over, its bundle, its key and its yes, and ends well" \
     "grep -q 'Carry over from an install that exists' '$OUT/answers.log' && grep -q 'The bundle: its number' '$OUT/answers.log' \
      && grep -q 'Carry these over' '$OUT/answers.log' && grep -qx \"setup's exit status: 0\" '$OUT/answers.log'"

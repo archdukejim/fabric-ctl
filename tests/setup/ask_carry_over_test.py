@@ -59,7 +59,8 @@ def ctx_for(base, **over):
     config = os.path.join(base, "fabric", "config")
     return types.SimpleNamespace(**{"deploy_base": base, "config_dir": config,
                                     "vars_file": os.path.join(config, "vars.yaml"), "user_vars_file": None,
-                                    "join_invitation": None, "carry_key": None, "non_interactive": False,
+                                    "join_invitation": None, "carry_key": None, "carried_domain": None,
+                                    "non_interactive": False,
                                     "assume_yes": False, **over})
 
 
@@ -72,7 +73,7 @@ def run(answers, refuse=None, ctx=None):
         if not running and refusals:
             raise ValidationError(refusals.pop(0))
         return {"state": "done" if running else "planned", "parts": ["settings", "pki"] if running else [],
-                "settings_file": SETTINGS if running else None, "left": {}}
+                "settings_file": SETTINGS if running else None, "left": {}, "domain": "lab.test"}
 
     ctx = ctx or ctx_for(os.path.join(tmp, "new"))
     use_front_end(front)
@@ -126,6 +127,8 @@ check("the plan is shown before anything changes: the first call only plans, the
 check("the key is held in memory for the parts after setup, and the carried settings are setup's answers",
       ctx.carry_key == {"passphrase": "a passphrase for this test", "private_key": None}
       and ctx.user_vars_file == SETTINGS, (ctx.carry_key, ctx.user_vars_file))
+check("the old install's domain is kept as the default setup offers for the domain (Enter keeps it)",
+      ctx.carried_domain == "lab.test", ctx.carried_domain)
 check("the questions, in order", front.asked == ["carry_over.bundle", "carry_over.key", "carry_over.start"],
       front.asked)
 out, err, ctx, front, calls, said = run(dict(GOOD, **{"carry_over.bundle": [BUNDLE],
@@ -167,7 +170,8 @@ for answer in ("", "n", "maybe"):
     out, err, ctx, front, calls, said = run(dict(GOOD, **{"carry_over.start": [answer]}))
     check(f"negative: {answer!r} at the plan: setup stops, nothing carried, no key kept",
           out is None and "nothing was carried or changed" in err and [c["running"] for c in calls] == [False]
-          and ctx.carry_key is None and ctx.user_vars_file is None, (out, err, calls))
+          and ctx.carry_key is None and ctx.user_vars_file is None and ctx.carried_domain is None,
+          (out, err, calls))
 
 print("--- where it does not belong")
 there = os.path.join(tmp, "there")

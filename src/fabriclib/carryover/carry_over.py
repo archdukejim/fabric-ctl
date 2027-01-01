@@ -46,7 +46,8 @@ def carry_over(base, config_dir, path, key, version, actor, named=None, password
              shows the plan; confirm — called with the parts before anything changes, False stops (None: not
              asked); work_dir — the folder used before setup.
     Returns: {"state": "planned" | "nothing" | "declined" | "done", "parts": [part], "settings_file": the path
-             the settings part wrote, or None, "left": {part: number listed and left}}.
+             the settings part wrote, or None, "left": {part: number listed and left}, "domain": the source's
+             domain}.
     Fails:   ValidationError from every check and part (nothing of a part that refuses is changed; the parts done
              before it stay done and recorded); OSError.
     Feeds:   carryover/run_carry_over_command, setup/ask_carry_over, setup/detach/run_carry_over."""
@@ -62,7 +63,7 @@ def carry_over(base, config_dir, path, key, version, actor, named=None, password
                            carried=read_carry_record(config_dir, work_dir))
     parts = list(named) if named is not None else [p for p in BUILT if (p in BEFORE_SETUP) != set_up]
     _show(plan, parts if running else None)
-    out = {"state": "planned", "parts": [], "settings_file": None, "left": {}}
+    out = {"state": "planned", "parts": [], "settings_file": None, "left": {}, "domain": manifest.get("domain")}
     if not running:
         return out
     if named is None:               # a part with nothing to do here is passed by, unless it was asked for by name

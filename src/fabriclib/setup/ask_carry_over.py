@@ -37,8 +37,9 @@ def ask_carry_over(ctx, package_version, folder=FOLDER, bundles=list_bundles, ca
              package_version — this package's fabric version; folder — the backups folder; bundles, carry —
              list_bundles and carry_over (tests give their own); upload_dir — on the site, the upload folder, made
              for the bundle's question and removed after it; work_dir — where the settings file is written.
-    Returns: {"bundle": path} for the run's record; ctx.carry_key set to {"passphrase", "private_key"} and
-             ctx.user_vars_file to the settings file the settings part wrote (None when the file holds none).
+    Returns: {"bundle": path} for the run's record; ctx.carry_key set to {"passphrase", "private_key"},
+             ctx.user_vars_file to the settings file the settings part wrote (None when the file holds none), and
+             ctx.carried_domain to the old install's domain, which setup offers as the domain's default.
     Fails:   SetupError, nothing changed: fabric is set up here (the command carries over into it), --file or
              --join was given, or the answer at the plan was not yes. A file that is not a source or a wrong key
              is said, and the bundle and the key are asked again. ValidationError from a part that refuses once
@@ -75,5 +76,6 @@ def ask_carry_over(ctx, package_version, folder=FOLDER, bundles=list_bundles, ca
         raise SetupError("stopped at the carry-over's plan: nothing was carried or changed")
     out = carry(ctx.deploy_base, ctx.config_dir, path, key, package_version, "setup", work_dir=work_dir)
     ctx.user_vars_file = out["settings_file"]
+    ctx.carried_domain = out.get("domain")
     ctx.carry_key = key
     return {"bundle": path}
