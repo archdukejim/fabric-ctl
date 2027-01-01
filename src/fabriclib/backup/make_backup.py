@@ -12,6 +12,7 @@ from fabriclib.backup.read_build import read_build
 from fabriclib.backup.section_paths import section_paths
 from fabriclib.backup.sections import ORDER
 from fabriclib.carryover.dump_people import dump_people
+from fabriclib.carryover.dump_realm import dump_realm
 from fabriclib.carryover.parts import BUILT
 from fabriclib.common.console import info, ok
 from fabriclib.common.errors import ValidationError
@@ -81,7 +82,8 @@ def make_backup(base, v, secrets_file, kind, method, passphrase=None, public_key
     """Purpose: make one bundle of the install (manual 1.3.7.4): online while fabric runs (by hand, scheduled), or
              cold (uninstall, reinstall: fabric stopped and proven stopped). Either way fabric's secrets are read out of
              OpenBao into RAM and packed in the secrets section, for the restore's setup, and a whole bundle's
-             directory section gains the people file a carry-over reads (dump_people), taken before any stop. One at
+             directory and signin sections gain the people and realm files a carry-over reads (dump_people, dump_realm),
+             taken before any stop. One at
              a time, with room for it checked first, and audited either way.
     Inputs:  base — install root; v — vars.yaml dict; secrets_file — fabric-secrets.yml's path; kind — bundle kind;
              method — "online" or "cold"; passphrase / public_key — exactly one (make_bundle); actor, source — who
@@ -114,11 +116,19 @@ def make_backup(base, v, secrets_file, kind, method, passphrase=None, public_key
                     except ValidationError as exc:
                         meta["carry_over"] = [p for p in meta["carry_over"] if p != "people"]
                         info(f"the bundle holds no people for a carry-over: {exc}")
+                    try:
+                        if not v.get("install_keycloak"):
+                            raise ValidationError("single sign-on is not installed")
+                        dump_realm(v, os.path.join(DUMPS, "signin"))
+                    except ValidationError as exc:
+                        meta["carry_over"] = [p for p in meta["carry_over"] if p != "signin"]
+                        info(f"the bundle holds no realm for a carry-over: {exc}")
                 if method == "cold":
                     info("stopping fabric for a consistent copy")
                     stop_for_copy(base)
                 plan = backup_plan(base, v, method, only=only)
-                for held in ("secrets", "directory"):        # what was read before the stop: packed with its section
+                # what was read before the stop is packed with its section
+                for held in ("secrets", "directory", "signin"):
                     if os.path.isdir(os.path.join(DUMPS, held)):
                         plan = [(s, p, os.path.join(DUMPS, held) if s == held else x, a)
                                 for s, p, x, a in plan]

@@ -10,10 +10,12 @@ bundle (manual [1.3.7.16](../../../docs/volume_1_description_and_architecture/1.
 | `carried_settings.py` | The source's settings without the permanent ones, the host's own and the `dns` part's |
 | `carry_dns.py` | The `dns` part on a set-up install: merged, saved, applied; put back when the apply refuses |
 | `carry_people.py` | The `people` part on a set-up install: the bundle's people file, from RAM to the new DC on stdin |
+| `carry_realm.py` | The `signin` part on a set-up install: this install's realm replaced by the old one's, whole, then converged |
 | `carry_record.py` | `carry-over.json`: each part's last run, in the work folder before setup, then in fabric's config |
 | `carry_request.py` | One operation of the DC's `carry_tool.py`, the request on stdin |
 | `check_source.py` | Whether a file is a source: a whole bundle of this release or later, not of this same domain |
 | `dump_people.py` | The people file a bundle's `directory` section gains, read from the running DC; the settings' own groups |
+| `dump_realm.py` | The realm file a bundle's `signin` section gains: Keycloak's own export without users, made beside the running server |
 | `merge_dns.py` | The `dns` part as a change to the settings: what is added, what is left and why |
 | `parts.py` | The parts, where each runs, and the settings never carried |
 | `place_ca.py` | The `pki` part: the old CA unpacked, checked against the manifest and put in place before setup |

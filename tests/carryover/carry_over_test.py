@@ -23,6 +23,8 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 import fabriclib.backup.make_backup as mb  # noqa: E402
 import fabriclib.carryover.carry_dns as cd  # noqa: E402
 import fabriclib.carryover.carry_people as cp  # noqa: E402
+import fabriclib.carryover.carry_realm as cr  # noqa: E402
+import fabriclib.carryover.dump_realm as dr  # noqa: E402
 import fabriclib.carryover.read_source as rs  # noqa: E402
 import fabriclib.carryover.run_carry_over_command as rcc  # noqa: E402
 from fabriclib.backup.bundle_key_from import bundle_key_from  # noqa: E402
@@ -107,6 +109,15 @@ PEOPLE = {"people": [{"uid": "alice", "uidNumber": 1000005, "hash": "aGFzaGhhc2h
 people_dir = os.path.join(tmp, "dumps", "directory")
 write(os.path.join(people_dir, "carry-over", "people.json"), json.dumps(PEOPLE))
 cp.PACKED = os.path.join(people_dir, "carry-over", "people.json").lstrip("/")
+REALM = {"realm": "lan.test", "clients": [{"clientId": "account"}, {"clientId": "grafana", "secret": "old-app-secret"}],
+         "identityProviders": [{"alias": "corp"}],
+         "authenticationFlows": [{"alias": "browser", "topLevel": True, "builtIn": True},
+                                 {"alias": "by-hand", "topLevel": True, "builtIn": False}],
+         "components": {"org.keycloak.storage.UserStorageProvider": [
+             {"name": "Samba AD", "config": {"bindCredential": ["old-domain-password"]}}]}}
+realm_dir = os.path.join(tmp, "dumps", "signin")
+write(os.path.join(realm_dir, "carry-over", "realm.json"), json.dumps(REALM))
+cr.PACKED = os.path.join(realm_dir, "carry-over", "realm.json").lstrip("/")
 folder = os.path.join(tmp, "backups")
 mb.kept_plan_subnets = lambda: []
 META = dict(mb._meta(old_base, V, "cold"), fabric_version="0.12.0")
@@ -117,8 +128,8 @@ check("a whole bundle's manifest names the AD domain, the root's fingerprint and
 check("a bundle of some sections names no part", "carry_over" not in mb._meta(old_base, V, "online", {"dns"}))
 
 
-def bundle(meta, kind, secrets_dir=dumps, people=people_dir):
-    extra = {"secrets": secrets_dir, "directory": people}
+def bundle(meta, kind, secrets_dir=dumps, people=people_dir, realm=realm_dir):
+    extra = {"secrets": secrets_dir, "directory": people, "signin": realm}
     plan = [(s, section_paths(s, old_base, V), extra.get(s), None) for s in ORDER]
     return make_bundle(plan, "fabric", meta, kind, passphrase=PASS, folder=folder)
 
@@ -317,6 +328,85 @@ check("negative: a bundle made while its DC was not running holds no people: ref
                                                             request=new_dc, scratch_root=scratch)) or "")
       and os.listdir(scratch) == [])
 
+# --- the signin part: Keycloak stood in for (the real one is the sandbox's rebuild)
+calls = []
+
+
+class Keycloak:
+    refuse = False
+
+    def call(self, method, path, body=None, ok=(), allow=()):
+        calls.append((method, path, body))
+        return (500 if self.refuse and method == "POST" else 204), {}
+
+
+def run_realm(dry=False, v=None):
+    return cr.carry_realm(new_config, v or {"domain": "lan.test", "install_keycloak": True}, src, identity, dry=dry,
+                          admin=lambda v, s: (Keycloak(), "lan.test"),
+                          converge=lambda vars_path, secrets_path: calls.append(("converge", vars_path)),
+                          secrets=lambda path, v: {"ad_keycloak_password": "new-domain-password"},
+                          scratch_root=scratch)
+
+
+out = run_realm(dry=True)
+check("positive: a plan names the realm, each client that is not Keycloak's own, the provider and the flow made by "
+      "hand, and that second factors are not carried; Keycloak is not asked",
+      out["added"] == ["realm lan.test: its settings, roles and signing keys", "client grafana (with its secret)",
+                       "identity provider corp", "sign-in flow by-hand"]
+      and out["listed"][0][0].startswith("second factors") and calls == [], (out, calls))
+out = run_realm()
+sent = calls[1][2] if len(calls) > 1 else {}
+check("positive: this install's realm is deleted, the old one made whole, then fabric's convergence run",
+      [(c[0], c[1]) for c in calls] == [("DELETE", "/lan.test"), ("POST", ""),
+                                        ("converge", os.path.join(new_config, "vars.yaml"))], calls)
+check("positive: every client's secret reaches Keycloak as it was; the old domain's directory password never does",
+      sent.get("clients", [{}, {}])[1].get("secret") == "old-app-secret"
+      and "old-domain-password" not in json.dumps(sent) and "new-domain-password" in json.dumps(sent))
+check("...and nothing of the file is left unpacked", os.listdir(scratch) == [], os.listdir(scratch))
+calls.clear()
+Keycloak.refuse = True
+said = refused(run_realm) or ""
+check("negative: Keycloak refusing the realm: this install's own is made again (the convergence), and it says so",
+      "own realm was made again" in said and calls[-1][0] == "converge", (said, calls))
+Keycloak.refuse = False
+calls.clear()
+check("negative: a realm of another name is refused before anything is changed",
+      "only under its own name" in (refused(lambda: run_realm(v={"domain": "other.test"})) or "") and calls == [])
+norealm = bundle(META, "scheduled", realm=None)
+check("negative: a bundle made while Keycloak was not running holds no realm: refused, saying so",
+      "holds no realm" in (refused(lambda: cr.carry_realm(
+          new_config, {"domain": "lan.test"}, norealm, bundle_key_from(norealm, passphrase=PASS),
+          scratch_root=scratch)) or ""))
+
+# the realm's export at bundle time: Keycloak's own tool inside its container, its output never repeated
+ran = []
+
+
+def docker(cmd, capture_output=True, timeout=0):
+    ran.append(cmd)
+
+    class Res:
+        returncode = 1 if ("export" in cmd and docker.fail) else 0
+        stdout = b'{"realm": "lan.test"}' if "cat" in cmd else b"the admin password is hunter2"
+        stderr = b""
+    return Res()
+
+
+docker.fail = False
+made = dr.dump_realm({"domain": "lan.test"}, os.path.join(tmp, "realm-dump"), run=docker)
+check("positive: the realm is exported without users beside the running server, read back and removed there; the "
+      "file is root-only",
+      ran[0][:4] == ["docker", "exec", "-e", "KC_HTTP_MANAGEMENT_PORT=9009"] and "--optimized" in ran[0]
+      and ran[0][ran[0].index("--users") + 1] == "skip" and "rm" in ran[-1]
+      and json.load(open(made)) == {"realm": "lan.test"} and stat.S_IMODE(os.stat(made).st_mode) == 0o600, ran)
+docker.fail = True
+ran.clear()
+said = refused(lambda: dr.dump_realm({"domain": "lan.test"}, os.path.join(tmp, "realm-dump2"), run=docker)) or ""
+check("negative: the export failing is refused with its exit status alone (its output is never repeated), and the "
+      "container's folder is still removed",
+      "exit 1" in said and "hunter2" not in said and "rm" in ran[-1]
+      and not os.path.exists(os.path.join(tmp, "realm-dump2", "carry-over")), said)
+
 # --- the command
 audits = []
 rcc.write_audit = lambda *a, **k: audits.append(a)
@@ -343,7 +433,8 @@ check("usage: no arguments, and a run with no file",
 check("positive: status on a host where nothing ran", "no part" in run(["status"], fresh, work2)[1])
 # covers: cli:carry-over.status -
 check("negative: status takes no argument", run(["status", "more"], fresh, work2)[0] == 2)
-for part, word in (("signin", "not built"), ("dns", "once fabric is set up"), ("people", "once fabric is set up"),
+for part, word in (("dhcp", "no part 'dhcp'"), ("dns", "once fabric is set up"),
+                   ("people", "once fabric is set up"), ("signin", "once fabric is set up"),
                    ("bogus", "no part 'bogus'")):
     status, _, err = run(["run", src, "--only", part, "--key-file", keyfile], fresh, work2)
     check(f"negative: --only {part} before setup is refused, nothing changed",
@@ -362,7 +453,7 @@ check("negative: the command refuses a wrong key", status == 1 and err.startswit
 status, out, err = run(["plan", src, "--key-file", keyfile], fresh, work2)
 check("positive: plan says what each part would do, and changes nothing",
       status == 0 and "settings written to a settings file" in out and f"root {FP}" in out
-      and "runs once fabric is set up here" in out and "not built in this release" in out
+      and out.count("runs once fabric is set up here") == 3
       and os.listdir(fresh) == [] and not os.path.exists(work2), out + err)
 # covers: ask:carry_over.confirm -
 status, out, _ = run(["run", src, "--key-file", keyfile], fresh, work2)
@@ -390,6 +481,10 @@ rcc.carry_people = lambda v, path, identity, passwords=True, dry=False: (
     asked_dc.append({"dry": dry, "passwords": passwords, "site": v.get("site_name")})
     or {"added": ["person alice"], "listed": [("alice in directory-admins", "a tier's group is never carried")]})
 rcc.sync_grants = lambda v, actor, source, quiet=False: asked_dc.append("grants")
+realm_runs = []
+rcc.carry_realm = lambda config_dir, v, path, identity, dry=False: (
+    realm_runs.append(dry) or {"added": ["realm lan.test: its settings, roles and signing keys", "client grafana"],
+                               "listed": [cr.SECOND_FACTORS]})
 status, out, err = run(["plan", src, "--key-file", keyfile], new_base, work2)
 check("positive: on the set-up install the plan shows the dns part, with what is left and why",
       status == 0 and "dns:" in out and "runs before setup, and fabric is set up here" in out, out + err)
@@ -404,6 +499,26 @@ check("positive: run --only people --no-passwords carries the people without has
       "records and audits the part",
       status == 0 and asked_dc[-2:] == [{"dry": False, "passwords": False, "site": asked_dc[-2]["site"]}, "grants"]
       and "people" in record and audits[-1][1] == "CARRY_OVER_PEOPLE", out + err)
+
+status, out, err = run(["plan", src, "--key-file", keyfile], new_base, work2)
+check("the set-up install has no single sign-on: the plan says so, and the run of the people above passed signin by",
+      "single sign-on is not installed here" in out and realm_runs == [], out)
+with open(os.path.join(new_config, "vars.yaml")) as f:
+    with_sso = yaml.safe_load(f)
+with_sso["install_keycloak"] = True
+write(os.path.join(new_config, "vars.yaml"), yaml.safe_dump(with_sso))
+status, out, err = run(["run", src, "--only", "signin", "--yes", "--key-file", keyfile], new_base, work2)
+record = json.load(open(os.path.join(new_config, "carry-over.json"))) if status == 0 else {}
+check("positive: run --only signin shows what the realm brings and that everyone is signed out, carries it, and "
+      "records and audits the part",
+      status == 0 and "carry: client grafana" in out and "Everyone is signed out" in out
+      and realm_runs == [True, False] and "signin" in record and audits[-1][1] == "CARRY_OVER_SIGNIN", out + err)
+status, out, err = run(["run", src, "--only", "signin", "--yes", "--key-file", keyfile], new_base, work2)
+check("negative: the realm is not carried twice: named again it is refused, saying when it was carried",
+      status != 0 and "not carried twice" in out + err and realm_runs == [True, False], out + err)
+rcc.carry_dns = lambda config_dir, old, old_secrets: {"added": [], "listed": []}     # its apply: tested above
+status, out, err = run(["run", src, "--yes", "--key-file", keyfile], new_base, work2)
+check("positive: ...and a run of every part passes it by", status == 0 and realm_runs == [True, False], out + err)
 
 shutil.rmtree(tmp, ignore_errors=True)
 print("\nall passed" if not FAILED else f"\n{FAILED} FAILED")
