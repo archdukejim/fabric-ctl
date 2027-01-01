@@ -132,5 +132,36 @@ with tempfile.TemporaryDirectory() as d:
                      follow=lambda c: 9, detach=lambda: False, handoff_dir=run_dir)
     check("a restore on a host without systemd: restored here with the key in memory, not Guided's steps",
           code == 0 and got == [(RESTORE, KEY)] and not ran, (got, ran))
+CARRY = {"bundle": "/var/backups/fabric/old.fabric.tar"}
+with tempfile.TemporaryDirectory() as d:     # setup's carry-over (manual 1.3.7.16.4)
+    ctx, run_dir = new_ctx(d), os.path.join(d, "run")
+    ctx.carry_key = {"passphrase": "the old bundle's key", "private_key": None}
+    launched.clear()
+    code = hand_over(ctx, STEPS, {"options": {"carry_over": CARRY}}, launch=launch, follow=lambda c: 0,
+                     detach=lambda: True, handoff_dir=run_dir)
+    run_id, base, log, rec, secrets = launched[-1]
+    check("a carry-over: its key handed over beside the admin's password, the bundle's path in the record",
+          secrets == {"admin_password": "Good-Pass-1234", "carry_over_passphrase": "the old bundle's key"}
+          and rec["options"]["carry_over"] == CARRY, (secrets, rec))
+    check("negative: a carry-over: the key in no record",
+          "the old bundle's key" not in open(os.path.join(ctx.config_dir, "setup-run.yaml")).read())
+with tempfile.TemporaryDirectory() as d:
+    ctx, run_dir = new_ctx(d), os.path.join(d, "run")
+    ctx.carry_key, rest = {"passphrase": "the old bundle's key", "private_key": None}, []
+    ho.run_carry_over = lambda c, record, save, key: rest.append((record["state"], list(ran), key))
+    ran.clear()
+    code = hand_over(ctx, STEPS, {"options": {"carry_over": CARRY}}, launch=lambda *a: launched.append(a),
+                     follow=lambda c: 9, detach=lambda: False, handoff_dir=run_dir)
+    check("a carry-over on a host without systemd: the rest runs here once every step is done, with the key",
+          code == 0 and rest == [("done", ["preflight", "deploy", "certs"], ctx.carry_key)], (code, rest))
+    rest.clear()
+
+    def stops(ctx):
+        raise SetupError("the certificates could not be issued")
+    code = hand_over(new_ctx(os.path.join(d, "second")), STEPS[:2] + [("certs", stops, "certs")],
+                     {"options": {"carry_over": CARRY}}, launch=lambda *a: launched.append(a), follow=lambda c: 9,
+                     detach=lambda: False, handoff_dir=run_dir)
+    check("negative: setup stopped at a step: nothing is carried into an install that is not set up",
+          code == 1 and rest == [], (code, rest))
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)

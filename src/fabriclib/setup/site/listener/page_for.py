@@ -30,7 +30,7 @@ def _field(q):
         return "".join(f'<button name="value" value="{escape(v)}"{" class=secondary" if i else ""}>{escape(t)}</button>'
                        for i, (v, t) in enumerate(q["choices"]))
     # a bundle's key is one the person already has: a password manager may fill it (2.1.1.107); a new one is new
-    fill = "current-password" if q.get("qid") == "restore.key" else "new-password"
+    fill = "current-password" if q.get("qid") in ("restore.key", "carry_over.key") else "new-password"
     kind = f'type="password" autocomplete="{fill}"' if q.get("secret") else 'type="text" autocomplete="off"'
     value = "" if q.get("secret") else escape(q.get("default") or "")
     return (f'<input id="value" name="value" {kind} value="{value}" autofocus spellcheck="false" '
@@ -66,7 +66,8 @@ def _question(state):
                        label=q.get("label", ""), csrf=state.csrf, seq=q["seq"],
                        raw_permanent='<span class="permanent">⚠ Permanent</span>' if q.get("permanent") else "",
                        raw_notes=notes_html(q.get("notes") or []), raw_field=_field(q),
-                       raw_upload=_upload_form(state, q) if q["qid"] == "restore.bundle" else "")
+                       raw_upload=_upload_form(state, q) if q["qid"] in ("restore.bundle", "carry_over.bundle")
+                       else "")
 
 
 def _restored(restored):
@@ -88,8 +89,28 @@ def _restored(restored):
                f"console.</p><ul>{left}</ul>" if left else ""))
 
 
+def _carried(carried):
+    """Purpose: what setup's carry-over did once setup had finished, for its finish (manual 1.3.7.16.4).
+    Inputs:  carried — the run record's {"state": "done" | "failed" | "waiting", "parts": [part], "left": {part:
+             number}, "error": str, "finish": the command that finishes it}, or None without a carry-over.
+    Returns: str, HTML ("" without a carry-over).
+    Fails:   never.
+    Feeds:   _finish."""
+    if not carried:
+        return ""
+    left = carried.get("left") or {}
+    done = "".join(f"<li>{escape(str(p))}" + (f": {int(left[p])} left as they are" if left.get(p) else "") + "</li>"
+                   for p in carried.get("parts") or [])
+    rest = (f"<p class=warning>The rest was not carried over: {escape(str(carried.get('error') or ''))}. fabric "
+            f"itself is set up. Finish it with <code>{escape(str(carried.get('finish') or ''))}</code>.</p>"
+            if carried.get("state") != "done" else "")
+    return ("<h2>Carried over from the old install</h2>" + (f"<ul>{done}</ul>" if done else "") + rest
+            + "<p>What was left, and why: <code>sudo fabricctl carry-over status</code>.</p>")
+
+
 def _finish(state):
-    """Purpose: the finish page (manual 1.3.6.6), with what a restore moved (1.3.7.10).
+    """Purpose: the finish page (manual 1.3.6.6), with what a restore moved (1.3.7.10) and what a carry-over did
+             (1.3.7.16.4).
     Inputs:  state — SiteState: finish, fingerprint, csrf.
     Returns: str, the page.
     Fails:   KeyError for finish data missing a key (setup's own).
@@ -101,7 +122,8 @@ def _finish(state):
     return render_page(state, "finish", "fabric is installed", step=4, csrf=state.csrf, port=state.port,
                        root_fingerprint=f["root_fingerprint"], certs_url=f["certs_url"], console_url=f["console_url"],
                        console_name=f["console_name"], kit=f["kit"], nonce=secrets.token_hex(8),
-                       raw_new_cert=new_cert + kept + _restored(f.get("restored")), **finish_html(f))
+                       raw_new_cert=new_cert + kept + _restored(f.get("restored")) + _carried(f.get("carried")),
+                       **finish_html(f))
 
 
 def page_for(state):

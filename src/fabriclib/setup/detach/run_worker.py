@@ -7,6 +7,7 @@ from fabriclib.common.console import err
 from fabriclib.setup.context import SetupContext
 from fabriclib.setup.detach.read_handoff import read_handoff
 from fabriclib.setup.detach.read_run import read_run
+from fabriclib.setup.detach.run_carry_over import run_carry_over
 from fabriclib.setup.detach.run_restore import run_restore
 from fabriclib.setup.detach.write_run import write_run
 from fabriclib.setup.errors import SetupError
@@ -17,7 +18,9 @@ def run_worker(run_id, deploy_base, steps, read_secrets=read_handoff):
     """Purpose: `fabricctl setup --worker <run>` — setup's work inside fabric-setup.service (decision 2.1.2.26,
              manual 1.3.2.3): the recorded run's remaining steps, with the answers its questions saved and the
              secrets they handed over, its progress kept in the run record; for Restore from a backup (1.3.7.10),
-             the bundle restored with its handed-over key, then setup on it (run_restore). A unit restarted mid-run
+             the bundle restored with its handed-over key, then setup on it (run_restore); for setup's carry-over
+             (1.3.7.16.4), the parts that run on a set-up install once the last step is done (run_carry_over), with
+             the handed-over key, or none on a resumed run. A unit restarted mid-run
              (needrestart, decision 2.1.2.28) runs this again: it carries on from the first step not done, reading
              the hand-off again; the hand-off is removed when the run ends (done, failed or interrupted).
     Inputs:  run_id — the run to do (the unit's argument); deploy_base — the install root; steps — STEPS;
@@ -61,7 +64,12 @@ def run_worker(run_id, deploy_base, steps, read_secrets=read_handoff):
                 ctx.vars = yaml.safe_load(f) or {}
         else:
             ctx.load_state()
-        return run_steps(ctx, steps, selected, guided=bool(opts.get("guided")), record=record, save=save)
+        result = run_steps(ctx, steps, selected, guided=bool(opts.get("guided")), record=record, save=save)
+        if result == 0 and opts.get("carry_over"):     # the carry-over's parts that run once fabric is set up
+            key = {"passphrase": secrets.get("carry_over_passphrase"),
+                   "private_key": secrets.get("carry_over_private_key")}
+            run_carry_over(ctx, record, save, key if any(key.values()) else None)
+        return result
     finally:                                   # the run ended (done, failed or interrupted): its secrets go with it
         if record.get("handoff"):
             if os.path.exists(record["handoff"]):

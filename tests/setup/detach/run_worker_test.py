@@ -147,5 +147,23 @@ with tempfile.TemporaryDirectory() as d:     # Restore from a backup (manual 1.3
     check("a restore's run: restored with the handed-over key, not Guided's steps; the hand-off then removed",
           code == 0 and got == [(RESTORE, KEY)] and not seen and not os.path.exists(handoff)
           and read_run(config)["handoff"] is None, (got, seen, read_run(config)))
+with tempfile.TemporaryDirectory() as d:     # setup's carry-over (manual 1.3.7.16.4): the rest, after the last step
+    import fabriclib.setup.detach.run_worker as rw
+    rest = []
+    rw.run_carry_over = lambda ctx, record, save, key: rest.append((record["state"], record["options"]["carry_over"],
+                                                                    key))
+    CARRY = {"bundle": "/var/backups/fabric/old.fabric.tar"}
+    config = setup(d, {"id": "c1", "state": "running", "done": [], "options": {"carry_over": CARRY}},
+                   {"admin_password": "Good-Pass-1234", "carry_over_passphrase": "the old bundle's key"})
+    code = run_worker("c1", d, STEPS, read_secrets=read_own)
+    check("a carry-over: once every step is done, the rest runs with the handed-over key",
+          code == 0 and rest == [("done", CARRY, {"passphrase": "the old bundle's key", "private_key": None})],
+          (code, rest))
+    rest.clear()
+    config = setup(d, {"id": "c2", "state": "running", "done": [n for n, _, _ in STEPS],
+                       "options": {"carry_over": CARRY}})
+    code = run_worker("c2", d, STEPS, read_secrets=read_own)
+    check("negative: a resumed run has no hand-off: the rest is told there is no key (it says how to finish)",
+          code == 0 and rest == [("done", CARRY, None)], (code, rest))
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)
