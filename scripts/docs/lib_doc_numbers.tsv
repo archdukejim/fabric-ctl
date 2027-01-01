@@ -2459,6 +2459,7 @@ function	fabriclib-backup|src/fabriclib/backup/old_address_uses.py|_hits	1
 function	fabriclib-backup|src/fabriclib/backup/old_address_uses.py|old_address_uses	2	
 function	fabriclib-backup|src/fabriclib/backup/open_bundle_key.py|open_bundle_key	1	
 function	fabriclib-backup|src/fabriclib/backup/open_section.py|open_section	1	
+function	fabriclib-backup|src/fabriclib/backup/pack_section.py|_pack	2	
 function	fabriclib-backup|src/fabriclib/backup/pack_section.py|pack_section	1	
 function	fabriclib-backup|src/fabriclib/backup/pause_unit.py|pause_unit	1	
 function	fabriclib-backup|src/fabriclib/backup/postgres_login.py|postgres_login	1	
