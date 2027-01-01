@@ -1,4 +1,5 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+docs/pending/dev-0.12.0-rekey/4.3.7.NEW-first-sign-in.md	5d6f204f23755d4e92b0a3c5a26c72dd2e1672a9	2027-01-01	
 docs/volume_1_description_and_architecture/1.2.12-docker.md	36b85704ae6d4ccb045befd3fd7b1d2688650b05	2027-01-01	
 docs/volume_2_engineering_decisions/2.1.1-product.md	efbff1dfb44b3835a58f1032ccc81eb2bfab53b1	2027-01-01	
 docs/volume_2_engineering_decisions/2.3.6-identity-notes.md	abd8bb8cf2839e2f5bd3a63f77fa2f9877e7da94	2027-01-01	
