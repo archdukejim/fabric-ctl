@@ -13,6 +13,7 @@ bundle (manual [1.3.7.16](../../../docs/volume_1_description_and_architecture/1.
 | `carry_plan.py` | The `plan` part on a set-up install: the old site's address plan added to this site's in one checked change, then applied |
 | `carry_realm.py` | The `signin` part on a set-up install: this install's realm replaced by the old one's, whole, then converged |
 | `carry_record.py` | `carry-over.json`: each part's last run, in the work folder before setup, then in fabric's config |
+| `carry_status.py` | What the carry-over did here and left, for the console's Backups page: each part's last run in order, counts in place of the carried entries, no path |
 | `carry_request.py` | One operation of the DC's `carry_tool.py`, the request on stdin |
 | `check_source.py` | Whether a file is a source: a whole bundle of this release or later, not of this same domain |
 | `dump_people.py` | The people file a bundle's `directory` section gains, read from the running DC; the settings' own groups |
