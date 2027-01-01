@@ -13,6 +13,7 @@ from fabriclib.deploy.deploy_paths import deploy_paths
 from fabriclib.deploy.merge_tsig_keys import merge_tsig_keys
 from fabriclib.deploy.render_templates import BIND_CONFIG
 from fabriclib.deploy.render_vars import render_vars
+from fabriclib.dns.ad_zone.publish_ad_zone import publish_ad_zone
 from fabriclib.dns.changed_names import changed_names
 from fabriclib.dns.find_changed_zones import find_changed_zones
 from fabriclib.dns.served_serial import served_serial
@@ -22,6 +23,7 @@ from fabriclib.dns.rndc import rndc
 from fabriclib.dns_filter.deploy_resolver import deploy_resolver
 from fabriclib.dns_filter.flush_published_names import flush_published_names
 from fabriclib.ipam.options.watch_state import save_watch_state
+from fabriclib.samba.same_domain import same_domain
 from fabriclib.secrets.load_secrets import load_secrets
 
 SECRET_FILES = ("named.conf.keys", "rndc.key")
@@ -51,6 +53,8 @@ def _render(env, context, final_vars, reverse, out):
         files = {}
         for key, records in (final_vars.get("dns") or {}).items():
             zone = final_vars["domain"] if key == "dynamic_zone_var" else key
+            if key == "dynamic_zone_var" and same_domain(final_vars):
+                continue                    # AD's zone: no file; its records are published in the DC (1.4.1.15)
             files[zone] = env.get_template("bind9/data/zone.j2").render(
                 {**context, "zone_name": zone, "zone_records": records or {}})
         for zone, ptrs in reverse["zones"].items():
@@ -65,7 +69,7 @@ def _render(env, context, final_vars, reverse, out):
 
 
 def publish_plan_records(secrets=None, rndc_call=rndc, reload=reload_zone, resolver=deploy_resolver,
-                         flush=flush_published_names):
+                         flush=flush_published_names, ad_zone=publish_ad_zone):
     """Purpose: the address plan's DNS put in front of the running BIND without an apply (Sync now, decision 2.1.10.29,
              manual 1.10.4.28.1), by the quick path `dns add-zone` takes (publish_zone_list, 2.1.10.21): the settings
              made whole and checked exactly as an apply does them (render_vars, check_rendered: the plan, the settings
@@ -76,7 +80,8 @@ def publish_plan_records(secrets=None, rndc_call=rndc, reload=reload_zone, resol
              rendered from is kept for the plan poll once BIND serves it (plan-dns.json, 2.3.10.5.6). The caller holds
              the settings' lock.
     Inputs:  secrets — fabric's secrets (default load_secrets(SECRETS_FILE)); rndc_call, reload, resolver, flush —
-             rndc, reload_zone, deploy_resolver and flush_published_names (tests give their own). Reads
+             rndc, reload_zone, deploy_resolver and flush_published_names; ad_zone — publish_ad_zone (tests
+             give their own). Reads
              vars.yaml, the address plan (from the DC, as
              an apply reads it), the federation registry, the templates and the deployed zone files.
     Returns: {"zones": the zones whose records changed (new ones included), "new": the zones BIND did not have,
@@ -84,7 +89,9 @@ def publish_plan_records(secrets=None, rndc_call=rndc, reload=reload_zone, resol
              "flushed" (how many changed names the filtering resolver forgot, 2.1.10.46), "flush_error" (why it did
              not forget the rest, or None: a warning, BIND serves the records)}.
     Fails:   ValidationError, before anything is written: a TSIG key apply has not made yet, settings the apply's check
-             refuses, templates that do not render. After files are written: BIND refusing `rndc reconfig` or not
+             refuses, templates that do not render. After files are written: in same-domain mode, the DC not
+             running or a record's name held by a joined machine or AD (publish_ad_zone: the rest is published);
+             BIND refusing `rndc reconfig` or not
              serving a new zone (plan-dns.json is then left as it was, so the poll still says DNS waits); the resolver
              not taking its configuration (BIND serves the records by then). OSError writing files.
     Feeds:   ipam/sync/sync_plan."""
@@ -130,10 +137,14 @@ def publish_plan_records(secrets=None, rndc_call=rndc, reload=reload_zone, resol
                 raise ValidationError(f"BIND does not serve {zone}: {_why(status)}")
     finally:
         shutil.rmtree(out, ignore_errors=True)
+    # same-domain mode: the domain's own records go into AD's zone in the DC (1.4.1.15); None in apart mode
+    in_ad = ad_zone(final_vars, context)
     if checked["dns_digest"] is not None:  # BIND serves this plan's names now: the poll may count DNS current
         save_watch_state("plan-dns", {"dns": checked["dns_digest"]})
     done = {"zones": [z for z, _, _ in changed], "new": [z for z, _, _ in new], "config": config_changed,
             "resolver": False}
+    if in_ad and (in_ad["added"] or in_ad["changed"] or in_ad["removed"]):
+        done["zones"].append(str(final_vars["domain"]))
     if config_changed and final_vars.get("install_resolver"):
         try:
             r = resolver(final_vars, secrets, context["federation_links"], env)
@@ -145,5 +156,6 @@ def publish_plan_records(secrets=None, rndc_call=rndc, reload=reload_zone, resol
                                   "configuration (is it running?)")
         done["resolver"] = True
     flushed = flush(final_vars, names)      # BIND serves the new records: the resolver forgets the old answers
-    done.update(flushed=flushed["flushed"], flush_error=flushed["error"])
+    done.update(flushed=flushed["flushed"] + (in_ad["flushed"] if in_ad else 0),
+                flush_error=flushed["error"] or (in_ad["flush_error"] if in_ad else None))
     return done

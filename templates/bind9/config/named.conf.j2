@@ -37,7 +37,10 @@ include "/etc/bind-samba/dlz.conf";
 {% for link in peers %}{% set _ = keys.append(link.key) %}{% endfor %}
 {% for key in tsig_keys | default([]) %}{% set _ = keys.append(key.name) %}{% endfor %}
 {% set zone_names = [] %}
-{% for zone_key in dns.keys() %}{% set _ = zone_names.append(domain if zone_key == 'dynamic_zone_var' else zone_key) %}{% endfor %}
+{# same-domain mode (manual 1.4.1.15): the domain's zone is AD's, through DLZ in the default view only, as the AD
+   zone always was; a network's view has no zone to point at and reaches it through the resolver #}
+{% set ad_is_domain = (ad_domain | default('', true)) | lower == domain | lower %}
+{% for zone_key in dns.keys() if not (zone_key == 'dynamic_zone_var' and ad_is_domain) %}{% set _ = zone_names.append(domain if zone_key == 'dynamic_zone_var' else zone_key) %}{% endfor %}
 {% if install_kea | default(false) and (dhcp | default({})).ddns | default(true) %}
 {% set _ = zone_names.append(((dhcp | default({})).ddns_subdomain | default('dhcp')) ~ '.' ~ domain) %}
 {% endif %}

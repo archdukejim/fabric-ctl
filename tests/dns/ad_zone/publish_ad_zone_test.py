@@ -8,6 +8,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 sys.path[0:0] = [os.path.join(REPO, "src")]
 from fabriclib.common.errors import ValidationError  # noqa: E402
+from fabriclib.dns.ad_zone.errors import NotAllPublished  # noqa: E402
 from fabriclib.dns.ad_zone.publish_ad_zone import publish_ad_zone  # noqa: E402
 
 PASS = FAIL = 0
@@ -58,21 +59,28 @@ del SENT[:], FLUSHED[:]
 try:
     publish_ad_zone(V, request=dc({**DONE, "clashes": {"pc7": "`pc7` is a joined machine's own name",
                                                        "dc1": "`dc1` is a name AD already holds"}}), flush=flush)
-    why = ""
+    why, kind = "", None
 except ValidationError as e:
-    why = str(e)
-check("negative: a clash fails the publish, naming each name and whose it is, and saying the rest went out",
-      "`dc1` is a name AD already holds; `pc7` is a joined machine's own name" in why
-      and "The other records were published" in why, why)
+    why, kind = str(e), type(e)
+check("negative: a clash fails the publish as NotAllPublished, naming each name and whose it is, and saying the "
+      "rest went out", "`dc1` is a name AD already holds; `pc7` is a joined machine's own name" in why
+      and "The other records were published" in why and kind is NotAllPublished, (kind, why))
 check("and the resolver was still told of what did change", len(FLUSHED) == 1 and len(FLUSHED[0]["names"]) == 3)
 del SENT[:], FLUSHED[:]
 try:
     publish_ad_zone(V, request=dc(ValidationError("the domain controller is not running")), flush=flush)
-    why = ""
+    why, kind = "", None
 except ValidationError as e:
-    why = str(e)
+    why, kind = str(e), type(e)
 check("negative: the DC's refusal is passed on, and the resolver is not asked",
-      why == "the domain controller is not running" and not FLUSHED, why)
+      why == "the domain controller is not running" and not FLUSHED and kind is ValidationError, (kind, why))
+del SENT[:], FLUSHED[:]
+publish_ad_zone(V, context={"link_delegations": {V["domain"]: [{"label": "lab", "zone": "lab." + V["domain"],
+                                                                "addresses": ["10.9.9.9"]}]}},
+                request=dc(DONE), flush=flush)
+sent = SENT[0][0]["records"]
+check("a linked zone below the domain is delegated in what is sent, from the render's context, with its glue",
+      sent.get("lab") == [["NS", "ns.lab." + V["domain"]]] and sent.get("ns.lab") == [["A", "10.9.9.9"]], sent)
 
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)

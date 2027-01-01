@@ -11,6 +11,8 @@ from fabriclib.common.errors import ValidationError
 from fabriclib.deploy.apply_deployment import apply_deployment
 from fabriclib.directory.ensure_default_device_roles import ensure_default_device_roles
 from fabriclib.common.jinja_env import jinja_env
+from fabriclib.dns.ad_zone.errors import NotAllPublished
+from fabriclib.dns.ad_zone.publish_ad_zone import publish_ad_zone
 from fabriclib.dns_filter.resolver_tls_pending import resolver_tls_pending
 from fabriclib.logs.deploy_fluentbit import deploy_fluentbit
 from fabriclib.federation.common.is_root_site import is_root_site
@@ -107,6 +109,15 @@ def run(ctx):
             ctx.secrets = None
         except ValidationError as e:
             raise SetupError(str(e))
+    try:                                          # same-domain mode: fabric's records into AD's zone (1.4.1.15)
+        in_ad = publish_ad_zone(v)
+        if in_ad:
+            ok(f"the domain's zone {v['domain']}: fabric's records in the directory ({len(in_ad['added'])} added, "
+               f"{len(in_ad['changed'])} changed, {len(in_ad['removed'])} removed, {in_ad['same']} as they were)")
+    except NotAllPublished as e:                  # the rest is published: said, and setup goes on
+        warn(str(e))
+    except ValidationError as e:
+        raise SetupError(str(e))
     if write_bind_dlz(v):                         # the first provisioning: BIND now serves the AD zone
         ok(f"bind9: {start_unit('bind9', 'bind9', True)} (the AD zone through DLZ)")
     if is_root_site(os.path.join(ctx.config_dir, "federation.yaml")):    # the root site: fabric's defaults

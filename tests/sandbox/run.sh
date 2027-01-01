@@ -73,6 +73,14 @@ check "before setup, day-2 commands say what to do" "in_box 'fabricctl status 2>
 # An existing TSIG key (as on a host being rebuilt) whose RFC2136 client —
 # nginx-proxy-manager's certbot plugin — must keep working unchanged.
 TSIG_SECRET=$(openssl rand -base64 32)
+# AD_DOMAIN=lan.test runs the whole suite in same-domain mode (manual 1.6.3.19): the AD domain is fabric's own, its
+# acknowledgement beside it. OWN_IMAGES=1 has the host build the DC's image itself (1.14.3.3), for a
+# branch whose container code is newer than the published images the lock pins.
+AD="${AD_DOMAIN:-ad.test}"
+MODE=""; [ "$AD" = lan.test ] && MODE="ad_same_domain_ack: true"
+OWN=""
+[ "${OWN_IMAGES:-0}" = 1 ] && OWN='image_pins: [image_fabric_samba]
+image_fabric_samba: ""'
 cat > "$OUT/vars.yaml" <<EOF
 domain: lan.test
 hostname: fabric-sbx
@@ -80,7 +88,9 @@ host_ip: $IP
 lan_cidr: $SUBNET
 lan_gateway: 10.77.0.1
 friendly_name: Sandbox
-ad_domain: ad.test
+ad_domain: $AD
+$MODE
+$OWN
 ad_password_policy: {minimum_length: 14, complexity: true, history: 24, minimum_age_days: 0, maximum_age_days: 0, lockout_threshold: 10, lockout_minutes: 15, lockout_window_minutes: 15}
 install_keycloak: true
 install_webui: true
@@ -549,7 +559,7 @@ check "the host's join masked sssd's socket units (2.1.6.95); no sssd unit faile
     "[ \"\$(sssd_sockets)\" = 'masked ' ] && ! in_box 'systemctl --failed --no-legend --plain' | grep -q '^sssd'"
 check "…its computer account sits in the domain's OU=fabric-hosts (2.1.6.49, 1.6.13.2); sssd lets in fabric-admin alone and has no sudo provider; fabric-admin's sudo a local rule (0440, sudo takes it) (the top tier's host, 2.1.6.75, 2.1.6.78)" \
     "host_account | grep -q 'OU=fabric-hosts,' \
-     && in_box 'grep -qx access_provider.=.simple /etc/sssd/sssd.conf && grep -qx simple_allow_users.=.fabric-admin /etc/sssd/sssd.conf && grep -qx sudo_provider.=.none /etc/sssd/sssd.conf && grep -qx ad_hostname.=.fabric-sbx.ad.test /etc/sssd/sssd.conf' \
+     && in_box 'grep -qx access_provider.=.simple /etc/sssd/sssd.conf && grep -qx simple_allow_users.=.fabric-admin /etc/sssd/sssd.conf && grep -qx sudo_provider.=.none /etc/sssd/sssd.conf && grep -qx ad_hostname.=.fabric-sbx.$AD /etc/sssd/sssd.conf' \
      && [ \"\$(in_box 'stat -c %a /etc/sudoers.d/fabric-admin')\" = 440 ] && in_box 'visudo -cf /etc/sudoers.d/fabric-admin' >/dev/null"
 check "fabric-admin and the first Directory Administrator resolve on the host with the domain's uids (1000000, 1000001)" \
     "in_box 'getent passwd fabric-admin' | grep -qE '^fabric-admin:[^:]*:1000000:' \
@@ -592,14 +602,14 @@ check "with an SSH server installed, \`domain host-managed\` applies Kerberos fo
     "grep -q 'is in $FM' '$OUT/host-managed.log' && in_box 'test -f /etc/ssh/sshd_config.d/10-fabric.conf' \
      && in_box 'grep -qx \"auth requisite pam_localuser.so\" /etc/pam.d/sshd' && in_box 'sshd -T' | grep -qx 'gssapiauthentication yes' \
      && in_box 'sshd -T' | grep -qx 'passwordauthentication yes'"
-in_box "grep -q ' fabric-sbx.ad.test\$' /etc/hosts || echo '127.0.0.2 fabric-sbx.ad.test' >> /etc/hosts"
+in_box "grep -q ' fabric-sbx.$AD\$' /etc/hosts || echo '127.0.0.2 fabric-sbx.$AD' >> /etc/hosts"
 # SSH sign-ins inside the box: a password from a root-only file (sshpass -f), or a Kerberos ticket from kinit (stdin)
 ssh_pw() { in_box "sshpass -f $2 ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=20 \
     -o PreferredAuthentications=password,keyboard-interactive -o PubkeyAuthentication=no -o GSSAPIAuthentication=no \
     $1@127.0.0.1 true" >> "$OUT/ssh.log" 2>&1; }
 ssh_krb() { in_box "export KRB5CCNAME=FILE:/tmp/cc-$1; kinit $1 < $2 >/dev/null 2>&1 && ssh -o StrictHostKeyChecking=no \
     -o UserKnownHostsFile=/dev/null -o BatchMode=yes -o ConnectTimeout=20 -o PreferredAuthentications=gssapi-with-mic \
-    -o GSSAPIAuthentication=yes $1@fabric-sbx.ad.test true; rc=\$?; kdestroy >/dev/null 2>&1; exit \$rc" >> "$OUT/ssh.log" 2>&1; }
+    -o GSSAPIAuthentication=yes $1@fabric-sbx.$AD true; rc=\$?; kdestroy >/dev/null 2>&1; exit \$rc" >> "$OUT/ssh.log" 2>&1; }
 check "a local account signs in over SSH with its password (the host's exception to Kerberos-only: local accounts as before)" \
     "ssh_pw localop /root/localop-pw"
 check "fabric-admin signs in over SSH with a Kerberos ticket (break glass, 2.1.6.78)" "ssh_krb fabric-admin /root/ea-pw"
@@ -665,7 +675,7 @@ check "host_machine_password_renew_days 1: adcli installed and sssd renews the h
      && in_box 'grep -qx \"ad_maximum_machine_account_password_age = 1\" /etc/sssd/sssd.conf'"
 KVNO1=$(in_box 'klist -k /etc/krb5.keytab' | awk '/FABRIC-SBX\$@/ {print $1}' | sort -n | tail -1)
 DCNAME=$(in_box "sed -n 's/^ad_server = //p' /etc/sssd/sssd.conf")
-in_box "adcli update --domain=ad.test --domain-controller=$DCNAME --computer-password-lifetime=0 --verbose" > "$OUT/adcli-update.log" 2>&1
+in_box "adcli update --domain=$AD --domain-controller=$DCNAME --computer-password-lifetime=0 --verbose" > "$OUT/adcli-update.log" 2>&1
 KVNO2=$(in_box 'klist -k /etc/krb5.keytab' | awk '/FABRIC-SBX\$@/ {print $1}' | sort -n | tail -1)
 in_box 'systemctl restart sssd; sss_cache -E' >/dev/null 2>&1
 host_kinit() { in_box "KRB5CCNAME=FILE:/tmp/cc-host kinit -k 'FABRIC-SBX\$@AD.TEST' && kdestroy -c FILE:/tmp/cc-host"; }
@@ -705,7 +715,7 @@ check "host_join_domain false: the step leaves the host as it is, even with the 
 in_box "python3 -c \"import yaml; p='/opt/fabric/config/vars.yaml'; v=yaml.safe_load(open(p)); v['host_join_domain']=True; yaml.safe_dump(v, open(p, 'w'))\""
 in_box 'fabricctl setup --step member --approve member --non-interactive --yes' > "$OUT/member-again.log" 2>&1
 # the undo put /etc/hosts back as it was, the test's name for the host's own SSH (above) with it
-in_box "grep -q ' fabric-sbx.ad.test\$' /etc/hosts || echo '127.0.0.2 fabric-sbx.ad.test' >> /etc/hosts"
+in_box "grep -q ' fabric-sbx.$AD\$' /etc/hosts || echo '127.0.0.2 fabric-sbx.$AD' >> /etc/hosts"
 check "approved again: a member once more, its own account made again in OU=fabric-hosts and managed (the admin resolves; no domain account signs in: 2.1.6.78)" \
     "in_box 'getent passwd pat.admin' >/dev/null && ! pam pat.admin /root/admin-pw && pam fabric-admin /root/ea-pw && host_account | grep -q 'OU=fabric-hosts,' \
      && in_member"

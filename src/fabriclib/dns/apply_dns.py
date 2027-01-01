@@ -9,6 +9,7 @@ from fabriclib.common.write_audit import write_audit
 from fabriclib.deploy.deploy_paths import deploy_paths
 from fabriclib.deploy.install_bind9_files import install_bind9_files
 from fabriclib.deploy.render_deployment import render_deployment
+from fabriclib.dns.ad_zone.publish_ad_zone import publish_ad_zone
 from fabriclib.dns.changed_names import changed_names
 from fabriclib.dns.landing_cert_stale import landing_cert_stale
 from fabriclib.dns.links.changed_links import changed_links
@@ -40,7 +41,8 @@ def _relink(p, links):
 def apply_dns(actor, source="web"):
     """Purpose: DNS' own Apply (decision 2.1.8.24, manual 1.8.6.5): render everything as an apply does, then install
              only BIND's files and the landing page; `rndc reconfig` when BIND's configuration changed (TSIG keys,
-             ACLs, the zone list) and each changed zone swapped in under the running BIND; the filter's resolver
+             ACLs, the zone list) and each changed zone swapped in under the running BIND (in same-domain mode the
+             domain's own records written into AD's zone instead, 1.4.1.15); the filter's resolver
              reloaded when a linked zone was added, changed or removed (1.4.1.14). Nothing restarts; nothing
              else is installed (another service's changed file waits for the next full apply). Health-gated (2.1.14.15):
              it stops at the first part BIND does not take.
@@ -55,7 +57,8 @@ def apply_dns(actor, source="web"):
     Fails:   ValidationError (nothing installed yet) for what the apply's render refuses (settings, secrets, a template)
              and for a file that cannot be written (OSError, said); ValidationError once installed: BIND refusing
              `rndc reconfig`, or not serving a changed zone's new serial (named), or the resolver not taking the
-             linked zones. An APPLY_DNS audit entry is written
+             linked zones; in same-domain mode, the DC not running or a record's name held by a joined machine or
+             AD (publish_ad_zone: the rest is published). An APPLY_DNS audit entry is written
              when it finishes or fails after the render. On 0.9.0, once BIND serves the address plan's names,
              what DNS was rendered from is kept for the plan poll (plan-dns.json, 2.3.10.5.6), as a full apply does.
     Feeds:   agent/post_pending (the zones page's finish, through fabric-agent)."""
@@ -92,12 +95,17 @@ def apply_dns(actor, source="web"):
                     raise ValidationError(f"BIND does not serve {zone}'s new records (serial {want})"
                                           + (f"; done before it: {', '.join(done)}" if done else ""))
                 done.append(zone)
+            # same-domain mode: the domain's own records go into AD's zone in the DC (1.4.1.15); None in apart mode
+            in_ad = publish_ad_zone(final_vars, p["context"])
+            if in_ad and (in_ad["added"] or in_ad["changed"] or in_ad["removed"]):
+                done.append(str(final_vars["domain"]))
             relinked = _relink(p, changed_links(final_vars) if final_vars.get("install_resolver") else [])
             flushed = flush_published_names(final_vars, names)   # the resolver forgets old answers (2.1.10.46, 2.1.4.9)
         except ValidationError as exc:
             write_audit(actor, "APPLY_DNS", f"failed: {exc}", source)
             raise
-    flushed = {"flushed": flushed["flushed"] + relinked["flushed"], "error": flushed["error"] or relinked["error"]}
+    flushed = {"flushed": flushed["flushed"] + relinked["flushed"] + (in_ad["flushed"] if in_ad else 0),
+               "error": flushed["error"] or relinked["error"] or (in_ad["flush_error"] if in_ad else None)}
     if p.get("dns_digest") is not None:    # BIND serves the plan's names now: the poll may count DNS current
         save_watch_state("plan-dns", {"dns": p["dns_digest"]})
     write_audit(actor, "APPLY_DNS", f"config={'yes' if bind['config'] else 'no'} zones={','.join(done) or '-'} "
