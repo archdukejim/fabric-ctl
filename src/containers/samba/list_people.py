@@ -22,12 +22,14 @@ def list_people(samdb, lp, site):
     Returns: {"users": [{uid, name, mail, locked (disabled or locked out), state ("active", "disabled" or "locked":
               locked out), last_logon (ISO, "" for never: AD's lastLogonTimestamp, up to 14 days behind), groups
               [names], sites [site names, from their site groups], site (those names joined, for the page),
-              uidNumber}], "groups": [{name, members (count)}]}, both sorted by name.
+              uidNumber, rekey (carried with their password, not yet signed in at fabric's sign-in page: no
+              Kerberos keys, 1.3.7.16.3)}], "groups": [{name, members (count)}]}, both sorted by name.
     Fails:   ldb.LdbError from a search.
     Feeds:   directory_ops (op "list_people")."""
     users = []
     for m in find_people(samdb, attrs=["sAMAccountName", "displayName", "mail", "memberOf", "userAccountControl",
-                                       "lockoutTime", "uidNumber", "lastLogonTimestamp"]):
+                                       "lockoutTime", "uidNumber", "lastLogonTimestamp",
+                                       "fabricRekeyPending"]):
         uac = int(str(m.get("userAccountControl", ["0"])[0]))
         disabled, locked_out = bool(uac & UF_ACCOUNTDISABLE), int(str(m.get("lockoutTime", ["0"])[0])) > 0
         locked = disabled or locked_out
@@ -39,7 +41,8 @@ def list_people(samdb, lp, site):
                       "last_logon": ad_time(str(m.get("lastLogonTimestamp", ["0"])[0])), "groups": groups,
                       "sites": sites,
                       "site": ", ".join(sites),
-                      "uidNumber": int(str(m["uidNumber"][0])) if "uidNumber" in m else None})
+                      "uidNumber": int(str(m["uidNumber"][0])) if "uidNumber" in m else None,
+                      "rekey": str(m.get("fabricRekeyPending", [""])[0]).upper() == "TRUE"})
     groups = [{"name": str(g["cn"][0]), "members": len(g.get("member", []))}
               for g in find_groups(samdb, attrs=["cn", "member"])]
     return {"users": sorted(users, key=lambda u: u["uid"]), "groups": sorted(groups, key=lambda g: g["name"])}

@@ -3,6 +3,9 @@ from fabriclib.keycloak.signin_levels import admin_level, signin_level
 from fabriclib.keycloak.step import step
 
 SIGNIN, ADMIN = "fabric-signin", "fabric-admin-signin"
+# the password step: fabric's own in its Keycloak image (packaging/images/keycloak/provider), Keycloak's form plus
+# a carried person's Kerberos keys made at their first sign-in (manual 1.3.7.16.3)
+PASSWORD = "fabric-username-password-form"
 # each flow's shape: (level, what) — what is an execution's providerId or a sub-flow's alias. The second factor: the
 # passkey sub-flow (at "any", only for someone with a passkey), then the TOTP sub-flow (at "any", only when the passkey
 # sub-flow did not run: someone without a passkey uses TOTP, enrolling it if needed)
@@ -13,7 +16,7 @@ def _shape(alias):
     Fails:   never.
     Feeds:   _SHAPE."""
     return ([(0, "auth-cookie")] if alias == SIGNIN else []) + [
-        (0, f"{alias} sign-in"), (1, f"{alias} first factor"), (2, "auth-spnego"), (2, "auth-username-password-form"),
+        (0, f"{alias} sign-in"), (1, f"{alias} first factor"), (2, "auth-spnego"), (2, PASSWORD),
         (1, f"{alias} second factor"), (2, f"{alias} passkey"), (3, "conditional-user-configured"),
         (3, "webauthn-authenticator"), (2, f"{alias} totp"), (3, "conditional-sub-flow-executed"),
         (3, "auth-otp-form")]
@@ -89,7 +92,7 @@ def _wanted(alias, level, kerberos):
             (0, f"{alias} sign-in"): "ALTERNATIVE" if alias == SIGNIN else "REQUIRED",
             (1, f"{alias} first factor"): "REQUIRED",
             (2, "auth-spnego"): "ALTERNATIVE" if kerberos else "DISABLED",
-            (2, "auth-username-password-form"): "ALTERNATIVE" if kerberos else "REQUIRED",
+            (2, PASSWORD): "ALTERNATIVE" if kerberos else "REQUIRED",
             (1, f"{alias} second factor"): "DISABLED" if level == "none" else "REQUIRED",
             (2, f"{alias} passkey"): passkey_flow, (3, "conditional-user-configured"): condition,
             (3, "webauthn-authenticator"): "REQUIRED",

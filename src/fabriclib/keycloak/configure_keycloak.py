@@ -6,6 +6,7 @@ from fabriclib.directory.constants import DIRECTORY_ADMINS
 from fabriclib.keycloak.admin_client import Admin
 from fabriclib.keycloak.ensure_apps_client import ensure_apps_client
 from fabriclib.keycloak.ensure_group_mapper import ensure_group_mapper
+from fabriclib.keycloak.ensure_rekey_mapper import ensure_rekey_mapper
 from fabriclib.keycloak.ensure_ldap_federation import ensure_ldap_federation
 from fabriclib.keycloak.ensure_openbao_client import ensure_openbao_client
 from fabriclib.keycloak.ensure_rbac_roles import ensure_rbac_roles
@@ -47,7 +48,9 @@ def configure_keycloak(vars_path, secrets_path):
     # Kerberos sign-in (manual 2.3.6.2.6.2) once the site's DC has exported its keytab (a read-only DC cannot make one)
     kerberos = bool(v.get("signin_kerberos", False)) and os.path.exists(
         os.path.join(v["deploy_base_dir"], "keycloak", "kerberos", "sso.keytab"))
-    ensure_group_mapper(kc, realm, ensure_ldap_federation(kc, realm, realm_id, v, s, writable, kerberos), v)
+    ldap_id = ensure_ldap_federation(kc, realm, realm_id, v, s, writable, kerberos)
+    ensure_group_mapper(kc, realm, ldap_id, v)
+    ensure_rekey_mapper(kc, realm, ldap_id, writable)      # carried people's Kerberos keys (1.3.7.16.3)
     # The admin role and the admin sign-in flow serve the web UI and OpenBao's UI.
     admin_role = v.get("webui_admin_role", ADMIN_ROLE)
     reps = ensure_rbac_roles(kc, realm, admin_role)

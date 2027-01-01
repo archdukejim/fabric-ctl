@@ -5,7 +5,8 @@ from fabriclib.images.built_from import built_from
 
 def needs_rebuild(compose_file):
     """Purpose: whether a compose file's locally built image must be rebuilt: missing, built FROM another
-             base than its BASE_IMAGE build arg, (Step-CA) in another GO_IMAGE than its org.fabric.go label, (Kea)
+             base than its BASE_IMAGE build arg, (Step-CA) in another GO_IMAGE than its org.fabric.go label,
+             (Keycloak) in another JDK_IMAGE than its org.fabric.jdk label, (Kea)
              built with another pinned KEA_VERSION, from older build files (a BUILD_REV build arg against the
              org.fabric.rev label), or built for other
              service account ids (a *_UID/*_GID build arg against the org.fabric.ids label) or other services'
@@ -23,7 +24,10 @@ def needs_rebuild(compose_file):
         base = args.get("BASE_IMAGE")
         if base and built_from(svc.get("image", "")) != base:
             return True
-        # the image built in a pinned toolchain (Step-CA's certificate reader, GO_IMAGE): another one, or none yet
+        # the image built in a pinned toolchain (Keycloak's sign-in step, JDK_IMAGE; Step-CA's certificate reader,
+        # GO_IMAGE): another one, or none yet
+        if args.get("JDK_IMAGE") and built_from(svc.get("image", ""), "org.fabric.jdk") != args["JDK_IMAGE"]:
+            return True
         if args.get("GO_IMAGE") and built_from(svc.get("image", ""), "org.fabric.go") != args["GO_IMAGE"]:
             return True
         # a pinned upstream package (e.g. KEA_VERSION) changed: its label differs

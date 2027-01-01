@@ -87,8 +87,8 @@ def main():
           "site tree 19, the location's label 20",
           {k: classes.get(k) for k in want} == want, {k: classes.get(k) for k in want})
     check("the plan's attributes keep 15-34 and 41-45, 0.8.0's site tree 46 and 47, the location's label 48 "
-          "(2.1.10.49) and the site's access rules 49 (2.1.10.53)",
-          {n for n in attrs.values() if n > 14} == set(range(15, 35)) | set(range(41, 46)) | {46, 47, 48, 49}
+          "(2.1.10.49), the site's access rules 49 (2.1.10.53) and a carried person's mark 50 (1.3.7.16.3)",
+          {n for n in attrs.values() if n > 14} == set(range(15, 35)) | set(range(41, 46)) | {46, 47, 48, 49, 50}
           and attrs.get("fabricLocation") == 48 and attrs.get("fabricAccessRule") == 49, sorted(attrs.values()))
     rules = next(c for c in SETS["fabric"][3] if c[0] == "fabricAccessRules")
     check("the site's access rules: auxiliary class 21 holding fabricAccessRule alone, multi-valued "
@@ -102,8 +102,12 @@ def main():
           located[2] == 3 and located[3] == [] and located[4] == ["fabricLocation"], located)
     check("the site selector's own: fabricParentSite 46, fabricConsoleUrl 47, auxiliary class fabricSiteTree 19",
           attrs.get("fabricParentSite") == 46 and attrs.get("fabricConsoleUrl") == 47
-          and classes.get("fabricSiteTree") == 19 and {n for n in attrs.values() if n > 45} == {46, 47, 48, 49}
-          and {n for n in classes.values() if n > 18} == {19, 20, 21}, (attrs, classes))
+          and classes.get("fabricSiteTree") == 19 and {n for n in attrs.values() if n > 45} == {46, 47, 48, 49, 50}
+          and {n for n in classes.values() if n > 18} == {19, 20, 21, 22}, (attrs, classes))
+    carried = next(c for c in SETS["fabric"][3] if c[0] == "fabricCarried")
+    check("a carried person's mark: attribute 50 on the auxiliary class 22, which may hold it alone (1.3.7.16.3)",
+          attrs.get("fabricRekeyPending") == 50 and classes.get("fabricCarried") == 22 and carried[2] == 3
+          and carried[3] == [] and carried[4] == ["fabricRekeyPending"], carried)
     tree = next(c for c in SETS["fabric"][3] if c[0] == "fabricSiteTree")
     check("...auxiliary, may hold the two only", tree[2] == 3 and tree[3] == []
           and tree[4] == ["fabricParentSite", "fabricConsoleUrl"], tree)

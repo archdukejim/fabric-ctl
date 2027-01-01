@@ -947,6 +947,7 @@ file	fabriclib-keycloak|src/fabriclib/keycloak/ensure_mfa_flow.py	7	0.6.0 / 2026
 file	fabriclib-keycloak|src/fabriclib/keycloak/ensure_openbao_client.py	8	
 file	fabriclib-keycloak|src/fabriclib/keycloak/ensure_rbac_roles.py	9	
 file	fabriclib-keycloak|src/fabriclib/keycloak/ensure_realm.py	10	
+file	fabriclib-keycloak|src/fabriclib/keycloak/ensure_rekey_mapper.py	38	
 file	fabriclib-keycloak|src/fabriclib/keycloak/ensure_signin_flows.py	26	
 file	fabriclib-keycloak|src/fabriclib/keycloak/ensure_user_profile.py	34	
 file	fabriclib-keycloak|src/fabriclib/keycloak/ensure_webui_client.py	11	
@@ -2064,6 +2065,7 @@ function	fabricctl-jinja|src/containers/samba/browse_ou.py|browse_ou	6
 function	fabricctl-jinja|src/containers/samba/carry_grants_in.py|carry_grants_in	1	
 function	fabricctl-jinja|src/containers/samba/carry_people_in.py|_account	1	
 function	fabricctl-jinja|src/containers/samba/carry_people_in.py|_make_person	4	
+function	fabricctl-jinja|src/containers/samba/carry_people_in.py|_mark_rekey	6	
 function	fabricctl-jinja|src/containers/samba/carry_people_in.py|_number_taken	2	
 function	fabricctl-jinja|src/containers/samba/carry_people_in.py|_replace	3	
 function	fabricctl-jinja|src/containers/samba/carry_people_in.py|carry_people_in	5	
@@ -3491,6 +3493,7 @@ function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_rbac_roles.py|_q	1
 function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_rbac_roles.py|_role	2	
 function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_rbac_roles.py|ensure_rbac_roles	3	
 function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_realm.py|ensure_realm	1	
+function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_rekey_mapper.py|ensure_rekey_mapper	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_signin_flows.py|_ensure_shape	3	
 function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_signin_flows.py|_shape	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/ensure_signin_flows.py|_unbind	5	

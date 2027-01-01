@@ -672,6 +672,7 @@
 "setting:image_fluentbit": "templates/vars.yaml.j2"
 "setting:image_freeradius": "templates/vars.yaml.j2"
 "setting:image_golang": "templates/vars.yaml.j2"
+"setting:image_jdk": "templates/vars.yaml.j2"
 "setting:image_kea": "templates/vars.yaml.j2"
 "setting:image_keycloak": "templates/vars.yaml.j2"
 "setting:image_nginx": "templates/vars.yaml.j2"
