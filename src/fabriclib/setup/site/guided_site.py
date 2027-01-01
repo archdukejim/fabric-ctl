@@ -353,7 +353,9 @@ class GuidedSite:
         self.ctx.load_state()
         try:
             self.finish, chain, key = finish_data(self.ctx, self.addresses)
-            self.finish["restored"] = (read_run(self.ctx.config_dir) or {}).get("restored")   # 1.3.7.10's move
+            run = read_run(self.ctx.config_dir) or {}
+            self.finish["restored"] = run.get("restored")     # 1.3.7.10's move
+            self.finish["carried"] = run.get("carried")       # 1.3.7.16.4: what setup's carry-over did
         except OSError as e:
             self._site_lost(str(e))
             return

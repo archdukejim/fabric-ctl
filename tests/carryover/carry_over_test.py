@@ -23,6 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, "src"))
 import fabriclib.backup.make_backup as mb  # noqa: E402
 import fabriclib.carryover.carry_dns as cd  # noqa: E402
+import fabriclib.carryover.carry_over as co  # noqa: E402
 import fabriclib.carryover.carry_people as cp  # noqa: E402
 import fabriclib.carryover.carry_plan as cpl  # noqa: E402
 import fabriclib.carryover.carry_realm as cr  # noqa: E402
@@ -502,7 +503,7 @@ check("negative: the export failing is refused with its exit status alone (its o
 
 # --- the command
 audits = []
-rcc.write_audit = lambda *a, **k: audits.append(a)
+co.write_audit = lambda *a, **k: audits.append(a)
 asked = []
 rcc.ask = lambda key, prompt: asked.append(key) or "no"
 CLI = os.path.join(ROOT, "src", "fabriclib", "cli.py")
@@ -576,15 +577,15 @@ check("positive: status names the parts run and their source",
 status, out, err = run(["run", src, "--yes", "--key-file", keyfile], fresh, work2)
 check("positive: the run again changes nothing", status == 0 and "holds them already" in out
       and "is in place already" in out, out + err)
-rcc.carry_people = lambda v, path, identity, passwords=True, dry=False: (
+co.carry_people = lambda v, path, identity, passwords=True, dry=False: (
     asked_dc.append({"dry": dry, "passwords": passwords, "site": v.get("site_name")})
     or {"added": ["person alice"], "listed": [("alice in directory-admins", "a tier's group is never carried")]})
-rcc.sync_grants = lambda v, actor, source, quiet=False: asked_dc.append("grants")
+co.sync_grants = lambda v, actor, source, quiet=False: asked_dc.append("grants")
 plan_runs = []
-rcc.carry_plan = lambda v, path, identity, actor="root", dry=False: (
+co.carry_plan = lambda v, path, identity, actor="root", dry=False: (
     plan_runs.append(dry) or {"added": ["VLAN 20 (iot)"], "listed": [("the site's access rules", "not carried")]})
 realm_runs = []
-rcc.carry_realm = lambda config_dir, v, path, identity, dry=False: (
+co.carry_realm = lambda config_dir, v, path, identity, dry=False: (
     realm_runs.append(dry) or {"added": ["realm lan.test: its settings, roles and signing keys", "client grafana"],
                                "listed": [cr.SECOND_FACTORS]})
 status, out, err = run(["plan", src, "--key-file", keyfile], new_base, work2)
@@ -626,7 +627,7 @@ check("positive: run --only signin shows what the realm brings and that everyone
 status, out, err = run(["run", src, "--only", "signin", "--yes", "--key-file", keyfile], new_base, work2)
 check("negative: the realm is not carried twice: named again it is refused, saying when it was carried",
       status != 0 and "not carried twice" in out + err and realm_runs == [True, False], out + err)
-rcc.carry_dns = lambda config_dir, old, old_secrets: {"added": [], "listed": []}     # its apply: tested above
+co.carry_dns = lambda config_dir, old, old_secrets: {"added": [], "listed": []}     # its apply: tested above
 status, out, err = run(["run", src, "--yes", "--key-file", keyfile], new_base, work2)
 check("positive: ...and a run of every part passes it by", status == 0 and realm_runs == [True, False], out + err)
 

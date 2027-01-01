@@ -2,27 +2,15 @@ import getpass
 import os
 import sys
 
-from fabriclib.backup.bundle_key_from import bundle_key_from
 from fabriclib.backup.read_backup_key import read_backup_key
 from fabriclib.backup.read_build import read_build
-from fabriclib.carryover.carried_settings import carried_settings
-from fabriclib.carryover.carry_dns import carry_dns
-from fabriclib.carryover.carry_people import carry_people
-from fabriclib.carryover.carry_plan import carry_plan
-from fabriclib.carryover.carry_realm import carry_realm
-from fabriclib.carryover.carry_record import read_carry_record, write_carry_record
+from fabriclib.carryover.carry_over import carry_over
+from fabriclib.carryover.carry_record import read_carry_record
 from fabriclib.carryover.check_source import check_source
 from fabriclib.carryover.parts import BEFORE_SETUP, BUILT, ORDER, WORK_DIR
-from fabriclib.carryover.place_ca import place_ca
-from fabriclib.carryover.place_radius_secrets import place_radius_secrets
-from fabriclib.carryover.plan_carry_over import plan_carry_over
-from fabriclib.carryover.read_source import read_source
-from fabriclib.carryover.write_settings_file import write_settings_file
 from fabriclib.common.ask import ask
 from fabriclib.common.errors import ValidationError
 from fabriclib.common.load_vars import load_vars
-from fabriclib.common.write_audit import write_audit
-from fabriclib.grants.sync_grants import sync_grants
 
 USAGE = """usage: fabricctl carry-over plan <bundle.fabric.tar> [--key-file PATH | --key-stdin]
        fabricctl carry-over run <bundle.fabric.tar> [--only PART …] [--no-passwords] [--yes]
@@ -66,22 +54,9 @@ def _parts(args, set_up):
     return [p for p in ORDER if p in named]
 
 
-def _show(plan, only=None):
-    """Purpose: print a plan.
-    Inputs:  plan — plan_carry_over's; only — the parts to show, or None for all.
-    Returns: None.
-    Fails:   never.
-    Feeds:   run_carry_over_command."""
-    for row in plan:
-        if only is None or row["part"] in only:
-            print(f"{row['part']}:")
-            for line in row["lines"]:
-                print(f"  {line}")
-
-
 def _run(args, base, config_dir, path, version, set_up, actor, work_dir):
-    """Purpose: `carry-over plan` and `carry-over run`: the source checked, its key asked, the plan shown, and for
-             a run each part done in order, recorded and audited.
+    """Purpose: `carry-over plan` and `carry-over run`: the parts named checked, the key read, and carry_over run,
+             asked to confirm unless --yes.
     Inputs:  args — the arguments after the file; base — the install root; config_dir — fabric's config folder;
              path — the source; version — this package's fabric version; set_up — whether fabric is set up here;
              actor — who (audit); work_dir — the folder used before setup.
@@ -89,78 +64,21 @@ def _run(args, base, config_dir, path, version, set_up, actor, work_dir):
     Fails:   ValidationError from every part and check (printed by the caller); OSError.
     Feeds:   run_carry_over_command."""
     running = args[0] == "run"
-    v = load_vars(os.path.join(config_dir, "vars.yaml")) if set_up else None
-    manifest = check_source(path, version, v)
-    parts = _parts(args, set_up) if running else None
-    identity = bundle_key_from(path, **read_backup_key(args, {}, opening=True))
-    old, _ = read_source(path, identity, manifest, secrets=False)
-    print(f"{path}: {manifest.get('host')}, {manifest.get('made')}, fabric {manifest.get('fabric_version')}, "
-          f"domain {manifest.get('domain')}, AD domain {manifest.get('ad_domain')}")
-    passwords = "--no-passwords" not in args
-    plan = plan_carry_over(base, config_dir, manifest, old, set_up, source=(path, identity), passwords=passwords,
-                           people=carry_people, realm=carry_realm, plan=carry_plan,
-                           carried=read_carry_record(config_dir, work_dir))
-    _show(plan, parts)
-    if not running:
-        return 0
-    if "--only" not in args:        # a part with nothing to do here is passed by, unless it was asked for by name
-        parts = [p for p in parts if not next(row["skip"] for row in plan if row["part"] == p)]
-    refused = [row for row in plan if row["part"] in parts and not row["runs"]]
-    if refused:
-        raise ValidationError(f"the {refused[0]['part']} part does not run: {refused[0]['lines'][-1]}. Nothing "
-                              "was changed")
-    if not parts:
+    named = _parts(args, set_up) if running and "--only" in args else None
+    check_source(path, version, load_vars(os.path.join(config_dir, "vars.yaml")) if set_up else None)
+    key = read_backup_key(args, {}, opening=True)
+    sure = "--yes" in args or "-y" in args
+    out = carry_over(base, config_dir, path, key, version, actor, named=named, passwords="--no-passwords" not in args,
+                     running=running, work_dir=work_dir, confirm=None if sure else lambda parts: ask(
+                         "carry_over.confirm", f"Carry over {', '.join(parts)} from this file. Type 'yes' to "
+                         "continue: ").lower() == "yes")
+    if out["state"] == "nothing":
         print("no part runs here now")
-        return 0
-    if "--yes" not in args and "-y" not in args and \
-            ask("carry_over.confirm", f"Carry over {', '.join(parts)} from this file. Type 'yes' to continue: "
-                ).lower() != "yes":
+    if out["state"] == "declined":
         print("nothing changed")
         return 1
-    old, old_secrets = read_source(path, identity, manifest)
-    before = [p for p in parts if p in BEFORE_SETUP]
-    for part in parts:
-        did, listed = [], []
-        if part == "settings" or (part == "pki" and "settings" not in parts):
-            out = write_settings_file(old, before, work_dir)
-            did.append({"written": f"{out['settings']} settings written to {out['path']}",
-                        "same": f"{out['path']} holds them already",
-                        "kept": f"{out['path']} is there already and differs: left as it is (remove it to have "
-                                "it written again)"}[out["state"]])
-            print(f"  {did[-1]}\n  Run setup with it: sudo fabricctl setup --file {out['path']}")
-            kept = place_radius_secrets(config_dir, carried_settings(old, before)[0], old_secrets) \
-                if part == "settings" else []
-            if kept:                         # an access point holds its copy: a new one would lock it out
-                did.append(f"the shared secret of {len(kept)} RADIUS client(s) kept ({', '.join(kept)})")
-                print(f"  {did[-1]}")
-        if part == "pki":
-            out = place_ca(base, config_dir, path, identity, manifest, old_secrets)
-            did.append(f"the CA {'is in place already' if out['state'] == 'same' else 'put in place'} "
-                       f"(root {out['fingerprint']})")
-            print(f"  {did[-1]}")
-        if part == "dns":
-            out = carry_dns(config_dir, old, old_secrets)
-            did, listed = out["added"], out["listed"]
-            print(f"  dns: {len(did)} added, {len(listed)} left")
-        if part == "plan":
-            out = carry_plan(v, path, identity, actor)
-            did, listed = out["added"], out["listed"]
-            print(f"  plan: {len(did)} added, {len(listed)} left")
-        if part == "people":
-            out = carry_people(v, path, identity, passwords=passwords)
-            if out["added"]:                 # their site's group reaches the grants at once (1.6.13.4)
-                sync_grants(v, actor, "cli", quiet=True)
-            did, listed = out["added"], out["listed"]
-            print(f"  people: {len(did)} added, {len(listed)} listed")
-        if part == "signin":
-            out = carry_realm(config_dir, v, path, identity)
-            did, listed = out["added"], out["listed"]
-            print(f"  signin: the realm carried whole ({len(did) - 1} clients, providers and flows named above)")
-        for what, why in listed:
-            print(f"  left: {what} — {why}")
-        write_carry_record(config_dir, part, manifest, path, did, listed, set_up, work_dir)
-        write_audit(actor, f"CARRY_OVER_{part.upper()}", f"file={os.path.basename(path)} made={manifest.get('made')} "
-                    f"did={len(did)} left={len(listed)}")
+    if out["settings_file"]:
+        print(f"  Run setup with it: sudo fabricctl setup --file {out['settings_file']}")
     return 0
 
 
