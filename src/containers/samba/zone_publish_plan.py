@@ -5,7 +5,7 @@ Pure: no directory is read or written here, so it is tested without a DC."""
 # names of the zone that are AD's own whatever they hold: the partitions' and the forest's
 AD_OWN = ("_msdcs", "_sites", "domaindnszones", "forestdnszones")
 # the domain's own name is shared: these types there are the DC's (and an alias cannot stand at a zone's top);
-# every other type there is the publisher's to add beside them (2.1.4.NEW-apex-records)
+# every other type there is the publisher's to add beside them (2.1.4.20)
 APEX, APEX_KEPT = "@", ("A", "AAAA", "NS", "SOA", "CNAME")
 # labels AD keeps its own service records under; a record of fabric's may sit beside them, never on one AD holds
 AD_SERVICE = ("_tcp", "_udp")
@@ -70,7 +70,7 @@ def zone_publish_plan(wanted, held, published, machines=()):
              AD or a machine holds and the publisher never wrote is a clash, skipped and named; a name it wrote and
              fabric no longer wants is removed; a name it never wrote is never touched. The domain's own name
              (`@`) is the one shared name: its A, AAAA, NS and SOA records are the DC's and stay, and the publisher's
-             other records stand beside them (2.1.4.NEW-apex-records). `claim` is written to the
+             other records stand beside them (2.1.4.20). `claim` is written to the
              zone's node before any record and `final` after the last, so a run that stops part way is finished by
              the next: a name is on the list before its record exists and until its record is gone.
     Inputs:  wanted — dict, name -> iterable of (type, value), the zone's records as vars.yaml holds them after the

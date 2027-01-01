@@ -1,0 +1,13 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+docs/volume_1_description_and_architecture/1.17.10-fabriclib-dns.md	ccc692f0b3478ff07f1f4ca200a9f828ac9c8150	2027-01-01	
+docs/volume_1_description_and_architecture/1.17.24-fabriclib-setup.md	3e05097f45661c105e0294b32626f4ba43d5689c	2027-01-01	
+docs/volume_1_description_and_architecture/1.17.3-fabricctl-jinja.md	b02468f6975a7206f796a8bd67e4dd918f9fdbf4	2027-01-01	
+docs/volume_1_description_and_architecture/1.17.30-fabriclib-samba.md	f0059836e904b784c53200f21703646e8577c190	2027-01-01	
+docs/volume_1_description_and_architecture/1.17.5-fabriclib-common.md	632082f8586fd75d68c4546772d011fe48b6f1d5	2027-01-01	
+docs/volume_1_description_and_architecture/1.17.8-fabriclib-deploy.md	ff745c40ba835ebe21c451887d4b2f640bfcdcfb	2027-01-01	
+docs/volume_2_engineering_decisions/2.1.1-product.md	bdb868bc1d8a71bcbe4544cf6d9cf8f69bc79cdd	2027-01-01	
+docs/volume_2_engineering_decisions/2.1.3-fabricctl.md	7197ab659bf907af501369bb4dcc8af99598bce5	2027-01-01	
+scripts/docs/lib_doc_numbers.tsv	f9a7d607ffb6afbcb96bd3e5ea8b67949f19364f	2027-01-01	
+src/containers/samba/zone_publish_plan.py	23e8f8de03a42370dd97651e84d965ae0f0af1ab	2027-01-01	
+tests/entrypoints.yaml	362b63fd602578aae56c59cee81744631f4d667e	2027-01-01	
+tests/samba/zone_publish_plan_test.py	53670ec531eeb9c66719a9d8d1b7eeb1559e1319	2027-01-01	

@@ -1,8 +1,8 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
-docs/pending/dev-0.12.0-same-domain/2.1.1.NEW-0120-branch.md	5a63c1751f085abcfac41a8141bebbc34abe4d8c	2026-12-31	
-docs/pending/dev-0.12.0-same-domain/2.1.3.NEW-rebuild-keeps-ca-dns.md	49aab6c12479ab448d19509ac04ef75becd82ed5	2026-12-31	
-docs/pending/dev-0.12.0-same-domain/2.1.4.NEW-apex-records.md	748af6633de11cffb8a096b0b18cb5c876bc425c	2027-01-01	
-docs/pending/dev-0.12.0-same-domain/2.1.4.NEW-published-list.md	65589cc6810c6065a84a6cc04fe5de28b8f84e30	2027-01-01	
+docs/pending/dev-0.12.0-same-domain/2.1.1.118.md	5a63c1751f085abcfac41a8141bebbc34abe4d8c	2026-12-31	
+docs/pending/dev-0.12.0-same-domain/2.1.3.13.md	49aab6c12479ab448d19509ac04ef75becd82ed5	2026-12-31	
+docs/pending/dev-0.12.0-same-domain/2.1.4.20.md	748af6633de11cffb8a096b0b18cb5c876bc425c	2027-01-01	
+docs/pending/dev-0.12.0-same-domain/2.1.4.21.md	65589cc6810c6065a84a6cc04fe5de28b8f84e30	2027-01-01	
 src/containers/samba/dns_record.py	2b26a68204968a722fb91c5be64589e8f902c632	2027-01-01	
 src/containers/samba/publish_zone.py	8c05c234378ddbebe5f0dda59f19cd76bb577c8c	2027-01-01	
 src/containers/samba/read_zone.py	6f1303684d1222dd480137db328f7530898f6ffe	2027-01-01	

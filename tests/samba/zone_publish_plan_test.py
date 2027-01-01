@@ -86,7 +86,7 @@ p = zone_publish_plan({}, AD, ["@", "dc1x", "_msdcs"])
 check("negative: a list that names AD's own (written by hand) removes nothing of AD's",
       p["remove"] == [] and not p["change"], p)
 
-# ---- the domain's own name: the DC's records stay, fabric's stand beside them (2.1.4.NEW-apex-records)
+# ---- the domain's own name: the DC's records stay, fabric's stand beside them (2.1.4.20)
 MX, SPF, DCS = ("MX", "10 mail"), ("TXT", "v=spf1 -all"), sorted(AD["@"])
 p = zone_publish_plan({"@": [MX, SPF]}, AD, [])
 check("a mail exchanger and a text record at the domain itself are written beside the DC's records",
