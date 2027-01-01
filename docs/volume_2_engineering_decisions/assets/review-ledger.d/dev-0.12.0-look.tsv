@@ -1,4 +1,6 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+docs/pending/dev-0.12.0-look/1.1.4.NEW-0120-left.md	3a4f9f5819eeeff318bab113084feab04a73e090	2027-01-01	
+docs/pending/dev-0.12.0-look/1.9.8.NEW-own-database.md	cc99d698200b057e6fa8eb8814e6305023fc477c	2027-01-01	
 docs/volume_1_description_and_architecture/1.1.4-roadmap.md	828e20b09d9df79e895661eb101b02bd26b63241	2027-01-01	
 docs/volume_1_description_and_architecture/1.4.2-landing-links.md	54d9ab0e934da09f4b8bb4834c94bd724aabf92f	2027-01-01	
 docs/volume_1_description_and_architecture/1.8.6-console-redo.md	9860a25312bbec10bb0a6093aaf0f7525c4c8f7a	2027-01-01	
@@ -91,6 +93,7 @@ tests/proxy/render_app_conf_test.py	897a7e3e6d6578232eace7cbc32baeeaea64b9e0	202
 tests/proxy/sync_apps_gate_test.py	0bbfc3802f2e48af61d13e4d27ff50948233de1a	2027-01-01	
 tests/render.py	f104b6f454ec933d0a49c077dfe2a5ea936f1a36	2027-01-01	
 tests/run-all.sh	a0c7f7cb45c0dc5eb87551281a3acf3ada7179db	2027-01-01	
+tests/sandbox/rebuild.sh	ff692c4a5472c39937eb205dea0f361f30bb349b	2027-01-01	
 tests/theme/README.md	7edae45cbcd368bc22c5c60c67beaeb906d65861	2027-01-01	
 tests/theme/cases.json	f34d4d918905cf8a734b36115a21456d070dd9cf	2027-01-01	
 tests/theme/theme_test.py	d329e7fa0e94696190e934eba535ad15b448ad51	2027-01-01	
