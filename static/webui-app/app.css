@@ -222,5 +222,11 @@ tr.current td:first-child{font-weight:600}.subnet{margin:0 0 6px}
 .session-warn .session-text{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;padding:12px 16px}
 .session-warn p{margin:0;max-width:70ch}.session-warn form{margin:0}
 .session-warn .session-left{height:4px;width:100%;background:var(--warn);transform-origin:left;animation:session-left 60s linear 604800s forwards}
+.session-warn .session-by{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center}
+.session-warn .session-by[hidden]{display:none}
+/* with the console's script (2.1.8.71): it shows the warning and draws the bar; the page is not loaded again */
+.session-warn.session-scripted,.session-warn.session-scripted .session-left{animation:none}
+.session-warn.session-on{visibility:visible}
+.session-scripted .session-plain{display:none}
 @keyframes session-warn{to{visibility:visible}}
 @keyframes session-left{to{transform:scaleX(0)}}

@@ -9,10 +9,12 @@ def session_ends(idle, max_age, created, now):
     Returns: {"left": whole seconds until the end (0 or more), "by": "idle" (using the console again puts the end
              off) or "max" (nothing does), "warn": seconds from now at which the warning shows (0 or more), "shown":
              seconds the warning is shown for (at most WARN), "minutes": the idle limit in whole minutes, "hours":
-             the longest life in hours, as a short number}.
+             the longest life in hours, as a short number, "idle": the idle limit in whole seconds and "to_max":
+             whole seconds until the longest life ends (both for the page's script, which sets the end again after
+             "Stay signed in")}.
     Fails:   never.
     Feeds:   session/find_session (the session's "ends"), then page_context and base.html."""
     to_max = max(0, int(max_age - (now - created)))
     left, by = (int(idle), "idle") if idle <= to_max else (to_max, "max")
     return {"left": left, "by": by, "warn": max(0, left - WARN), "shown": min(WARN, left),
-            "minutes": max(1, round(idle / 60)), "hours": f"{max_age / 3600:g}"}
+            "minutes": max(1, round(idle / 60)), "hours": f"{max_age / 3600:g}", "idle": int(idle), "to_max": to_max}

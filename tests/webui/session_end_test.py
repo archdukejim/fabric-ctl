@@ -116,6 +116,18 @@ check("Stay signed in: back to the page, and it counted as use",
       st == 303 and loc == "/dns/zones?view=a" and app.sessions["one"]["last"] > before, (st, loc))
 st, loc, body, _ = req("POST", "/session/keep", "one", {"csrf": "tok-one", "next": "//evil.test/"})
 check("negative: Stay signed in goes to / when asked for another site", st == 303 and loc == "/", (st, loc))
+app.sessions["one"]["last"] -= 1
+before = app.sessions["one"]["last"]
+st, loc, body, hd = req("POST", "/session/keep", "one", {"csrf": "tok-one", "next": "/dns", "quiet": "1"})
+check("Stay signed in, asked by the page's script: 204 with nothing to load, and it counted as use",
+      st == 204 and not loc and body == "" and app.sessions["one"]["last"] > before, (st, loc, body))
+check("the policy lets scripts come from the console itself only, and talk to it only",
+      "script-src 'self'" in hd.get("Content-Security-Policy", "")
+      and "connect-src 'self'" in hd.get("Content-Security-Policy", "")
+      and "unsafe" not in hd.get("Content-Security-Policy", ""), hd.get("Content-Security-Policy"))
+st, loc, body, hd = req("GET", "/static/session.js")
+check("the console's one script needs no session, and is a script",
+      st == 200 and hd.get("Content-Type", "").startswith("text/javascript") and "session-warn" in body, (st, hd))
 # covers: web:post.session.keep -
 st, loc, body, _ = req("POST", "/session/keep", "one", {"csrf": "wrong", "next": "/dns"})
 check("negative: Stay signed in with a wrong token is refused (403)", st == 403 and "CSRF check failed" in body, st)
@@ -123,6 +135,11 @@ st, loc, body, _ = req("POST", "/session/keep", "one", {"csrf": "tok-one", "next
 check("negative: ...and from another site's page (403)", st == 403, st)
 st, loc, body, _ = req("POST", "/session/keep", None, {"csrf": "tok-one", "next": "/dns"})
 check("negative: ...and without a session it goes to the sign-in", st == 303 and loc == "/login", (st, loc))
+st, loc, body, _ = req("POST", "/session/keep", "one", {"csrf": "wrong", "next": "/dns", "quiet": "1"})
+check("negative: the script's asking with a wrong token is refused (403)", st == 403, st)
+st, loc, body, _ = req("POST", "/session/keep", None, {"csrf": "tok-one", "next": "/dns", "quiet": "1"})
+check("negative: the script's asking without a session is not a 204 (the script then leaves the page)",
+      st == 303 and loc == "/login", (st, loc))
 
 time.sleep(IDLE + 0.6)                   # nothing is done: the session ends
 st, loc, body, _ = req("GET", "/session/ended?next=/dns/zones%3Fview%3Da", "one")

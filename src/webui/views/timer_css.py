@@ -15,7 +15,7 @@ def _seconds(value, default):
 
 def timer_css(query):
     """Purpose: the two delays of a page's session warning as a stylesheet (GET /static/timer.css), since the strict
-             Content-Security-Policy allows no inline style and the console sends no script (manual 1.8.2): the
+             Content-Security-Policy allows no inline style, for a browser without script (manual 1.8.2.2): the
              warning appears after `warn` seconds and its bar runs down over `shown` seconds.
     Inputs:  query — dict: warn, shown (seconds, as base.html writes them from session_ends).
     Returns: CSS str; a key that is not a number gives a warning that never shows by itself (a week away).

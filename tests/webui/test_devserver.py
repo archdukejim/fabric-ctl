@@ -132,12 +132,17 @@ with serve():
     check("Overview · Health renders with the DEV PREVIEW banner, in the frame (top bar, navigation)",
           st == 200 and "DEV PREVIEW" in page and "services healthy" in page and 'class="topbar"' in page
           and '<nav class="side"' in page and "pi-core · home.arpa" in page)
-    check("strict Content-Security-Policy, like production; no script anywhere",
-          csp and "default-src 'none'" in csp and "<script" not in page, csp)
+    check("strict Content-Security-Policy, like production: scripts from the console itself only, none in this page",
+          csp and "default-src 'none'" in csp and "script-src 'self'" in csp and "unsafe" not in csp
+          and "<script" not in page, csp)
     bad = [(p, s) for p, s in ((p, req("GET", p)[0]) for p in PAGES) if s != 200]
     check(f"every page of the navigation renders ({len(PAGES)})", not bad, bad)
-    check("no page carries a script or inline style (the strict CSP; pages work with JavaScript off)",
+    check("no page carries an inline script or style (the strict CSP; pages work with JavaScript off)",
           not [p for p in PAGES if re.search(r"<script|style=|\son[a-z]+=", get(p))])
+    check("...and with a session to end, a page's only script is the console's one file (2.1.8.71), never inline",
+          not [p for p in PAGES if re.findall(r"<script[^>]*>[^<]*", get(p + "?session=900"))
+               != ['<script src="/static/session.js" defer>']
+               or re.search(r"style=|\son[a-z]+=", get(p + "?session=900"))])
     detail = PAGES + ["/8021x/devices/jims-laptop", "/8021x/roles/iot", "/secrets/secrets", "/dns/zones?view=tsig",
                       "/dns/zones?view=links", "/directory/people/jim", "/directory/people/lee", "/directory/people/_new",
                       "/directory/groups/lab-users", "/directory/groups/directory-admins", "/directory/groups/_new"]
@@ -2019,30 +2024,49 @@ check("dev server listens on 127.0.0.1 unless told otherwise",
 # --- the session's end on the page (manual 1.8.2): ?session=<seconds> shows it soon in the preview
 with serve():
     page = get("/dns/zones?session=75")
-    check("a page with a session to end: it leaves itself two seconds after the end, for the page that was open",
-          '<meta http-equiv="refresh" content="77;url=/session/ended?next=/dns/zones%3Fsession%3D75">' in page, page[:500])
-    check("...its warning is timed by a stylesheet (a minute before), and offers to stay signed in on this page",
-          'href="/static/timer.css?warn=15&amp;shown=60"' in page and 'class="session-warn" role="alert"' in page
-          and "You will be signed out in one minute" in page and 'action="/session/keep"' in page
-          and 'name="next" value="/dns/zones?session=75"' in page and "<script" not in page, page[:2500])
+    fallback = (re.search(r"<noscript>(.*?)</noscript>", page, re.S) or [None, ""])[1]
+    check("a page with a session to end, without script: it leaves itself two seconds after the end, for the page "
+          "that was open, and its warning is timed by a stylesheet (a minute before)",
+          '<meta http-equiv="refresh" content="77;url=/session/ended?next=/dns/zones%3Fsession%3D75">' in fallback
+          and 'href="/static/timer.css?warn=15&amp;shown=60"' in fallback and page.count("http-equiv") == 1
+          and page.count("timer.css") == 1, page[:700])
+    check("...with script: the console's one file, and the banner carries what it needs (the end, the warning's "
+          "length, the idle limit, the longest life, where to go at the end)",
+          '<script src="/static/session.js" defer></script>' in page
+          and 'data-left="75" data-warn-for="60" data-idle="75" data-to-max="28800" '
+              'data-ended="/session/ended?next=/dns/zones%3Fsession%3D75"' in page, page[:3500])
+    check("...the warning offers to stay signed in on this page; the text for the longest life is there, hidden",
+          'class="session-warn" role="alert"' in page and 'data-by="idle"><p>' in page and 'data-by="max" hidden>' in page
+          and 'You will be signed out in <span class="session-count">one minute</span>' in page
+          and 'action="/session/keep"' in page and 'name="next" value="/dns/zones?session=75"' in page, page[:3500])
     page = get("/dns/zones?session=40&by=max")
     check("a session at its longest life: the warning says it cannot be put off, and offers no button",
-          "Your session ends in 40 seconds" in page and "8 hours at most" in page
-          and 'action="/session/keep"' not in page and 'content="42;url=/session/ended' in page, page[:2500])
+          'Your session ends in <span class="session-count">40 seconds</span>' in page and "8 hours at most" in page
+          and 'data-by="idle" hidden>' in page and 'data-by="max"><p>' in page and 'data-to-max="40"' in page
+          and 'content="42;url=/session/ended' in page, page[:3500])
     page = get("/dns/zones")
     check("negative: a page without a session's end (the preview has no sign-in) carries no timer and no warning",
-          "/session/ended" not in page and "session-warn" not in page and "timer.css" not in page, page[:500])
+          "/session/ended" not in page and "session-warn" not in page and "timer.css" not in page
+          and "<script" not in page, page[:500])
     st, loc, csp, body = req("GET", "/static/timer.css?warn=15&shown=60")
     check("the timed stylesheet", st == 200 and ".session-warn{animation-delay:15s}" in body, (st, body))
     st, loc, page = post("/session/keep", {"next": "/dns/zones"})
-    check("Stay signed in loads the page again", st == 303 and loc == "/dns/zones", (st, loc))
+    check("Stay signed in, without script, loads the page again", st == 303 and loc == "/dns/zones", (st, loc))
+    st, loc, page = post("/session/keep", {"next": "/dns/zones", "quiet": "1"})
+    check("Stay signed in, asked by the script: nothing to load (204), so the page stays as it is",
+          st == 204 and not loc and page == "", (st, loc, page))
+    st, loc, csp, body = req("GET", "/static/session.js")
+    check("the console's one script: it talks only to /session/keep, by the banner's own form, and evaluates nothing",
+          st == 200 and "form.action" in body and "fetch(" in body and body.count("fetch(") == 1
+          and not re.search(r"\beval\(|new Function|innerHTML|document\.write|https?://", body), (st, body[:200]))
     st, loc, page = post("/session/keep", {"next": "https://evil.test/"})
     check("negative: Stay signed in never goes to another site", st == 303 and loc == "/", (st, loc))
     st, loc, csp, body = req("GET", "/session/ended?next=/dns/zones")
     check("the page a closed window shows: no frame, no data, the way back", st == 200
           and "This window was closed" in body and 'href="/dns/zones"' in body and '<nav class="side"' not in body, body)
     css = get("/static/app.css")
-    check("the warning is hidden until its time and needs no script (an animation shows it)",
-          ".session-warn{visibility:hidden" in css and "@keyframes session-warn{to{visibility:visible}}" in css, "")
+    check("the warning is hidden until its time and needs no script (an animation shows it); the script shows it itself",
+          ".session-warn{visibility:hidden" in css and "@keyframes session-warn{to{visibility:visible}}" in css
+          and ".session-warn.session-on{visibility:visible}" in css, "")
 
 sys.exit(1 if FAILED else 0)
