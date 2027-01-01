@@ -86,7 +86,8 @@ def menu_items(ctx, networks=None):
         add("required", title, _origin(ctx, key, val) if ok else "", _setting_item(ctx, key), not ok)
     domain = str(v.get("domain") or "")
     ad = v.get("ad_domain") or ""
-    own = ad and str(ad).lower() != domain.lower() and v.get("ad_same_domain_ack") is not True
+    # a name setup itself took follows the domain's (take_ad_domain): only another name is the install's own
+    own = ad and str(ad).lower() not in (domain.lower(), str(getattr(ctx, "ad_domain_taken", None) or "").lower())
     ad_text = ad if own else (f"{domain} (the DNS domain's name)" if domain else "")      # 2.1.6.126
     # the Domain short name is shown with it (1.6.3.20): the one set, else the AD domain's first label; the item
     # waits for an answer when that label is a name the domain cannot have
