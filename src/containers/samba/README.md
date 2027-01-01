@@ -154,4 +154,5 @@ and mounted read-only. `converge.py` runs as root inside the DC on its own datab
 | `carry_tool.py` | The carry-over's entry point (as root, like zone_tool): export, import (1.3.7.16.2) |
 | `carry_people_out.py` | The domain's people and the admins' own groups as another domain takes them: fields, ids, state, groups by kind, each password's hash |
 | `carry_grants_in.py` | The old domain's grants stored again under their names, checked as one made by hand; one of a name that is here is left, one naming a group or site this domain lacks is listed (1.3.7.16.2, 1.6.13.4) |
+| `carry_sudo_in.py` | The old domain's host groups made again empty and the editor's sudo rules made again, checked as one made by hand; what is here is left, what was made outside fabric's editor is listed (1.3.7.16.2, 1.6.11.7) |
 | `carry_people_in.py` | The same made again in this domain under the same names and ids, the hash stored as it was; every clash listed and left; a tier's group never given |

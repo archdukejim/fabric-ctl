@@ -1,18 +1,19 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
-docs/pending/dev-0.12.0-carry-over/1.3.7.NEW-file.md	c47ec7cbc2398cc37011f2cab0a90dc32c81e43d	2027-01-01	
+docs/pending/dev-0.12.0-carry-over/1.3.7.NEW-file.md	a62669008ad1cd3ec6eab2995b50dd542af585db	2027-01-01	
 docs/pending/dev-0.12.0-carry-over/2.3.6.NEW-q21-realm.md	7c032538c7f807cb803d432fec83f0563be629e9	2027-01-01	
-docs/pending/dev-0.12.0-carry-over/3.2.4.NEW-rebuild-other-ad-domain.md	7d2dcad9db4e04a1d696f1f7d050f2ce59dcefb4	2027-01-01	
+docs/pending/dev-0.12.0-carry-over/3.2.4.NEW-rebuild-other-ad-domain.md	4ad064183b00a47ecaffa66a08dd91703399d9ba	2027-01-01	
 docs/pending/dev-0.12.0-carry-over/4.3.7.NEW-carry-over.md	f8c7011a9b04e16e352b1d4c05464a31c995a9d7	2027-01-01	
 docs/volume_1_description_and_architecture/1.3.7-backups.md	a5ed66bbf5f6abd87b1ddd7fe4cf0a3efa18b8d6	2027-01-01	
 spikes/README.md	26166faeccfbca0fdefe95c0fdc5d6aaf32d7489	2027-01-01	
 spikes/keycloak-realm/README.md	9eb9a762e7ef16c02c58d374eb1d91fb3cc4665f	2027-01-01	
 spikes/keycloak-realm/__pycache__/q21.cpython-313.pyc	ccfbfe92bded31d7447c3ba155ea081ca700c793	2027-01-01	
 spikes/keycloak-realm/q21.py	9d376005dc7fa3857190445c160462bcaf94d7f1	2027-01-01	
-src/containers/samba/README.md	a638911c893126b794dc693069b7addb89e59bb8	2027-01-01	
+src/containers/samba/README.md	e1f596f3dbb5b548d4e7f72e4ed5da9efd714f35	2027-01-01	
 src/containers/samba/carry_grants_in.py	c4730bc0ad473a16b847915088ae362a012555d5	2027-01-01	
 src/containers/samba/carry_people_in.py	72ee24e39cdd0fbf5d47847c9cfb9e747dbc51cf	2027-01-01	
 src/containers/samba/carry_people_out.py	91c3f0df6cc0c8b6aef3b7020f09d53511a5d288	2027-01-01	
-src/containers/samba/carry_tool.py	a0c404e2cd585f287f178f2db0114a5f4633d466	2027-01-01	
+src/containers/samba/carry_sudo_in.py	80f2d10a6d64743059065b49a970eb5b52cbdd95	2027-01-01	
+src/containers/samba/carry_tool.py	394cd7aead599afd176f0ebe7e1fb353552187f5	2027-01-01	
 src/fabriclib/README.md	9124895ec49f831ac2207e3a13e187bfa9965fb0	2027-01-01	
 src/fabriclib/backup/make_backup.py	6f6c26ad2e8a55e31fd8421c3df68efe9210b1f5	2027-01-01	
 src/fabriclib/backup/open_section.py	6366598beb2b328e08c23461a5bb1b9dd5131ca7	2027-01-01	
@@ -51,8 +52,8 @@ tests/carryover/carry_over_test.py	22ca76c3a4f87ebe592a78fa8172db7282885fbb	2027
 tests/carryover/merge_dns_test.py	10c86adfc2870f9c27453b484cd953796bc0da22	2027-01-01	
 tests/carryover/plan_changes_test.py	9e813520d6e3741080f90183f912c2459aea2311	2027-01-01	
 tests/run-all.sh	8b38aacceac70e82f6dd5020fc9189a69cfeaa00	2027-01-01	
-tests/samba/README.md	e4fbe9c9cfdfb78c56ee8f692e47a384ebeb5e25	2027-01-01	
-tests/samba/carry_people.py	5ea281f885a7d8761894d5bb20fd7766c3b6babe	2027-01-01	
+tests/samba/README.md	030f64d0b19c64dbb92215aa347c1e6887c24bb3	2027-01-01	
+tests/samba/carry_people.py	0d10dba13cbea11947fed1ce2d24a94805e870ef	2027-01-01	
 tests/sandbox/README.md	e197f2c59e6a4abb86fca5c61d417b8ae1ce104e	2027-01-01	
 tests/sandbox/rebuild.sh	bd0dc8c93c0f6c6a6e5c2dee95cfbf061cd49395	2027-01-01	
 tests/sandbox/rebuild_state.py	087ae1e99e35566eb4a578df9b548f502d10ccfe	2027-01-01	
