@@ -5,6 +5,7 @@
 {% set o = overview %}{% set s = o.status or {} %}
 <section class="card"><h2>Domain <span class="muted">{{ s.domain }}</span></h2>
 <dl class="facts"><dt>Domain short name</dt><dd>{{ s.netbios or '—' }}</dd>
+{% if s.mode %}<dt>Mode</dt><dd>{% if s.mode == 'same-domain' %}Same-domain: the AD domain is this network's DNS domain, and its DNS records are kept in the directory{% else %}Apart: the AD domain has a zone of its own beside this network's DNS domain{% endif %}</dd>{% endif %}
 {% if s.netbios %}<dt>A person signs in as</dt><dd><code>jim</code>, <code>{{ s.netbios }}\jim</code> or <code>jim@{{ s.signin_suffix or s.domain }}</code></dd>{% endif %}
 <dt>Sign-in suffix</dt><dd>{% if s.signin_suffix %}{{ s.signin_suffix }}{% else %}<span class="muted">none</span>{% endif %} <a class="small" href="/directory/policies">Policies</a></dd>
 <dt>Functional level</dt><dd>{{ ('Windows Server ' ~ o.level) if o.level else '—' }}</dd>

@@ -38,7 +38,9 @@ def _apex(want, have, mine, plan):
     Fails:   never.
     Feeds:   zone_publish_plan."""
     kept = frozenset(r for r in have if r[0] in APEX_KEPT)
-    refused = sorted({kind for kind, _ in want if kind in APEX_KEPT})
+    # a record of those types the DC already holds exactly is nothing to write and no clash: on a host that runs
+    # a DC, fabric's own address at the domain's name is the DC's (found by the first sandbox run in the mode)
+    refused = sorted({kind for kind, value in want if kind in APEX_KEPT and (kind, value) not in have})
     ours = frozenset(r for r in want if r[0] not in APEX_KEPT)
     if refused:
         plan["clash"][APEX] = (f"`{APEX}` (the domain itself) keeps its {', '.join(refused)} "

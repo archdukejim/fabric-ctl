@@ -74,13 +74,9 @@ check "before setup, day-2 commands say what to do" "in_box 'fabricctl status 2>
 # nginx-proxy-manager's certbot plugin — must keep working unchanged.
 TSIG_SECRET=$(openssl rand -base64 32)
 # AD_DOMAIN=lan.test runs the whole suite in same-domain mode (manual 1.6.3.19): the AD domain is fabric's own, its
-# acknowledgement beside it. OWN_IMAGES=1 has the host build the DC's image itself (1.14.3.3), for a
-# branch whose container code is newer than the published images the lock pins.
+# acknowledgement beside it.
 AD="${AD_DOMAIN:-ad.test}"
 MODE=""; [ "$AD" = lan.test ] && MODE="ad_same_domain_ack: true"
-OWN=""
-[ "${OWN_IMAGES:-0}" = 1 ] && OWN='image_pins: [image_fabric_samba]
-image_fabric_samba: ""'
 cat > "$OUT/vars.yaml" <<EOF
 domain: lan.test
 hostname: fabric-sbx
@@ -90,7 +86,6 @@ lan_gateway: 10.77.0.1
 friendly_name: Sandbox
 ad_domain: $AD
 $MODE
-$OWN
 ad_password_policy: {minimum_length: 14, complexity: true, history: 24, minimum_age_days: 0, maximum_age_days: 0, lockout_threshold: 10, lockout_minutes: 15, lockout_window_minutes: 15}
 install_keycloak: true
 install_webui: true

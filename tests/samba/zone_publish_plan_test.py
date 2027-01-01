@@ -105,6 +105,13 @@ p = zone_publish_plan({"@": [A, MX]}, AD, [])
 check("negative: an address at the domain itself is refused, saying whose it is; the other record is published",
       p["clash"] == {"@": "`@` (the domain itself) keeps its A record as the DC's"}
       and p["change"] == {"@": sorted(DCS + [MX])} and p["final"] == ["@"], p)
+p = zone_publish_plan({"@": [("A", "192.168.7.53")]}, AD, [])
+check("the domain's name with the very A record the DC holds (fabric's host runs the DC): no clash, nothing "
+      "written, nothing claimed", not p["clash"] and not p["change"] and not p["add"] and p["final"] == []
+      and p["claim"] == [], p)
+p = zone_publish_plan({"@": [("A", "192.168.7.53"), MX]}, AD, [])
+check("...and beside it fabric's own record is added as before", not p["clash"]
+      and p["change"] == {"@": sorted(DCS + [MX])} and p["final"] == ["@"], p)
 p = zone_publish_plan({"@": [("NS", "x."), ("CNAME", "y"), ("AAAA", "fd00::1")]}, AD, [])
 check("negative: name servers, an alias and an IPv6 address there are refused, and nothing is written",
       p["clash"] == {"@": "`@` (the domain itself) keeps its AAAA, CNAME, NS records as the DC's"}

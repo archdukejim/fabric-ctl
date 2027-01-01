@@ -9,9 +9,11 @@ from fabriclib.common.paths import BIND_DATA_DIR
 from fabriclib.dns.add_record import add_record
 from fabriclib.dns.constants import RECORD_TYPES
 from fabriclib.dns.format_value import format_value
+from fabriclib.dns.ad_zone.ad_zone_status import ad_zone_status
 from fabriclib.dns.remove_record import remove_record
 from fabriclib.dns.split.zone_networks import ALL, zone_networks
 from fabriclib.dns.sync_status import sync_status
+from fabriclib.samba.same_domain import same_domain
 from fabriclib.menu.apply_and_report import apply_and_report
 from fabriclib.menu.save_menu_change import menu_actor
 
@@ -87,7 +89,9 @@ def edit_dns_zone(data, zone_key, domain):
         zone = ((data.get("dns") or {}).get(zone_key)) or {}
         os.system("clear")
         print(f"{BOLD}--- DNS Zone: {shown} ---{NC}\n")
-        state, message = sync_status(shown)
+        # same-domain mode: the domain's zone is the directory's, compared record by record (1.4.1.15.3)
+        state, message = (ad_zone_status(data) if zone_key == "dynamic_zone_var" and same_domain(data)
+                          else sync_status(shown))
         print(f"  {SYNC_COLOURS.get(state, NC)}{message}{NC}\n")
         note = _networks_note(zone)
         if note:

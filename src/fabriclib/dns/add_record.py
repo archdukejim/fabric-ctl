@@ -3,6 +3,7 @@ from fabriclib.common.load_vars import load_vars
 from fabriclib.common.save_vars import save_vars
 from fabriclib.common.vars_lock import vars_lock
 from fabriclib.common.write_audit import write_audit
+from fabriclib.dns.ad_zone.refuse_held_name import refuse_held_name
 from fabriclib.dns.constants import RECORD_TYPES
 from fabriclib.dns.links.refuse_linked_name import refuse_linked_name
 from fabriclib.dns.split.own_in_split import own_in_split
@@ -23,7 +24,8 @@ def add_record(actor, key, rtype, form, source="cli", split=None):
     Returns: the stored record dict, shaped per validate_record (e.g. {"name", "ip"} for A).
     Fails:   ValidationError "unsupported record type", "unknown zone", "a CNAME with that name already exists" (in
              the same tab), split_home's (a stale split), own_in_split's (one of fabric's own names in a split),
-             refuse_linked_name's (a name in a linked zone), or one from validate_record; OSError or
+             refuse_linked_name's (a name in a linked zone), refuse_held_name's (same-domain mode: a joined
+             machine's name, one AD holds, a challenge name), or one from validate_record; OSError or
              yaml.YAMLError from vars_lock / load_vars / save_vars / write_audit.
     Feeds:   agent route POST /v1/zones/<key>/records (fabric-agent, src/agent/, called by the web UI); the
              zone editor (menu/edit_dns_zone).
@@ -42,6 +44,8 @@ def add_record(actor, key, rtype, form, source="cli", split=None):
         home = split_home(zone, split)                          # the tab: the zone, or a split (2.1.4.18)
         if home is not zone:
             own_in_split(data, key, record["name"])
+        else:
+            refuse_held_name(data, key, rtype, record["name"])  # same-domain mode: a machine's or AD's (1.4.1.15.2)
         existing = home.setdefault(rtype, [])
         if rtype == "CNAME" and any(r.get("name") == record["name"] for r in existing):
             raise ValidationError("a CNAME with that name already exists")
