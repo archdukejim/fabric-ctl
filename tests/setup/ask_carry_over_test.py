@@ -185,5 +185,21 @@ for why, over in (("--file", {"user_vars_file": "/root/site.yaml"}), ("--join", 
     check(f"negative: with {why}: refused before any question (a carry-over brings its own settings)",
           out is None and "without --file and --join" in err and front.asked == [] and calls == [], (err, front.asked))
 
+print("--- the site's finish shows what was carried")
+from fabriclib.setup.site.listener.page_for import _carried  # noqa: E402
+html = _carried({"state": "done", "parts": ["dns", "people", "signin"], "left": {"dns": 2, "people": 0, "signin": 1}})
+check("each part carried, how many entries it left, and where the list of them is",
+      "<h2>Carried over from the old install</h2>" in html and "<li>dns: 2 left as they are</li>" in html
+      and "<li>people</li>" in html and "fabricctl carry-over status" in html and "was not carried" not in html, html)
+html = _carried({"state": "failed", "error": "the signin part does not run: <Keycloak> does not answer",
+                 "finish": "sudo fabricctl carry-over run /var/backups/fabric/old.fabric.tar"})
+check("negative: the rest refused: the reason, escaped, that fabric itself is set up, and the command that finishes it",
+      "The rest was not carried over" in html and "&lt;Keycloak&gt;" in html and "<Keycloak>" not in html
+      and "fabric itself is set up" in html
+      and "<code>sudo fabricctl carry-over run /var/backups/fabric/old.fabric.tar</code>" in html, html)
+check("negative: a resumed run without the key says the same command", "carry-over run" in _carried(
+    {"state": "waiting", "error": "the key was held only for the first run", "finish": "sudo fabricctl carry-over run x"}))
+check("a new install: nothing added to its finish", _carried(None) == "")
+
 print(f"\n{'FAILED: ' + str(FAILED) if FAILED else 'all passed'}")
 sys.exit(1 if FAILED else 0)
