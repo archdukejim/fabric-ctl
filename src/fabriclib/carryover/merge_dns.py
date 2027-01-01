@@ -10,6 +10,10 @@ from fabriclib.dns.normalize_tsig_keys import normalize_tsig_keys
 MAIN = "dynamic_zone_var"                       # the domain's own zone in `dns:`
 TARGETS = ("canonical", "exchange", "target")   # the fields of a record that name another host
 THERE = "one of that name is there already, and is left as it is"
+# same-domain mode: the domain's own name is the DC's for these types (2.1.4 "apex records", manual 1.4.1.15.2)
+DC_TYPES = ("A", "AAAA", "CNAME")
+DC_NAME = ("in same-domain mode the domain's own name answers with the domain controller's address: an address "
+           "or alias there is not carried (give the service a name of its own)")
 
 
 def _full(name, zone):
@@ -44,12 +48,14 @@ def _stale_in(rec, zone, stale):
     return next((d for d in (_under(n, stale) for n in names) if d), None)
 
 
-def _merge_zone(key, name, mine, theirs, stale, refuse, added, listed):
+def _merge_zone(key, name, mine, theirs, stale, refuse, added, listed, dc_name=False):
     """Purpose: one zone's records and settings carried into the zone here: a record is added when no record of its
              type and name is here (and no alias clashes with it); the zone's other settings (its splits, its
              options) when it has none of that name here.
     Inputs:  key — the zone's key in `dns:`; name — its name; mine — the zone here, changed in place; theirs — the
-             source's; stale — the old domains; refuse — merge_dns's; added, listed — the two lists, appended to.
+             source's; stale — the old domains; refuse — merge_dns's; added, listed — the two lists, appended to;
+             dc_name — True for the domain's zone in same-domain mode, whose own name answers with the DC's
+             address (manual 1.4.1.15.2): an address or alias there is listed with that reason.
     Returns: None.
     Fails:   never.
     Feeds:   merge_dns."""
@@ -72,6 +78,8 @@ def _merge_zone(key, name, mine, theirs, stale, refuse, added, listed):
             old = _stale_in(rec, name, stale)
             if old:
                 listed.append((what, f"it names {old}, which the new install does not have"))
+            elif dc_name and label in ("@", "") and rtype in DC_TYPES:
+                listed.append((what, DC_NAME))
             elif (rtype, label) in had or (rtype == "CNAME" and label in names) or \
                     (rtype != "CNAME" and label in aliases):
                 listed.append((what, THERE))
@@ -123,7 +131,8 @@ def merge_dns(new, old, old_secrets, refuse=lambda key, rtype, name: None):
     old_ad = str(old.get("ad_domain") or "").lower().rstrip(".")
     old = drop_previous_own(old)                 # without the names the old install's last render added as its own
     domain, old_domain = (str(x.get("domain") or "").lower().rstrip(".") for x in (new, old))
-    here = {domain, str(new.get("ad_domain") or "").lower().rstrip(".")}
+    new_ad = str(new.get("ad_domain") or "").lower().rstrip(".")
+    here = {domain, new_ad}
     stale = [d for d in dict.fromkeys((old_ad, old_domain)) if d and d not in here]
     added, listed, secrets = [], [], {}
     for key, theirs in (old.get("dns") or {}).items():
@@ -139,7 +148,8 @@ def merge_dns(new, old, old_secrets, refuse=lambda key, rtype, name: None):
         if key not in data["dns"]:
             data["dns"][key] = {}
             added.append(f"zone {name}")
-        _merge_zone(key, name, data["dns"][key], theirs, stale, refuse, added, listed)
+        _merge_zone(key, name, data["dns"][key], theirs, stale, refuse, added, listed,
+                    dc_name=key == "dynamic_zone_var" and new_ad == domain)
 
     have = {k.get("name"): k for k in data.get("tsig_keys") or []}
     keys, _ = normalize_tsig_keys(copy.deepcopy(old.get("tsig_keys") or []), old_domain or domain)

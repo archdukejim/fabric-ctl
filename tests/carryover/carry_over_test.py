@@ -15,6 +15,7 @@ import shutil
 import stat
 import sys
 import tempfile
+import time
 
 import yaml
 
@@ -114,7 +115,13 @@ REALM = {"realm": "lan.test", "clients": [{"clientId": "account"}, {"clientId": 
          "authenticationFlows": [{"alias": "browser", "topLevel": True, "builtIn": True},
                                  {"alias": "by-hand", "topLevel": True, "builtIn": False}],
          "components": {"org.keycloak.storage.UserStorageProvider": [
-             {"name": "Samba AD", "config": {"bindCredential": ["old-domain-password"]}}]}}
+             {"name": "Samba AD", "providerId": "ldap", "config": {
+                 "bindCredential": ["old-domain-password"], "usersDn": ["DC=ad,DC=lan,DC=test"],
+                 "bindDn": ["CN=fabric-keycloak-dc-0001,OU=service-accounts,DC=ad,DC=lan,DC=test"]},
+              "subComponents": {"org.keycloak.storage.ldap.mappers.LDAPStorageMapper": [
+                  {"name": "groups", "config": {"groups.dn": ["OU=groups,dc=AD,dc=lan,dc=test"]}}]}},
+             {"name": "Partner directory", "providerId": "ldap", "config": {
+                 "bindCredential": ["partner-password"], "usersDn": ["DC=partner,DC=example"]}}]}}
 realm_dir = os.path.join(tmp, "dumps", "signin")
 write(os.path.join(realm_dir, "carry-over", "realm.json"), json.dumps(REALM))
 cr.PACKED = os.path.join(realm_dir, "carry-over", "realm.json").lstrip("/")
@@ -131,6 +138,7 @@ check("a bundle of some sections names no part", "carry_over" not in mb._meta(ol
 def bundle(meta, kind, secrets_dir=dumps, people=people_dir, realm=realm_dir):
     extra = {"secrets": secrets_dir, "directory": people, "signin": realm}
     plan = [(s, section_paths(s, old_base, V), extra.get(s), None) for s in ORDER]
+    time.sleep(1.1)             # a bundle's name holds its second: two of one kind are never made in one
     return make_bundle(plan, "fabric", meta, kind, passphrase=PASS, folder=folder)
 
 
@@ -341,7 +349,8 @@ class Keycloak:
 
 
 def run_realm(dry=False, v=None):
-    return cr.carry_realm(new_config, v or {"domain": "lan.test", "install_keycloak": True}, src, identity, dry=dry,
+    return cr.carry_realm(new_config, v or {"domain": "lan.test", "install_keycloak": True,
+                                            "ad_base_dn": "DC=lan,DC=test"}, src, identity, dry=dry,
                           admin=lambda v, s: (Keycloak(), "lan.test"),
                           converge=lambda vars_path, secrets_path: calls.append(("converge", vars_path)),
                           secrets=lambda path, v: {"ad_keycloak_password": "new-domain-password"},
@@ -361,7 +370,16 @@ check("positive: this install's realm is deleted, the old one made whole, then f
                                         ("converge", os.path.join(new_config, "vars.yaml"))], calls)
 check("positive: every client's secret reaches Keycloak as it was; the old domain's directory password never does",
       sent.get("clients", [{}, {}])[1].get("secret") == "old-app-secret"
-      and "old-domain-password" not in json.dumps(sent) and "new-domain-password" in json.dumps(sent))
+      and "old-domain-password" not in json.dumps(sent))
+links = sent.get("components", {}).get("org.keycloak.storage.UserStorageProvider") or [{}, {}]
+check("positive: fabric's own directory link reaches Keycloak pointed at this domain, its mappers too (whatever "
+      "the case), so the convergence knows it for its own and no second link is made",
+      links[0]["config"]["usersDn"] == ["DC=lan,DC=test"]
+      and links[0]["config"]["bindDn"] == ["CN=fabric-keycloak-dc-0001,OU=service-accounts,DC=lan,DC=test"]
+      and "dc=ad" not in json.dumps(links[0]).lower()
+      and links[0]["config"]["bindCredential"] == ["new-domain-password"], links[0])
+check("negative: a link an admin made to another directory is left as it is, its password too",
+      links[1]["config"] == {"bindCredential": ["partner-password"], "usersDn": ["DC=partner,DC=example"]}, links[1])
 check("...and nothing of the file is left unpacked", os.listdir(scratch) == [], os.listdir(scratch))
 calls.clear()
 Keycloak.refuse = True

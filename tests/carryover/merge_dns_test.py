@@ -141,6 +141,19 @@ check("apart mode takes a key for any name of the domain",
 check("apart mode takes the policy for any name", "writers" in data3["bind_acl_policies"], listed3)
 check("apart mode still lists what names the old AD domain", f"CNAME dcalias of {D}" in why3, listed3)
 
+# an address the operator kept at the domain's own name (a reverse proxy's), where this install has its own
+OLD5 = copy.deepcopy(OLD)
+OLD5["dns"]["dynamic_zone_var"]["A"].append({"name": "@", "ip": "10.0.0.77"})
+HERE5 = copy.deepcopy(NEW)
+HERE5["dns"]["dynamic_zone_var"]["A"].append({"name": "@", "ip": "10.0.0.2"})
+data5, _, added5, listed5 = merge_dns(HERE5, OLD5, SECRETS, refuse)
+check("same-domain mode: an address at the domain's own name is listed as the domain controller's, not carried",
+      "domain controller's address" in dict(listed5).get(f"A @ of {D}", "")
+      and {"name": "@", "ip": "10.0.0.77"} not in data5["dns"]["dynamic_zone_var"]["A"], listed5)
+data6, _, added6, listed6 = merge_dns({**HERE5, "ad_domain": f"corp.{D}"}, OLD5, SECRETS)
+check("apart mode: the same record is listed as there already (this install's own is at that name)",
+      "there already" in dict(listed6).get(f"A @ of {D}", ""), listed6)
+
 EMPTY = {"domain": D, "ad_domain": D, "hostname": "fabric", "host_ip": "10.0.0.2"}
 data4, secrets4, added4, listed4 = merge_dns(EMPTY, {"domain": D, "ad_domain": f"ad.{D}"}, {})
 check("a source with no DNS settings adds nothing", added4 == [] and listed4 == [] and secrets4 == {}

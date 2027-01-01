@@ -81,6 +81,7 @@ dns:
     zone_authority: true
     A: [{ name: nas, ip: 10.81.0.20 }, { name: "@", ip: 10.81.0.21 }]
     CNAME: [{ name: files, canonical: nas }]
+    TXT: [{ name: "@", text: "rebuild-proof=1" }]
   extra.test:
     zone_authority: true
     A: [{ name: printer, ip: 10.81.0.30 }]
@@ -124,7 +125,7 @@ check "before setup: the settings file is written and the CA put in place" \
 check "the settings file names neither the old AD domain nor the host" \
     "! in_box 'grep -qE \"^(ad_domain|domain|host_ip|hostname|dc_name):\" /root/fabric-carry-over/vars.yaml'"
 # what setup asks and the carry-over never brings (3.2.4.NEW-rebuild-other-ad-domain step 7), answered in the file
-in_box "{ cat /root/fabric-carry-over/vars.yaml; printf 'domain: lan.test\nhostname: fabric-sbx\nhost_ip: $IP\nlan_cidr: $SUBNET\nlan_gateway: 10.81.0.1\nad_same_domain_ack: true\n'; } > /root/vars-new.yaml"
+in_box "{ cat /root/fabric-carry-over/vars.yaml; printf 'domain: lan.test\nhostname: fabric-sbx\nhost_ip: $IP\nlan_cidr: $SUBNET\nlan_gateway: 10.81.0.1\nad_domain: lan.test\nad_same_domain_ack: true\n'; } > /root/vars-new.yaml"
 in_box 'fabricctl setup --file /root/vars-new.yaml --non-interactive --yes --approve all --admin-password-file /root/admin-pw' \
     > "$OUT/setup-new.log" 2>&1
 check "the new install: setup completes in same-domain mode, on the carried CA" \
@@ -145,9 +146,12 @@ same() { [ "$(state "$OUT/before.json" "$1")" = "$(state "$OUT/after.json" "$1")
 check "the AD domain is the domain's own name now" \
     "[ \"\$(state '$OUT/before.json' 's[\"ad_domain\"]')\" = ad.lan.test ] && [ \"\$(state '$OUT/after.json' 's[\"ad_domain\"]')\" = lan.test ]"
 check "kept: the root CA" "same 's[\"root\"]'"
-check "kept: the records, the one at the domain's own name among them, and the second zone" \
+check "kept: the records, an alias, the text at the domain's own name, and the second zone" \
     "[ \"\$(answer nas.lan.test)\" = '10.81.0.20 ' ] && [ \"\$(answer files.lan.test)\" = 'nas.lan.test. 10.81.0.20 ' ] \
-     && answer lan.test | grep -qw 10.81.0.21 && [ \"\$(answer printer.extra.test)\" = '10.81.0.30 ' ]"
+     && answer TXT lan.test | grep -q 'rebuild-proof' && [ \"\$(answer printer.extra.test)\" = '10.81.0.30 ' ]"
+check "listed, not carried: the address at the domain's own name, which is the domain controller's in this mode (1.4.1.15.2)" \
+    "grep -q \"left: A @ of lan.test — in same-domain mode the domain's own name answers with the domain controller\" '$OUT/carry-after.log' \
+     && ! answer lan.test | grep -qw 10.81.0.21"
 check "kept: the TSIG key with its secret (a certificate client's settings file is still right)" \
     "[ \"\$(t2136)\" = '4 passed, 0 failed' ]"
 check "kept: the person's uid number, and her e-mail address" "same 's[\"person\"][\"uidNumber\"]' && same 's[\"person\"][\"mail\"]'"

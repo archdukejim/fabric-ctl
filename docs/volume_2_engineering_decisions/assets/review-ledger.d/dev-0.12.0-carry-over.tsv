@@ -1,8 +1,8 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
-docs/pending/dev-0.12.0-carry-over/1.3.7.NEW-file.md	1a367e6fcd629b62ac657601eb53d3e39d375006	2027-01-01	
+docs/pending/dev-0.12.0-carry-over/1.3.7.NEW-file.md	ad711ba636072eb18da4bdacd76c21332f43e028	2027-01-01	
 docs/pending/dev-0.12.0-carry-over/2.3.6.NEW-q21-realm.md	7c032538c7f807cb803d432fec83f0563be629e9	2027-01-01	
-docs/pending/dev-0.12.0-carry-over/3.2.4.NEW-rebuild-other-ad-domain.md	42f350f5fda39ea54d6faa61ea9a6681a64cb995	2027-01-01	
-docs/pending/dev-0.12.0-carry-over/4.3.7.NEW-carry-over.md	31479bfeaadcdd471aceaee968887619f0c8b915	2027-01-01	
+docs/pending/dev-0.12.0-carry-over/3.2.4.NEW-rebuild-other-ad-domain.md	ba2e4f7579bcc26f671e8e27920e06da24008630	2027-01-01	
+docs/pending/dev-0.12.0-carry-over/4.3.7.NEW-carry-over.md	92714d0c309b83aaad10fb35765e8d847032e3e9	2027-01-01	
 docs/volume_1_description_and_architecture/1.3.7-backups.md	a5ed66bbf5f6abd87b1ddd7fe4cf0a3efa18b8d6	2027-01-01	
 spikes/README.md	26166faeccfbca0fdefe95c0fdc5d6aaf32d7489	2027-01-01	
 spikes/keycloak-realm/README.md	9eb9a762e7ef16c02c58d374eb1d91fb3cc4665f	2027-01-01	
@@ -22,13 +22,13 @@ src/fabriclib/carryover/__init__.py	e69de29bb2d1d6434b8b29ae775ad8c2e48c5391	202
 src/fabriclib/carryover/carried_settings.py	318ecb1ed244eabe329a40e73bd027d22f132d9c	2027-01-01	
 src/fabriclib/carryover/carry_dns.py	471c7efedc3f8894319e044760d50742d91465f5	2027-01-01	
 src/fabriclib/carryover/carry_people.py	329c9dce49568695d683f98b0ed2c24ddcc54a97	2027-01-01	
-src/fabriclib/carryover/carry_realm.py	6c70ba94c4ae708ab10370b7b8041fd40e8bc468	2027-01-01	
+src/fabriclib/carryover/carry_realm.py	522921bc20fa411be80296e97af6cef69a4132a1	2027-01-01	
 src/fabriclib/carryover/carry_record.py	baee4ee6ac6779a367cd6856a519d0b88bfd4c67	2027-01-01	
 src/fabriclib/carryover/carry_request.py	5b91239fc2482626f59fe5d92503c9d7d3e9652c	2027-01-01	
 src/fabriclib/carryover/check_source.py	5fa80d47f49ec4136490fe17d7f46c5d7479e3c9	2027-01-01	
 src/fabriclib/carryover/dump_people.py	006d540d32d64d1803a2a76ace646dcaced6cb7c	2027-01-01	
 src/fabriclib/carryover/dump_realm.py	9d19886b9206324c133d6edbc287acc162eb4272	2027-01-01	
-src/fabriclib/carryover/merge_dns.py	8e7792d8b445d2c0c92bc0a9d125a7f94a349a1f	2027-01-01	
+src/fabriclib/carryover/merge_dns.py	179641601f70d55facd4a9ad8c672d31704b88f6	2027-01-01	
 src/fabriclib/carryover/parts.py	8f37bb8c58a132e8c8b71c7f56033278d8ad549c	2027-01-01	
 src/fabriclib/carryover/place_ca.py	7b9be5b90cb5d36cb2ef909e7989d9e5a596932d	2027-01-01	
 src/fabriclib/carryover/plan_carry_over.py	ffbe96bde137fc53e2101642d1186e264f867fae	2027-01-01	
@@ -42,11 +42,11 @@ src/ux/cli/fabricctl	6758c00c4a993564441dfd72c7b7e85065bbfa9e	2027-01-01
 tests/README.md	029fd96de8a0d5339bd153af110efeae957dbdca	2027-01-01	
 tests/backup/make_backup_test.py	e3178e1372dcd8c61bfdadbeb3ce78dcd4d31c42	2027-01-01	
 tests/carryover/README.md	bd54195eed08297afb882a37ed6715fbda23ef35	2027-01-01	
-tests/carryover/carry_over_test.py	b3ea5ce2f3b24ab16adbf96412ffb4c9364844b6	2027-01-01	
-tests/carryover/merge_dns_test.py	d88d000f2def642b27250b8dbff51b60e465c825	2027-01-01	
+tests/carryover/carry_over_test.py	211837c319ffb15e2d1c7a58ff1b3a94ca9f87e8	2027-01-01	
+tests/carryover/merge_dns_test.py	10c86adfc2870f9c27453b484cd953796bc0da22	2027-01-01	
 tests/run-all.sh	8b38aacceac70e82f6dd5020fc9189a69cfeaa00	2027-01-01	
 tests/samba/README.md	1707c97380b96b8ed651a9603ea07e33516b4b60	2027-01-01	
 tests/samba/carry_people.py	45aa56c692f173859d7d93eb786dbde29fb56c8c	2027-01-01	
 tests/sandbox/README.md	8816ac71b8b7233a774f8498e6e33bc15662477f	2027-01-01	
-tests/sandbox/rebuild.sh	2ae206d2bfc69cf3cabf3acd8165a91f276ebd78	2027-01-01	
+tests/sandbox/rebuild.sh	1da73926045097a1108708518ec7da90e99ef6da	2027-01-01	
 tests/sandbox/rebuild_state.py	ef190e1b1d5c06d6e66029354f19f6fb56f44cdb	2027-01-01	
