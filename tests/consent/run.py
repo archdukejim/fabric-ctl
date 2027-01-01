@@ -1220,9 +1220,10 @@ check("required items ask guided mode's questions with its checks: the organisat
       and "not a valid webui_admin_last_name: a last name: letters and simple punctuation" in out
       and "not a valid webui_admin_email: 'nope' is not an e-mail address" in out, (v.get("friendly_name"), out))
 # covers: ask:setup.ad_netbios +
-check("the AD domain is not asked: it is the DNS domain's name (lan.test, acknowledged, 2.1.6.126), shown as that; "
+check("the AD domain is not asked: it is the DNS domain's name (lan.test, no setting beside it, 2.1.6.126), shown as "
+      "that; "
       "its item asks the Domain short name alone (LAN, 1.6.3.20); the CA's lifetime 5 years after 0 refused",
-      v["ad_domain"] == "lan.test" and v.get("ad_same_domain_ack") is True and v.get("ad_netbios") == "LAN"
+      v["ad_domain"] == "lan.test" and "ad_same_domain_ack" not in v and v.get("ad_netbios") == "LAN"
       and v["cert_root_ca_days"] == 5 * 365 and "lan.test (the DNS domain's name)" in out
       and "a whole number of years" in out and "short name LAN" in out and "ad.lan.test" not in out, v)
 check("negative: the menu has no item for the DC's name, and shows none (fabric names it, 2.1.6.65)",

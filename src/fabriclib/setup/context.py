@@ -26,6 +26,7 @@ class SetupContext:
     admin_password: str = None                    # the first admin's chosen password: memory only, never saved
     restore_key: dict = None                      # Restore from a backup's key (1.3.7.10): memory only, never saved
     carry_key: dict = None                        # the carry-over's key (1.3.7.16.4): memory only, never saved
+    ad_domain_taken: str = None                   # the AD domain setup itself took: it follows the domain's name
     carried_domain: str = None                    # the old install's domain: the default setup offers for the domain
     fresh_install: bool = False                   # no settings yet and no domain provisioned (collect_vars)
     host_choices: dict = field(default_factory=dict)   # recommended host changes on/off, the menu's (1.2.9.11.3)

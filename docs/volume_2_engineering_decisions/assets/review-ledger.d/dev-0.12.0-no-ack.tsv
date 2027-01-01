@@ -1,0 +1,16 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+docs/volume_1_description_and_architecture/1.1.9-optional-parts.md	16ddf20d48f0814044d7b9c9972c1024e70e401f	2027-01-01	
+docs/volume_1_description_and_architecture/1.6.3-samba-directory.md	9c7e2ee2cd6f50402eb7ec75418324be7101ee2c	2027-01-01	
+docs/volume_2_engineering_decisions/2.1.6-identity.md	3ca4d49e84ae559bb1e785cf2ceaaef589a97ca1	2027-01-01	
+src/fabriclib/deploy/check_samba_settings.py	01adc80b46941c9716464c66a42c097849d194b5	2027-01-01	
+src/fabriclib/setup/advanced/menu_items.py	7ac1a1e6eea6e1bbb7e2bf0cb295eb15f3151899	2027-01-01	
+src/fabriclib/setup/collect_vars.py	8a5e2312750018c7a1ad3cb5e2f41963295c50b1	2027-01-01	
+src/fabriclib/setup/context.py	6a8d98425536b9a9a3d14181876d25508afd6fcf	2027-01-01	
+src/fabriclib/setup/take_ad_domain.py	fb59d0eaddc83c57aa4106042f695e9b72f96c3a	2027-01-01	
+templates/vars.yaml.j2	eacbb3f771a551e18b69651ba1da367240810f61	2027-01-01	
+tests/consent/run.py	f1174e50ba2912eb45bc65700c40bf8e0578e32e	2027-01-01	
+tests/lab/rebuild_campaign.sh	2c585f636a01b2a167a9a718c9f416b148a00bec	2027-01-01	
+tests/samba/run.py	27234b63d74ebff6c6d35a81c9c450717ca6461f	2027-01-01	
+tests/sandbox/rebuild.sh	4162ccf4bdf7bde4a19771e0e4313dedb193fc53	2027-01-01	
+tests/sandbox/run.sh	5f72401c6d1a6a849a4813320dee23e61159c2b2	2027-01-01	
+tests/setup/site/site_test.py	33e04fad5b942d9e1c22b4f555fdae2023d88c90	2027-01-01	

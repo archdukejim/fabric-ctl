@@ -170,6 +170,11 @@ def collect_vars(ctx, ask=True):
         _join_defaults(ctx, data)
 
     ctx.fresh_install = fresh
+    # an AD domain the saved settings hold under the domain's own name is one setup took: it follows the domain's
+    # name while no domain controller exists (take_ad_domain; no setting says so, 2.1.6.127)
+    held = _load(ctx.vars_file) if os.path.exists(ctx.vars_file) else data
+    same = str(held.get("ad_domain") or "").lower()
+    ctx.ad_domain_taken = same if same and same == str(held.get("domain") or "").lower() else None
     if ask or ctx.non_interactive:
         bad = [k for k in REQUIRED if not valid_setting(k, str(data.get(k) or ""))]
         if bad:
@@ -205,7 +210,7 @@ def collect_vars(ctx, ask=True):
             if not data.get("ad_domain"):
                 raise SetupError("missing in the vars file: ad_domain (manual 1.1.9.7: the directory's domain is "
                                  "permanent and has no default; for the domain's own name, as setup takes it, set "
-                                 "it to the same name with ad_same_domain_ack: true beside it)")
+                                 "it to the same name)")
         elif not ctx.join_invitation:
             ctx.vars = data
             take_ad_domain(ctx)                 # the domain's own name, nothing asked (2.1.6.126)

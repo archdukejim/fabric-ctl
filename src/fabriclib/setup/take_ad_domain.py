@@ -15,11 +15,12 @@ def take_ad_domain(ctx):
              name, so nothing is asked. Setup offers no separate AD domain; a vars file that names one keeps it
              (an install in apart mode). What the domain's name may be is the domain question's own check
              (valid_setting: two labels or more, never .local), which is all an AD domain needs of it.
-             An AD domain setup itself took (its acknowledgement says so) follows the domain's name while the
-             domain controller does not exist yet: a setup run again with another domain name must not leave the
-             first name behind as a separate AD domain.
-    Inputs:  ctx — SetupContext; reads ctx.vars domain, ad_domain and ad_same_domain_ack, and ctx.deploy_base
-             (whether the domain exists); sets ad_domain and ad_same_domain_ack.
+             An AD domain setup itself took (ctx.ad_domain_taken: in this run, or the saved settings had the two
+             names alike when this run read them) follows the domain's name while the domain controller does not
+             exist yet: a setup run again with another domain name must not leave the first name behind as a
+             separate AD domain. Nothing of this is a setting (2.1.6.127).
+    Inputs:  ctx — SetupContext; reads ctx.vars domain and ad_domain, ctx.ad_domain_taken and ctx.deploy_base
+             (whether the domain exists); sets ad_domain and ctx.ad_domain_taken.
     Returns: None; two lines printed when the domain is taken: what same-domain mode means, and, for home.arpa,
              that the name is shared.
     Fails:   never.
@@ -27,11 +28,13 @@ def take_ad_domain(ctx):
     domain = str(ctx.vars.get("domain") or "").lower()
     ad = str(ctx.vars.get("ad_domain") or "").lower()
     if ad == domain and ad:
+        ctx.ad_domain_taken = domain
         return
-    if ad and (ctx.vars.get("ad_same_domain_ack") is not True or dc_provisioned(getattr(ctx, "deploy_base", ""))):
+    taken = str(getattr(ctx, "ad_domain_taken", None) or "").lower()
+    if ad and (ad != taken or dc_provisioned(getattr(ctx, "deploy_base", ""))):
         return                                 # a vars file's own AD domain, or a domain that exists: kept
     ctx.vars["ad_domain"] = domain
-    ctx.vars["ad_same_domain_ack"] = True
+    ctx.ad_domain_taken = domain
     print(f"    Windows (AD) domain: {domain}, the same name. {WARNING.format(domain=domain)}")
     if domain == "home.arpa" or domain.endswith(".home.arpa"):
         print(f"    {YELLOW}{SHARED.format(domain=domain)}{NC}")
