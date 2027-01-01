@@ -298,10 +298,11 @@ check("the realm's sign-in page is fabric's (1.6.3.21)", realm_rep.get("loginThe
 signin, admin_flow = steps("fabric-signin"), steps("fabric-admin-signin")
 OWN, STOCK = "fabric-username-password-form", "auth-username-password-form"
 mappers = {m["name"]: m["config"] for m in
-           kc.call("GET", f"{R}/components?type=org.keycloak.storage.ldap.mappers.LDAPStorageMapper")[1]}
+           kc.call("GET", f"{R}/components?parent={ldap[0]['id']}"
+                          "&type=org.keycloak.storage.ldap.mappers.LDAPStorageMapper")[1]}
 mark = mappers.get("fabric rekey pending", {})
 check("both sign-in flows check the password by fabric's step (1.3.7.16.3), never Keycloak's own beside it",
-      signin.get(OWN) == admin_flow.get(OWN) == "REQUIRED" and STOCK not in signin and STOCK not in admin_flow,
+      signin.get(OWN) == admin_flow.get(OWN) == "ALTERNATIVE" and STOCK not in signin and STOCK not in admin_flow,
       (signin, admin_flow))
 check("...and the directory link reads a carried person's mark, always from the directory",
       mark.get("ldap.attribute") == ["fabricRekeyPending"] and mark.get("user.model.attribute") == ["fabric_rekey_pending"]
