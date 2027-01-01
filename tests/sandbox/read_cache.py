@@ -141,7 +141,7 @@ def main():
     check("and applied", st == 303, st)
     for _ in range(90):
         st, review, _ = get("/changes/people")
-        if st != 200 or 'http-equiv="refresh"' not in review:
+        if st != 200 or 'http-equiv="refresh" content="2"' not in review:     # its own reload (1.8.2.2)
             break
         time.sleep(2)
     _, page, _ = get("/directory")

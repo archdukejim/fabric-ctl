@@ -15,6 +15,9 @@ static/webui-app/README.md	ad75c197e54c02f8807c9b92eba67fe9fd725053	2027-01-01
 static/webui-app/app.css	1f64c24b1d9c43447f7567fc588e60fd4fa154dd	2027-01-01	
 static/webui-app/session.js	58859df72e593612b669894299cfff79fad59a6a	2027-01-01	
 templates/webui-app/base.html	f2857700d2c19688a4fd57a98ef447ee186c2ba8	2027-01-01	
+tests/lab/console_session.py	559bd7acc73ad9840bb609992cb53bf0a7bca466	2027-01-01	
+tests/sandbox/login_test.py	9c45565e61055046639a2e50986b3be6d215ded6	2027-01-01	
+tests/sandbox/read_cache.py	671c130cb9c4c467038cd0007dc9e97c301a5e4f	2027-01-01	
 tests/webui/session_end_test.py	7364decb342c7e377948bd3021732ced67556547	2027-01-01	
 tests/webui/test_container.py	4a5196d4067ab1fb6495ac0fd9762387d9464d7a	2027-01-01	
 tests/webui/test_devserver.py	1ff1f619a580612e55b1b6666c6546adb4a93568	2027-01-01	
