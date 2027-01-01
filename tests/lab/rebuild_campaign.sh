@@ -69,8 +69,11 @@ if has upgrades; then
     ssh() { command ssh -o "UserKnownHostsFile=$HOME/fabric-lab/known_hosts" "$@"; }
     # shellcheck source=tests/host/wait_for_apt.sh
     . "$REPO/tests/host/wait_for_apt.sh"
+    # a VM just started refuses logins while it boots (pam_nologin): run 5 began a minute after start_lab.ps1, the
+    # router closed every connection and its wait gave up. Up to 5 minutes for each to take a login, then the wait
     for ip in "$C" "$F" "$P"; do
-        TARGET="labadmin@$ip" KEY="$HOME/.ssh/g23_lab" wait_for_apt > "$OUT/apt-$ip.log" 2>&1 &
+        ( for _ in $(seq 1 30); do on "$ip" true 2>/dev/null && break; sleep 10; done
+          TARGET="labadmin@$ip" KEY="$HOME/.ssh/g23_lab" wait_for_apt ) > "$OUT/apt-$ip.log" 2>&1 &
     done
     wait
     unset -f ssh
