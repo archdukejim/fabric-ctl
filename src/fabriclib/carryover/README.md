@@ -1,0 +1,20 @@
+# fabriclib/carryover
+
+The carry-over: what an old install held, taken into a new one of another AD domain, part by part, from a backup
+bundle (manual [1.3.7.16](../../../docs/volume_1_description_and_architecture/1.3.7-backups.md) and
+`1.3.7.NEW-file`; decision `2.1.3.NEW-rebuild-keeps-ca-dns`). Each part leaves what is here already and lists it.
+
+| File | What |
+|---|---|
+| `__init__.py` | Package marker |
+| `carried_settings.py` | The source's settings without the permanent ones, the host's own and the `dns` part's |
+| `carry_dns.py` | The `dns` part on a set-up install: merged, saved, applied; put back when the apply refuses |
+| `carry_record.py` | `carry-over.json`: each part's last run, in the work folder before setup, then in fabric's config |
+| `check_source.py` | Whether a file is a source: a whole bundle of this release or later, not of this same domain |
+| `merge_dns.py` | The `dns` part as a change to the settings: what is added, what is left and why |
+| `parts.py` | The parts, where each runs, and the settings never carried |
+| `place_ca.py` | The `pki` part: the old CA unpacked, checked against the manifest and put in place before setup |
+| `plan_carry_over.py` | What each part would do here, with nothing changed |
+| `read_source.py` | The source's `vars.yaml` and fabric's own secrets, read in RAM |
+| `run_carry_over_command.py` | `fabricctl carry-over plan\|run\|status`: routes, asks and prints |
+| `write_settings_file.py` | The `settings` part: the settings file setup is run with |

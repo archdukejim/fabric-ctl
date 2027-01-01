@@ -76,6 +76,8 @@
   fabricctl restore <bundle> [--set k=v | --section NAME]
                                  a whole restore (fabric not installed) or one section (installed);
                                  a folder from 0.10.0's `uninstall --export` is restored too
+  fabricctl carry-over plan|run <bundle> [--only PART …] | status
+                                 take an old install's CA and DNS into a new one of another AD domain
 
 Older flag forms (still supported):
   fabricctl [--interactive]      the vars editor menu      fabricctl --print   list the vars
@@ -96,6 +98,7 @@ import sys
 # folders (dns/, keycloak/) would shadow real packages. Use fabric/lib.
 sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 from fabriclib.backup.run_backup_command import run_backup_command  # noqa: E402
+from fabriclib.carryover.run_carry_over_command import run_carry_over_command  # noqa: E402
 from fabriclib.consent.show_consent_status import show_consent_status  # noqa: E402
 from fabriclib.dhcp.run_dhcp_command import run_dhcp_command  # noqa: E402
 from fabriclib.ipam.run_ipam_command import run_ipam_command  # noqa: E402
@@ -331,6 +334,8 @@ def main(argv):
         return run_zone_link_command(args)
     if cmd == "restore":
         return run_restore_command(args, _base(args), os.path.abspath(__file__))
+    if cmd == "carry-over":
+        return run_carry_over_command(_without_base(args), _base(args), os.path.abspath(__file__))
     if cmd == "uninstall":
         return run_uninstall_command(args, _base(args))
     if cmd == "reinstall":

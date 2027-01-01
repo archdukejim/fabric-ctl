@@ -1,0 +1,18 @@
+"""The carry-over's parts (manual 1.3.7.16.2, 1.3.7.NEW-file): their order, where each runs, and the settings that are
+never carried. Constants only; carried_settings and run_carry_over_command read them."""
+
+ORDER = ("settings", "pki", "dns", "people", "signin")
+BUILT = ("settings", "pki", "dns")              # the parts this release runs; the others are named and refused
+BEFORE_SETUP = ("settings", "pki")              # run on a host where fabric is installed and not set up
+WORK_DIR = "/root/fabric-carry-over"            # before setup: the settings file for setup, and the record
+RECORD = "carry-over.json"
+
+# the dns part's settings: merged into a set-up install name by name (merge_dns). The DNS filter's are plain
+# settings and go with the settings part
+DNS_KEYS = ("dns", "tsig_keys", "bind_acls", "bind_acl_policies", "linked_zones")
+
+# never carried: the permanent settings, the host's own, and what a render makes from them (1.3.7.16.2)
+LEFT_OUT = {"domain", "domain_file", "hostname", "host_ip", "lan_cidr", "lan_gateway", "dns_server", "dc_name",
+            "site_name", "webui_hostname", "org_domain", "ldap_base_dn", "federation_endpoint",
+            "install_was_ready", "dns_fabric_own", "deploy_base_dir"}
+LEFT_OUT_PREFIXES = ("ad_", "image_", "hostname_")
