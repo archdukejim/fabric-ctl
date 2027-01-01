@@ -262,6 +262,13 @@ check "one sign-in at fabric's page with the password she knows: signed in, a Ke
     "[ \"\$(state '$OUT/rekey.json' '(s[\"sign-in\"][2], s[\"ticket after\"], s[\"marked after\"], s[\"pwdLastSet moved\"])')\" = '(True, True, [False], True)' ]"
 check "a second sign-in sets nothing again" \
     "[ \"\$(state '$OUT/rekey.json' '(s[\"second sign-in\"][2], s[\"second sign-in set nothing\"])')\" = '(True, True)' ]"
+in_box 'python3 /root/rebuild_state.py rekey-cases' > "$OUT/rekey-cases.json" 2> "$OUT/rekey-cases.err"
+check "a carried person where the directory link is read-only, as at a child site: signed in, nothing set, still marked" \
+    "[ \"\$(state '$OUT/rekey-cases.json' '(s[\"marked\"], s[\"link before\"], s[\"read-only: sign-in\"][2], s[\"read-only: set nothing\"], s[\"read-only: marked after\"])')\" = \"('marked', ['WRITABLE'], True, True, [True])\" ]"
+check "a carried person behind a required second factor, set up at that sign-in: signed in, the keys made, the mark gone" \
+    "[ \"\$(state '$OUT/rekey-cases.json' '(s[\"second factor: sign-in\"][2], s[\"second factor: set again\"], s[\"second factor: marked after\"])')\" = '(True, True, [False])' ]"
+check "...and with the code of one they have; a ticket after" \
+    "[ \"\$(state '$OUT/rekey-cases.json' '(s[\"marked again\"], s[\"with a code: sign-in\"][2], s[\"with a code: set again\"], s[\"with a code: marked after\"], s[\"pages\"], s[\"ticket after\"])')\" = \"('marked', True, True, [False], ['set up', 'code'], True)\" ]"
 in_box 'fabricctl carry-over status' > "$OUT/status.log" 2>&1
 check "status names every part run" \
     "for p in settings pki dns people signin machines; do grep -q \"^\$p:\" '$OUT/status.log' || exit 1; done"
