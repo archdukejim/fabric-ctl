@@ -202,8 +202,8 @@ listed = {u["uid"]: u.get("rekey") for u in json.loads(in_dc(NEW, LIST_PEOPLE) o
 check("so the person is marked as having no Kerberos keys yet, and the People page's list says so",
       mark.get("fabricRekeyPending") == ["TRUE"] and "fabricCarried" in mark.get("objectClass", [])
       and listed.get("alice") is True, (mark, listed))
-check("negative: nobody else is marked (a person made here, a person carried without a hash)",
-      [u for u, on in listed.items() if on] == ["alice"], listed)
+check("everyone carried with a hash is marked (the disabled person too), and nobody else",
+      sorted(u for u, on in listed.items() if on) == ["alice", "bob"], listed)
 kept = json.loads(in_dc(NEW, READ_GRANT, {"name": "crew-desks"}) or "null") or {}
 check("positive: a grant is stored again as it was, on the group carried with it",
       "grant crew-desks" in did["added"] and kept.get("who") == ["crew"] and kept.get("sudo") == ["ALL"]
@@ -274,6 +274,10 @@ check("--no-passwords: the person is made, no hash is carried, and the list says
       did["added"] == ["person dave"] and "reset it" in dict(did["listed"]).get("person dave", "")
       and not signs_in(NEW, "dave", PW["alice"])
       and (attr(NEW, "dave", "pwdLastSet") or {}).get("pwdLastSet") == ["0"], did)
+listed = {u["uid"]: u.get("rekey") for u in json.loads(in_dc(NEW, LIST_PEOPLE) or "{}").get("users", [])}
+check("negative: a person carried without a hash is not marked (the password they set makes the keys)",
+      listed.get("dave") is False and (attr(NEW, "dave", "fabricRekeyPending") or {}).get("fabricRekeyPending") == [],
+      listed)
 try:
     take({"groups": []})
     check("negative: data that is not an export is refused", False)
