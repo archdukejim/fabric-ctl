@@ -8,6 +8,9 @@
 #
 #   DEB=<the branch's .deb> tests/lab/rebuild_campaign.sh
 #   [ONLY="upgrades install proxies rebuild after renew" picks steps; all by default, each needs those before it]
+#   [OLD=published: the old install is fabric as published (fabric's apt repository, 3.3.1.1), not DEB. Its state
+#    and the proxies' certificates are made on that release; the rebuild step then upgrades it to DEB before the
+#    bundle, which is 3.2.4.2's own step 1 and the route an owner with an install takes]
 #
 #   upgrades each VM's own apt upgrades, run and finished first (tests/host/wait_for_apt.sh, 3.1.2.9): a VM from an old
 #            checkpoint upgrades systemd within minutes of its start and restarts its services. In run 3 that
@@ -78,7 +81,27 @@ fi
 
 if has install; then
     echo "--- install: the old install, its AD domain apart (ad.$D)"
-    bash "$REPO/scripts/lab/install_dev_build.sh" "$F" "$DEB" "$REPO/tests/lab/rebuild_vars.yaml" > "$OUT/install.log" 2>&1
+    if [ "${OLD:-build}" = published ]; then
+        put "$F" "$REPO/tests/lab/rebuild_vars.yaml" /root/lab-vars.yaml 0600
+        # 3.3.1.1's own commands, then setup unattended as install_dev_build.sh runs it
+        on "$F" 'umask 077; [ -s /root/lab-admin-pw ] || printf "Lab-%s\n" "$(openssl rand -hex 12)" > /root/lab-admin-pw
+                 wget -qO- https://archdukejim.github.io/fabric-ctl/public.key \
+                     | gpg --dearmor --yes -o /usr/share/keyrings/fabric-archive-keyring.gpg
+                 chmod 0644 /usr/share/keyrings/fabric-archive-keyring.gpg
+                 echo "deb [signed-by=/usr/share/keyrings/fabric-archive-keyring.gpg] https://archdukejim.github.io/fabric-ctl stable main" \
+                     > /etc/apt/sources.list.d/fabric.list
+                 apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq fabricctl >/dev/null
+                 echo "published: $(dpkg-query -W -f "\${Version}" fabricctl)"
+                 fabricctl setup --file /root/lab-vars.yaml --non-interactive --yes --approve all \
+                     --admin-password-file /root/lab-admin-pw > /tmp/lab-setup.log 2>&1
+                 echo "setup exit $?"; tail -5 /tmp/lab-setup.log
+                 grep -q "fabric is ready" /tmp/lab-setup.log && echo "fabric is ready on the published release"' \
+            > "$OUT/install.log" 2>&1
+        check "the old install is fabric as published, a release and not this build" \
+            "grep -Eq '^published: [0-9]+\.[0-9]+\.[0-9]+\$' '$OUT/install.log'"
+    else
+        bash "$REPO/scripts/lab/install_dev_build.sh" "$F" "$DEB" "$REPO/tests/lab/rebuild_vars.yaml" > "$OUT/install.log" 2>&1
+    fi
     check "the old install is ready, its AD domain apart" \
         "grep -q 'fabric is ready on' '$OUT/install.log' && on $F 'grep -qx \"ad_domain: ad.$D\" /opt/fabric/config/vars.yaml'"
     on "$F" 'umask 077
@@ -120,6 +143,22 @@ if has proxies; then
 fi
 
 if has rebuild; then
+    if [ "${OLD:-build}" = published ]; then
+        echo "--- upgrade: the old install to this build, before its bundle (3.2.4.2 step 1)"
+        ssh "${SSH[@]}" "labadmin@$F" "cat > /tmp/fabricctl.deb" < "$DEB"
+        on "$F" 'DEBIAN_FRONTEND=noninteractive apt-get install -y -qq /tmp/fabricctl.deb >/dev/null
+                 echo "upgraded: $(dpkg-query -W -f "\${Version}" fabricctl)"
+                 fabricctl setup --non-interactive --yes > /tmp/lab-upgrade.log 2>&1
+                 echo "setup exit $?"; tail -5 /tmp/lab-upgrade.log
+                 grep -q "fabric is ready" /tmp/lab-upgrade.log && echo "fabric is ready on this build"' \
+            > "$OUT/upgrade.log" 2>&1
+        check "the old install is upgraded to this build (a development version), and ready" \
+            "grep -q '^upgraded: .*git' '$OUT/upgrade.log' && grep -q 'fabric is ready on this build' '$OUT/upgrade.log'"
+        on "$C" "bash /root/rebuild_client.sh $D $F" > "$OUT/client-upgraded.txt" 2>&1
+        check "after the upgrade the proxies still serve what they served, and the person still signs in to the app" \
+            "[ \"\$(seen '$OUT/client-upgraded.txt' caddy.$D:443 serial)\" = \"\$(seen '$OUT/client-before.txt' caddy.$D:443 serial)\" ] \
+             && [ \"\$(seen '$OUT/client-upgraded.txt' nginx.$D:8443 verify)\" = 0 ] && signin | grep -q '\"user\": \"alice\"'"
+    fi
     echo "--- rebuild: a bundle, uninstall, the settings and the CA carried, setup in same-domain mode, the rest carried"
     on "$F" 'fabricctl backup --key-stdin < /root/bundle-pw' > "$OUT/backup.log" 2>&1
     on "$F" 'mkdir -p /root/kept && cp "$(ls -t /var/backups/fabric/*-manual.fabric.tar | head -1)" /root/kept/'

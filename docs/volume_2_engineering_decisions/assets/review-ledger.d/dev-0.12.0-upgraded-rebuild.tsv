@@ -1,0 +1,4 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+docs/pending/dev-0.12.0-upgraded-rebuild/3.1.5.NEW-rebuild-from-published.md	1eacb02315415efe5625b3fda07ec227c1353ece	2027-01-01	
+tests/lab/README.md	3c1aab66856fdff339f86c7e83a18d00b39a733d	2027-01-01	
+tests/lab/rebuild_campaign.sh	d453187192fe42e4ace7470277b06e1f8ce5552b	2027-01-01	
