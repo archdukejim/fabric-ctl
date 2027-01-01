@@ -399,6 +399,10 @@ st, _, _, body = req("GET", "/theme", ALICE, cookie=plain)
 # covers: web:get.theme agent:get.themes +
 check("...Theme: open to everyone; no Postgres here, so the shipped colours, and the page says the saved ones cannot "
       "be read (1.8.6.16)", st == 200 and "cannot be read now" in body and "/static/favicon.svg" in body, body[:900])
+st, hd, _, body = req("GET", "/theme", ALICE)
+# covers: web:get.theme -
+check("...and refused to who has not signed in: sent to the sign-in, nothing of the page", st == 303
+      and hd.get("Location", "").startswith("/login") and "Start from a palette" not in body, (st, hd.get("Location")))
 for form, why in (({"do": "save", "name": "x"}, "fabric's database"),
                   ({"do": "save", "name": "x", "for": "site"}, "Only Directory Administrators")):
     st, hd, *_ = req("POST", "/theme/change", PLAINH, {"csrf": pcsrf, **form}, cookie=plain)
