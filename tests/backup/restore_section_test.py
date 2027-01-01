@@ -21,6 +21,7 @@ import fabriclib.backup.restore_section as rs  # noqa: E402
 import fabriclib.setup.run_restore_command as rrc  # noqa: E402
 from fabriclib.backup.backup_plan import DUMPS  # noqa: E402
 from fabriclib.backup.make_bundle import make_bundle  # noqa: E402
+from fabriclib.backup.restore_pending import read_restore_pending  # noqa: E402
 from fabriclib.backup.section_paths import section_paths  # noqa: E402
 from fabriclib.backup.sections import ORDER  # noqa: E402
 from fabriclib.common.errors import ValidationError  # noqa: E402
@@ -72,6 +73,9 @@ rs.write_audit = lambda *a, **k: audits.append(a)
 rs.subprocess = type("S", (), {"run": staticmethod(fake_run), "CompletedProcess": subprocess.CompletedProcess})
 rs.systemctl_up = lambda units, **k: calls.append(["up", *units])
 rs.load_signin_dump = lambda config_dir: loaded.append("signin")
+# fabric's own database beside it (1.9.8.16): what the restore left for it, by name; the real one is tests/theme/kept_test.py
+rs.settle_own_db = lambda v, config_dir: loaded.append(
+    ("own", sorted(k for k, path in read_restore_pending(config_dir).items() if os.path.isfile(path))))
 rs.load_directory_dump = lambda base, config_dir: loaded.append("directory")
 
 tmp = tempfile.mkdtemp()
@@ -100,6 +104,7 @@ bundle = make_bundle([(s, section_paths(s, base, V), None, None) for s in ORDER]
 # an online bundle: Postgres's live folder left out, Keycloak's dump beside the section
 shutil.rmtree(DUMPS, ignore_errors=True)
 write(os.path.join(DUMPS, "signin", "keycloak.pgdump"), "PGDMP")
+write(os.path.join(DUMPS, "signin", "fabric.pgdump"), "PGDMP")
 online = make_bundle([(s, [(p, k + ([os.path.dirname(pg)] if s == "signin" else []))
                            for p, k in section_paths(s, base, V)], os.path.join(DUMPS, s) if s == "signin" else None,
                        None) for s in ORDER], "fabric-1", dict(META, method="online"), "manual", passphrase=PASS,
@@ -156,8 +161,8 @@ loaded.clear()
 go("signin", path=online)
 check("positive: an online sign-in section: Keycloak's files back, Postgres's live folder left in place",
       read(kc) == "the bundle's keycloak\n" and read(pg) == "17 and newer rows\n")
-check("positive: its dump loaded into the running database, and the dumps cleared from RAM",
-      loaded == ["signin"] and not os.path.exists(DUMPS), loaded)
+check("positive: its dumps loaded into the running database, Keycloak's then fabric's own, and cleared from RAM",
+      loaded == ["signin", ("own", ["own_db", "signin"])] and not os.path.exists(DUMPS), loaded)
 
 # run_restore_command's --section form
 rrc.restore_section = lambda *a, **k: (calls.append(["restore", a[3]]), {"safety": "/s.fabric.tar"})[1]

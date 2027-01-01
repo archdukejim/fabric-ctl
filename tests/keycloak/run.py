@@ -728,12 +728,14 @@ check("refused: disabling the last admin who can sign in, or a remove without th
 check("refused: the helpdesk disabling an admin (a fabric group's member)",
       refused(enabled_mod.set_person_enabled, pv, "helper", "jim", False, "helper", "web", ps, DC))
 ledger, revoked = os.path.join(W, "issued.jsonl"), os.path.join(W, "revoked.jsonl")
+remove_mod.forget_theme = lambda uid: PEOPLE_AUDIT.append(f"theme of {uid}")     # with its database: tests/theme
 gone = remove_mod.remove_person(pv, "root", "fred", "fred", source="cli", secrets=ps, container=DC,
                                 ledger=ledger, revoked=revoked)
 check("remove: the directory account and Keycloak's copy are gone, sign-in refused",
       gone == {"uid": "fred", "revoked": []} and kc.call("GET", f"{R}/users?username=fred&exact=true")[1] == []
       and not ntlm_signs_in("fred", fred_pw), gone)
-check("each change audited", PEOPLE_AUDIT == ["PERSON_DISABLE", "PERSON_ENABLE", "PERSON_REMOVE"], PEOPLE_AUDIT)
+check("each change audited, and their theme forgotten",
+      PEOPLE_AUDIT == ["PERSON_DISABLE", "PERSON_ENABLE", "theme of fred", "PERSON_REMOVE"], PEOPLE_AUDIT)
 
 # ---- fabricctl sso as a program runs it, in its own process: --json and the text (manual 1.6.2.7, 2.1.6.122)
 import sso_command  # noqa: E402
