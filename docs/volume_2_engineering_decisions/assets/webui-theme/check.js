@@ -1,0 +1,3 @@
+const t=require('fs').readFileSync(process.argv[2],'utf8');const d=t.split('/*DATA*/')[1].split('/*END*/')[0];
+new Function(t.split('data-dc-script')[1].split('>\n').slice(1).join('>\n').split('</script>')[0].replace('extends DCLogic',''));
+new Function(d+`;for(const p of PALETTES)for(const m of ['light','dark']){const v=Object.values(p[m]);if(v.length!=30||v.some(x=>!/^#[0-9a-f]{6}$/.test(x)))console.log('SHAPE',p.name,m,v.length);const f=PAIRS.filter(q=>cr(p[m][q.fg],p[m][q.bg])<q.need);console.log(p.name,m,f.length?f.map(q=>q.fg+'/'+q.bg+' '+cr(p[m][q.fg],p[m][q.bg]).toFixed(2)).join(', '):'all pass')}`)();
