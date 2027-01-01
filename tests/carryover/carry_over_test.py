@@ -593,6 +593,7 @@ check("positive: on the set-up install the plan shows the dns part, with what is
       status == 0 and "dns:" in out and "runs before setup, and fabric is set up here" in out, out + err)
 check("positive: ...and the people it would add, what it leaves, and that passwords are kept; nothing is made",
       "add: person alice" in out and "alice in directory-admins" in out and "keeps their password" in out
+      and "once they have signed in at fabric's sign-in page" in out
       and asked_dc[-1] == {"dry": True, "passwords": True, "site": asked_dc[-1]["site"]}, out)
 check("positive: ...and the address plan's entries it would add and leave; nothing is written",
       "plan:" in out and "add: VLAN 20 (iot)" in out and "left: the site's access rules" in out

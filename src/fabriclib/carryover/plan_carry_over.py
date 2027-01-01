@@ -12,6 +12,11 @@ from fabriclib.dns.constants import RECORD_TYPES
 from fabriclib.pki.common.cert_fingerprint import cert_fingerprint
 
 
+# a carried hash gives no Kerberos keys: fabric's sign-in step makes them at the first sign-in (manual 1.3.7.16.3)
+FIRST_SIGN_IN = ("Kerberos (single sign-on, a ticket for a file share) works for each of them once they have signed "
+                 "in at fabric's sign-in page: send people there first. The console's People page marks who has not")
+
+
 def plan_carry_over(base, config_dir, manifest, old, set_up, request=zone_request, source=None, passwords=True,
                     people=carry_people, realm=carry_realm, carried=None, plan=carry_plan):
     """Purpose: what a carry-over from this source would do here, part by part, with nothing changed (manual
@@ -87,6 +92,7 @@ def plan_carry_over(base, config_dir, manifest, old, set_up, request=zone_reques
             lines += [f"left: {what} — {why}" for what, why in did["listed"]]
             if passwords:
                 lines.append("each person keeps their password (its hash is carried); --no-passwords leaves them out")
+                lines.append(FIRST_SIGN_IN)
         if part == "signin" and runs and (carried or {}).get("signin"):
             runs, skip = False, True
             lines.append(f"the realm was carried on {carried['signin'].get('when')}: it is not carried twice "

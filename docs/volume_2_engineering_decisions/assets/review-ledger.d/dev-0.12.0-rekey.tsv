@@ -1,5 +1,12 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+docs/volume_1_description_and_architecture/1.2.12-docker.md	36b85704ae6d4ccb045befd3fd7b1d2688650b05	2027-01-01	
+docs/volume_2_engineering_decisions/2.1.1-product.md	efbff1dfb44b3835a58f1032ccc81eb2bfab53b1	2027-01-01	
 docs/volume_2_engineering_decisions/2.3.6-identity-notes.md	abd8bb8cf2839e2f5bd3a63f77fa2f9877e7da94	2027-01-01	
+docs/volume_3_installation/3.14.1-building-images.md	bd24a987eb51b8bb1f9bbc7ee2a079a88300c563	2027-01-01	
+packaging/images/keycloak/provider/AuthenticatorFactory.service	132e00bdd8d4aa1b4909aa4826eabb9a6c3ae2de	2027-01-01	
+packaging/images/keycloak/provider/FabricPasswordForm.java	4a5d17ea1f247a78b0c8cc00a1ce791691899f60	2027-01-01	
+packaging/images/keycloak/provider/FabricPasswordFormFactory.java	25a14d197c1fe8be5c957415905c00efe6aa5c2c	2027-01-01	
+packaging/images/keycloak/provider/README.md	4a7643d05c0924f64644fd85ce1c6d4926765bc8	2027-01-01	
 spikes/README.md	93bb458d836ea8ddb5d82d7b6c1c7c25f99cd47f	2027-01-01	
 spikes/keycloak-rekey/AuthenticatorFactory.service	132e00bdd8d4aa1b4909aa4826eabb9a6c3ae2de	2027-01-01	
 spikes/keycloak-rekey/FabricPasswordForm.java	6db1f27833c1c82c37254d957e5927683e8e3915	2027-01-01	
@@ -10,3 +17,9 @@ spikes/keycloak-rekey/q22.py	266235b08e2124872c7d9cbfcb92d844483d6b52	2027-01-01
 spikes/keycloak-rekey/src/META-INF/services/org.keycloak.authentication.AuthenticatorFactory	132e00bdd8d4aa1b4909aa4826eabb9a6c3ae2de	2027-01-01	
 spikes/keycloak-rekey/src/org/fabric/keycloak/FabricPasswordForm.java	6db1f27833c1c82c37254d957e5927683e8e3915	2027-01-01	
 spikes/keycloak-rekey/src/org/fabric/keycloak/FabricPasswordFormFactory.java	25a14d197c1fe8be5c957415905c00efe6aa5c2c	2027-01-01	
+src/fabriclib/carryover/carry_over.py	4e2c3ba4577ea81361e59549ecaeb73e25eaaedb	2027-01-01	
+src/fabriclib/carryover/plan_carry_over.py	576a0e7c8c7874d3828c9012787b7196c899a125	2027-01-01	
+src/fabriclib/keycloak/README.md	a397aa45c499be0725af74adbb99aa8a3427ce62	2027-01-01	
+src/fabriclib/keycloak/ensure_rekey_mapper.py	ab17d05b773d35ad6571c48282363d0afb2fd771	2027-01-01	
+tests/carryover/carry_over_test.py	92e086b5fd32bb3872bbb00cf251f7cd8a300fb2	2027-01-01	
+tests/images/run.sh	f295d9ee0fe19071f024ad398de7ac21c606d576	2027-01-01	

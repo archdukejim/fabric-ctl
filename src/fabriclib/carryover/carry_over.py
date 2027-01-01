@@ -11,7 +11,7 @@ from fabriclib.carryover.check_source import check_source
 from fabriclib.carryover.parts import BEFORE_SETUP, BUILT, WORK_DIR
 from fabriclib.carryover.place_ca import place_ca
 from fabriclib.carryover.place_radius_secrets import place_radius_secrets
-from fabriclib.carryover.plan_carry_over import plan_carry_over
+from fabriclib.carryover.plan_carry_over import FIRST_SIGN_IN, plan_carry_over
 from fabriclib.carryover.read_source import read_source
 from fabriclib.carryover.write_settings_file import write_settings_file
 from fabriclib.common.errors import ValidationError
@@ -112,6 +112,8 @@ def carry_over(base, config_dir, path, key, version, actor, named=None, password
                 sync_grants(v, actor, "cli", quiet=True)
             did, listed = got["added"], got["listed"]
             print(f"  people: {len(did)} added, {len(listed)} listed")
+            if passwords and did:
+                print(f"  {FIRST_SIGN_IN}")
         if part == "signin":
             got = carry_realm(config_dir, v, path, identity)
             did, listed = got["added"], got["listed"]
