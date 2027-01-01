@@ -1,6 +1,7 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
 docs/pending/dev-0.12.0-site-look-design/1.4.2.NEW-hosted-pages.md	c6b8dd982659cde5e8e226f343a796f02cc98c53	2027-01-01	
 docs/pending/dev-0.12.0-site-look-design/1.8.6.NEW-modern-look.md	2af51a4b5d8c98b8e739a12ef32c4d86c3df4495	2027-01-01	
+docs/pending/dev-0.12.0-site-look-design/2.1.1.NEW-look-release.md	5fdc9f87ee050f2ec1c3a6c33d51d721e5d80479	2027-01-01	
 docs/volume_1_description_and_architecture/1.4.2-landing-links.md	b8affdc75c33ecd2cfb95b9a49f17799398e717e	2027-01-01	
 packaging/deb/assemble-tree.sh	880fe74e0bdb51a74df71ece6a1793ccabf7bb19	2027-01-01	
 scripts/docs/draw_setup_site.py	1f6050f02ec3df87a0c0c45e2051c38d4464355f	2027-01-01	
