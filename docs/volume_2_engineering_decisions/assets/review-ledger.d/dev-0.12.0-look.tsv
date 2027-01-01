@@ -83,6 +83,7 @@ templates/webui-app/error.html	0591b72272d86b3db4dcf284cf6052134a1c002a	2027-01-
 templates/webui-app/symbols.html	8e280a6608e5c1717c910ac8a2780f864f9a8614	2027-01-01	
 templates/webui-app/theme.html	e37a695064f738609a89cdb14962ecb92bf510a2	2027-01-01	
 tests/README.md	f9da43f2129a5a8744c26621b6f91a56da0afee4	2027-01-01	
+tests/keycloak/signin_probe.py	e4da97a11f311cb2a7a75aaae5c065ca3e732330	2027-01-01	
 tests/keycloak/signin_theme_test.py	3b9f64a44eff1a8f065135ffac2ff3d0a5b43d2c	2027-01-01	
 tests/nginx_check.sh	5efd5885765da0ca4da3946b96fe87cfaee2e2be	2027-01-01	
 tests/proxy/render_app_conf_test.py	897a7e3e6d6578232eace7cbc32baeeaea64b9e0	2027-01-01	

@@ -9,6 +9,7 @@ Pipe, mounted beside this file). Not a test itself: tests/keycloak/run.py reads 
         password_file — the person's password, read here and never printed
     prints one JSON line per name: {"typed", "sent" (the user name the page posted), "outcome" ("signed in",
         "refused: <the page's words>" or "no answer"), "script" (the address of fabric's script on the page, or ""),
+        "loaded" (how that script arrived: its status, or why it did not; and the page's state when it was sent),
         "page" (after no answer: where the browser is and what the page says)}
 """
 import json
@@ -49,6 +50,24 @@ def waited(cdp, session, expression, seconds=40):
     return None
 
 
+def script_loaded(events):
+    """How fabric's script arrived, from the browser's own events: a name sent as typed is either the script's fault or
+    a script that never came."""
+    wanted, said = None, "not asked for"
+    for m in events:
+        p = m.get("params") or {}
+        if m.get("method") == "Network.requestWillBeSent" and "long-name.js" in p["request"].get("url", ""):
+            wanted, said = p["requestId"], "asked for"
+        elif wanted and p.get("requestId") == wanted:
+            if m["method"] == "Network.responseReceived":
+                said = f"HTTP {p['response'].get('status')}"
+            elif m["method"] == "Network.loadingFailed":
+                said = f"failed: {p.get('errorText')}"
+            elif m["method"] == "Network.loadingFinished":
+                said += " complete"
+    return said
+
+
 def one(scenario, typed, password):
     profile = tempfile.mkdtemp(prefix="signin-probe-")
     cdp = Pipe(scenario.get("resolve"), profile)
@@ -65,6 +84,7 @@ def one(scenario, typed, password):
             out["outcome"] = "no sign-in form"
             return out
         out["script"] = value(cdp, s, SCRIPT) or ""
+        out["loaded"] = script_loaded(cdp.events) + ", page " + str(value(cdp, s, "document.readyState"))
         cdp.events.clear()
         # typed into the fields and the button pressed, as a person does: the form's submit event runs
         value(cdp, s, f"{FIELD}.value = {json.dumps(typed)}; document.querySelector('#kc-form-login "
