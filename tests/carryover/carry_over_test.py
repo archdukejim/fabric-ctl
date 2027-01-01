@@ -547,7 +547,7 @@ check("negative: the command refuses a wrong key", status == 1 and err.startswit
 status, out, err = run(["plan", src, "--key-file", keyfile], fresh, work2)
 check("positive: plan says what each part would do, and changes nothing",
       status == 0 and "settings written to a settings file" in out and f"root {FP}" in out
-      and out.count("runs once fabric is set up here") == 4
+      and out.count("runs once fabric is set up here") == 5
       and os.listdir(fresh) == [] and not os.path.exists(work2), out + err)
 # covers: ask:carry_over.confirm -
 status, out, _ = run(["run", src, "--key-file", keyfile], fresh, work2)
@@ -584,6 +584,10 @@ co.sync_grants = lambda v, actor, source, quiet=False: asked_dc.append("grants")
 plan_runs = []
 co.carry_plan = lambda v, path, identity, actor="root", dry=False: (
     plan_runs.append(dry) or {"added": ["VLAN 20 (iot)"], "listed": [("the site's access rules", "not carried")]})
+machine_runs = []
+co.carry_machines = lambda v, path, identity, dry=False: (
+    machine_runs.append(dry) or {"added": [], "listed": [("machine nas (server)", "it is still joined to the old "
+                                                                                  "domain")]})
 realm_runs = []
 co.carry_realm = lambda config_dir, v, path, identity, dry=False: (
     realm_runs.append(dry) or {"added": ["realm lan.test: its settings, roles and signing keys", "client grafana"],
@@ -630,6 +634,13 @@ check("negative: the realm is not carried twice: named again it is refused, sayi
 co.carry_dns = lambda config_dir, old, old_secrets: {"added": [], "listed": []}     # its apply: tested above
 status, out, err = run(["run", src, "--yes", "--key-file", keyfile], new_base, work2)
 check("positive: ...and a run of every part passes it by", status == 0 and realm_runs == [True, False], out + err)
+record = json.load(open(os.path.join(new_config, "carry-over.json"))) if status == 0 else {}
+check("positive: the machines part runs last: the plan says it is a list only, the run lists the machine as still "
+      "to join, and the part is recorded with nothing carried, and audited",
+      "a list only: nothing is made for a machine here" in out and "machines: 1 still to join this domain" in out
+      and "left: machine nas (server)" in out and machine_runs[-2:] == [True, False]
+      and record.get("machines", {}).get("did") == [] and len(record["machines"].get("listed") or []) == 1
+      and audits[-1][1] == "CARRY_OVER_MACHINES", (out + err, record.get("machines")))
 
 shutil.rmtree(tmp, ignore_errors=True)
 print("\nall passed" if not FAILED else f"\n{FAILED} FAILED")

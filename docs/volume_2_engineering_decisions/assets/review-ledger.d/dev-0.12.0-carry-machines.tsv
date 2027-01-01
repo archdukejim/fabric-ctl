@@ -11,6 +11,7 @@ src/fabriclib/carryover/plan_carry_over.py	3acad8de5bd2b783a51daeda047f99ecaf6a0
 src/fabriclib/setup/detach/run_carry_over.py	69bdea95de2911c21fec0d88e486335f2caf9a8b	2027-01-01	
 tests/carryover/README.md	e9443d48d8e8fccf3662d818799048ab3c58fbab	2027-01-01	
 tests/carryover/carry_machines_test.py	bbde1c852b155045fb744ecdeb5b2ec334d3bb47	2027-01-01	
+tests/carryover/carry_over_test.py	3e742b70002d825b0c0cabc137e95923e209e1d1	2027-01-01	
 tests/lab/rebuild_campaign.sh	7da667cf338e7b08eb3b2f70f778eb1350145827	2027-01-01	
 tests/sandbox/rebuild.sh	f5cbbef47951c7a21629013011e7d8dfd456b0be	2027-01-01	
 tests/sandbox/rebuild_state.py	1a1e17543bab460b69aca227be331247dc097812	2027-01-01	
