@@ -104,6 +104,8 @@ with serve():
     check("an install rebuilt from another: what the carry-over took, part by part, in the parts' order",
           card and card.find(">settings<") < card.find(">pki<") < card.find(">dns<") < card.find(">people<")
           and "fabric-fabric-20261231T090301Z-manual.fabric.tar" in card and "made 2026-12-31T09:03:01Z" in card, card)
+    check("the count is said to be the last run's, and why a second run shows 0",
+          "each part's last run" in card and "a second run shows 0" in card and "Carried then" in card, card)
     check("what a part left is listed with its reason; a part that left nothing says so",
           "people: 2 left as they are" in card and "dns: 1 left as it is" in card
           and "one of that name is there already" in card

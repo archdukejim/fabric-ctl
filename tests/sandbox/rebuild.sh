@@ -210,13 +210,14 @@ c = json.load(open(sys.argv[1]))["carry_over"]
 p = c["parts"]
 print("parts:", " ".join(x["part"] for x in p))
 print("error:", c["error"] or "none")
-print("carried by each:", all(x["did"] > 0 for x in p))
+# the record is each part's last run, and the run before this check is the second: it carried nothing more
+print("counts:", all(isinstance(x["did"], int) and x["did"] >= 0 for x in p))
 print("something left and listed:", any(x["listed"] for x in p))
 print("host paths:", any(s in json.dumps(c) for s in ("/root/", "/var/")))
 PY
 check "the agent tells the console what was carried: every part in order, what each left, and no host path" \
     "grep -qx 'parts: settings pki dns plan people signin' '$OUT/agent-carried.txt' && grep -qx 'error: none' '$OUT/agent-carried.txt' \
-     && grep -qx 'carried by each: True' '$OUT/agent-carried.txt' && grep -qx 'something left and listed: True' '$OUT/agent-carried.txt' \
+     && grep -qx 'counts: True' '$OUT/agent-carried.txt' && grep -qx 'something left and listed: True' '$OUT/agent-carried.txt' \
      && grep -qx 'host paths: False' '$OUT/agent-carried.txt'"
 check "doctor passes after the rebuild" "! grep -q '✗' '$OUT/doctor.log' && grep -q '✓' '$OUT/doctor.log'"
 grep '✗' "$OUT/doctor.log" 2>/dev/null | sed 's/^/    doctor: /'
