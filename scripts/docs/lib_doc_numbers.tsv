@@ -1673,6 +1673,7 @@ file	webui|src/webui/devpreview/sample_radius_guides.py	68
 file	webui|src/webui/devpreview/sample_result.py	69	
 file	webui|src/webui/handler.py	71	
 file	webui|src/webui/httpio/cookie_header.py	72	
+file	webui|src/webui/httpio/local_path.py	338	
 file	webui|src/webui/httpio/multipart_stream.py	327	
 file	webui|src/webui/httpio/read_cookie.py	73	
 file	webui|src/webui/httpio/read_form.py	74	
@@ -1750,6 +1751,8 @@ file	webui|src/webui/session/find_session.py	96
 file	webui|src/webui/session/finish_login.py	97	
 file	webui|src/webui/session/page_context.py	98	
 file	webui|src/webui/session/renew_session.py	99	
+file	webui|src/webui/session/session_ended.py	339	
+file	webui|src/webui/session/session_ends.py	340	
 file	webui|src/webui/session/start_login.py	100	
 file	webui|src/webui/tlsclient.py	101	
 file	webui|src/webui/views/access.py	253	
@@ -1769,6 +1772,7 @@ file	webui|src/webui/views/dhcp_options.py	288
 file	webui|src/webui/views/directory.py	123	
 file	webui|src/webui/views/dirsrv.py	108	0.5.0 / 2026-10-05
 file	webui|src/webui/views/dns_filter.py	151	
+file	webui|src/webui/views/ended_page.py	341	
 file	webui|src/webui/views/error_page.py	109	
 file	webui|src/webui/views/federation.py	131	
 file	webui|src/webui/views/freeradius.py	110	
@@ -1800,6 +1804,7 @@ file	webui|src/webui/views/settings.py	199
 file	webui|src/webui/views/settings_plan.py	200	
 file	webui|src/webui/views/sites.py	260	
 file	webui|src/webui/views/stepca.py	118	
+file	webui|src/webui/views/timer_css.py	342	
 file	webui|src/webui/views/tree.py	298	
 file	webui|src/webui/views/tsig_result.py	119	
 function	fabricctl-agent|src/agent/apply_filter_now.py|apply_filter_now	1	
@@ -4824,6 +4829,7 @@ function	webui|src/webui/handler.py|Handler.redirect	4
 function	webui|src/webui/handler.py|Handler.send	3	
 function	webui|src/webui/handler.py|Handler.send_stream	11	
 function	webui|src/webui/httpio/cookie_header.py|cookie_header	1	
+function	webui|src/webui/httpio/local_path.py|local_path	1	
 function	webui|src/webui/httpio/multipart_stream.py|MultipartStream.__init__	1	
 function	webui|src/webui/httpio/multipart_stream.py|MultipartStream._fill	2	
 function	webui|src/webui/httpio/multipart_stream.py|MultipartStream.next_part	3	
@@ -4962,6 +4968,8 @@ function	webui|src/webui/session/find_session.py|find_session	1
 function	webui|src/webui/session/finish_login.py|finish_login	1	
 function	webui|src/webui/session/page_context.py|page_context	1	
 function	webui|src/webui/session/renew_session.py|renew_session	1	
+function	webui|src/webui/session/session_ended.py|session_ended	1	
+function	webui|src/webui/session/session_ends.py|session_ends	1	
 function	webui|src/webui/session/start_login.py|start_login	1	
 function	webui|src/webui/tlsclient.py|PinnedHTTPSConnection.__init__	1	
 function	webui|src/webui/tlsclient.py|PinnedHTTPSConnection.connect	2	
@@ -4989,6 +4997,7 @@ function	webui|src/webui/views/dirsrv.py|dirsrv	1	0.5.0 / 2026-10-05
 function	webui|src/webui/views/dns_filter.py|_ago	1	
 function	webui|src/webui/views/dns_filter.py|_first_fetch_pending	3	
 function	webui|src/webui/views/dns_filter.py|dns_filter	2	
+function	webui|src/webui/views/ended_page.py|ended_page	1	
 function	webui|src/webui/views/error_page.py|error_page	1	
 function	webui|src/webui/views/federation.py|federation	1	
 function	webui|src/webui/views/freeradius.py|freeradius	1	
@@ -5026,6 +5035,8 @@ function	webui|src/webui/views/settings.py|settings	1
 function	webui|src/webui/views/settings_plan.py|settings_plan	1	
 function	webui|src/webui/views/sites.py|sites	1	
 function	webui|src/webui/views/stepca.py|stepca	1	
+function	webui|src/webui/views/timer_css.py|_seconds	1	
+function	webui|src/webui/views/timer_css.py|timer_css	2	
 function	webui|src/webui/views/tree.py|tree	1	
 function	webui|src/webui/views/tsig_result.py|tsig_result	1	
 page	fabricctl-agent	2	

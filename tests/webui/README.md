@@ -10,3 +10,4 @@
 | `test_backups.py` | Settings · Backups in the dev preview: every form accepted and refused, the page refused to someone who is not a Domain Admin |
 | `test_apps.py` | Web server · Proxied apps in the dev preview: each form held and applied, and refused; read-only for an auditor, refused without `proxy:read` |
 | `multipart_stream_test.py` | The upload's multipart reader: parts exact whatever piece size cuts a boundary; cut short or not multipart refused |
+| `session_end_test.py` | The session's end on the page (1.8.2), the production handler over HTTP with a two-second idle limit: the timer's values, the timed stylesheet, Stay signed in and its refusals, the end (to the sign-in, the session dropped), a window closed while the session lives |

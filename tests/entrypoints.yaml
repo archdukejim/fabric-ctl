@@ -959,6 +959,7 @@
 "web:post.overview.sizing.dismiss": "templates/webui-app/overview.html"
 "web:post.security.kerberos": "templates/webui-app/kerberos.html"
 "web:post.security.raise": "templates/webui-app/security.html"
+"web:post.session.keep": "templates/webui-app/base.html"
 "web:post.settings.apply": "templates/webui-app/settings_plan.html"
 "web:post.settings.backups.now": "templates/webui-app/backups.html"
 "web:post.settings.backups.reinstall": "templates/webui-app/backups.html"

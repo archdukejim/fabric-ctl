@@ -2,6 +2,7 @@ import time
 
 from webui.constants import LOGIN_COOKIE, LOGIN_TTL
 from webui.httpio.cookie_header import cookie_header
+from webui.httpio.local_path import local_path
 
 
 def start_login(h, cert, next_path="/"):
@@ -16,8 +17,7 @@ def start_login(h, cert, next_path="/"):
     Feeds:   handler.Handler.handle_request (GET /login), reached from session failures and the vault step-up.
     Notes:   The login cookie is Lax because it must come back with the top-level redirect from Keycloak.
     """
-    if not next_path.startswith("/") or next_path.startswith("//") or "\\" in next_path:
-        next_path = "/"
+    next_path = local_path(next_path)
     url, state, nonce, verifier = h.app.oidc.start_login()
     with h.app.lock:
         h.app.pending[state] = {"nonce": nonce, "verifier": verifier, "fp": cert["fp"], "created": time.time(),
