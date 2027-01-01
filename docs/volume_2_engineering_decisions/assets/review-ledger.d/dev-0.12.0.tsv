@@ -9,9 +9,9 @@ docs/volume_1_description_and_architecture/1.17.29-webui.md	697346c7004984f7b9f7
 docs/volume_1_description_and_architecture/1.17.3-fabricctl-jinja.md	dbe95ab1841cbffa40df3f99046f93ae5098ad5b	2027-01-01	
 docs/volume_1_description_and_architecture/1.17.30-fabriclib-samba.md	f0059836e904b784c53200f21703646e8577c190	2027-01-01	
 docs/volume_1_description_and_architecture/1.17.36-fabriclib-grants.md	9da5ca89385ecd6bb4760efef9a70dc85af298dd	2027-01-01	
-docs/volume_1_description_and_architecture/1.17.40-fabriclib-ipam.md	8cad66432628049de5afecfd74ccf18b942fb7fd	2027-01-01	
+docs/volume_1_description_and_architecture/1.17.40-fabriclib-ipam.md	a8e26aa5b90ccfef21654c01e35e17f5ac78a4a5	2027-01-01	
 docs/volume_1_description_and_architecture/1.17.44-fabriclib-backup.md	feb719822fb94e7e0b5e3594330c57df35362bef	2027-01-01	
-docs/volume_1_description_and_architecture/1.17.46-fabriclib-carryover.md	7e5b1d788767c4447d950c7cc40ed4580d6a31ce	2027-01-01	
+docs/volume_1_description_and_architecture/1.17.46-fabriclib-carryover.md	cd13db33c1ec9a4aadd8b5085d9b5ebda12762d6	2027-01-01	
 docs/volume_1_description_and_architecture/1.17.5-fabriclib-common.md	486985282535635b4c57257161b1899c3a58de5b	2027-01-01	
 docs/volume_1_description_and_architecture/1.17.8-fabriclib-deploy.md	ee49acf272c76a5e41f2f0196042d39697da39a6	2027-01-01	
 docs/volume_1_description_and_architecture/1.9.9-connected-fabrics.md	60c06e43ee570e508a088b4b32b89549feba58ca	2027-01-01	
@@ -22,7 +22,7 @@ docs/volume_2_engineering_decisions/2.1.9-federation.md	b25339ec21228e8923c03e7f
 docs/volume_3_installation/3.1.5-hyperv-lab.md	ea9c7c41eeef818d1de22f3bc550ac7fed7fcb42	2027-01-01	
 docs/volume_3_installation/3.2.4-reinstall-uninstall.md	caf8a589c06dd6a51481af53cba5a4af04a4dc4f	2027-01-01	
 docs/volume_4_operations/4.3.7-backups.md	a77c2b464b563bacc41ba98b8e42f8497c5ebcfd	2027-01-01	
-scripts/docs/lib_doc_numbers.tsv	b2416c838afd326fd3bbb6a443f0ac4a2585de0e	2027-01-01	
+scripts/docs/lib_doc_numbers.tsv	69ab45711c5fdf75dfca2db2b085feed3e1825b5	2027-01-01	
 spikes/README.md	35c9804d78c8103a86def49cb01ec04381e8beb3	2027-01-01	
 spikes/keycloak-realm/README.md	54c0a389ab518505d2cac67fbf64afcbdf69be2a	2027-01-01	
 src/containers/samba/zone_publish_plan.py	23e8f8de03a42370dd97651e84d965ae0f0af1ab	2027-01-01	

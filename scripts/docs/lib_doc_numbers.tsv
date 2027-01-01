@@ -2540,6 +2540,7 @@ function	fabriclib-carryover|src/fabriclib/carryover/plan_carry_over.py|plan_car
 function	fabriclib-carryover|src/fabriclib/carryover/plan_changes.py|_entries	3	
 function	fabriclib-carryover|src/fabriclib/carryover/plan_changes.py|_holds	1	
 function	fabriclib-carryover|src/fabriclib/carryover/plan_changes.py|_options	2	
+function	fabriclib-carryover|src/fabriclib/carryover/plan_changes.py|_rules	5	
 function	fabriclib-carryover|src/fabriclib/carryover/plan_changes.py|plan_changes	4	
 function	fabriclib-carryover|src/fabriclib/carryover/read_source.py|_load	1	
 function	fabriclib-carryover|src/fabriclib/carryover/read_source.py|read_source	2	
