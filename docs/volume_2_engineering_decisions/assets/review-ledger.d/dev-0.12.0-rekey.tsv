@@ -17,9 +17,11 @@ spikes/keycloak-rekey/q22.py	266235b08e2124872c7d9cbfcb92d844483d6b52	2027-01-01
 spikes/keycloak-rekey/src/META-INF/services/org.keycloak.authentication.AuthenticatorFactory	132e00bdd8d4aa1b4909aa4826eabb9a6c3ae2de	2027-01-01	
 spikes/keycloak-rekey/src/org/fabric/keycloak/FabricPasswordForm.java	6db1f27833c1c82c37254d957e5927683e8e3915	2027-01-01	
 spikes/keycloak-rekey/src/org/fabric/keycloak/FabricPasswordFormFactory.java	25a14d197c1fe8be5c957415905c00efe6aa5c2c	2027-01-01	
+src/containers/samba/carry_people_in.py	d094a703a5c4eeaad81c4ffe71d6d09a5edaeff9	2027-01-01	
 src/fabriclib/carryover/carry_over.py	4e2c3ba4577ea81361e59549ecaeb73e25eaaedb	2027-01-01	
 src/fabriclib/carryover/plan_carry_over.py	576a0e7c8c7874d3828c9012787b7196c899a125	2027-01-01	
 src/fabriclib/keycloak/README.md	a397aa45c499be0725af74adbb99aa8a3427ce62	2027-01-01	
 src/fabriclib/keycloak/ensure_rekey_mapper.py	ab17d05b773d35ad6571c48282363d0afb2fd771	2027-01-01	
 tests/carryover/carry_over_test.py	92e086b5fd32bb3872bbb00cf251f7cd8a300fb2	2027-01-01	
 tests/images/run.sh	f295d9ee0fe19071f024ad398de7ac21c606d576	2027-01-01	
+tests/samba/ensure_schema_test.py	3c2b225c206d7758a4fe438b2690ac4880147cd6	2027-01-01	

@@ -87,8 +87,8 @@ def main():
           "site tree 19, the location's label 20",
           {k: classes.get(k) for k in want} == want, {k: classes.get(k) for k in want})
     check("the plan's attributes keep 15-34 and 41-45, 0.8.0's site tree 46 and 47, the location's label 48 "
-          "(2.1.10.49) and the site's access rules 49 (2.1.10.53)",
-          {n for n in attrs.values() if n > 14} == set(range(15, 35)) | set(range(41, 46)) | {46, 47, 48, 49}
+          "(2.1.10.49), the site's access rules 49 (2.1.10.53) and a carried person's mark 50 (1.3.7.16.3)",
+          {n for n in attrs.values() if n > 14} == set(range(15, 35)) | set(range(41, 46)) | {46, 47, 48, 49, 50}
           and attrs.get("fabricLocation") == 48 and attrs.get("fabricAccessRule") == 49, sorted(attrs.values()))
     rules = next(c for c in SETS["fabric"][3] if c[0] == "fabricAccessRules")
     check("the site's access rules: auxiliary class 21 holding fabricAccessRule alone, multi-valued "

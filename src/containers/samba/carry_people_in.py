@@ -59,11 +59,11 @@ def _mark_rekey(samdb, dn):
     Returns: None.
     Fails:   ldb.LdbError from AD.
     Feeds:   _make_person."""
-    msg = ldb.Message()
-    msg.dn = ldb.Dn(samdb, dn)
+    # two changes: AD refuses the attribute in the change that adds its class (as save_role does it)
+    msg = ldb.Message(ldb.Dn(samdb, dn))
     msg["objectClass"] = ldb.MessageElement(["fabricCarried"], ldb.FLAG_MOD_ADD, "objectClass")
-    msg["fabricRekeyPending"] = ldb.MessageElement("TRUE", ldb.FLAG_MOD_REPLACE, "fabricRekeyPending")
     samdb.modify(msg)
+    _replace(samdb, dn, "fabricRekeyPending", "TRUE")
 
 
 def _make_person(samdb, p, site, gid, passwords):
