@@ -3,8 +3,8 @@
 # The rebuild under another AD domain, end to end (manual 3.2.4.NEW-rebuild-other-ad-domain, 1.3.7.16): in a
 # disposable systemd + Docker sandbox (the sandbox suite's image, its own name, network and Docker volume),
 #   this checkout's package -> setup with the AD domain apart (ad.lan.test) -> a person with her own password, an
-#   admin's group with a grant, a VLAN and an address of the plan, records, a TSIG key, a client and an identity
-#   provider made by hand in Keycloak
+#   admin's group with a grant, a host group with a sudo rule, a VLAN and an address of the plan, a RADIUS client,
+#   records, a TSIG key, a client and an identity provider made by hand in Keycloak
 #   -> a bundle -> uninstall -> carry-over (settings, pki) -> setup in same-domain mode (lan.test)
 #   -> carry-over (dns, plan, people, signin)
 #   -> the same CA, the same answers, the key's secret, the person's ids and password, the client's secret, the
@@ -158,6 +158,9 @@ check "listed, not carried: the address at the domain's own name, which is the d
      && ! answer lan.test | grep -qw 10.81.0.21"
 check "kept: the TSIG key with its secret (a certificate client's settings file is still right)" \
     "[ \"\$(t2136)\" = '4 passed, 0 failed' ]"
+check "kept: the domain's password policy, in the settings and in the domain (14 characters, 24 remembered)" \
+    "same 's[\"password policy\"]' && same 's[\"password policy in the domain\"]' \
+     && state '$OUT/after.json' 's[\"password policy in the domain\"]' | grep -q '14 24'"
 check "kept: the RADIUS client's shared secret (an access point's settings are still right)" \
     "same 's[\"radius secret\"]' && grep -q '1 RADIUS client(s) kept (ap-hall)' '$OUT/carry-before.log'"
 check "kept: the person's uid number, and her e-mail address" "same 's[\"person\"][\"uidNumber\"]' && same 's[\"person\"][\"mail\"]'"
@@ -165,6 +168,9 @@ check "kept: the admin's group with its gid, and her in it" \
     "same 's[\"group\"][\"gidNumber\"]' && state '$OUT/after.json' 's[\"person\"][\"memberOf\"]' | grep -q 'CN=crew'"
 check "kept: the grant on her group, as it was, and compiled here (its computed group holds her, or her group)" \
     "same 's[\"grant\"]' && state '$OUT/after.json' 's[\"grant reaches\"]' | grep -Eq 'CN=(alice|crew)'"
+check "kept: the host group, and the sudo rule on it with the same people and commands" \
+    "same 's[\"sudo rule\"]' && state '$OUT/after.json' 's[\"sudo rule\"][\"host_group\"]' | grep -q 'hosts-lab' \
+     && grep -q 'add: sudo rule crew-restart' '$OUT/plan-after.log'"
 check "kept: the address plan (the site's number, a VLAN, its subnet with its ranges, an address), and its name answers" \
     "same 's[\"plan\"]' && [ \"\$(state '$OUT/after.json' 's[\"plan\"][\"addresses\"][0][\"name\"]')\" = cam1 ] \
      && [ \"\$(answer cam1.lan.test)\" = '10.81.20.5 ' ]"

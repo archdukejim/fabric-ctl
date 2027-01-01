@@ -16,3 +16,7 @@ LEFT_OUT = {"domain", "domain_file", "hostname", "host_ip", "lan_cidr", "lan_gat
             "site_name", "webui_hostname", "org_domain", "ldap_base_dn", "federation_endpoint",
             "install_was_ready", "dns_fabric_own", "deploy_base_dir"}
 LEFT_OUT_PREFIXES = ("ad_", "image_", "hostname_")
+# carried all the same: the domain's policies, which are the owner's rules for people and not the domain's name.
+# Left out, they would go back to setup's defaults without a word
+CARRIED_POLICIES = ("ad_password_policy", "ad_tier_password_policies", "ad_kerberos_policy",
+                    "ad_old_password_minutes")

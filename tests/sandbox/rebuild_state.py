@@ -69,6 +69,10 @@ def prepare(v, s):
     run_op(v, s, "add_group_member", {"group": GROUP, "uid": PERSON})
     add_grant(v, "test", GRANT, {"description": "the crew at the desktops", "who": [GROUP],
                                  "where": ["machines-desktops"], "signin": ["keyboard", "remote"]}, source="test")
+    # a host group of fabric's editor and a sudo rule on it, as the console makes them
+    run_op(v, s, "create_host_group", {"name": "lab"})
+    run_op(v, s, "add_sudo_rule", {"name": "crew-restart", "users": [f"%{GROUP}"],
+                                   "commands": ["/usr/bin/systemctl"], "run_as": ["root"], "hosts": "hosts-lab"})
     # the address plan, which lives in the directory: a VLAN with its subnet, and an address published in DNS
     add_vlan(v, "test", "20", "cams", subnet=CAMS, dhcp=False, purpose="the cameras", source="test")
     add_address(v, "test", CAM, "static", name="cam1", owner="alice", dns=True, source="test")
@@ -105,6 +109,10 @@ def read(v, s):
     cams = next((x for x in plan["subnets"] if x["cidr"] == CAMS), {})
     print(json.dumps({
         "ad_domain": v["ad_domain"], "root": root,
+        "password policy": v.get("ad_password_policy"),
+        "password policy in the domain": in_dc(
+            "d = samdb.search(base=str(samdb.domain_dn()), scope=0, attrs=['minPwdLength', 'pwdHistoryLength'])[0]\n"
+            "print(str(d['minPwdLength'][0]), str(d['pwdHistoryLength'][0]))", {}),
         # the access point's shared secret: compared, never printed
         "radius secret": hashlib.sha256(str((s.get("radius_secrets") or {}).get("ap-hall") or "").encode())
         .hexdigest()[:16] if (s.get("radius_secrets") or {}).get("ap-hall") else None,
@@ -116,6 +124,11 @@ def read(v, s):
                  "ranges": cams.get("ranges"), "addresses": cams.get("addresses")},
         "grant": json.loads(in_dc("from grant_store import read_grant\n"
                                   "print(json.dumps(read_grant(samdb, G['name'])))", {"name": GRANT}) or "null"),
+        "sudo rule": json.loads(in_dc(
+            "from list_sudo_rules import list_sudo_rules\n"
+            "print(json.dumps({r['name']: {k: r[k] for k in ('kind', 'users', 'commands', 'run_as', 'host_group')}\n"
+            "                  for r in list_sudo_rules(samdb, None, '')}.get(G['name'])))",
+            {"name": "crew-restart"}) or "null"),
         # the group fabric computes for the grant: compiled after the carry, it holds who the grant reaches
         "grant reaches": (json.loads(in_dc(LOOK, {"name": f"grant-{GRANT}-who"}) or "null") or {}).get("member"),
         "person binds with her password": in_dc(BIND, {"user": PERSON, "password": secret("/root/person-pw")}),

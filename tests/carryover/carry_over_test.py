@@ -88,6 +88,9 @@ V = {"domain": D, "ad_domain": f"ad.{D}", "hostname": "fabric", "host_ip": "10.0
      "hostname_stepca": f"ca.{D}", "image_stepca": "smallstep/step-ca:1", "ad_netbios": "AD",
      "deploy_base_dir": old_base, "friendly_name": "Example", "install_kea": True, "ca_name": "Example CA",
      "cert_root_ca_days": 3650, "backup_keep": 5, "dns_filter": True, "signin_kerberos": True,
+     "ad_password_policy": {"minimum_length": 14, "history": 24}, "ad_old_password_minutes": 5,
+     "ad_kerberos_policy": {"ticket_hours": 8, "renew_days": 7, "skew_minutes": 5},
+     "ad_tier_password_policies": {"fabric-admin": {"minimum_length": 20}}, "ad_signin_suffix": D,
      "radius_clients": [{"name": "ap-hall", "address": "10.0.0.30"}, {"name": "ap-new", "address": "10.0.0.31"}],
      "dns_fabric_own": {"A": [{"name": "fabric", "ip": "10.0.0.2"}], "CNAME": []},
      "dns": {"dynamic_zone_var": {"zone_authority": True,
@@ -205,6 +208,10 @@ check("negative: the permanent settings, the host's own and what a render makes 
       not set(kept) & {"domain", "ad_domain", "ad_netbios", "hostname", "host_ip", "lan_cidr", "lan_gateway",
                        "dns_server", "dc_name", "site_name", "hostname_stepca", "image_stepca", "deploy_base_dir",
                        "dns_fabric_own"} and "domain" in left and "ad_netbios" in left, kept)
+check("positive: the domain's policies are carried though named ad_*: password, tiers' passwords, Kerberos "
+      "tickets, the old password's minutes (left out, each would go back to setup's default)",
+      all(kept.get(k) == V[k] for k in ("ad_password_policy", "ad_tier_password_policies", "ad_kerberos_policy",
+                                        "ad_old_password_minutes")) and "ad_signin_suffix" in left, (kept, left))
 check("...nor the dns part's, which are merged after setup", not set(kept) & {"dns", "tsig_keys"})
 check("positive: the pki part alone carries only the CA's settings",
       carried_settings(V, ("pki",))[0] == {"ca_name": "Example CA", "cert_root_ca_days": 3650})
