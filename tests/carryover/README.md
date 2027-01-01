@@ -10,3 +10,4 @@ backup suite.
 | `plan_changes_test.py` | The `plan` part as one change to a site's address plan, without a host, the plan's own rules run for real: what is added, what is listed and why (an overlap, a MAC held twice, a name the settings hold), a second run |
 | `merge_dns_test.py` | The `dns` part as a change to the settings, without a host: what is added, what is listed and why, a second run |
 | `carry_status_test.py` | What the Backups page reads of a carry-over: the parts' order, counts not entries, the file's name and not its path, a damaged record said, none on an install never rebuilt |
+| `carry_machines_test.py` | The `machines` part and the bundle's file it reads: the list, fabric's own host left out, a machine joined since, the refusals |

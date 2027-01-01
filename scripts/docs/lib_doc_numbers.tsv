@@ -309,6 +309,7 @@ file	fabriclib-breakglass|src/fabriclib/breakglass/run_admin_command.py	6
 file	fabriclib-breakglass|src/fabriclib/breakglass/write_break_glass_file.py	4	
 file	fabriclib-carryover|src/fabriclib/carryover/carried_settings.py	1	
 file	fabriclib-carryover|src/fabriclib/carryover/carry_dns.py	2	
+file	fabriclib-carryover|src/fabriclib/carryover/carry_machines.py	22	
 file	fabriclib-carryover|src/fabriclib/carryover/carry_over.py	20	
 file	fabriclib-carryover|src/fabriclib/carryover/carry_people.py	3	
 file	fabriclib-carryover|src/fabriclib/carryover/carry_plan.py	4	
@@ -317,6 +318,7 @@ file	fabriclib-carryover|src/fabriclib/carryover/carry_record.py	6
 file	fabriclib-carryover|src/fabriclib/carryover/carry_request.py	7	
 file	fabriclib-carryover|src/fabriclib/carryover/carry_status.py	21	
 file	fabriclib-carryover|src/fabriclib/carryover/check_source.py	8	
+file	fabriclib-carryover|src/fabriclib/carryover/dump_machines.py	23	
 file	fabriclib-carryover|src/fabriclib/carryover/dump_people.py	9	
 file	fabriclib-carryover|src/fabriclib/carryover/dump_plan.py	10	
 file	fabriclib-carryover|src/fabriclib/carryover/dump_realm.py	11	
@@ -2510,6 +2512,7 @@ function	fabriclib-carryover|src/fabriclib/carryover/carried_settings.py|carried
 function	fabriclib-carryover|src/fabriclib/carryover/carry_dns.py|_apply	2	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_dns.py|_asked_once	1	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_dns.py|carry_dns	3	
+function	fabriclib-carryover|src/fabriclib/carryover/carry_machines.py|carry_machines	1	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_over.py|_show	1	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_over.py|carry_over	2	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_people.py|carry_people	1	
@@ -2525,6 +2528,7 @@ function	fabriclib-carryover|src/fabriclib/carryover/carry_record.py|write_carry
 function	fabriclib-carryover|src/fabriclib/carryover/carry_request.py|carry_request	1	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_status.py|carry_status	1	
 function	fabriclib-carryover|src/fabriclib/carryover/check_source.py|check_source	1	
+function	fabriclib-carryover|src/fabriclib/carryover/dump_machines.py|dump_machines	1	
 function	fabriclib-carryover|src/fabriclib/carryover/dump_people.py|dump_people	2	
 function	fabriclib-carryover|src/fabriclib/carryover/dump_people.py|settings_groups	1	
 function	fabriclib-carryover|src/fabriclib/carryover/dump_plan.py|dump_plan	1	

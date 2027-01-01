@@ -17,7 +17,9 @@ import sys
 
 sys.path[0:0] = ["/opt/fabric/lib", "/opt/fabric/lib/webui"]
 from fabriclib.common.load_vars import load_vars  # noqa: E402
+from fabriclib.directory.add_machine import add_machine  # noqa: E402
 from fabriclib.directory.create_person import create_person  # noqa: E402
+from fabriclib.directory.list_machines import list_machines  # noqa: E402
 from fabriclib.directory.run_op import run_op  # noqa: E402
 from fabriclib.grants.add_grant import add_grant  # noqa: E402
 from fabriclib.ipam.add_address import add_address  # noqa: E402
@@ -79,6 +81,8 @@ def prepare(v, s):
     run_op(v, s, "create_host_group", {"name": "lab"})
     run_op(v, s, "add_sudo_rule", {"name": "crew-restart", "users": [f"%{GROUP}"],
                                    "commands": ["/usr/bin/systemctl"], "run_as": ["root"], "hosts": "hosts-lab"})
+    # a machine of the old domain, as one made ahead of its join: the rebuild lists it as still to join (2.1.3.14)
+    add_machine(v, "test", "lab-pc", source="test", secrets=s, type="desktop")
     # the address plan, which lives in the directory: a VLAN with its subnet, and an address published in DNS
     add_vlan(v, "test", "20", "cams", subnet=CAMS, dhcp=False, purpose="the cameras", source="test")
     add_address(v, "test", CAM, "static", name="cam1", owner="alice", dns=True, source="test")
@@ -141,6 +145,8 @@ def read(v, s):
         "radius secret": hashlib.sha256(str((s.get("radius_secrets") or {}).get("ap-hall") or "").encode())
         .hexdigest()[:16] if (s.get("radius_secrets") or {}).get("ap-hall") else None,
         "person": json.loads(in_dc(LOOK, {"name": PERSON}) or "null"),
+        # the domain's machines other than fabric's own hosts: one before the rebuild, none made by it
+        "machines": sorted(m["name"] for m in list_machines(v, s) if not m["folder"].startswith("fabric-hosts")),
         "group": json.loads(in_dc(LOOK, {"name": GROUP}) or "null"),
         # the plan's entries as they were made, without what is the install's own (the site, the read's time)
         "plan": {"block": plan["block"], "vlan": [x for x in plan["vlans"] if x["id"] == 20],

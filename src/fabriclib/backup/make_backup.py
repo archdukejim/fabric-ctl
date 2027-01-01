@@ -11,6 +11,7 @@ from fabriclib.backup.make_bundle import FOLDER, make_bundle
 from fabriclib.backup.read_build import read_build
 from fabriclib.backup.section_paths import section_paths
 from fabriclib.backup.sections import ORDER
+from fabriclib.carryover.dump_machines import dump_machines
 from fabriclib.carryover.dump_people import dump_people
 from fabriclib.carryover.dump_plan import dump_plan
 from fabriclib.carryover.dump_realm import dump_realm
@@ -124,6 +125,13 @@ def make_backup(base, v, secrets_file, kind, method, passphrase=None, public_key
                     except ValidationError as exc:
                         meta["carry_over"] = [p for p in meta["carry_over"] if p != "plan"]
                         info(f"the bundle holds no address plan for a carry-over: {exc}")
+                    try:                     # the joined machines, as a list (2.1.3.14)
+                        if not os.path.isdir(os.path.join(base, "samba", "data")):
+                            raise ValidationError("no domain is installed")
+                        dump_machines(v, os.path.join(DUMPS, "directory"))
+                    except ValidationError as exc:
+                        meta["carry_over"] = [p for p in meta["carry_over"] if p != "machines"]
+                        info(f"the bundle holds no list of machines for a carry-over: {exc}")
                     try:
                         if not v.get("install_keycloak"):
                             raise ValidationError("single sign-on is not installed")

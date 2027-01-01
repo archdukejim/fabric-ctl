@@ -5,7 +5,8 @@ from fabriclib.common.errors import ValidationError
 
 def run_carry_over(ctx, record, save, key, carry=carry_over):
     """Purpose: the rest of setup's carry-over (manual 1.3.7.16.4 as built), once setup's last step is done: the
-             parts that run on a set-up install (dns, plan, people, signin), from the bundle the questions named,
+             parts that run on a set-up install (dns, plan, people, signin, machines), from the bundle the
+             questions named,
              every line in the run's log. Setup itself is finished and stays so: a part that refuses, or a key no
              longer held, is said with the command that finishes it, and the run's result is not changed.
     Inputs:  ctx — SetupContext (deploy_base, config_dir, source_dir); record — the run's record, its options'
