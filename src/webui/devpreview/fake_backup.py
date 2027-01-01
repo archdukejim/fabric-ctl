@@ -32,6 +32,21 @@ def _bundle(when, kind, size, version, check="whole", opened_by="passphrase"):
             "opened_by": opened_by, "method": "online"}
 
 
+# an install rebuilt from another (manual 1.3.7.16.4): what agent/get_backup's carry_status gives
+CARRIED = {"error": "", "parts": [
+    {"part": "settings", "when": "2026-12-31T09:12:40Z", "file": "fabric-fabric-20261231T090301Z-manual.fabric.tar",
+     "made": "2026-12-31T09:03:01Z", "did": 2, "listed": []},
+    {"part": "pki", "when": "2026-12-31T09:12:41Z", "file": "fabric-fabric-20261231T090301Z-manual.fabric.tar",
+     "made": "2026-12-31T09:03:01Z", "did": 1, "listed": []},
+    {"part": "dns", "when": "2026-12-31T09:31:07Z", "file": "fabric-fabric-20261231T090301Z-manual.fabric.tar",
+     "made": "2026-12-31T09:03:01Z", "did": 14,
+     "listed": [["A @ of lan.test", "in same-domain mode the domain's own name answers with the domain controller"]]},
+    {"part": "people", "when": "2026-12-31T09:31:20Z", "file": "fabric-fabric-20261231T090301Z-manual.fabric.tar",
+     "made": "2026-12-31T09:03:01Z", "did": 23,
+     "listed": [["person pat.admin", "one of that name is there already"],
+                ["membership of Directory Administrators: dana", "a tier's group is given again by hand"]]}]}
+
+
 def _state(state):
     """Purpose: the preview's backups, made the first time they are read.
     Inputs:  state — DevState.
@@ -66,6 +81,7 @@ def fake_backup(state, who, route, body):
     if route == ["backup"]:
         return {"bundles": data["bundles"], "schedule": data["schedule"], "running": False, "site": "lan",
                 "console_restore": data.get("console_restore") or {"running": False, "tail": ""},
+                "carry_over": CARRIED,
                 "version": "0.10.1", "sections": SECTIONS}
     if len(route) == 3 and route[1] == "bundles":
         if route[2] not in {b["file"] for b in data["bundles"]}:

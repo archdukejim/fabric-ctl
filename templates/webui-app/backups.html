@@ -70,6 +70,22 @@
 {% if cr.tail %}<details{{ ' open' if cr.running }}><summary>The end of its log (<code>/var/backups/fabric/console-restore.log</code> on the host)</summary><pre>{{ cr.tail }}</pre></details>{% endif %}
 </section>{% endif %}
 
+{% set co = ov.carry_over or {} %}
+{% if co.parts or co.error %}<section class="card"><h2>Carried over from an old install</h2>
+{% if co.error %}<p class="flash bad">{{ co.error }}. On the host: <code>sudo fabricctl carry-over status</code>.</p>{% endif %}
+{% if co.parts %}<p>What this install took from the one it replaced: each part's last run. Run again, a part carries only what is not here yet, so a second run shows 0. What a part left is yours to look at: it was here already under the same name, or could not be carried.</p>
+{% call p.list(['Part', 'Last ran', 'From', 'Carried then', 'Left']) %}
+{% for c in co.parts %}<tr>
+<td data-label="Part">{{ c.part }}</td><td data-label="Last ran">{{ c.when }}</td>
+<td data-label="From"><code class="small">{{ c.file }}</code>{% if c.made %}<br><span class="muted small">made {{ c.made }}</span>{% endif %}</td>
+<td data-label="Carried then">{{ c.did }}</td>
+<td data-label="Left">{{ c.listed | length if c.listed else 'nothing' }}</td></tr>
+{% endfor %}{% endcall %}
+{% for c in co.parts if c.listed %}<details><summary>{{ c.part }}: {{ c.listed | length }} left as {{ 'it is' if c.listed | length == 1 else 'they are' }}</summary><ul>{% for what, why in c.listed %}<li>{{ what }} <span class="muted">— {{ why }}</span></li>{% endfor %}</ul></details>
+{% endfor %}
+<p class="muted small">A part is run on the host, by someone who holds the bundle's key: <code>sudo fabricctl carry-over run &lt;bundle&gt;</code>. Run again, it changes nothing that is here.</p>{% endif %}
+</section>{% endif %}
+
 <section class="card"><h2>Upload a bundle</h2>
 <p class="muted">A bundle downloaded earlier, up to 8 GiB, with the name it was downloaded with. It is checked whole before it is listed; nothing is opened or restored.</p>
 <form method="post" action="/settings/backups/upload" enctype="multipart/form-data" class="grid">

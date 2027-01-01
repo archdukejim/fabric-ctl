@@ -99,6 +99,19 @@ with serve():
           st == 200 and BUNDLE in page and "checking" in page and "SHA-256 differs" in page
           and 'action="/settings/backups/now"' in page and "Next run" in page, st)
     check("its entry is under Settings in the navigation", 'href="/settings/backups"' in page)
+    card = page[page.find("<h2>Carried over from an old install</h2>"):]
+    card = card[:card.find("</section>")]
+    check("an install rebuilt from another: what the carry-over took, part by part, in the parts' order",
+          card and card.find(">settings<") < card.find(">pki<") < card.find(">dns<") < card.find(">people<")
+          and "fabric-fabric-20261231T090301Z-manual.fabric.tar" in card and "made 2026-12-31T09:03:01Z" in card, card)
+    check("the count is said to be the last run's, and why a second run shows 0",
+          "each part's last run" in card and "a second run shows 0" in card and "Carried then" in card, card)
+    check("what a part left is listed with its reason; a part that left nothing says so",
+          "people: 2 left as they are" in card and "dns: 1 left as it is" in card
+          and "one of that name is there already" in card
+          and card.count(">nothing<") == 2, card)
+    check("the card is read-only: it names the command on the host and has no form",
+          "sudo fabricctl carry-over run" in card and "<form" not in card, card)
     check("no script or inline style (the strict CSP)", "<script" not in page and "style=" not in page)
     st, _, disp, body = req("GET", f"/settings/backups/download/{BUNDLE}")
     check("Download: the bundle as an attachment under its own name",
@@ -205,6 +218,7 @@ with serve("fabric-auditor"):
     print("--- not a Domain Admin")
     # covers: web:get.settings.backups -
     st, _, _, page = req("GET", "/settings/backups")
+    check("negative: what was carried over is not shown to them either", "Carried over from an old install" not in page)
     check("the page is refused (403) and its entry is not shown", st == 403
           and 'href="/settings/backups"' not in req("GET", "/account")[3], st)
     check("a download is refused (403)", req("GET", f"/settings/backups/download/{BUNDLE}")[0] == 403)
