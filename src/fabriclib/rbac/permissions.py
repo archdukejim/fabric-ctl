@@ -7,6 +7,8 @@ PREFIX = "fabric:"
 
 PERMISSIONS = {
     "status:read": "see the services' health (Overview)",
+    "endpoints:read": "read where this site's services are: sign-in, ACME, the root CA, DNS, LDAP and time "
+                      "(1.3.3.5)",
     "dns:read": "see zones, records, reverse zones and TSIG key names",
     "dns:write": "add and remove DNS records, apply DNS changes",
     "tsig:manage": "create, rotate, edit the names of and delete TSIG keys",
@@ -55,8 +57,8 @@ PERMISSIONS = {
                       "settings file (2.1.8.7)",
 }
 
-_READ = ["status:read", "dns:read", "dhcp:read", "pki:read", "devices:read", "radius:read", "people:read",
-         "domain:read", "federation:read", "vault:status",
+_READ = ["status:read", "endpoints:read", "dns:read", "dhcp:read", "pki:read", "devices:read", "radius:read",
+         "people:read", "domain:read", "federation:read", "vault:status",
          "audit:read", "proxy:read"]
 
 # the web console's admin role (webui_admin_role, 2.1.6.33)
@@ -66,14 +68,15 @@ ADMIN_ROLE = "fabric-console-admin"
 BUNDLES = {
     "admin": sorted(PERMISSIONS),
     "fabric-auditor": _READ,
-    "fabric-network-operator": ["status:read", "dns:read", "dns:write", "tsig:manage", "dns:filter", "dhcp:read",
-                                "dhcp:write",
+    "fabric-network-operator": ["status:read", "endpoints:read", "dns:read", "dns:write", "tsig:manage",
+                                "dns:filter", "dhcp:read", "dhcp:write",
                                 "pki:read", "vault:status"],
-    "fabric-equipment-operator": ["status:read", "dns:read", "pki:read", "pki:link-device", "devices:read",
-                                  "devices:enroll", "devices:admin", "roles:admin", "radius:read", "radius:admin",
-                                  "domain:read", "machines:admin", "ous:admin"],
-    "fabric-pki-operator": ["status:read", "pki:read", "pki:issue", "pki:sign", "pki:revoke", "pki:link-device",
-                           "pki:settings", "devices:read"],
-    "fabric-helpdesk": ["status:read", "dns:read", "pki:read", "devices:read", "devices:enroll", "people:read",
-                        "people:create", "people:reset", "people:disable", "people:edit", "domain:read"],
+    "fabric-equipment-operator": ["status:read", "endpoints:read", "dns:read", "pki:read", "pki:link-device",
+                                  "devices:read", "devices:enroll", "devices:admin", "roles:admin", "radius:read",
+                                  "radius:admin", "domain:read", "machines:admin", "ous:admin"],
+    "fabric-pki-operator": ["status:read", "endpoints:read", "pki:read", "pki:issue", "pki:sign", "pki:revoke",
+                            "pki:link-device", "pki:settings", "devices:read"],
+    "fabric-helpdesk": ["status:read", "endpoints:read", "dns:read", "pki:read", "devices:read", "devices:enroll",
+                        "people:read", "people:create", "people:reset", "people:disable", "people:edit",
+                        "domain:read"],
 }

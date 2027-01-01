@@ -64,5 +64,6 @@ Every page (GET) and action (POST) behind the gates; each takes the request hand
 | `backups_page.py` | Settings · Backups (1.3.7.9): the page, a bundle's Restore steps, a bundle's download streamed. |
 | `backups_post.py` | Backups' forms: Back up now and Restore one section (jobs), the schedule; Domain Admins after a recent sign-in. |
 | `backups_upload.py` | Upload a bundle: the form's file part streamed to fabric-agent after the CSRF field (1.3.7.9). |
+| `api_call.py` | The API for other products: `/api/v1/…` with a client's bearer token passed to fabric-agent, its answer returned as JSON; no session, cookie or form read (1.3.3.3.2). |
 | `apps_page.py` | Web server · Proxied apps (1.8.10.12): the list and an app's page (404 for an app not there). |
 | `apps_post.py` | Proxied apps' forms: add, edit, enable, disable, remove, each held; turning sign-in off after a recent sign-in. |

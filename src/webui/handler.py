@@ -11,6 +11,7 @@ from webui.app_state import App
 from webui.constants import NO_CERT
 from webui.httpio.multipart_stream import MultipartStream
 from webui.httpio.read_form import read_form
+from webui.routes.api_call import PREFIX as API_PREFIX, api_call
 from webui.routes.backups_upload import backups_upload
 from webui.routes.get_page import get_page
 from webui.routes.post_action import post_action
@@ -164,9 +165,10 @@ class Handler(BaseHTTPRequestHandler):
         """Purpose: Run every request through the security gates, then route it, and turn errors into error pages.
         Inputs:  method — 'GET' or 'POST'. Reads the path and query (first value per key), the client-certificate
                  headers, the session cookie, and for POST the Origin header and the form's csrf field.
-        Returns: the response: GET /static/app.css → 200 stylesheet; GET /login and GET /oidc/callback → start_login /
-                 finish_login (no session needed); no valid session → 303 to /login; POST → post_action; GET →
-                 get_page.
+        Returns: the response: /api/… → api_call (a product's client's call, passed to fabric-agent with its own
+                 token: no session is looked for); GET /static/app.css → 200 stylesheet; GET /login and GET
+                 /oidc/callback → start_login / finish_login (no session needed); no valid session → 303 to /login;
+                 POST → post_action; GET → get_page.
         Fails:   403 without an accepted client certificate (when the web console requires one); 403 'CSRF check
                  failed' when Origin is not public_url or csrf does not match the session's; 400 with the message on
                  agentclient.ValidationError; 303 to /login on AuthError; 403 'Not allowed: …' on PermissionDenied;
@@ -181,10 +183,12 @@ class Handler(BaseHTTPRequestHandler):
             self.app.sweep()
             # gates 1, 2 and 5 read the certificate only while the web console requires one (webui_client_cert)
             cert = verified_client_cert(self.headers, self.app.issuer_dn) if self.app.client_cert else NO_CERT
-            if not cert:
-                return self.deny(403, "A client certificate issued by this fabric's certificate authority is required.")
             url = urllib.parse.urlsplit(self.path)
             path = url.path
+            if path.startswith(API_PREFIX + "/"):   # a product's client, never a session (manual 1.3.3.3.2)
+                return api_call(self, method, path, bool(cert))
+            if not cert:
+                return self.deny(403, "A client certificate issued by this fabric's certificate authority is required.")
             query = {k: v[0] for k, v in urllib.parse.parse_qs(url.query).items()}
 
             if path == "/static/app.css" and method == "GET":

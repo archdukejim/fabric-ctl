@@ -2,6 +2,7 @@
 # refused (default deny). "session" = any signed-in fabric user.
 GET = {
     ("version",): "session",
+    ("endpoints",): "endpoints:read",      # where the site's services are, for products (1.3.3.5)
     ("services",): "status:read", ("overview",): "status:read", ("updates",): "status:read",
     ("host-changes",): "status:read", ("relaxed-settings",): "status:read",
     ("cert-warnings",): "status:read", ("sizing",): "status:read", ("reminders",): "status:read", ("images",):

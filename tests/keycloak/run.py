@@ -853,9 +853,38 @@ check("negative: with the last app that signs in gone, the client is deleted; a 
       remove_retired_client(kc, REALM, "fabric-apps") is True and not kc.call("GET", f"{R}/clients?clientId=fabric-apps")[1]
       and remove_retired_client(kc, REALM, "fabric-apps") is False)
 
+# ---- products' clients (fabricctl client, manual 1.3.3.3): the command in its own process, the token Keycloak gives
+# a client checked as fabric-agent checks it, and a client removed while its token still runs
+import json  # noqa: E402
+
+import agent.authorize_client as door  # noqa: E402
+import client_command  # noqa: E402
+from fabriclib.clients.client_request import client_request  # noqa: E402
+
+DOOR = os.path.join(W, "door")              # what fabric-agent reads to check a token: the console's Keycloak settings
+os.makedirs(os.path.join(DOOR, "webui", "config"), exist_ok=True)
+os.makedirs(os.path.join(DOOR, "stepca", "data", "certs"), exist_ok=True)
+with open(os.path.join(DOOR, "webui", "config", "webui.json"), "w") as f:
+    json.dump({"keycloak": {"ip": KC_IP, "port": 8443, "hostname": HOST, "realm": REALM,
+                            "client_id": "fabric-webui"}}, f)
+shutil.copy(root_ca, os.path.join(DOOR, "stepca", "data", "certs", "root_ca.crt"))
+door_v = {**pv, "deploy_base_dir": DOOR}
+door.load_vars = lambda: door_v
+real_known = door.client_known
+door.client_known = lambda v_, name: real_known(v_, name, DC)        # fabric-agent's DC is the host's `samba`
+cl = client_command.ClientCommand(W, {**pv, "install_keycloak": True, "ip_keycloak": KC_IP, "hostname_keycloak": HOST,
+                                      "webui_realm": REALM}, ps, DC)
+kc._auth()
+client_command.check_answers(
+    check, cl, kc, REALM, oidc, token_path, door.authorize_client,
+    lambda request: client_request(pv, request, DC), kc.token,
+    lambda name: add_app_client(kc, REALM, SSO_V, name, [f"https://{name}.lan.test/cb"]),
+    lambda name: remove_app_client(kc, REALM, name))
+
 # last: it stops Keycloak
 sh(["docker", "stop", KC])
 sso_command.check_stopped(check, sso)
+client_command.check_stopped(check, cl)
 
 if not os.environ.get("KEYCLOAK_TEST_KEEP"):
     cleanup()
