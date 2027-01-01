@@ -42,6 +42,8 @@ Every page (Jinja2 templates in ../templates, autoescaped, no inline script or s
 | `render_page.py` | Render one template in the frame (top bar, navigation, the message of the last action), hiding the pages, sub-menus and forms the signed-in person has no permission for. |
 | `stepca.py` | The Step-CA tab: CA details, sign a CSR, new key + certificate, inspect, convert, or the issued list. |
 | `lifetimes.py` | PKI → Lifetimes: the lifetimes and renewal, the next renewals, the form for `pki:settings`. |
+| `theme.py` | The theme builder (1.8.6.NEW-modern-look): palettes, nine main colours and what follows each, every colour on its own, contrast. |
+| `theme_css.py` | A theme as a stylesheet, each name and value checked again: nothing but a colour reaches it. |
 | `tsig_result.py` | The page that shows a TSIG key's secret and RFC2136 client settings once. |
 | `__init__.py` | Imports every function of this folder, so callers keep `module.function` |
 | `federation.py` | The Federation tab: sites, replication, conflicts, limits, the address plan. |

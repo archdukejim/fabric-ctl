@@ -13,7 +13,8 @@ def page_context(sess):
              'session': when the session ends if it is not used again (session_ends' dict, with 'path': the page
              asked for, to come back to; None when the session says no end: no timer on the page),
              'flash': the last action's message
-             ({"ok"} or {"err"}, Handler.back; None), 'preview': True only in the dev preview (its banner),
+             ({"ok"} or {"err"}, Handler.back; None), 'colours': the address of the person's theme's stylesheet
+             (1.8.6.NEW-modern-look; "" for the shipped one), 'preview': True only in the dev preview (its banner),
              'pending': {navigation page path: {"id", "pending", "running"}} (Apply per page, 1.8.6.5: the person's
              own pending changes, and whether an apply of the page is running; empty when fabric-agent cannot say),
              'pending_counts': {path: pending} (the navigation's marks; no site selector: one site per console,
@@ -33,7 +34,8 @@ def page_context(sess):
             "version": actions.version_info(), "reminders": sess.get("reminders") or [],
             "reminders_at": sess.get("reminders_at"),
             "session": dict(sess["ends"], path=sess.get("path") or "") if sess.get("ends") else None,
-            "flash": sess.get("flash"), "preview": bool(sess.get("preview")), "pending": pending,
+            "flash": sess.get("flash"), "colours": sess.get("colours") or "",
+            "preview": bool(sess.get("preview")), "pending": pending,
             "pending_counts": {path: p["pending"] for path, p in pending.items()},
             "sizing_banner": actions.sizing_banner(sess["user"], sess.get("perms") or []),
             "sizing_at": actions.sizing_banner_at(sess["user"])}

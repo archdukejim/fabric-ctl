@@ -395,6 +395,12 @@ st, _, _, body = req("GET", "/account/groups", ALICE, cookie=plain)
 # covers: web:get.account.groups +
 check("...Groups I manage: the page, the DC's refusal said on it", st == 200 and "Groups I manage" in body
       and "could not be read" in body, body[-1500:])
+st, _, _, body = req("GET", "/theme", ALICE, cookie=plain)
+post, *_ = req("POST", "/theme/change", PLAINH, {"csrf": pcsrf, "do": "save", "name": "x"}, cookie=plain)
+# covers: web:get.theme -
+# covers: web:post.theme.change -
+check("negative: the theme builder is not in the console until themes can be saved (1.8.6.NEW-modern-look): no page, its "
+      "form refused", (st, post) == (404, 404), (st, post, body[:400]))
 for path in ("/dns/zones", "/overview/doctor", "/changes/people"):
     st, *_ = req("GET", path, ALICE, cookie=plain)
     check(f"...refused: {path} (403: the page's permission, checked by the console and by fabric-agent)",

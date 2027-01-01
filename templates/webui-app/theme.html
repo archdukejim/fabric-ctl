@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{# the theme builder (manual 1.8.6.NEW-modern-look): one form, every button sends all of it; no script, so Preview draws
+   the page in the colours chosen. Colours are shown in SVG: the page carries no inline style #}
+{% macro swatch(fills) %}<svg class="swatch" viewBox="0 0 {{ (fills | length) * 16 }} 16" aria-hidden="true">{% for f in fills %}<rect x="{{ loop.index0 * 16 }}" width="16" height="16" fill="{{ f }}"/>{% endfor %}</svg>{% endmacro %}
+{% macro picked(name, label) %}<input type="color" name="c.{{ name }}" value="{{ colours[name] }}" aria-label="{{ label }}">{% endmacro %}
+{% block body %}
+{% set other = 'dark' if mode == 'light' else 'light' %}
+<h1>Theme</h1>
+<nav class="sections" aria-label="Whose theme">
+<a class="section{{ ' active' if whose == 'mine' }}" href="/theme?mode={{ mode }}"{% if whose == 'mine' %} aria-current="page"{% endif %}>My console</a>
+<a class="section{{ ' active' if whose == 'site' }}" href="/theme?for=site&amp;mode={{ mode }}"{% if whose == 'site' %} aria-current="page"{% endif %}>Site theme</a>
+</nav>
+<p class="muted">{% if whose == 'mine' %}Only you see this theme, on every device you sign in on.{% if not own %} You use the site's theme now.{% endif %}
+{% else %}Everyone sees this theme: the info and certificate pages, the manual, sign-in, and the console of anyone without a theme of their own.{% endif %}</p>
+{% if not may_save %}<fieldset class="locked" disabled><p class="flash info">Only Directory Administrators can change the site's theme.</p>{% endif %}
+<form method="post" action="/theme/change" class="stack theme">
+<input type="hidden" name="csrf" value="{{ ctx.csrf }}"><input type="hidden" name="for" value="{{ whose }}"><input type="hidden" name="mode" value="{{ mode }}">
+{# safe: always in the first palette, so an unreadable choice can be undone #}
+<div class="card themebar safe">
+<label>Name<input name="name" value="{{ theme.name }}" maxlength="40" required></label>
+<button name="do" value="preview">Preview</button>
+<button name="do" value="save" class="ghost">Save</button>
+{% if changed %}<button name="do" value="discard" class="ghost" formnovalidate>Discard</button><span class="pill warn">Not saved</span>{% endif %}
+<span class="spacer"></span>
+<button name="do" value="show:{{ other }}" class="ghost">Show {{ other }}</button>
+</div>
+
+<section class="card"><h2>Start from a palette</h2>
+<div class="palettes">{% for p in palettes %}{% set c = p[mode] %}
+<button name="do" value="palette:{{ p.name }}" class="ghost palette" formnovalidate{% if theme.base == p.name %} aria-current="true"{% endif %}>
+<svg viewBox="0 0 120 56" aria-hidden="true"><rect width="120" height="56" fill="{{ c.bg }}"/><rect width="30" height="56" fill="{{ c.side }}"/><rect x="5" y="10" width="20" height="7" rx="2" fill="{{ c['side-on'] }}"/><rect x="38" y="8" width="74" height="40" rx="4" fill="{{ c.surface }}" stroke="{{ c.border }}"/><rect x="45" y="15" width="34" height="4" rx="2" fill="{{ c.text }}"/><rect x="45" y="23" width="48" height="3" rx="1.5" fill="{{ c.muted }}"/><rect x="45" y="33" width="22" height="9" rx="3" fill="{{ c.button }}"/><circle cx="78" cy="37.500" r="4" fill="{{ c.accent2 }}"/><circle cx="89" cy="37.500" r="4" fill="{{ c.accent3 }}"/><circle cx="100" cy="37.500" r="4" fill="{{ c.good }}"/></svg>
+{{ p.name }}</button>{% endfor %}</div></section>
+
+<section class="card"><h2>Main colors, in {{ mode }}</h2>
+<p class="muted small">Everything else follows these nine. Accents and status colors take a matching shade in {{ other }}.</p>
+<div class="mains">{% for name, label, hint in mains %}
+<div class="maincolor"><div class="pick">{{ picked(name, label) }}<div><strong>{{ label }}</strong><span class="muted small">{{ hint }}</span></div></div>
+{% if used[name] %}<details><summary>{{ used[name] | length }} follow{{ 's' if used[name] | length == 1 }} it</summary><ul>{% for key, what in used[name] %}<li>{{ swatch([colours[key]]) }} {{ what }}</li>{% endfor %}</ul></details>{% else %}<p class="muted small">Nothing follows it</p>{% endif %}</div>{% endfor %}</div></section>
+
+<section class="card safe"><h2>Contrast</h2>
+{% set total = checks[mode] | length %}
+{% if not failing.light and not failing.dark %}<p><span class="pill ok">Easy to read</span> All {{ total }} pairs pass in light and in dark.</p>
+{% else %}{% if failing[mode] %}<p>{{ failing[mode] | length }} of {{ total }} pairs may be hard to read in {{ mode }}. You can still save.</p>
+<ul class="pairs">{% for c in failing[mode] %}<li>{{ swatch([colours[c.colour], colours[c.on]]) }}<span>{{ c.what }}: {{ c.ratio }}:1, should be {{ c.least }}:1</span>
+<button name="do" value="fix:{{ c.colour }}:{{ c.on }}" class="ghost" aria-label="Fix {{ c.what }}">Fix</button></li>{% endfor %}</ul>{% else %}<p><span class="pill ok">Easy to read</span> All {{ total }} pairs pass in {{ mode }}.</p>{% endif %}
+{% if failing[other] %}<p>In {{ other }}, {{ failing[other] | length }} may be hard to read: choose <strong>Show {{ other }}</strong>.</p>{% endif %}{% endif %}
+</section>
+
+<details class="card advanced"><summary><strong>Advanced: every color on its own</strong></summary>
+<p class="muted small">Change a color here and it stays as you set it in {{ mode }}. Choose a main color under Follows to link it again.</p>
+<div class="areas">{% for area, rows in areas %}<fieldset><legend>{{ area }}</legend>{% for name, label in rows %}
+<div class="pick">{{ picked(name, label) }}<label>{{ label }}<select name="f.{{ name }}" aria-label="{{ label }} follows">
+{% for main, title, _ in mains %}<option value="{{ main }}"{{ ' selected' if follow[name] == main }}>Follows {{ title }}</option>{% endfor %}
+<option value="own"{{ ' selected' if follow[name] == 'own' }}>On its own</option></select></label></div>{% endfor %}</fieldset>{% endfor %}</div></details>
+{% if whose == 'mine' and own %}<div class="actions"><button name="do" value="site" class="ghost" formnovalidate>Use the site's theme</button></div>{% endif %}
+</form>
+{% if not may_save %}</fieldset>{% endif %}
+
+<section class="card"><h2>Example</h2>
+<div class="actions"><button type="button">A button</button><a href="/theme">A link</a><span class="pill ok">Active</span><span class="pill warn">Locked</span><span class="pill bad">Failed</span></div>
+<p class="flash ok"><strong>Done.</strong> A change that worked.</p>
+<p class="flash bad"><strong>Refused.</strong> A change that did not.</p>
+<svg class="hourbar" viewBox="0 0 100 14" preserveAspectRatio="none" role="img" aria-label="Answered and blocked questions"><rect class="track" width="100" height="14"/><rect class="q" width="72" height="7"/><rect class="b" y="7" width="18" height="7"/></svg>
+<p class="legend"><span class="key q"></span>Answered<span class="key b"></span>Blocked<span class="key seg-static"></span>Accent 2<span class="key seg-reserved"></span>Accent 3</p>
+</section>
+{% endblock %}

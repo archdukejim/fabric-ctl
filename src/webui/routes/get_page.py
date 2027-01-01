@@ -30,6 +30,7 @@ from webui.routes.policies_page import policies_page
 from webui.routes.settings_page import settings_page
 from webui.routes.stepca_page import stepca_page
 from webui.routes.apps_page import apps_page
+from webui.routes.theme_page import theme_page
 from webui.routes.backups_page import backups_page
 from webui.session.page_context import page_context
 from webui.routes.note_kept import note_kept
@@ -127,7 +128,8 @@ def get_page(h, sess, path, query):
              (/secrets[/<view>]),
              Settings (/settings, /settings/export, /settings/sign-in, /settings/backups[/download/<file>], 1.3.7.9),
              My account (/account, /account/groups,
-             1.8.6.6), a job (/jobs/<id>), a page's pending changes and queue (/changes/<page id>, 1.8.6.5); 303
+             1.8.6.6), the theme builder (/theme, /theme/colours.css; only in the dev preview yet), a job
+             (/jobs/<id>), a page's pending changes and queue (/changes/<page id>, 1.8.6.5); 303
              from / to the first page they may see for a person who may not see the Overview (My account for one
              with no fabric role); 403 for a navigation page whose permission they lack (checked here too, not only
              by fabric-agent: a page that reads nothing, such as Doctor, would otherwise show; a person's or a
@@ -237,6 +239,8 @@ def get_page(h, sess, path, query):
         return backups_page(h, sess, ctx, path, query)
     if path == "/settings" or path == "/settings/export":
         return settings_page(h, sess, ctx, path, query)
+    if path == "/theme" or path == "/theme/colours.css":     # the theme builder (1.8.6.NEW-modern-look)
+        return theme_page(h, sess, ctx, path, query)
     if path == "/settings/sign-in":
         return h.send(200, views.security(ctx, actions.security_layers(), relaxed=relaxations(ctx)))
     return h.deny(404, "Not found.")

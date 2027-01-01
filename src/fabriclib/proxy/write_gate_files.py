@@ -6,10 +6,11 @@ from fabriclib.common.write_file_if_changed import write_file_if_changed
 
 
 def write_gate_files(v, secrets, jinja_env):
-    """Purpose: the sign-in gate's files (manual 1.8.10.9): its settings, its error page, its secrets and the fabric root
-             CA it checks Keycloak with, in <deploy base>/apps-auth.
+    """Purpose: the sign-in gate's files (manual 1.8.10.9): its settings, its error page, its secrets and the fabric
+             root CA it checks Keycloak with, in <deploy base>/apps-auth.
     Inputs:  v — rendered settings (deploy_base_dir, service_users.appsauth, the template's names); secrets —
-             apps_oidc_secret, apps_cookie_secret; jinja_env — the templates (apps-auth/oauth2-proxy.cfg.j2 and error.html.j2).
+             apps_oidc_secret, apps_cookie_secret; jinja_env — the templates (apps-auth/oauth2-proxy.cfg.j2 and
+             error.html.j2).
     Returns: True when a file changed (the gate restarts to read it).
     Fails:   KeyError when a secret is missing; OSError from writing; jinja2 errors from the template.
     Feeds:   proxy/sync_apps_gate (an apps Apply), deploy/deploy_optional_parts (every apply).

@@ -19,6 +19,7 @@ and import as `fabriclib.<domain>.<file>`.
 | [domain/](domain/) | Domain management: a person's details and lockout, groups and their managers, the admins' OUs, a computer's folder, type and sites, keytabs, Kerberos, a person's own password (manual 1.6.12.17) |
 | [setup/](setup/) | `fabricctl setup`, `doctor`, `uninstall`, `reinstall` — the installer |
 | [consent/](consent/) | Asking before fabric changes the host: the change groups, the questions, the recorded answers |
+| [theme/](theme/) | The console's and the hosted pages' colours: palettes, what follows what, contrast (1.8.6.NEW-modern-look) |
 | [undo/](undo/) | Reverting a host change fabric made: `setup --undo GROUP`, and what uninstall does with each |
 | [pki/](pki/) | Issue, check and install certificates from Step-CA |
 | [proxy/](proxy/) | Proxied apps: the owner's web apps behind fabric's nginx, each in its own checked file, with a last good set to fall back on (1.8.10) |

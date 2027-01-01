@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}fabric-ctl · web control{% endblock %}</title>
 <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-<link rel="stylesheet" href="/static/app.css">{% set own %}{% block head %}{% endblock %}{% endset %}{{ own }}
+<link rel="stylesheet" href="/static/app.css">{% if ctx and ctx.colours %}<link rel="stylesheet" href="{{ ctx.colours }}">{% endif %}{% set own %}{% block head %}{% endblock %}{% endset %}{{ own }}
 {# the session's end on the page (manual 1.8.2): at the end the browser leaves the page, so nothing of it stays on
    the screen; a minute before, the warning below shows. No script: a meta refresh and a timed stylesheet.
    A page that reloads itself (a running job, pending changes) keeps its own refresh and gets none here: a browser
@@ -30,6 +30,8 @@
     <form method="post" action="/changes/{{ bar.id }}/discard"><input type="hidden" name="csrf" value="{{ ctx.csrf }}"><button class="ghost">Discard</button></form>{% endif %}
     {% if bar.running %}<a href="/changes/{{ bar.id }}">Applying…</a>{% endif %}
   </div>{% endif %}
+  {# the theme builder (1.8.6.NEW-modern-look): in the dev preview alone until themes can be saved #}
+  {% if ctx.preview %}<a class="btn" href="/theme"{% if page == '/theme' %} aria-current="page"{% endif %}>Theme</a>{% endif %}
   <details class="usermenu"><summary>{{ ctx.user }}</summary>
   <div class="menu">
     {% if 'account' in entries %}<a href="/account">My account</a>{% endif %}

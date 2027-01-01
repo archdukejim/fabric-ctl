@@ -56,7 +56,8 @@ PAGES = ["/", "/overview/doctor", "/overview/updates", "/audit", "/dns/zones", "
          "/8021x/roles/iot", "/secrets", "/secrets/unlock", "/secrets/disk", "/secrets/secrets",
          "/secrets/add-security-key", "/settings", "/settings/sign-in", "/preview/denied",
          "/account", "/account/groups", "/changes/people", "/directory/tree", "/directory/tree?ou=people",
-         "/directory/tree?ou=people&move=person%3Ajim", "/settings?step=memory", "/settings?step=review"]
+         "/directory/tree?ou=people&move=person%3Ajim", "/settings?step=memory", "/settings?step=review",
+         "/theme", "/theme?for=site&mode=dark"]
 FAILED = 0
 
 

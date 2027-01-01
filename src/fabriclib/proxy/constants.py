@@ -46,8 +46,8 @@ APP_ERRORS = {
                                "again."),
     500: ("Sign-in is not answering", "The app needs to know who you are, and fabric could not check. Try again in a "
                                       "minute. If it stays, tell the person who runs this network."),
-    502: ("This app is not answering", "It may be stopped or still starting. Try again in a minute. If it stays, tell the "
-                                       "person who runs this network."),
+    502: ("This app is not answering", "It may be stopped or still starting. Try again in a minute. If it stays, tell "
+                                       "the person who runs this network."),
     504: ("This app took too long", "It started to answer and did not finish in time. Try again. If it stays, tell the "
                                     "person who runs this network."),
 }

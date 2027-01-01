@@ -235,3 +235,17 @@ tr.current td:first-child{font-weight:600}.subnet{margin:0 0 6px}
 @keyframes session-left{to{transform:scaleX(0)}}
 /* banners across the whole window keep square corners; a search form on its own stands clear of the card under it */
 .sizing-banner{margin:0;border-width:0;border-radius:0}main>form:not(.kept){margin:0 0 16px}
+/* the theme builder (manual 1.8.6.NEW-modern-look) */
+input[type=color]{flex:none;width:44px;min-height:36px;height:36px;padding:3px;cursor:pointer}
+.swatch{flex:none;height:16px;border:1px solid var(--field);border-radius:4px;vertical-align:-3px}
+.themebar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:end;overflow:visible}.themebar .pill{margin-bottom:8px}
+.theme .card{margin:0}.safe{color:var(--text)}
+.palettes{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+.palette{flex-direction:column;align-items:stretch;padding:8px 8px 10px;gap:8px;border-radius:12px;border-color:var(--border)}
+.palette svg{display:block;width:100%;border-radius:6px}.palette[aria-current]{border-color:var(--accent1);box-shadow:inset 0 0 0 1px var(--accent1)}
+.mains,.areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.maincolor{padding:12px;border:1px solid var(--border);border-radius:10px}.maincolor>p{margin:8px 0 0}
+.maincolor ul,.pairs{list-style:none;margin:8px 0 0;padding:0;font-size:13px}.maincolor li{padding:3px 0}
+.pick{display:flex;gap:12px;align-items:center}.pick div{display:flex;flex-direction:column}
+.pick label{flex:1;min-width:0}.areas{margin-top:12px}.areas fieldset{flex-direction:column;flex-wrap:nowrap;min-width:0}
+.pairs li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:4px 0}
