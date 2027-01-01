@@ -21,6 +21,7 @@ static/webui-app/app.css	2500da772c5633d02436a519bbb752ff4d213b2e	2027-01-01
 templates/webui-app/README.md	b90ff9d2fbf0935a1238a1b249eca4781c2592bb	2027-01-01	
 templates/webui-app/base.html	313953a62847b7a0e695af0faa420e78f5de80e4	2027-01-01	
 templates/webui-app/ended.html	902af8404d830af35324aad945b10a7cec34d29f	2027-01-01	
+tests/run-all.sh	7cf457a536897f94460e52d4ad0c629352b4e508	2027-01-01	
 tests/webui/README.md	2941d6369897390ad68a467b56705a77f46f2560	2027-01-01	
 tests/webui/session_end_test.py	232260a3e870d7a3356dad08ef849b97674dfb17	2027-01-01	
 tests/webui/test_container.py	3365c813a0ad7bcc65015918cc1874137fb35cfc	2027-01-01	
