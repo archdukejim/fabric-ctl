@@ -8,11 +8,11 @@
   (g23-vm-*), never another VM on gaming-23. -List shows each campaign's VMs and memory and changes nothing.
 
 .PARAMETER Campaign
-  domain-linux, domain-windows, two-sites, dhcp, joined, dot1x, ha, or none (stop the whole lab).
+  domain-linux, domain-windows, two-sites, dhcp, joined, dot1x, ha, rebuild, or none (stop the whole lab).
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('domain-linux', 'domain-windows', 'two-sites', 'dhcp', 'joined', 'dot1x', 'ha', 'none')]
+    [ValidateSet('domain-linux', 'domain-windows', 'two-sites', 'dhcp', 'joined', 'dot1x', 'ha', 'rebuild', 'none')]
     [string]$Campaign,
     [switch]$List
 )
