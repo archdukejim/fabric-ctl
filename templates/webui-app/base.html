@@ -33,7 +33,8 @@
     <form method="post" action="/changes/{{ bar.id }}/discard"><input type="hidden" name="csrf" value="{{ ctx.csrf }}"><button class="ghost">Discard</button></form>{% endif %}
     {% if bar.running %}<a href="/changes/{{ bar.id }}">Applying…</a>{% endif %}
   </div>{% endif %}
-  <a class="btn" href="/theme"{% if page == '/theme' %} aria-current="page"{% endif %}>Theme</a>
+  {# the page shows one mode at a time: the stylesheet leaves the link that opens in the device's own #}
+  {% for mode in ('light', 'dark') %}<a class="btn in-{{ mode }}" href="/theme?mode={{ mode }}"{% if page == '/theme' %} aria-current="page"{% endif %}>Theme</a>{% endfor %}
   <details class="usermenu"><summary>{{ ctx.user }}</summary>
   <div class="menu">
     {% if 'account' in entries %}<a href="/account">My account</a>{% endif %}

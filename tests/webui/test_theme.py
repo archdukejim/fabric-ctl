@@ -95,6 +95,10 @@ def drawn(page):
 
 with serve():
     st, _, page = req("GET", "/theme")
+    css = req("GET", "/static/app.css")[2]
+    check("the Theme link opens in the device's own mode: one link for each, the other hidden",
+          'class="btn in-light" href="/theme?mode=light"' in page and 'class="btn in-dark" href="/theme?mode=dark"' in page
+          and "@media (prefers-color-scheme:dark){.in-light{display:none}.in-dark{display:inline-flex}}" in css, page[:200])
     first = fields(page)
     # covers: web:get.theme +
     check("the page: 30 colours, 21 that follow a main one, the six palettes, every pair readable",

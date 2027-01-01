@@ -1,5 +1,5 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
-docs/pending/dev-0.12.0-look/1.1.4.NEW-0120-left.md	5e0a6bb3e59ad49e707ad3592ab7d2f88be08408	2027-01-01	
+docs/pending/dev-0.12.0-look/1.1.4.NEW-0120-left.md	e477e0e567f9caf915204bf3b2ff0cfcb7d551b9	2027-01-01	
 docs/pending/dev-0.12.0-look/1.9.8.NEW-own-database.md	bbb30bc79b5f700cab9b971b2d18fb6c2d5113a2	2027-01-01	
 docs/pending/dev-0.12.0-look/4.8.5.NEW-site-theme.md	83ae8da76310c8b574ba90b854a9cb94a02bb8dc	2027-01-01	
 docs/pending/dev-0.12.0-look/4.8.5.NEW-theme-trouble.md	ef6a51896575bf72061b71c1ffd72d5aa559e271	2027-01-01	
@@ -10,7 +10,7 @@ docs/volume_1_description_and_architecture/1.3.7-backups.md	dbe56dcf279020480d2d
 docs/volume_1_description_and_architecture/1.4.2-landing-links.md	54d9ab0e934da09f4b8bb4834c94bd724aabf92f	2027-01-01	
 docs/volume_1_description_and_architecture/1.6.8-rbac.md	da02540782730fd936560d94f36b1a8b1f972bc7	2027-01-01	
 docs/volume_1_description_and_architecture/1.8.2-webui-security.md	6a5351c2539492929eed4faaa2703ca9ac8266d0	2027-01-01	
-docs/volume_1_description_and_architecture/1.8.6-console-redo.md	71e5ab85120f042e6043e10ae3d849957e18b783	2027-01-01	
+docs/volume_1_description_and_architecture/1.8.6-console-redo.md	d8b83f22f993e77bb5d4b0a1d4514aa165d9e2a5	2027-01-01	
 docs/volume_1_description_and_architecture/README.md	6aaf0cfc6cbd10da888cbfc4c68867130d1971c5	2027-01-01	
 docs/volume_2_engineering_decisions/2.1.1-product.md	0500771fccb4a1327bde9d2d0caea8e0ee06c4b2	2027-01-01	
 docs/volume_3_installation/3.1.2-automated-tests.md	71ebcbf3327bf665136d33bbc841eec0b59bb994	2027-01-01	
@@ -90,7 +90,9 @@ src/webui/session/finish_login.py	9bac8cae9d5c761a08b69458f66540836c2c7608	2027-
 src/webui/session/page_context.py	ca205b94de988ab2a9c96b3443b92a2713095da6	2027-01-01	
 src/webui/views/README.md	7aeab2d30ad176479f7b16a5eeeaa69c4ea17446	2027-01-01	
 src/webui/views/__init__.py	b9f03e88e31719bfe731014bc78b63c5be502d2e	2027-01-01	
+src/webui/views/css.py	8dd852942dd97d533bc0ba6ec28145b0ba41e719	2027-01-01	
 src/webui/views/favicon.py	2f8dca57bbfb5ee37371b5bfddaf50deaf166a06	2027-01-01	
+src/webui/views/script.py	d2b2bfc83a2b7f24feb280c25b76d8fc9208f3c2	2027-01-01	
 src/webui/views/theme.py	70cee0ebce83327d8cab9d6ac5c0bf65a136dbf3	2027-01-01	
 src/webui/views/theme_css.py	9b297984146ced7dc69b2e3d56014091ff3028be	2027-01-01	
 static/nginx/README.md	f58608d4b2ed51803f8bb2a829433377ea24b020	2027-01-01	
@@ -106,7 +108,7 @@ static/setup-site/trust-macos.svg	2a1a9c1c7d955166dff985cd44dc430e29dd5f0c	2027-
 static/setup-site/trust-ubuntu.svg	ab95d319d46e9cad0dea6d5bfd2355475f425e3b	2027-01-01	
 static/setup-site/trust-windows.svg	60795eb052f260da66cfc1a13e24bce83998d28f	2027-01-01	
 static/webui-app/README.md	3eb9fb3aad5971120e5c9c01937ce11c2772bb50	2027-01-01	
-static/webui-app/app.css	c532af186829cc5c3eda25f94d7012e08debf6a6	2027-01-01	
+static/webui-app/app.css	da93773fcbdc645b0b3e5dee6ea0789cb13767e0	2027-01-01	
 static/webui-app/favicon.svg	18434940ad9a99f02ee85dc55435946ee93758fe	2027-01-01	
 templates/apps-auth/README.md	472055f731fafa99fe0faa3160bcf2e127fe5d32	2027-01-01	
 templates/apps-auth/docker-compose.yml.j2	d2df2706fc6b35c32a2171e8dd3c81434ec2d320	2027-01-01	
@@ -126,7 +128,7 @@ templates/nginx/www/shared/base.html.j2	4809f9fac6ae265af951e4f75ffc1dbae6f6c380
 templates/nginx/www/shared/error.html.j2	931165358e178d4802d792c0a600f1f67b5c0600	2027-01-01	
 templates/setup-site/base.html	34d682726ff505af924f375ced45e8499d943e60	2027-01-01	
 templates/webui-app/README.md	1d3d02915d5eccdef8f0d9e9d122754c88340c4e	2027-01-01	
-templates/webui-app/base.html	ab3b5f17c7b25b2715f05493f0b26f76b6337a64	2027-01-01	
+templates/webui-app/base.html	7636bd7a1634e5240115d2337c4b0c45fe8a449e	2027-01-01	
 templates/webui-app/error.html	0591b72272d86b3db4dcf284cf6052134a1c002a	2027-01-01	
 templates/webui-app/symbols.html	8e280a6608e5c1717c910ac8a2780f864f9a8614	2027-01-01	
 templates/webui-app/theme.html	94c8550c09982ee46f5b541fc3ffd0f21cfa3829	2027-01-01	
@@ -150,6 +152,6 @@ tests/webui/README.md	c0340cc4ba27b0f2bcaf11dc8bdce9ea315f9517	2027-01-01
 tests/webui/test_container.py	3167d03177dc0abbfa433edd34ffd92d60cd27b9	2027-01-01	
 tests/webui/test_devserver.py	94ad15835510735aa893aee7f7d387912bd87ec3	2027-01-01	
 tests/webui/test_narrow.py	14e43b4c4945518d52b9785280765c2bd8ca8d03	2027-01-01	
-tests/webui/test_theme.py	67d743189f23bc8936e73bdcafab5cb2199f5e19	2027-01-01	
+tests/webui/test_theme.py	ea601e8e062be2c009ec01f1ce4edc8f5e30c912	2027-01-01	
 tests/webui/theme_tokens_test.py	30f53a5ee780e9793a9c436e4e6169d1e8920bdc	2027-01-01	
 tests/zones/run.py	f56f89f42e84c3c113496aea05523cc7ba46e391	2027-01-01	

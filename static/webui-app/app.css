@@ -140,6 +140,8 @@ svg.symbol{flex:none;width:26px;height:26px}.symbol .f{fill:var(--symbol)}.symbo
 label.navbutton{display:none;flex-direction:row;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--field);border-radius:8px;color:var(--text);cursor:pointer;font-size:15px}
 .navtoggle:focus-visible~.topbar .navbutton{outline:2px solid var(--focus);outline-offset:2px}
 .usermenu{position:relative;margin:0}.usermenu summary{color:var(--text);list-style:none}
+.in-dark{display:none}
+@media (prefers-color-scheme:dark){.in-light{display:none}.in-dark{display:inline-flex}}
 .usermenu summary::after{content:" ▾";color:var(--muted)}
 .usermenu .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:10;min-width:180px;display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .usermenu .menu form{margin:0}
