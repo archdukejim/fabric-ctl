@@ -181,6 +181,9 @@ check "kept: the hand-made client's secret, the identity provider, the realm's s
      && [ \"\$(state '$OUT/after.json' 's[\"identity provider\"]')\" = True ] && same 's[\"signing keys\"]'"
 check "the realm's directory link names the new domain alone" \
     "[ \"\$(state '$OUT/after.json' 's[\"directory link\"]')\" = \"[['DC=lan,DC=test']]\" ]"
+check "negative: the password Keycloak read the old directory with opens nothing in the new one" \
+    "[ \"\$(state '$OUT/before.json' 's[\"old directory password binds\"]')\" = signed-in ] \
+     && [ \"\$(state '$OUT/after.json' 's[\"old directory password binds\"]')\" = refused ]"
 check "she signs in through Keycloak with the password she knows, by the client's old secret" \
     "[ \"\$(state '$OUT/after.json' 's[\"token\"][0]')\" = 200 ]"
 # covers: cli:carry-over.status +
