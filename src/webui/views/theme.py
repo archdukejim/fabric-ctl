@@ -19,13 +19,14 @@ AREAS = [("Symbol", [("symbol", "Symbol, the f"), ("thread", "Symbol, the thread
          ("Charts", [("queries", "Answered, in charts"), ("blocked", "Blocked, in charts")])]
 
 
-def theme(ctx, whose, mode, shown, checks, palettes, may_save=True, changed=False, own=True):
+def theme(ctx, whose, mode, shown, checks, palettes, may_save=True, changed=False, own=True,
+          problem=""):
     """Purpose: The Theme page (manual 1.8.6.16): a palette, nine main colours with what follows each,
              every colour on its own under Advanced, and the contrast checks; drawn in the theme it shows.
     Inputs:  ctx — page context; whose — "mine" or "site"; mode — "light" or "dark", the colours shown and changed;
              shown — the theme, saved or a draft; checks — its contrast checks by mode; palettes — fabric's, each a
              theme; may_save — False: shown greyed, saying who may; changed — it is a draft, not saved; own — the
-             person has a theme of their own.
+             person has a theme of their own; problem — why the saved themes could not be read, or "".
     Returns: HTML str.
     Fails:   Jinja2 errors propagate.
     Feeds:   src/webui/routes/theme_page."""
@@ -35,4 +36,4 @@ def theme(ctx, whose, mode, shown, checks, palettes, may_save=True, changed=Fals
     return render_page("theme", ctx=ctx, page="/theme", whose=whose, mode=mode, theme=shown, colours=shown[mode],
                        checks=checks, failing={m: [c for c in rows if not c["passes"]] for m, rows in checks.items()},
                        palettes=palettes, mains=MAINS, areas=AREAS, follow=follow, used=used, may_save=may_save,
-                       changed=changed, own=own)
+                       changed=changed, own=own, problem=problem)

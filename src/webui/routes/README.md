@@ -41,7 +41,8 @@ Every page (GET) and action (POST) behind the gates; each takes the request hand
 | `stepca_page.py` | Render the Step-CA tab for one sub-view, with the CA summary, linkable devices and the issued list where needed. |
 | `stepca_post.py` | Manual PKI: each Step-CA form maps to one fabric-agent operation. |
 | `lifetimes_page.py` | Render PKI → Lifetimes from the agent's read. |
-| `theme_page.py` | The theme builder and its stylesheet (1.8.6.16); in the dev preview alone until themes can be saved. |
+| `theme_files.py` | What each page loads to be drawn in a theme (1.8.6.16): its stylesheet and the tab's icon. |
+| `theme_page.py` | The theme builder (1.8.6.16): a person's theme and the site's. |
 | `theme_post.py` | The theme builder's form: every button sends all of it; changes wait in the session until saved. |
 | `tsig_post.py` | TSIG keys: create and rotate at once (BIND takes them at once), remove held for DNS' Apply. |
 | `vault_post.py` | Change the vault's unlock methods: rotate the key, test or remove a method, or add a USB stick, security key or KMIP HSM — each one fabric-agent call after a recent sign-in and the host name typed as confirmation. |

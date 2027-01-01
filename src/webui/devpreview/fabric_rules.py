@@ -21,9 +21,10 @@ try:
     from fabriclib.theme.contrast_checks import contrast_checks  # noqa: F401
     from fabriclib.theme.new_theme import new_theme  # noqa: F401
     from fabriclib.theme.palettes import PALETTES  # noqa: F401
+    from fabriclib.theme.symbol_svg import symbol_svg  # noqa: F401
 except ImportError:
     ValidationError = ValueError
-    change_theme = check_theme = contrast_checks = new_theme = None
+    change_theme = check_theme = contrast_checks = new_theme = symbol_svg = None
     PALETTES = {}
     ptr_for_ip = reverse_zones = list_devices = check_device_fields = check_role_fields = None
     check_password_policy = read_policy_changes = check_kerberos_policy = next_signin_suffixes = None

@@ -23,6 +23,9 @@ from fabriclib.common.save_vars import save_vars
 from fabriclib.common.systemctl_up import systemctl_up
 from fabriclib.common.vars_lock import vars_lock
 from fabriclib.common.write_audit import write_audit
+from fabriclib.own_db.dump_own_db import NAME as OWN_DUMP
+from fabriclib.own_db.load_own_dump import PENDING
+from fabriclib.own_db.settle_own_db import settle_own_db
 
 # the units each section's restore stops while its state is replaced (manual 1.3.7.8)
 UNITS = {"dns": ["bind9", "bind9-resolver", "adguard-filter"], "pki": ["stepca"], "directory": ["samba"],
@@ -131,8 +134,10 @@ def restore_section(base, config_dir, path, section, key, installed_version, act
                     write_restore_pending(config_dir, {"directory": os.path.join(folder, dumps[0])})
                     load_directory_dump(base, config_dir)
                 if section == "signin" and "keycloak.pgdump" in dumps:
-                    write_restore_pending(config_dir, {"signin": os.path.join(folder, "keycloak.pgdump")})
+                    own = {PENDING: os.path.join(folder, OWN_DUMP)} if OWN_DUMP in dumps else {}
+                    write_restore_pending(config_dir, {"signin": os.path.join(folder, "keycloak.pgdump"), **own})
                     load_signin_dump(config_dir)
+                    settle_own_db(v, config_dir)
         finally:
             shutil.rmtree(DUMPS, ignore_errors=True)
             if units:

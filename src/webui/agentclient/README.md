@@ -47,6 +47,7 @@ The fabric-agent API client: one file per agent route (JSON over the agent's uni
 | `lookup_cert.py` | The certificate a revocation names by serial or file. Agent route: POST /v1/pki/lookup (pki:read). |
 | `read_lifetimes.py` | PKI → Lifetimes' values and next renewals. Agent route: GET /v1/pki/lifetimes (pki:read). |
 | `read_themes.py` | The themes the signed-in person may use (1.8.6.16). Agent route: GET /v1/themes (any signed-in person). |
+| `shown_theme.py` | The theme the person's console is drawn in (1.8.6.16), asked for by every page. Agent route: GET /v1/themes/shown (any signed-in person). |
 | `draft_theme.py` | A theme with a person's changes, worked out and not saved (1.8.6.16). Agent route: POST /v1/themes/draft (any signed-in person). |
 | `save_theme.py` | Keep a person's theme or the site's (1.8.6.16). Agent route: POST /v1/themes/save. |
 | `list_people.py` | People and their groups (read-only; managed in Keycloak). Agent route: GET /v1/people (people:read). |

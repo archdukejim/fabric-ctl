@@ -17,6 +17,7 @@ handed out. Proves the admin gets in and that everyone else is refused:
     fabric-console-admin policy (apps/ yes, fabric's own secrets no); others refused
   - people: the admin adds a person and resets a sign-in
   - one site per console: no site selector or Federation, every site view answers 404 (1.8.6.14)
+  - themes (1.8.6.16): a person's own, the site's on the sign-in page, and the site's refused to anyone else
 
   python3 login_test.py <vars.yaml> <other-user> <other-password> <other-p12-password>
 Prints PASS/FAIL lines.
@@ -39,6 +40,9 @@ import time
 import urllib.parse
 
 import yaml
+
+sys.path.insert(0, "/opt/fabric/lib")
+from fabriclib.theme.palettes import PALETTES  # noqa: E402
 
 V = yaml.safe_load(open(sys.argv[1]))
 OTHER, OTHER_PW, OTHER_P12_PW = sys.argv[2], sys.argv[3], sys.argv[4]
@@ -334,6 +338,39 @@ check(f"admin's certificate used to sign in as '{OTHER}' -> 403 not your certifi
 st, page, _ = login(Browser(other_pem), ADMIN, NEW_PW.get(ADMIN, admin_pw()))
 check(f"'{OTHER}''s certificate used to sign in as the admin -> 403 not your certificate",
       st == 403 and "does not belong" in page, (st, page[:300]))
+
+# -- themes (manual 1.8.6.16): kept in fabric's own database, the site's on every page fabric serves -----
+def theme_form(browser, whose, do, **more):
+    """One press of the Theme page's form: (the answer's status, the page after it)."""
+    _, _, shown = browser.request("GET", f"https://{MGR}/theme?for={whose}")
+    token = shown.split('name="csrf" value="')[1].split('"')[0] if 'name="csrf"' in shown else ""
+    status, _, _ = browser.request("POST", f"https://{MGR}/theme/change", {"csrf": token, "for": whose, "mode": "light",
+                                                                       "do": do, **more})
+    return status, browser.request("GET", f"https://{MGR}/theme?for={whose}")[2]
+
+
+EMBER, HARBOR = PALETTES["Ember"]["light"]["accent1"], PALETTES["Harbor"]["light"]["accent1"]
+_, page = theme_form(ob, "mine", "palette:Harbor")
+check("themes: a change not saved yet is still there at the next request", "Not saved" in page and HARBOR in page, page[:300])
+_, page = theme_form(ob, "mine", "save", name="Harbor")
+_, _, css = ob.request("GET", f"https://{MGR}/theme/colours.css")
+check("themes: a person with no fabric role saves their own, and their console is drawn in it",
+      "Your theme is saved." in page and f"--accent1:{HARBOR};" in css, (page[:300], css[:200]))
+_, _, css = b.request("GET", f"https://{MGR}/theme/colours.css")
+check("themes: ...nobody else's is", f"--accent1:{HARBOR};" not in css, css[:200])
+theme_form(ob, "site", "palette:Ember")
+_, page = theme_form(ob, "site", "save", name="Ember")
+_, _, css = ob.request("GET", f"https://{SSO}/shared/theme.css")
+check("negative: themes: the site's, posted by someone who may not: refused, the pages as they were",
+      "Only Directory Administrators" in page and "theme is saved" not in page and f"--accent1:{EMBER};" not in css, css[:200])
+theme_form(b, "site", "palette:Ember")
+_, page = theme_form(b, "site", "save", name="Ember")
+_, _, css = ob.request("GET", f"https://{SSO}/shared/theme.css")
+_, _, icon = ob.request("GET", f"https://{SSO}/shared/favicon.svg")
+_, _, mine = b.request("GET", f"https://{MGR}/theme/colours.css")
+check("themes: a Directory Administrator saves the site's: the sign-in page's colours and icon, and the console of who "
+      "has none of their own, at once", "theme is saved" in page and f"--accent1:{EMBER};" in css
+      and PALETTES["Ember"]["light"]["symbol"] in icon and f"--accent1:{EMBER};" in mine, (page[:300], css[:200], icon[:200]))
 
 # -- the reset's one-time password is dead (a chosen one: a wrong password is refused) ----
 fresh = Browser(admin_pem)

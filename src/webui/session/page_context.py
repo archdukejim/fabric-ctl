@@ -14,7 +14,8 @@ def page_context(sess):
              asked for, to come back to; None when the session says no end: no timer on the page),
              'flash': the last action's message
              ({"ok"} or {"err"}, Handler.back; None), 'colours': the address of the person's theme's stylesheet
-             (1.8.6.16; "" for the shipped one), 'preview': True only in the dev preview (its banner),
+             (1.8.6.16; "" for the shipped one), 'icon': the browser tab's,
+             'preview': True only in the dev preview (its banner),
              'pending': {navigation page path: {"id", "pending", "running"}} (Apply per page, 1.8.6.5: the person's
              own pending changes, and whether an apply of the page is running; empty when fabric-agent cannot say),
              'pending_counts': {path: pending} (the navigation's marks; no site selector: one site per console,
@@ -30,11 +31,16 @@ def page_context(sess):
         counts = {}                       # the frame without its pending marks: the page itself still works
     pending = {PENDING_PAGES[k]: {"id": k, **v} for k, v in counts.items() if k in PENDING_PAGES}
     perms = (sess.get("perms") or []) + ([BACKUPS] if sess.get("domain_admin") else [])   # Backups (1.3.7.9)
+    try:
+        version = actions.shown_theme()["version"]
+    except (actions.AgentError, actions.ValidationError, actions.PermissionDenied):
+        version = ""                      # the shipped colours: a theme is never a reason for no page
     return {"user": sess["user"], "csrf": sess["csrf"], "perms": perms,
             "version": actions.version_info(), "reminders": sess.get("reminders") or [],
             "reminders_at": sess.get("reminders_at"),
             "session": dict(sess["ends"], path=sess.get("path") or "") if sess.get("ends") else None,
-            "flash": sess.get("flash"), "colours": sess.get("colours") or "",
+            "flash": sess.get("flash"), "colours": f"/theme/colours.css?v={version}" if version else "",
+            "icon": f"/theme/icon.svg?v={version}" if version else "/static/favicon.svg",
             "preview": bool(sess.get("preview")), "pending": pending,
             "pending_counts": {path: p["pending"] for path, p in pending.items()},
             "sizing_banner": actions.sizing_banner(sess["user"], sess.get("perms") or []),

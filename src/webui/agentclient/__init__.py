@@ -37,6 +37,7 @@ from webui.agentclient.list_issued import list_issued  # noqa: F401
 from webui.agentclient.lookup_cert import lookup_cert  # noqa: F401
 from webui.agentclient.read_lifetimes import read_lifetimes  # noqa: F401
 from webui.agentclient.read_themes import read_themes  # noqa: F401
+from webui.agentclient.shown_theme import shown_theme  # noqa: F401
 from webui.agentclient.draft_theme import draft_theme  # noqa: F401
 from webui.agentclient.save_theme import save_theme  # noqa: F401
 from webui.agentclient.list_people import list_people  # noqa: F401

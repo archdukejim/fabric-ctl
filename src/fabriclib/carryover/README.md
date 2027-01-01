@@ -20,6 +20,8 @@ bundle (manual [1.3.7.16](../../../docs/volume_1_description_and_architecture/1.
 | `dump_machines.py` | The joined machines written into a bundle's `directory` section for that part: names, no secret, fabric's own hosts left out |
 | `dump_people.py` | The people file a bundle's `directory` section gains, read from the running DC; the settings' own groups |
 | `dump_plan.py` | The plan file a bundle's `directory` section gains: the site's address plan, read from the running DC |
+| `dump_themes.py` | Every theme in fabric's own database, for a bundle |
+| `carry_themes.py` | Those themes saved here, with the `signin` part |
 | `dump_realm.py` | The realm file a bundle's `signin` section gains: Keycloak's own export without users, made beside the running server |
 | `merge_dns.py` | The `dns` part as a change to the settings: what is added, what is left and why |
 | `parts.py` | The parts, where each runs, and the settings never carried |

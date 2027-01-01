@@ -9,6 +9,7 @@ from fabriclib.keycloak.sign_out_person import sign_out_person
 from fabriclib.pki.list_issued import list_issued
 from fabriclib.pki.revoke_cert import revoke_cert
 from fabriclib.secrets.load_secrets import load_secrets
+from fabriclib.theme.forget_theme import forget_theme
 
 
 def _their_certs(uid, ledger, revoked):
@@ -26,8 +27,9 @@ def _their_certs(uid, ledger, revoked):
 def remove_person(v, actor, uid, confirm, caller=None, source="web", secrets=None, container="samba",
                   ledger=ISSUED_CERTS_FILE, revoked=REVOKED_CERTS_FILE):
     """Purpose: remove a person of this site (manual 1.6.3.16): their sessions end, their directory account (and its
-             group memberships) and Keycloak's copy are removed, and the certificates fabric issued to them are
-             revoked (published in the CRL at once, 2.1.5.10). Their uid number is never given out again.
+             group memberships), Keycloak's copy and their console theme are removed, and the certificates
+             fabric issued to them are revoked (published in the CRL at once, 2.1.5.10). Their uid
+             number is never given out again.
     Inputs:  v — fabric vars (site_name, deploy_base_dir, fabric_groups', keycloak_admin's);
              actor — str, for the audit and the self check; uid — the user name; confirm — the user name typed back;
              caller — the signed-in person's user name (check_access: a grant's people add and remove), or None
@@ -47,6 +49,8 @@ def remove_person(v, actor, uid, confirm, caller=None, source="web", secrets=Non
     person_guard(v, secrets, uid, caller, "people:remove", "remove them", actor=actor, last_admin=True,
                  container=container)
     sign_out_person(v, secrets, uid)
+    if v.get("install_keycloak"):               # their console theme, before the name is free again (1.9.8.16)
+        forget_theme(uid)
     run_op(v, secrets, "remove_person", {"uid": uid}, container)
     sign_out_person(v, secrets, uid, delete=True)
     serials = _their_certs(uid, ledger, revoked)

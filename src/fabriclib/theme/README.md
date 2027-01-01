@@ -1,8 +1,8 @@
 # fabriclib/theme
 
 A theme's colours: fabric's palettes, what follows what, and whether it can be read (manual
-[1.8.6](../../../docs/volume_1_description_and_architecture/1.8.6-console-redo.md), 1.8.6.16). Rules
-only: nothing here stores a theme.
+[1.8.6](../../../docs/volume_1_description_and_architecture/1.8.6-console-redo.md), 1.8.6.16). And
+where a theme is kept: fabric's own database (`../own_db/`, 1.9.8.16).
 
 | File | What |
 |---|---|
@@ -15,4 +15,8 @@ only: nothing here stores a theme.
 | `change_theme.py` | A person's changes, and everything that follows them repainted |
 | `contrast_checks.py` | Every pair's contrast, in light and dark |
 | `theme_css.py` | A theme as a stylesheet, for the pages fabric's nginx serves |
+| `symbol_svg.py` | The browser tab's icon in a theme's symbol colours |
+| `read_kept_themes.py`, `save_kept_theme.py`, `forget_theme.py` | A person's theme and the site's in the database |
+| `site_theme_files.py` | The stylesheet and icon the served pages read, and the site theme's copy on the host |
+| `publish_site_theme.py` | That copy and those files written when the site theme changes |
 | `__init__.py` | Empty; makes `theme` a package |

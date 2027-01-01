@@ -273,6 +273,19 @@ check "a second run adds nothing, and leaves the realm alone" \
 in_box "fabricctl carry-over run $B --only signin --yes --key-file /root/bundle-pw" > "$OUT/carry-twice.log" 2>&1
 check "negative: the realm named again is refused (not carried twice), nothing changed" \
     "grep -q 'not carried twice' '$OUT/carry-twice.log'"
+check "kept: the site's theme, on the pages fabric serves too, and her own (1.9.8.16)" \
+    "same 's[\"themes\"]' && state '$OUT/after.json' 's[\"themes\"]' | grep -q Ember \
+     && state '$OUT/after.json' 's[\"themes\"]' | grep -q Harbor && state '$OUT/after.json' 's[\"themes\"][\"served\"]' | grep -qx True"
+echo "--- an online backup's signin section put back on the running install: Keycloak's database and fabric's own beside it"
+in_box 'fabricctl backup --key-stdin < /root/bundle-pw' > "$OUT/backup-after.log" 2>&1
+B2=$(in_box 'ls -t /var/backups/fabric/*-manual.fabric.tar 2>/dev/null | head -1')
+in_box 'python3 /root/rebuild_state.py retheme' > "$OUT/retheme.json" 2>&1
+in_box "fabricctl restore $B2 --section signin --key-stdin --yes < /root/bundle-pw" > "$OUT/signin-back.log" 2>&1
+in_box 'python3 /root/rebuild_state.py read' > "$OUT/back.json" 2> "$OUT/back.err"
+check "the themes changed since are as the backup has them, in the database and on the pages, and she still signs in" \
+    "grep -q Graphite '$OUT/retheme.json' && grep -q 'signin restored from' '$OUT/signin-back.log' \
+     && [ \"\$(state '$OUT/back.json' 's[\"themes\"]')\" = \"\$(state '$OUT/after.json' 's[\"themes\"]')\" ] \
+     && [ \"\$(state '$OUT/back.json' 's[\"token\"][0]')\" = 200 ]"
 in_box 'fabricctl doctor' > "$OUT/doctor.log" 2>&1
 # the console's Backups page reads this (1.3.7.16.4): the real agent's answer after a real rebuild
 in_box 'curl -s --unix-socket /opt/webui/agent/agent.sock http://agent/v1/backup' > "$OUT/agent-backup.json" 2>/dev/null

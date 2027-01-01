@@ -25,7 +25,7 @@ from fabriclib.rbac.required_permission import required_permission
 from fabriclib.rbac.user_permissions import user_permissions
 
 MAX_BODY = 64 * 1024
-NO_CHANGE = {"events", "kept", "sizing"}        # POSTs that change nothing a kept read shows (manual 1.8.9.2)
+NO_CHANGE = {"events", "kept", "sizing", "themes"}        # POSTs that change nothing a kept read shows (manual 1.8.9.2)
 # and these two of the DNS filter's: a search of the query log, a read of the resolver's log started (the kept
 # overview follows the log by ingest.json's time: 1.12.3.18)
 NO_CHANGE_ROUTES = {("dns-filter", "querylog"), ("dns-filter", "collect")}

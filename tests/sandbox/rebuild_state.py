@@ -3,6 +3,7 @@ tests/lab/rebuild_campaign.sh), as root on the fabric host:
     python3 rebuild_state.py prepare    a person with a password of her own, an admin's group, and what an admin
                                         made by hand in Keycloak: a client with a secret, an identity provider
     python3 rebuild_state.py read       what must be the same after the rebuild, as JSON
+    python3 rebuild_state.py retheme    another site theme and another for the person, in place of theirs
     python3 rebuild_state.py rekey      on the rebuilt install: the carried person's Kerberos keys (1.3.7.16.3), as
                                         JSON: no ticket and the mark before; a wrong password at Keycloak's form
                                         changes nothing; one sign-in there gives a ticket and removes the mark
@@ -78,6 +79,26 @@ def in_dc(code, given):
     return (res.stdout.strip().splitlines() or [res.stderr.strip()[-200:]])[-1]
 
 
+def themes(v, save=None):
+    """The site's theme and the person's, by name, as fabric's own database has them (1.9.8.16); save: {"site", "mine":
+    a palette} saves them first. None on a release without themes (the lab rebuilds from a published one)."""
+    try:
+        from fabriclib.theme.new_theme import new_theme
+        from fabriclib.theme.publish_site_theme import publish_site_theme
+        from fabriclib.theme.read_kept_themes import read_kept_themes
+        from fabriclib.theme.save_kept_theme import save_kept_theme
+    except ImportError:
+        return None
+    for whose, palette in (save or {}).items():
+        theme = save_kept_theme(whose, v["site_name"] if whose == "site" else PERSON, new_theme(palette), "test")
+        if whose == "site":
+            publish_site_theme(v, theme)
+    kept = {whose: (theme or {}).get("name") for whose, theme in read_kept_themes(v["site_name"], PERSON).items()}
+    with open(os.path.join(v["deploy_base_dir"], "nginx", "www", "shared", "theme.css")) as f:
+        served = f.read()
+    return {**kept, "served": bool(kept["site"]) and new_theme(kept["site"])["light"]["accent1"] in served}
+
+
 def prepare(v, s):
     create_person(v, "test", PERSON, "Alice", "Test", f"{PERSON}@{v['domain']}", source="test")
     # a password she chose herself, as a change at first sign-in leaves it
@@ -116,6 +137,7 @@ def prepare(v, s):
     fd = os.open(OLD_PW, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w") as f:
         f.write(s["ad_keycloak_password"] + "\n")
+    themes(v, {"site": "Ember", "mine": "Harbor"})
     print("prepared")
 
 
@@ -182,6 +204,7 @@ def read(v, s):
         "signing keys": sorted(k["kid"] for k in keys.get("keys") or [] if k.get("kid")),
         "directory link": [(c.get("config") or {}).get("usersDn") for c in links],
         "token groups": groups,
+        "themes": themes(v),
         "token": [status, sorted(token)[:1] if isinstance(token, dict) else str(token)[:80],
                   (token.get("error_description") if isinstance(token, dict) else "")],
     }, indent=1))
@@ -257,4 +280,5 @@ def rekey(v, s):
 
 if __name__ == "__main__":
     vars_ = load_vars()
-    {"prepare": prepare, "read": read, "rekey": rekey}[sys.argv[1]](vars_, load_secrets(v=vars_))
+    {"prepare": prepare, "read": read, "rekey": rekey,
+     "retheme": lambda v, s: print(json.dumps(themes(v, {"site": "Graphite", "mine": "Orchid"})))}[sys.argv[1]](vars_, load_secrets(v=vars_))

@@ -18,6 +18,7 @@ import urllib.parse
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(REPO, "src"))
 from fabriclib.theme.palettes import PALETTES  # noqa: E402
+from webui.routes import theme_files  # noqa: E402
 from webui.views.theme_css import theme_css  # noqa: E402
 
 PORT = int(os.environ.get("WEBUI_DEV_PORT", "18965"))
@@ -136,6 +137,11 @@ with serve():
     check("saved: every page of the console is drawn in it, light and dark", "Your theme is saved." in said
           and "Not saved" not in page and "prefers-color-scheme:dark" in css and f"--text:{kept['text']};" in css
           and ".safe" not in css, said)
+    icon = re.search(r'<link rel="icon"[^>]*href="([^"]+)"', other)[1]
+    st, _, svg = req("GET", icon)
+    # covers: web:get.theme.icon.svg +
+    check("...and the browser tab's icon is in its symbol's colours", st == 200 and icon.startswith("/theme/icon.svg?v=")
+          and kept["symbol"] in svg, (icon, svg[:200]))
     for what, change in (("a word for a colour", {"c.accent1": "red"}), ("CSS behind a colour", {"c.bg": "#ffffff;}*{color:red"}),
                          ("a colour that is not the theme's", {"c.nope": "#000000"}), ("an empty name", {"name": " "}),
                          ("a name too long", {"name": "x" * 41}), ("following a colour that is not a main one", {"f.link": "button"})):
@@ -179,6 +185,15 @@ for what, theme in (("a value that is not a colour", bad), ("a name that is not 
         refused = True
     # covers: web:get.theme.colours.css -
     check(f"negative: the console writes no stylesheet from {what}, whatever the agent sent", refused)
+
+theme_files.actions.shown_theme = lambda: {"icon": "<svg xmlns=\"x\"><script>alert(1)</script></svg>"}
+try:
+    theme_files.theme_files(None, {}, "/theme/icon.svg", {})
+    refused = False
+except ValueError:
+    refused = True
+# covers: web:get.theme.icon.svg -
+check("negative: nor serves an icon that is more than a drawing", refused)
 
 print(f"\n{'all passed' if not FAILED else f'{FAILED} failed'}")
 sys.exit(1 if FAILED else 0)

@@ -17,11 +17,9 @@ def theme_post(h, sess, form):
     Inputs:  h — the request handler; sess — the session (theme_drafts); form — for, mode, the changes (_change) and do:
              "preview"; "show:<mode>"; "palette:<name>"; "fix:<colour>:<ground>"; "discard"; "save"; "site" (the person
              uses the site's theme again).
-    Returns: 303 to /theme with what was done, or why not; 404 outside the preview or for another button.
+    Returns: 303 to /theme with what was done, or why not; 404 for another button.
     Fails:   AgentError and AuthError propagate to handle_request.
     Feeds:   post_action."""
-    if not sess.get("preview"):
-        return h.deny(404, "Not found.")
     whose, mode = ("site" if form.get("for") == "site" else "mine"), ("dark" if form.get("mode") == "dark" else "light")
     do, _, detail = form.get("do", "preview").partition(":")
     drafts = sess.setdefault("theme_drafts", {})

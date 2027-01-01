@@ -59,7 +59,9 @@ def finish_login(h, cert, query):
                              "id_token": id_token, "refresh_token": refresh_token, "perms": perms,
                              "exp": float(claims.get("exp") or now), "created": now, "last": now,
                              # when the person last signed in (step-up for vault changes and raising security)
-                             "auth_at": min(float(claims.get("auth_time") or now), now)}
+                             "auth_at": min(float(claims.get("auth_time") or now), now),
+                             # the Theme page's unsaved changes: one dict, which each request's copy shares (1.8.6.16)
+                             "theme_drafts": {}}
     actions.audit(user, "LOGIN", (f"cert={cert['fp'][:16]}" if cert["fp"] else "no client certificate")
                   + ("" if perms else "; no fabric role: My account only"))
     if "status:read" in perms:               # the host's reminders, at each sign-in, on every page (2.1.6.69)

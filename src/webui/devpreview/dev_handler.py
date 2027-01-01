@@ -133,7 +133,6 @@ class DevHandler(BaseHTTPRequestHandler):
         return {"user": self.who["user"], "csrf": "dev", "perms": list(self.who["perms"]), "id_token": "dev",
                 "sid": "dev", "auth_at": 4102444800, "reminders": [], "wizard_opened": True, "preview": True,
                 "theme_drafts": self.state.theme_drafts,
-                "colours": "/theme/colours.css" if self.state.data.get("themes") else "",
                 "domain_admin": set(self.who["perms"]) >= set(FABRIC_PERMISSIONS)}
 
     def _run(self, method):

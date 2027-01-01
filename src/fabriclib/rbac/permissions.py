@@ -55,6 +55,8 @@ PERMISSIONS = {
                    "Domain Admins, 1.8.10.12)",
     "settings:admin": "change setup's choices that are not sensitive in the setup wizard, export and import its "
                       "settings file (2.1.8.7)",
+    "theme:site": "set the site's theme: the pages fabric serves, and the console of whoever has none of their own "
+                  "(1.8.6.16; the Directory Administrators)",
 }
 
 _READ = ["status:read", "endpoints:read", "dns:read", "dhcp:read", "pki:read", "devices:read", "radius:read",

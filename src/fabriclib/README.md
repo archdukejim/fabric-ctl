@@ -22,6 +22,7 @@ and import as `fabriclib.<domain>.<file>`.
 | [consent/](consent/) | Asking before fabric changes the host: the change groups, the questions, the recorded answers |
 | [theme/](theme/) | The console's and the hosted pages' colours: palettes, what follows what, contrast (1.8.6.16) |
 | [undo/](undo/) | Reverting a host change fabric made: `setup --undo GROUP`, and what uninstall does with each |
+| [own_db/](own_db/) | fabric's own database in Keycloak's Postgres: its tables' steps, its dump and restore (1.9.8.16) |
 | [pki/](pki/) | Issue, check and install certificates from Step-CA |
 | [proxy/](proxy/) | Proxied apps: the owner's web apps behind fabric's nginx, each in its own checked file, with a last good set to fall back on (1.8.10) |
 | [security/](security/) | Firewall for Docker-published ports |

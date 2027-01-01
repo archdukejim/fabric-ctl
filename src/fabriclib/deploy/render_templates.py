@@ -7,6 +7,7 @@ from fabriclib.dns.rfc2136_settings import rfc2136_settings
 from fabriclib.dns.split.split_answers import split_answers
 from fabriclib.keycloak.render_signin_theme import render_signin_theme
 from fabriclib.proxy.constants import APP_ERRORS
+from fabriclib.theme.site_theme_files import read_site_theme_copy, site_theme_files
 
 BIND_CONFIG = ("named.conf", "named.conf.acl", "named.conf.logs", "named.conf.options", "named.conf.tls",
                "named.conf.zones", "named.conf.keys", "rndc.key")
@@ -56,6 +57,10 @@ def render_templates(paths, jinja_env, context, final_vars, secrets, tsig_keys, 
     for name in sorted(os.listdir(shared)):               # setup site's look the others share (1.4.2.7)
         if not name.endswith(".j2") and name != "README.md":
             shutil.copy(os.path.join(shared, name), os.path.join(out, "nginx/www/shared", name))
+    site_theme = read_site_theme_copy(paths["config"])          # the site's own colours over the shipped (1.8.6.16)
+    for name, text in (site_theme_files(site_theme) if site_theme else {}).items():
+        with open(os.path.join(out, "nginx/www/shared", name), "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
     for status, (heading, explanation) in APP_ERRORS.items():      # an app's name with no answer from the app
         render("nginx/www/shared/error.html.j2", f"nginx/www/shared/error-{status}.html", status=status,
                heading=heading, explanation=explanation)

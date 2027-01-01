@@ -27,6 +27,7 @@ from agent.post_sizing import post_sizing
 from agent.post_vault import post_vault
 from agent.post_zone_links import post_zone_links
 from agent.read_text import read_text
+from agent.theme_routes import post_themes
 from agent.route_not_found import RouteNotFound
 from fabriclib.common.errors import ValidationError
 from fabriclib.common.load_vars import load_vars
@@ -56,7 +57,7 @@ def post_route(route, actor, data, perms, session=None):
              (1.10.4.36); ipam/sync: post_ipam_sync's (Sync now, 1.10.4.28); ipam/options, classes, option-defs,
              netboot: post_options' (1.10.4.24.6); settings/plan,
              settings/apply, settings/dismiss: post_settings' result (the setup wizard, 1.8.5). sizing/dismiss:
-             post_sizing's. kept/refresh: post_kept's (1.8.9.4).
+             post_sizing's. themes/...: post_themes' (1.8.6.16). kept/refresh: post_kept's (1.8.9.4).
              backup/now, schedule, restore: post_backup's (1.3.7.9).
     Fails:   ValidationError (-> 400) for an unsupported event or what fabriclib refuses; RouteNotFound (-> 404).
     Feeds:   agent/handler.py (dispatch).
@@ -122,6 +123,8 @@ def post_route(route, actor, data, perms, session=None):
         return post_kept(data, perms, caller)
     if route == ["sizing", "dismiss"]:              # the person's own (1.8.8.8, 2.1.8.39)
         return post_sizing(actor, data)
+    if area == ["themes"]:                          # the theme builder (1.8.6.16)
+        return post_themes(route, actor, data, caller, perms)
     if route == ["jobs", "doctor"]:              # doctor's checks take seconds to a minute: a job the page follows
         base = load_vars()["deploy_base_dir"]
         return JOBS.start("doctor", owner, lambda: doctor_report(base))

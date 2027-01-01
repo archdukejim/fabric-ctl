@@ -12,6 +12,7 @@
 </nav>
 <p class="muted">{% if whose == 'mine' %}Only you see this theme, on every device you sign in on.{% if not own %} You use the site's theme now.{% endif %}
 {% else %}Everyone sees this theme: the info and certificate pages, the manual, sign-in, and the console of anyone without a theme of their own.{% endif %}</p>
+{% if problem %}<p class="flash bad" role="alert">The saved themes cannot be read now, so this page may not show yours, and saving does not work. {{ problem }}</p>{% endif %}
 {% if not may_save %}<fieldset class="locked" disabled><p class="flash info">Only Directory Administrators can change the site's theme.</p>{% endif %}
 <form method="post" action="/theme/change" class="stack theme">
 <input type="hidden" name="csrf" value="{{ ctx.csrf }}"><input type="hidden" name="for" value="{{ whose }}"><input type="hidden" name="mode" value="{{ mode }}">
