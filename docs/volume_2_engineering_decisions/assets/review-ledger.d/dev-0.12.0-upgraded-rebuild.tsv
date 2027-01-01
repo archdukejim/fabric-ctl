@@ -1,0 +1,6 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+docs/pending/dev-0.12.0-upgraded-rebuild/3.1.5.18.md	1e81174f0369c83a452b9372b6978689f25e0d50	2027-01-01	
+docs/volume_3_installation/3.1.5-hyperv-lab.md	19663cfffefd34e95bd34002d2bd39c565adc1f3	2027-01-01	
+tests/lab/README.md	3c1aab66856fdff339f86c7e83a18d00b39a733d	2027-01-01	
+tests/lab/rebuild_campaign.sh	29299f6081a2aa750de1918b87aac116b2306c91	2027-01-01	
+tests/sandbox/rebuild_state.py	a50f7fdebc2b9776b45942496bd3f0cd5b30996b	2027-01-01	

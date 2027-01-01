@@ -11,6 +11,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -24,7 +25,6 @@ from fabriclib.ipam.add_vlan import add_vlan  # noqa: E402
 from fabriclib.ipam.common.site_plan import site_plan  # noqa: E402
 from fabriclib.ipam.read_plan import read_plan  # noqa: E402
 from fabriclib.keycloak.keycloak_admin import keycloak_admin  # noqa: E402
-from fabriclib.pki.common.cert_fingerprint import cert_fingerprint  # noqa: E402
 from fabriclib.secrets.load_secrets import load_secrets  # noqa: E402
 
 PERSON, GROUP, CLIENT, IDP, GRANT = "alice", "crew", "rebuild-app", "rebuild-idp", "crew-desks"
@@ -117,7 +117,10 @@ def read(v, s):
         form={"grant_type": "password", "client_id": CLIENT, "client_secret": known, "username": PERSON,
               "password": secret("/root/person-pw")})
     with open(ca) as f:
-        root = cert_fingerprint(f.read())
+        # by hand, not fabriclib's cert_fingerprint: this also runs on the release an install is rebuilt from
+        # (the lab's OLD=published), and 0.11.0 has no such module
+        der = re.search(r"-----BEGIN CERTIFICATE-----(.+?)-----END CERTIFICATE-----", f.read(), re.S).group(1)
+        root = hashlib.sha256(base64.b64decode("".join(der.split()))).hexdigest().upper()
     try:                                    # the groups the token names her in, as the app reads them
         body = token["access_token"].split(".")[1]
         groups = sorted(json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))).get("groups") or [])
