@@ -24,6 +24,7 @@ from fabriclib.ipam.add_address import add_address  # noqa: E402
 from fabriclib.ipam.add_vlan import add_vlan  # noqa: E402
 from fabriclib.ipam.common.site_plan import site_plan  # noqa: E402
 from fabriclib.ipam.read_plan import read_plan  # noqa: E402
+from fabriclib.ipam.rules.set_access import set_access  # noqa: E402
 from fabriclib.keycloak.keycloak_admin import keycloak_admin  # noqa: E402
 from fabriclib.secrets.load_secrets import load_secrets  # noqa: E402
 
@@ -81,6 +82,8 @@ def prepare(v, s):
     # the address plan, which lives in the directory: a VLAN with its subnet, and an address published in DNS
     add_vlan(v, "test", "20", "cams", subnet=CAMS, dhcp=False, purpose="the cameras", source="test")
     add_address(v, "test", CAM, "static", name="cam1", owner="alice", dns=True, source="test")
+    # what the cameras' VLAN reaches: a row the site keeps, which a rebuild must not lose (2.1.3.14)
+    set_access(v, "test", "20", {"dns": "allow", "ntp": "allow"}, secrets=s, source="cli")
     kc, realm = keycloak_admin(v, s)
     kc.call("POST", f"/{realm}/clients",
             {"clientId": CLIENT, "secret": secret("/root/client-secret"), "publicClient": False,
@@ -142,7 +145,8 @@ def read(v, s):
         # the plan's entries as they were made, without what is the install's own (the site, the read's time)
         "plan": {"block": plan["block"], "vlan": [x for x in plan["vlans"] if x["id"] == 20],
                  "subnet": {k: cams.get(k) for k in ("name", "cidr", "vlan", "gateway", "dhcp", "id", "kind")},
-                 "ranges": cams.get("ranges"), "addresses": cams.get("addresses")},
+                 "ranges": cams.get("ranges"), "addresses": cams.get("addresses"),
+                 "rules": [r for r in plan.get("rules") or [] if r.get("net") == "20"]},
         "grant": json.loads(in_dc("from grant_store import read_grant\n"
                                   "print(json.dumps(read_grant(samdb, G['name'])))", {"name": GRANT}) or "null"),
         "sudo rule": json.loads(in_dc(

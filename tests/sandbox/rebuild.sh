@@ -225,6 +225,9 @@ check "kept: the host group, and the sudo rule on it with the same people and co
 check "kept: the address plan (the site's number, a VLAN, its subnet with its ranges, an address), and its name answers" \
     "same 's[\"plan\"]' && [ \"\$(state '$OUT/after.json' 's[\"plan\"][\"addresses\"][0][\"name\"]')\" = cam1 ] \
      && [ \"\$(answer cam1.lan.test)\" = '10.81.20.5 ' ]"
+# the access row the old site kept for the cameras' VLAN (2.1.3.14): carried, not left to be set again by hand
+check "kept: what the cameras' VLAN reaches (its access row: DNS and NTP allowed, SSH denied)" \
+    "[ \"\$(state '$OUT/after.json' '[(r[\"dns\"], r[\"ntp\"], r[\"ssh\"]) for r in s[\"plan\"][\"rules\"]]')\" = \"[('allow', 'allow', 'deny')]\" ]"
 check "kept: her password (she binds to the new directory with it)" \
     "[ \"\$(state '$OUT/after.json' 's[\"person binds with her password\"]')\" = signed-in ]"
 check "kept: the hand-made client's secret, the identity provider, the realm's signing keys" \
