@@ -999,7 +999,8 @@ _zone["dynamic_zone_var"].setdefault("CNAME", []).append(
     {"name": "nas", "canonical": "nas25", "link": {"label": None, "port": None, "path": "/ui/"}})
 _landing = env.get_template('nginx/www/landing/index.html.j2').render(**{**full, 'dns': _zone})
 # covers: setting:dns +
-assert f'href="https://host1.{v2["domain"]}:8006/"' in _landing and '>Proxmox host1<' in _landing, _landing[-1500:]
+assert (f'<a href="https://host1.{v2["domain"]}:8006/">Proxmox host1 <span class="small">host1.{v2["domain"]}</span></a>'
+        in _landing), _landing[-1500:]
 assert f'href="https://nas.{v2["domain"]}/ui/"' in _landing and "printer" not in _landing and "Apps" not in _landing
 assert _landing.index("This network") < _landing.index(f'nas.{v2["domain"]}') < _landing.index("Proxmox host1"), \
     "sorted by label, whatever its case"

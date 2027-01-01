@@ -87,7 +87,7 @@ tests/keycloak/signin_theme_test.py	3b9f64a44eff1a8f065135ffac2ff3d0a5b43d2c	202
 tests/nginx_check.sh	66e28228fe206b4ec1778b6c744f59799c4b49bb	2027-01-01	
 tests/proxy/render_app_conf_test.py	897a7e3e6d6578232eace7cbc32baeeaea64b9e0	2027-01-01	
 tests/proxy/sync_apps_gate_test.py	0bbfc3802f2e48af61d13e4d27ff50948233de1a	2027-01-01	
-tests/render.py	127a7ad5e147fe10777acc5f14b96200b2789965	2027-01-01	
+tests/render.py	dbe13b9faa4680127a8a92563d88f77c82a7fa53	2027-01-01	
 tests/run-all.sh	a0c7f7cb45c0dc5eb87551281a3acf3ada7179db	2027-01-01	
 tests/theme/README.md	d3946ad53503ba7ff4d6cd384a3ab9d040abd4f0	2027-01-01	
 tests/theme/cases.json	f34d4d918905cf8a734b36115a21456d070dd9cf	2027-01-01	
