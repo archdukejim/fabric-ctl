@@ -79,7 +79,8 @@ class DevHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Security-Policy",
-                         "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'")
+                         "default-src 'none'; style-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; "
+                         "form-action 'self'; base-uri 'none'")
         for k, v in headers or []:
             self.send_header(k, v)
         self.end_headers()
@@ -146,6 +147,8 @@ class DevHandler(BaseHTTPRequestHandler):
         with self.state.lock:
             if path == "/static/app.css" and method == "GET":
                 return self.send(200, views.css(), "text/css; charset=utf-8")
+            if path == "/static/session.js" and method == "GET":
+                return self.send(200, views.script(), "text/javascript; charset=utf-8")
             if path == "/static/timer.css" and method == "GET":
                 return self.send(200, views.timer_css(query), "text/css; charset=utf-8")
             if path == "/session/ended" and method == "GET":    # no sign-in here: the page a closed window shows

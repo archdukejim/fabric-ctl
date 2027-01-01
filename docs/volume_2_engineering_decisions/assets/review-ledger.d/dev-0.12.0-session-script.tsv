@@ -1,0 +1,23 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+docs/volume_1_description_and_architecture/1.8.2-webui-security.md	696cfcce15ccaa43f5516cfeddd4546934160ca8	2027-01-01	
+docs/volume_1_description_and_architecture/1.8.8-directory-browser.md	0cf26cd1860b33220caef17635ad6f005fea8208	2027-01-01	
+docs/volume_2_engineering_decisions/2.1.8-webui.md	a8a5cedc2dc36ca529f2cc938319421092cf9a08	2027-01-01	
+docs/volume_4_operations/4.8.1-features.md	86049184e13c3461e4bda1a9fef3bce5f8b05b6d	2027-01-01	
+src/webui/devpreview/dev_handler.py	a322a1267513513b048e8b0f5cf2ce2b671a017e	2027-01-01	
+src/webui/handler.py	c956541f8eaf2dea6ce1fc01bd18dfaa8cc87db0	2027-01-01	
+src/webui/routes/post_action.py	19667e274890f7cae35a376533c24785e45acb01	2027-01-01	
+src/webui/session/session_ends.py	75313495859ec740f0df14831abc9fe84e13f80d	2027-01-01	
+src/webui/views/README.md	09277ce6d278a462ba24de2177d0e0fe4ccb2056	2027-01-01	
+src/webui/views/__init__.py	59e3fdada6ae0418e4ae81b69240453b0e44bcc3	2027-01-01	
+src/webui/views/script.py	afcb510edfe1ea96a59bcc82c3bee6491af86405	2027-01-01	
+src/webui/views/timer_css.py	5a09750e64032645a325b151618f7c972f4beb1d	2027-01-01	
+static/webui-app/README.md	ad75c197e54c02f8807c9b92eba67fe9fd725053	2027-01-01	
+static/webui-app/app.css	1f64c24b1d9c43447f7567fc588e60fd4fa154dd	2027-01-01	
+static/webui-app/session.js	58859df72e593612b669894299cfff79fad59a6a	2027-01-01	
+templates/webui-app/base.html	f2857700d2c19688a4fd57a98ef447ee186c2ba8	2027-01-01	
+tests/lab/console_session.py	559bd7acc73ad9840bb609992cb53bf0a7bca466	2027-01-01	
+tests/sandbox/login_test.py	9c45565e61055046639a2e50986b3be6d215ded6	2027-01-01	
+tests/sandbox/read_cache.py	671c130cb9c4c467038cd0007dc9e97c301a5e4f	2027-01-01	
+tests/webui/session_end_test.py	7364decb342c7e377948bd3021732ced67556547	2027-01-01	
+tests/webui/test_container.py	4a5196d4067ab1fb6495ac0fd9762387d9464d7a	2027-01-01	
+tests/webui/test_devserver.py	1ff1f619a580612e55b1b6666c6546adb4a93568	2027-01-01	

@@ -1800,6 +1800,7 @@ file	webui|src/webui/views/policies.py	237
 file	webui|src/webui/views/radius_secret.py	116	
 file	webui|src/webui/views/render_page.py	117	
 file	webui|src/webui/views/roles.py	269	
+file	webui|src/webui/views/script.py	343	
 file	webui|src/webui/views/security.py	135	
 file	webui|src/webui/views/settings.py	199	
 file	webui|src/webui/views/settings_plan.py	200	
@@ -5033,6 +5034,7 @@ function	webui|src/webui/views/policies.py|policies	1
 function	webui|src/webui/views/radius_secret.py|radius_secret	1	
 function	webui|src/webui/views/render_page.py|render_page	1	
 function	webui|src/webui/views/roles.py|roles	1	
+function	webui|src/webui/views/script.py|script	1	
 function	webui|src/webui/views/security.py|security	1	
 function	webui|src/webui/views/settings.py|settings	1	
 function	webui|src/webui/views/settings_plan.py|settings_plan	1	

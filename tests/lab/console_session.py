@@ -153,7 +153,7 @@ class Console:
             st, _, page = self.get(f"/changes/{page_id}")
             if st != 200:
                 return st, page
-            if 'http-equiv="refresh"' in page:
+            if 'http-equiv="refresh" content="2"' in page:      # its own reload, not the session's end (1.8.2.2)
                 running = True
             elif running or i >= 5:
                 return st, page

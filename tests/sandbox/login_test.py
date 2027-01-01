@@ -200,7 +200,7 @@ def applied(browser, page_id, csrf):
         return st, page
     for _ in range(90):
         st, _, page = browser.request("GET", f"https://{MGR}/changes/{page_id}")
-        if st != 200 or 'http-equiv="refresh"' not in page:
+        if st != 200 or 'http-equiv="refresh" content="2"' not in page:       # its own reload (1.8.2.2)
             return st, page
         time.sleep(2)
     return st, page

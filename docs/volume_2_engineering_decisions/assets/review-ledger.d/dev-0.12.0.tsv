@@ -7,7 +7,7 @@ docs/volume_1_description_and_architecture/1.17.19-fabriclib-pki.md	38a63514abcc
 docs/volume_1_description_and_architecture/1.17.2-fabricctl-agent.md	33661cff8f088b0e82bdab027ed45d8d276bdbff	2027-01-01	
 docs/volume_1_description_and_architecture/1.17.22-fabriclib-secrets.md	69cd02fb8296587d42b1c3bf85448f678a694363	2027-01-01	
 docs/volume_1_description_and_architecture/1.17.24-fabriclib-setup.md	f65c09452d6beb0b843a7b874518027fd5e35276	2027-01-01	
-docs/volume_1_description_and_architecture/1.17.29-webui.md	8dd36e7492734645722b2f4b01cf0ebda793e2e8	2027-01-01	
+docs/volume_1_description_and_architecture/1.17.29-webui.md	a276504a1000740e512a3ee560df25ca49d1deb5	2027-01-01	
 docs/volume_1_description_and_architecture/1.17.3-fabricctl-jinja.md	4c62ab35a5fc711d410c0fada7be1ab565482249	2027-01-01	
 docs/volume_1_description_and_architecture/1.17.30-fabriclib-samba.md	f0059836e904b784c53200f21703646e8577c190	2027-01-01	
 docs/volume_1_description_and_architecture/1.17.36-fabriclib-grants.md	9da5ca89385ecd6bb4760efef9a70dc85af298dd	2027-01-01	
@@ -34,7 +34,7 @@ docs/volume_3_installation/3.1.5-hyperv-lab.md	ea9c7c41eeef818d1de22f3bc550ac7fe
 docs/volume_3_installation/3.2.4-reinstall-uninstall.md	caf8a589c06dd6a51481af53cba5a4af04a4dc4f	2027-01-01	
 docs/volume_4_operations/4.3.7-backups.md	14b6558085f3d48ad4023aeaf23006a3d9501a06	2027-01-01	
 docs/volume_4_operations/4.8.1-features.md	909d165946aec80fffa8ce3022cdbc443b66b230	2027-01-01	
-scripts/docs/lib_doc_numbers.tsv	ea6731d2c853d2c804f06e856eb1ccab7c8b9c76	2027-01-01	
+scripts/docs/lib_doc_numbers.tsv	05651a147c48c16fd2a83cd22dcb02e12df954a0	2027-01-01	
 spikes/README.md	35c9804d78c8103a86def49cb01ec04381e8beb3	2027-01-01	
 spikes/keycloak-realm/README.md	54c0a389ab518505d2cac67fbf64afcbdf69be2a	2027-01-01	
 src/containers/samba/zone_publish_plan.py	23e8f8de03a42370dd97651e84d965ae0f0af1ab	2027-01-01	
