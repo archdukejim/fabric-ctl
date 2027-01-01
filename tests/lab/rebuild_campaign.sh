@@ -148,7 +148,7 @@ if has rebuild; then
         ssh "${SSH[@]}" "labadmin@$F" "cat > /tmp/fabricctl.deb" < "$DEB"
         on "$F" 'DEBIAN_FRONTEND=noninteractive apt-get install -y -qq /tmp/fabricctl.deb >/dev/null
                  echo "upgraded: $(dpkg-query -W -f "\${Version}" fabricctl)"
-                 fabricctl setup --non-interactive --yes > /tmp/lab-upgrade.log 2>&1
+                 fabricctl setup --non-interactive --yes --approve all > /tmp/lab-upgrade.log 2>&1
                  echo "setup exit $?"; tail -5 /tmp/lab-upgrade.log
                  grep -q "fabric is ready" /tmp/lab-upgrade.log && echo "fabric is ready on this build"' \
             > "$OUT/upgrade.log" 2>&1
