@@ -115,6 +115,7 @@ image_nginx: {{ image_nginx | default(images_lock.nginx) }}
 image_stepca: {{ image_stepca | default(images_lock.stepca) }}
 {# builds fabric/stepca's certificate reader when this host builds that image (2.1.5.13); never run #}
 image_golang: {{ image_golang | default(images_lock.golang) }}
+image_jdk: {{ image_jdk | default(images_lock.jdk) }}
 image_keycloak: {{ image_keycloak | default(images_lock.keycloak) }}
 image_postgres: {{ image_postgres | default(images_lock.postgres) }}
 image_openbao: {{ image_openbao | default(images_lock.openbao) }}

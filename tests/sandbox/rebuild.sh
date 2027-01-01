@@ -240,6 +240,18 @@ check "she signs in through Keycloak with the password she knows, by the client'
 check "the token names her in the same groups, by the mapper set by hand on the client (crew among them)" \
     "same 's[\"token groups\"]' && state '$OUT/after.json' 's[\"token groups\"]' | grep -q \"'crew'\""
 # covers: cli:carry-over.status +
+# her Kerberos keys (1.3.7.16.3): none from a carried hash, until she signs in once at fabric's sign-in page
+in_box 'python3 /root/rebuild_state.py rekey' > "$OUT/rekey.json" 2> "$OUT/rekey.err"
+check "the sign-in flow's password step is fabric's own" \
+    "[ \"\$(state '$OUT/rekey.json' 's[\"password step\"]')\" = \"['fabric-username-password-form']\" ]"
+check "negative: before she signs in at fabric's page Kerberos gives her no ticket, and the People page marks her" \
+    "[ \"\$(state '$OUT/rekey.json' '(s[\"ticket before\"], s[\"marked before\"])')\" = '(False, [True])' ]"
+check "negative: a wrong password at the sign-in page is refused and changes nothing (no ticket, still marked)" \
+    "[ \"\$(state '$OUT/rekey.json' '(s[\"wrong password\"][2], s[\"ticket after a wrong password\"], s[\"marked after a wrong password\"])')\" = '(False, False, [True])' ]"
+check "one sign-in at fabric's page with the password she knows: signed in, a Kerberos ticket, the mark gone" \
+    "[ \"\$(state '$OUT/rekey.json' '(s[\"sign-in\"][2], s[\"ticket after\"], s[\"marked after\"], s[\"pwdLastSet moved\"])')\" = '(True, True, [False], True)' ]"
+check "a second sign-in sets nothing again" \
+    "[ \"\$(state '$OUT/rekey.json' '(s[\"second sign-in\"][2], s[\"second sign-in set nothing\"])')\" = '(True, True)' ]"
 in_box 'fabricctl carry-over status' > "$OUT/status.log" 2>&1
 check "status names every part run" \
     "for p in settings pki dns people signin; do grep -q \"^\$p:\" '$OUT/status.log' || exit 1; done"

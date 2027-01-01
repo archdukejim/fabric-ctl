@@ -45,7 +45,10 @@ SETS = {
                 ("fabricAccessRule", 49, STRING, False),
                 # a site's place in the federation, for the console's site selector (2.1.8.30, manual 1.8.6.12): its
                 # parent site and its console's address, on its record through fabricSiteTree (given on 0.8.0)
-                ("fabricParentSite", 46, STRING, True), ("fabricConsoleUrl", 47, IA5, True)],
+                ("fabricParentSite", 46, STRING, True), ("fabricConsoleUrl", 47, IA5, True),
+                # a person carried with their password's hash: no Kerberos keys until they sign in once at
+                # fabric's sign-in page, which sets the password again and removes this (manual 1.3.7.16.3)
+                ("fabricRekeyPending", 50, BOOL, True)],
                [("fabricDevice", 1, 3, [], ["fabricDeviceType", "fabricEnabled", "fabricCertFingerprint"]),
                 ("fabricRole", 2, 3, [], ["fabricPermission", "fabricVlan", "fabricPriority"]),
                 ("fabricDeviceRoles", 3, 3, [], ["fabricRoleName"]),
@@ -83,7 +86,9 @@ SETS = {
                 # class once in a schema never changes, so the label is an auxiliary class, 2.1.10.49)
                 ("fabricLocated", 20, 3, [], ["fabricLocation"]),
                 # the access rules, on a site's record (21: auxiliary, as 20, so the record's class is unchanged)
-                ("fabricAccessRules", 21, 3, [], ["fabricAccessRule"])]),
+                ("fabricAccessRules", 21, 3, [], ["fabricAccessRule"]),
+                # on a carried person's account while the mark above is on it (22: auxiliary, so user is unchanged)
+                ("fabricCarried", 22, 3, [], ["fabricRekeyPending"])]),
     # sudo's rules in the directory, with sudo's own registered arc (Ubuntu no longer ships its AD schema; Q9)
     "sudo": ("1.3.6.1.4.1.15953.9.1", "1.3.6.1.4.1.15953.9.2",
              [("sudoUser", 1, IA5, False), ("sudoHost", 2, IA5, False), ("sudoCommand", 3, IA5, False),

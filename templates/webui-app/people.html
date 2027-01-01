@@ -13,7 +13,7 @@
 <td>{{ p.light(lights.get(u.state, 'bad' if u.locked else 'ok'), u.state or ('disabled' if u.locked else 'active')) }}</td>
 <td data-label="Name"><a href="/directory/people/{{ u.uid | urlencode }}"><strong>{{ u.name or u.uid }}</strong></a></td>
 <td data-label="User name">{{ u.uid }}</td><td data-label="E-mail">{{ u.mail or '—' }}</td>
-<td data-label="State">{{ u.state or ('disabled' if u.locked else 'active') }}</td>
+<td data-label="State">{{ u.state or ('disabled' if u.locked else 'active') }}{% if u.rekey %} <span class="pill warn" title="Carried over with their password. Kerberos (single sign-on, file shares by ticket) works for them once they have signed in at fabric's sign-in page.">signs in here first</span>{% endif %}</td>
 <td data-label="Last sign-in">{{ u.last_logon[:16] | replace('T', ' ') if u.last_logon else 'never' }}</td></tr>{% endfor %}{% endcall %}
 {{ p.pager("/directory/people", search, at, pages, "people") }}
 {% elif search %}{{ p.empty("Nobody matches “" ~ search ~ "”.") }}

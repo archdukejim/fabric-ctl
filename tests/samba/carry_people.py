@@ -55,6 +55,8 @@ def in_dc(container, code, given=None):
 
 
 SAMDB = "from open_samdb import open_samdb; samdb, lp = open_samdb('/data/etc/smb.conf')\n"
+# the People page's list, as the console reads it
+LIST_PEOPLE = SAMDB + "from list_people import list_people\nprint(json.dumps(list_people(samdb, lp, '')))"
 # a sign-in as the person over LDAP, checked against the stored hash (NTLM) or by Kerberos
 BIND = """
 from samba.credentials import Credentials, DONT_USE_KERBEROS, MUST_USE_KERBEROS
@@ -195,6 +197,13 @@ check("the password is not due for a change (it was not in the old domain)", got
       got.get("pwdLastSet"))
 check("Kerberos refuses the carried password until it is set again (1.3.7.16.3: its keys cannot be made from a hash)",
       not signs_in(NEW, "alice", PW["alice"], kerberos=True))
+mark = attr(NEW, "alice", "fabricRekeyPending", "objectClass") or {}
+listed = {u["uid"]: u.get("rekey") for u in json.loads(in_dc(NEW, LIST_PEOPLE) or "{}").get("users", [])}
+check("so the person is marked as having no Kerberos keys yet, and the People page's list says so",
+      mark.get("fabricRekeyPending") == ["TRUE"] and "fabricCarried" in mark.get("objectClass", [])
+      and listed.get("alice") is True, (mark, listed))
+check("negative: nobody else is marked (a person made here, a person carried without a hash)",
+      [u for u, on in listed.items() if on] == ["alice"], listed)
 kept = json.loads(in_dc(NEW, READ_GRANT, {"name": "crew-desks"}) or "null") or {}
 check("positive: a grant is stored again as it was, on the group carried with it",
       "grant crew-desks" in did["added"] and kept.get("who") == ["crew"] and kept.get("sudo") == ["ALL"]

@@ -51,11 +51,27 @@ def _replace(samdb, dn, attr, value, controls=None):
     samdb.modify(msg, controls or [])
 
 
+def _mark_rekey(samdb, dn):
+    """Purpose: mark a person carried with their hash as having no Kerberos keys yet (fabricRekeyPending, on the
+             auxiliary class fabricCarried): fabric's sign-in step in Keycloak reads the mark, sets the password
+             again from what the person typed at their first sign-in, and removes it (manual 1.3.7.16.3).
+    Inputs:  samdb — SamDB (the system's); dn — the account.
+    Returns: None.
+    Fails:   ldb.LdbError from AD.
+    Feeds:   _make_person."""
+    msg = ldb.Message()
+    msg.dn = ldb.Dn(samdb, dn)
+    msg["objectClass"] = ldb.MessageElement(["fabricCarried"], ldb.FLAG_MOD_ADD, "objectClass")
+    msg["fabricRekeyPending"] = ldb.MessageElement("TRUE", ldb.FLAG_MOD_REPLACE, "fabricRekeyPending")
+    samdb.modify(msg)
+
+
 def _make_person(samdb, p, site, gid, passwords):
     """Purpose: one carried person made in OU=people with the ids they had, their fields and state, in this
              install's site group; their password's hash stored as it was, so the password they know still signs
              them in where it is checked against the hash (manual 1.3.7.16.3). The account is first made with a
-             random password nobody learns, which the hash then replaces.
+             random password nobody learns, which the hash then replaces; the account is then marked as having
+             no Kerberos keys yet (_mark_rekey).
     Inputs:  samdb — SamDB (the system's); p — the person (carry_people_out's); site — this install's site; gid —
              this install's primary gid for people; passwords — False to carry no hash.
     Returns: "" when the hash was carried, else why no password was (the caller lists it).
@@ -76,6 +92,8 @@ def _make_person(samdb, p, site, gid, passwords):
     if passwords and p.get("hash"):
         _replace(samdb, dn, "unicodePwd", base64.b64decode(p["hash"]), [BYPASS])
         _replace(samdb, dn, "pwdLastSet", "0" if p.get("must_change") else "-1")
+        if not p.get("must_change"):        # a password that must be changed makes its keys at the change
+            _mark_rekey(samdb, dn)
     else:
         _replace(samdb, dn, "pwdLastSet", "0")
         why = NO_PASSWORD
