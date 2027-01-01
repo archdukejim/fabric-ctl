@@ -183,7 +183,7 @@ if has rebuild; then
     # what setup asks and the carry-over never brings (3.2.4.2), answered in the file
     on "$F" "umask 077; { cat /root/fabric-carry-over/vars.yaml
              printf 'domain: $D\nhostname: g23-vm-ub24-1\nhost_ip: $F\nlan_cidr: 10.88.0.0/24\nlan_gateway: $C\n'
-             printf 'ad_domain: $D\nad_same_domain_ack: true\n'; } > /root/vars-new.yaml"
+             printf 'ad_domain: $D\n'; } > /root/vars-new.yaml"
     on "$F" 'fabricctl setup --file /root/vars-new.yaml --non-interactive --yes --approve all \
              --admin-password-file /root/lab-admin-pw > /tmp/lab-setup-new.log 2>&1; tail -4 /tmp/lab-setup-new.log' \
         > "$OUT/setup-new.log" 2>&1

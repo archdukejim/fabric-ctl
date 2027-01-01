@@ -73,12 +73,10 @@ check "before setup, day-2 commands say what to do" "in_box 'fabricctl status 2>
 # An existing TSIG key (as on a host being rebuilt) whose RFC2136 client —
 # nginx-proxy-manager's certbot plugin — must keep working unchanged.
 TSIG_SECRET=$(openssl rand -base64 32)
-# AD_DOMAIN=lan.test runs the whole suite in same-domain mode (manual 1.6.3.19): the AD domain is fabric's own, its
-# acknowledgement beside it.
+# AD_DOMAIN=lan.test runs the whole suite in same-domain mode (manual 1.6.3.19): the AD domain is fabric's own.
 AD="${AD_DOMAIN:-ad.test}"
 REALM="${AD^^}"                          # the Kerberos realm
 AD_DN="DC=${AD//./,DC=}"                # the domain's DN
-MODE=""; [ "$AD" = lan.test ] && MODE="ad_same_domain_ack: true"
 cat > "$OUT/vars.yaml" <<EOF
 domain: lan.test
 hostname: fabric-sbx
@@ -87,7 +85,6 @@ lan_cidr: $SUBNET
 lan_gateway: 10.77.0.1
 friendly_name: Sandbox
 ad_domain: $AD
-$MODE
 ad_password_policy: {minimum_length: 14, complexity: true, history: 24, minimum_age_days: 0, maximum_age_days: 0, lockout_threshold: 10, lockout_minutes: 15, lockout_window_minutes: 15}
 install_keycloak: true
 install_webui: true
