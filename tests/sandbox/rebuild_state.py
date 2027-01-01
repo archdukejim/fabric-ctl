@@ -13,6 +13,7 @@ the test); neither is printed. prepare keeps the password Keycloak reads the old
 /root/old-directory-pw (0600): read proves it opens nothing afterwards. REBUILD_CAMS and REBUILD_CAM name the
 plan's subnet and address where the sandbox's do not fit (the lab)."""
 import base64
+import contextlib
 import hashlib
 import hmac
 import html
@@ -321,6 +322,15 @@ def rekey(v, s):
     print(json.dumps(out, indent=1))
 
 
+def quiet(fn):
+    """fn with what fabric's own steps print sent to stderr, so stdout holds fn's JSON alone."""
+    def run(v, s):
+        with contextlib.redirect_stdout(sys.stderr):
+            out = fn(v, s)
+        print(json.dumps(out, indent=1))
+    return run
+
+
 def mark_again(kc, realm):
     """The person marked as carried, as carry_people_in leaves them, and Keycloak's copy of her dropped."""
     said = in_dc(MARK, {"name": PERSON})
@@ -367,10 +377,10 @@ def rekey_cases(v, s):
     finally:
         ensure_signin_flows(kc, realm, flows)
     out["ticket after"] = ticket(v)
-    print(json.dumps(out, indent=1))
+    return out
 
 
 if __name__ == "__main__":
     vars_ = load_vars()
-    {"prepare": prepare, "read": read, "rekey": rekey, "rekey-cases": rekey_cases,
+    {"prepare": prepare, "read": read, "rekey": rekey, "rekey-cases": quiet(rekey_cases),
      "retheme": lambda v, s: print(json.dumps(themes(v, {"site": "Graphite", "mine": "Orchid"})))}[sys.argv[1]](vars_, load_secrets(v=vars_))

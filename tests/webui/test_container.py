@@ -195,7 +195,7 @@ open(f"{W}/fabric/config/vars.yaml", "w").write(
     "domain: lan.test\ndns:\n  dynamic_zone_var:\n    zone_authority: true\n    A:\n    - {name: pi-core, ip: 192.168.7.53}\n"
     "    CNAME:\n    - {name: calibre, canonical: nas25-apps}\n    - {name: info, canonical: pi-core}\n"
     "    - {name: ca, canonical: pi-core}\n"
-    "ad_domain: ad.lan.test\ndc_name: dc-pi-core\nad_password_policy: {minimum_length: 12, complexity: true, "
+    "site_name: lan\nad_domain: ad.lan.test\ndc_name: dc-pi-core\nad_password_policy: {minimum_length: 12, complexity: true, "
     "history: 5, minimum_age_days: 0, maximum_age_days: 0, lockout_threshold: 10, lockout_minutes: 15, "
     "lockout_window_minutes: 15}\n"
 )
@@ -396,11 +396,15 @@ st, _, _, body = req("GET", "/account/groups", ALICE, cookie=plain)
 check("...Groups I manage: the page, the DC's refusal said on it", st == 200 and "Groups I manage" in body
       and "could not be read" in body, body[-1500:])
 st, _, _, body = req("GET", "/theme", ALICE, cookie=plain)
-post, *_ = req("POST", "/theme/change", PLAINH, {"csrf": pcsrf, "do": "save", "name": "x"}, cookie=plain)
-# covers: web:get.theme -
-# covers: web:post.theme.change -
-check("negative: the theme builder is not in the console until themes can be saved (1.8.6.16): no page, its "
-      "form refused", (st, post) == (404, 404), (st, post, body[:400]))
+# covers: web:get.theme agent:get.themes +
+check("...Theme: open to everyone; no Postgres here, so the shipped colours, and the page says the saved ones cannot "
+      "be read (1.8.6.16)", st == 200 and "cannot be read now" in body and "/static/favicon.svg" in body, body[:900])
+for form, why in (({"do": "save", "name": "x"}, "fabric's database"),
+                  ({"do": "save", "name": "x", "for": "site"}, "Only Directory Administrators")):
+    st, hd, *_ = req("POST", "/theme/change", PLAINH, {"csrf": pcsrf, **form}, cookie=plain)
+    # covers: web:post.theme.change agent:post.themes.save -
+    check(f"...a theme not saved says so ({why})", st == 303
+          and why in urllib.parse.unquote_plus(hd.get("Location", "")), (st, hd.get("Location")))
 for path in ("/dns/zones", "/overview/doctor", "/changes/people"):
     st, *_ = req("GET", path, ALICE, cookie=plain)
     check(f"...refused: {path} (403: the page's permission, checked by the console and by fabric-agent)",

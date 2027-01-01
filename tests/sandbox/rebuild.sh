@@ -288,6 +288,8 @@ in_box 'fabricctl backup --key-stdin < /root/bundle-pw' > "$OUT/backup-after.log
 B2=$(in_box 'ls -t /var/backups/fabric/*-manual.fabric.tar 2>/dev/null | head -1')
 in_box 'python3 /root/rebuild_state.py retheme' > "$OUT/retheme.json" 2>&1
 in_box "fabricctl restore $B2 --section signin --key-stdin --yes < /root/bundle-pw" > "$OUT/signin-back.log" 2>&1
+# the restore answers once its units are started; Keycloak takes up to a minute more to take sign-ins
+for _ in $(seq 1 60); do [ "$(in_box "docker inspect -f '{{.State.Health.Status}}' keycloak")" = healthy ] && break; sleep 5; done
 in_box 'python3 /root/rebuild_state.py read' > "$OUT/back.json" 2> "$OUT/back.err"
 check "the themes changed since are as the backup has them, in the database and on the pages, and she still signs in" \
     "grep -q Graphite '$OUT/retheme.json' && grep -q 'signin restored from' '$OUT/signin-back.log' \
