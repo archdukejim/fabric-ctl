@@ -96,6 +96,7 @@ Nothing here yet — nothing to operate on its own: see [1.1](../volume_1_descri
 
 - [4.9.1 Sites](4.9.1-federation.md)
 - [4.9.2 The address plan](4.9.2-address-plan.md)
+- 4.9.9 Connected fabrics — nothing to operate until 0.12.0 builds it: see [1.9.9](../volume_1_description_and_architecture/1.9.9-connected-fabrics.md)
 
 ## 4.10 DHCP: Kea
 

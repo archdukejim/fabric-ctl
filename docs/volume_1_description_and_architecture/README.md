@@ -95,6 +95,7 @@ The home chapter for security is 1.2.8 (Rule 5.8).
 - [1.9.6 What changes in fabric](1.9.6-changes.md)
 - [1.9.7 Phases and milestones](1.9.7-milestones.md)
 - [1.9.8 Federation on Samba AD (design)](1.9.8-federation-on-ad.md)
+- [1.9.9 Connected fabrics](1.9.9-connected-fabrics.md)
 
 ## 1.10 DHCP: Kea
 

@@ -1,0 +1,9 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+docs/pending/dev-0.12.0-lab-trust/1.9.9.1.md	cd37cf3de868d59f07eed0f430b3c7fc06c6acb6	2027-01-01	
+docs/pending/dev-0.12.0-lab-trust/1.9.9.2.md	5649eb48eeecc3f8987a575930316bc7764c508c	2027-01-01	
+docs/pending/dev-0.12.0-lab-trust/1.9.9.3.md	3d45dae4242f62178173a9a7933f47bc037c4063	2027-01-01	
+docs/pending/dev-0.12.0-lab-trust/2.1.9.31.md	03b94d13d08fb599e062d9bd9713b9df1c734908	2027-01-01	
+docs/volume_1_description_and_architecture/1.9.9-connected-fabrics.md	03ed0a234aeaed84b953b368de389b11822d6256	2027-01-01	
+docs/volume_1_description_and_architecture/README.md	554d767d84736f887456dd450123f2f8d9132d2a	2027-01-01	
+docs/volume_3_installation/README.md	3c191d5dbf9a090e27590f82bc275ab2eb2484a0	2027-01-01	
+docs/volume_4_operations/README.md	0e40768eb45ed728042602c8c9240ac860c01e0a	2027-01-01	
