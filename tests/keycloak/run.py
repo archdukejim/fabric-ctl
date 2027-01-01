@@ -205,10 +205,27 @@ if missing:                                   # check() keeps 400 characters; th
 sh(["chown", "-R", "1000", krb_dir])
 shutil.copytree(krb_dir, os.path.join(W, "opt", "keycloak", "kerberos"))
 image = sh([sys.executable, os.path.join(REPO, "tests", "image_ref.py"), "keycloak"]).stdout.strip()
+# fabric's sign-in step (1.3.7.16.3): compiled by the image's own build stage, in the pinned JDK image, and put
+# where fabric's image carries it (the suite runs Keycloak unbuilt, in dev mode, which loads it at start)
+jdk = sh([sys.executable, os.path.join(REPO, "tests", "image_ref.py"), "jdk"]).stdout.strip()
+STEP = testrun.name("fabric-test/keycloak-step")
+built = sh(["docker", "build", "-q", "--target", "step", "--build-arg", f"BASE_IMAGE={image}", "--build-arg",
+            f"JDK_IMAGE={jdk}", "-t", STEP, os.path.join(REPO, "packaging", "images", "keycloak")], ok=False)
+holder = testrun.name("keycloak-step")
+sh(["docker", "create", "--name", holder, *testrun.labels(), STEP, "true"], ok=False)
+step_jar = os.path.join(W, "fabric-signin.jar")
+sh(["docker", "cp", f"{holder}:/fabric-signin.jar", step_jar], ok=False)
+testrun.remove("container", holder)
+sh(["docker", "rmi", STEP], ok=False)          # this run's own tag, by its exact name
+# covers: setting:image_jdk +
+check("fabric's sign-in step compiles in the pinned JDK image, against this Keycloak's jars, without a warning",
+      built.returncode == 0 and os.path.getsize(step_jar) > 1000 and "@sha256:" in jdk, built.stderr[-600:])
+os.chmod(step_jar, 0o644)
 # fabric's sign-in page (1.6.3.21), rendered as deploy renders it and mounted where the compose file mounts it
 theme = signin_page.render_theme(os.path.join(W, "theme"), v)
 sh(["docker", "run", "-d", "--name", KC, *testrun.labels(), "--network", NET, "--ip", KC_IP,
     "-v", f"{krb_dir}:/etc/keycloak/kerberos:ro", "-v", f"{theme}:/opt/keycloak/themes/fabric:ro",
+    "-v", f"{step_jar}:/opt/keycloak/providers/fabric-signin.jar:ro",
     "-e", "JAVA_OPTS_APPEND=-Djava.security.krb5.conf=/etc/keycloak/kerberos/krb5.conf",
     "-e", "KC_BOOTSTRAP_ADMIN_USERNAME=admin", "-e", "KC_BOOTSTRAP_ADMIN_PASSWORD=KcAdmin1",
     "-e", f"KC_HOSTNAME={HOST}", "-e", "KC_PROXY_HEADERS=xforwarded", "-e", "KC_HEALTH_ENABLED=true",
@@ -279,6 +296,16 @@ realm_rep = kc.call("GET", R)[1]
 check("the realm's sign-in page is fabric's (1.6.3.21)", realm_rep.get("loginTheme") == "fabric",
       realm_rep.get("loginTheme"))
 signin, admin_flow = steps("fabric-signin"), steps("fabric-admin-signin")
+OWN, STOCK = "fabric-username-password-form", "auth-username-password-form"
+mappers = {m["name"]: m["config"] for m in
+           kc.call("GET", f"{R}/components?type=org.keycloak.storage.ldap.mappers.LDAPStorageMapper")[1]}
+mark = mappers.get("fabric rekey pending", {})
+check("both sign-in flows check the password by fabric's step (1.3.7.16.3), never Keycloak's own beside it",
+      signin.get(OWN) == admin_flow.get(OWN) == "REQUIRED" and STOCK not in signin and STOCK not in admin_flow,
+      (signin, admin_flow))
+check("...and the directory link reads a carried person's mark, always from the directory",
+      mark.get("ldap.attribute") == ["fabricRekeyPending"] and mark.get("user.model.attribute") == ["fabric_rekey_pending"]
+      and mark.get("always.read.value.from.ldap") == ["true"], sorted(mappers))
 check("sign-in flows (2.1.6.23): fabric-signin is the realm's, fabric-admin-signin the web UI's",
       realm_rep["browserFlow"] == "fabric-signin"
       and client["authenticationFlowBindingOverrides"].get("browser") == flows.get("fabric-admin-signin"),
