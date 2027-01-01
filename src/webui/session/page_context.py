@@ -10,6 +10,8 @@ def page_context(sess):
              actions.version_info(), 'reminders': the host's
              reminders from the sign-in (finish_login; list of {kind, text}), 'reminders_at': when they were read
              (epoch seconds; None before any), 'sizing_at': when the banner's sizing was worked out (ISO, ""),
+             'session': when the session ends if it is not used again (session_ends' dict, with 'path': the page
+             asked for, to come back to; None when the session says no end: no timer on the page),
              'flash': the last action's message
              ({"ok"} or {"err"}, Handler.back; None), 'preview': True only in the dev preview (its banner),
              'pending': {navigation page path: {"id", "pending", "running"}} (Apply per page, 1.8.6.5: the person's
@@ -30,6 +32,7 @@ def page_context(sess):
     return {"user": sess["user"], "csrf": sess["csrf"], "perms": perms,
             "version": actions.version_info(), "reminders": sess.get("reminders") or [],
             "reminders_at": sess.get("reminders_at"),
+            "session": dict(sess["ends"], path=sess.get("path") or "") if sess.get("ends") else None,
             "flash": sess.get("flash"), "preview": bool(sess.get("preview")), "pending": pending,
             "pending_counts": {path: p["pending"] for path, p in pending.items()},
             "sizing_banner": actions.sizing_banner(sess["user"], sess.get("perms") or []),

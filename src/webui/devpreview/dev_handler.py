@@ -1,4 +1,5 @@
 import threading
+import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler
 
@@ -6,11 +7,13 @@ from webui import agentclient as actions
 from webui import views
 from webui.devpreview.dev_state import DevState
 from webui.devpreview.fabric_rules import FABRIC_PERMISSIONS
+from webui.httpio.local_path import local_path
 from webui.httpio.multipart_stream import MultipartStream
 from webui.httpio.read_form import read_form
 from webui.routes.backups_upload import backups_upload
 from webui.routes.get_page import get_page
 from webui.routes.post_action import post_action
+from webui.session.session_ends import session_ends
 
 TOGGLES = ("fresh", "off", "noscan", "tight")   # the preview's own switches (the DNS filter's first fetch; DHCP off;
                                                 # no grant to scan here, 1.10.4.40.1; AdGuard's memory limit 150 MiB,
@@ -143,10 +146,21 @@ class DevHandler(BaseHTTPRequestHandler):
         with self.state.lock:
             if path == "/static/app.css" and method == "GET":
                 return self.send(200, views.css(), "text/css; charset=utf-8")
+            if path == "/static/timer.css" and method == "GET":
+                return self.send(200, views.timer_css(query), "text/css; charset=utf-8")
+            if path == "/session/ended" and method == "GET":    # no sign-in here: the page a closed window shows
+                return self.send(200, views.ended_page(local_path(query.get("next")), 15))
             if path == "/preview/denied":          # what a refused sign-in looks like
                 return self.send(403, views.error_page(403, "Your account is not a person of this domain."))
             sess = self._session()
             self.state.toggles = {k: query[k] for k in TOGGLES if query.get(k)}
+            # ?session=<seconds> (and by=max) shows the session's end soon: the warning, then the page left (1.8.2)
+            if method == "GET" and query.get("session", "").isdigit():
+                left = int(query["session"])
+                now = time.time()
+                sess["ends"] = (session_ends(900, 28800, now - 28800 + left, now) if query.get("by") == "max"
+                                else session_ends(left, 28800, now, now))
+                sess["path"] = self.path
             actions.set_token("dev")
             try:
                 if method == "POST" and path == "/settings/backups/upload":    # streamed, as production (1.3.7.9)

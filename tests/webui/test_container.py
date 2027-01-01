@@ -1150,6 +1150,32 @@ st, hd, sc, body = req("GET", "/audit", ALICE, cookie=session)
 check("audit log records TSIG and PKI actions", "TSIG_ADD" in body and "TSIG_SECRET" in body
       and "PKI_CONVERT" in body, body[:300])
 
+# the session's end on the page (manual 1.8.2): a minute's warning, then the page is left
+st, hd, sc, body = req("GET", "/audit", ALICE, cookie=session)
+check("a signed-in page leaves itself when the session would end (idle 900 s), and times its warning a minute before",
+      '<meta http-equiv="refresh" content="902;url=/session/ended?next=/audit">' in body
+      and 'href="/static/timer.css?warn=840&amp;shown=60"' in body and 'action="/session/keep"' in body
+      and "script" not in hd.get("Content-Security-Policy", ""), body[:600])
+st, hd, sc, body = req("GET", "/static/timer.css?warn=840&shown=60", ALICE)
+check("the warning's timing is a stylesheet (no inline style, no script)",
+      st == 200 and hd.get("Content-Type", "").startswith("text/css") and "animation-delay:840s" in body, (st, body))
+st, hd, sc, body = req("POST", "/session/keep", POSTH, {"csrf": csrf, "next": "/audit"}, cookie=session)
+# covers: web:post.session.keep +
+check("Stay signed in -> back to the page that was open", st == 303 and hd.get("Location") == "/audit", (st, hd))
+st, hd, sc, body = req("POST", "/session/keep", POSTH, {"csrf": csrf, "next": "https://evil.test/"}, cookie=session)
+check("negative: Stay signed in never goes to another site", st == 303 and hd.get("Location") == "/", (st, hd))
+st, hd, sc, body = req("POST", "/session/keep", POSTH, {"csrf": "wrong", "next": "/audit"}, cookie=session)
+# covers: web:post.session.keep -
+check("negative: Stay signed in without the page's token is refused (403)",
+      st == 403 and "CSRF check failed" in body, (st, body[:200]))
+st, hd, sc, body = req("GET", "/session/ended?next=/audit", ALICE, cookie=session)
+check("a window whose timer ran out while the session is in use elsewhere shows no data, and a way back",
+      st == 200 and "This window was closed" in body and 'href="/audit"' in body and "TSIG_ADD" not in body
+      and 'class="side"' not in body, (st, body[:300]))
+st, hd, sc, body = req("GET", "/session/ended?next=/audit", ALICE)
+check("negative: with no session it goes to the sign-in, coming back to the page",
+      st == 303 and hd.get("Location") == "/login?next=%2Faudit", (st, hd))
+
 st, hd, sc, body = req("POST", "/logout", POSTH, {"csrf": csrf}, cookie=session)
 # covers: web:post.logout +
 check("logout -> Keycloak end-session with id_token_hint",

@@ -1,0 +1,27 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+docs/pending/dev-0.12.0-session-end/1.8.2.NEW-session-end.md	2356a473be30702a684d4dc1dbc43c94d17c6da5	2027-01-01	
+docs/pending/dev-0.12.0-session-end/4.8.1.NEW-session-end.md	7094aa30ad8bc8a97fce53e1c110466a953af033	2027-01-01	
+docs/volume_2_engineering_decisions/2.1.8-webui.md	4952ba6483f626ec1b1a4c90afcc7312596f820a	2027-01-01	
+src/webui/devpreview/dev_handler.py	bbcd058137ba1bdeca7354cfdb7e6306eef7f276	2027-01-01	
+src/webui/handler.py	1d8e05f6227f2c25219363daa73e8f16b3380bf3	2027-01-01	
+src/webui/httpio/README.md	58cd46ed776e09be5b2cc3a360872e87d1f6a5d8	2027-01-01	
+src/webui/httpio/local_path.py	c937a2c201e2075443e793464ec7e1f556128dbc	2027-01-01	
+src/webui/routes/post_action.py	147a2b3752506b7fc7b5dbe95a545f84aa841a38	2027-01-01	
+src/webui/session/README.md	28570bb8f66ddede8f7d1d5c6708155d4a3f9fdf	2027-01-01	
+src/webui/session/find_session.py	996accdf542fc2d4dcf36e43ecd25866a257174a	2027-01-01	
+src/webui/session/page_context.py	1db3341cfd7666d712ff0cfef2b045a03d9ddc89	2027-01-01	
+src/webui/session/session_ended.py	110f10c9e4e3af728aea9162ede3a69874834562	2027-01-01	
+src/webui/session/session_ends.py	f7517c8dec6b91953f11adfd94d6eb64fd11266e	2027-01-01	
+src/webui/session/start_login.py	780f748a400c7294c57e930da492d07f63563d8c	2027-01-01	
+src/webui/views/README.md	21ef7c752cf81ed74ffdc05699ec3d9d0acd4027	2027-01-01	
+src/webui/views/__init__.py	1ac23d3a1a3b0d2e0d6477ee0382b5279c81b356	2027-01-01	
+src/webui/views/ended_page.py	f713fa1aa5a2106f6e8ddd6617a1787be40f87f4	2027-01-01	
+src/webui/views/timer_css.py	3d064f285bf10f167518db2bdd722c0646d822b5	2027-01-01	
+static/webui-app/app.css	2500da772c5633d02436a519bbb752ff4d213b2e	2027-01-01	
+templates/webui-app/README.md	b90ff9d2fbf0935a1238a1b249eca4781c2592bb	2027-01-01	
+templates/webui-app/base.html	313953a62847b7a0e695af0faa420e78f5de80e4	2027-01-01	
+templates/webui-app/ended.html	902af8404d830af35324aad945b10a7cec34d29f	2027-01-01	
+tests/webui/README.md	2941d6369897390ad68a467b56705a77f46f2560	2027-01-01	
+tests/webui/session_end_test.py	232260a3e870d7a3356dad08ef849b97674dfb17	2027-01-01	
+tests/webui/test_container.py	3365c813a0ad7bcc65015918cc1874137fb35cfc	2027-01-01	
+tests/webui/test_devserver.py	15fb9921b41f62bac77671f773bb8ce2270920f2	2027-01-01	

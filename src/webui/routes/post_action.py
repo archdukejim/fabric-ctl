@@ -3,6 +3,7 @@ import urllib.parse
 from webui import agentclient as actions
 from webui.constants import SESSION_COOKIE
 from webui.httpio.cookie_header import cookie_header
+from webui.httpio.local_path import local_path
 from webui.routes.account_post import account_post
 from webui.routes.apps_post import apps_post
 from webui.routes.changes_post import changes_post
@@ -62,7 +63,8 @@ def post_action(h, sess, path, form):
              1.8.9.4);
              /settings/backups/… (Backups: now, schedule, restore, 1.3.7.9); /settings/… (the setup wizard: step,
              plan, import, apply, dismiss).
-    Returns: /logout: session dropped, LOGOUT audited, 303 to Keycloak's logout URL clearing the session cookie;
+    Returns: /session/keep (the session warning's "Stay signed in"): 303 to the form's next, a local path, else /;
+             /logout: session dropped, LOGOUT audited, 303 to Keycloak's logout URL clearing the session cookie;
              the rest as their route modules.
     Fails:   404 for an unknown path; agent errors propagate to handle_request (400, redirect to /login, 403, 503).
     Feeds:   handler.Handler.handle_request.
@@ -74,6 +76,8 @@ def post_action(h, sess, path, form):
         actions.audit(user, "LOGOUT", "")
         return h.redirect(h.app.oidc.logout_url(sess["id_token"], h.app.public_url + "/"),
                           [cookie_header(SESSION_COOKIE, "", 0)])
+    if path == "/session/keep":         # the warning's button: this request is the use that puts the end off (1.8.2)
+        return h.redirect(local_path(form.get("next")))
     if path.startswith("/bind9/zone/"):
         return zone_post(h, user, path, form)
     if path.startswith("/bind9/zones/"):
