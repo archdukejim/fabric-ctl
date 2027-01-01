@@ -1,0 +1,12 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+docs/volume_2_engineering_decisions/2.3.6-identity-notes.md	abd8bb8cf2839e2f5bd3a63f77fa2f9877e7da94	2027-01-01	
+spikes/README.md	93bb458d836ea8ddb5d82d7b6c1c7c25f99cd47f	2027-01-01	
+spikes/keycloak-rekey/AuthenticatorFactory.service	132e00bdd8d4aa1b4909aa4826eabb9a6c3ae2de	2027-01-01	
+spikes/keycloak-rekey/FabricPasswordForm.java	6db1f27833c1c82c37254d957e5927683e8e3915	2027-01-01	
+spikes/keycloak-rekey/FabricPasswordFormFactory.java	25a14d197c1fe8be5c957415905c00efe6aa5c2c	2027-01-01	
+spikes/keycloak-rekey/README.md	044dba8a3d08ce7b882bc5ebda62749fac32e218	2027-01-01	
+spikes/keycloak-rekey/build.sh	df22e43ef0ed0a321c976ae7f2c269008b159484	2027-01-01	
+spikes/keycloak-rekey/q22.py	266235b08e2124872c7d9cbfcb92d844483d6b52	2027-01-01	
+spikes/keycloak-rekey/src/META-INF/services/org.keycloak.authentication.AuthenticatorFactory	132e00bdd8d4aa1b4909aa4826eabb9a6c3ae2de	2027-01-01	
+spikes/keycloak-rekey/src/org/fabric/keycloak/FabricPasswordForm.java	6db1f27833c1c82c37254d957e5927683e8e3915	2027-01-01	
+spikes/keycloak-rekey/src/org/fabric/keycloak/FabricPasswordFormFactory.java	25a14d197c1fe8be5c957415905c00efe6aa5c2c	2027-01-01	
