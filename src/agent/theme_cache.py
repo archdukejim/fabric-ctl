@@ -40,7 +40,7 @@ class ThemeCache:
         v = load_vars()
         if now >= until:
             try:
-                themes = self.read(v["site_name"], person)
+                themes = self.read(v.get("site_name") or "", person)
                 with self.lock:
                     self.kept[key], self.down = (now, themes), (0.0, "")
                 return {**themes, "problem": ""}
