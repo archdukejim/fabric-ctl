@@ -11,6 +11,7 @@ from fabriclib.backup.list_bundles import list_bundles
 from fabriclib.backup.read_build import read_build
 from fabriclib.backup.schedule_status import schedule_status
 from fabriclib.backup.sections import ORDER, SECTIONS
+from fabriclib.carryover.carry_status import carry_status
 from fabriclib.common.load_vars import load_vars
 from fabriclib.common.write_audit import write_audit
 from agent.route_not_found import RouteNotFound
@@ -47,8 +48,9 @@ def get_backup(route, user, load=load_vars, checks=CHECKS, audit=write_audit, al
              load_vars, CHECKS, write_audit, is_domain_admin (tests give their own).
     Returns: allowed: {"allowed"}; backup: {"bundles": list_bundles' rows each with check, opened_by and method;
              "schedule": schedule_status; "running": whether a backup or restore runs; "console_restore":
-             {"running", "tail"}; "site"; "version": the installed fabric's; "sections": [{"name", "what",
-             "depends", "alone"}]}; a bundle: FileAnswer (streamed by the handler), audited BACKUP_DOWNLOAD.
+             {"running", "tail"}; "carry_over": carry_status (what a carry-over did here and left, 1.3.7.16.4);
+             "site"; "version": the installed fabric's; "sections": [{"name", "what", "depends", "alone"}]}; a
+             bundle: FileAnswer (streamed by the handler), audited BACKUP_DOWNLOAD.
     Fails:   ValidationError: not a Domain Admin, a name that is not a bundle's, the DC not answering; NotFound for a
              bundle that is not there; RouteNotFound for another route.
     Feeds:   agent/get_route."""
@@ -64,6 +66,7 @@ def get_backup(route, user, load=load_vars, checks=CHECKS, audit=write_audit, al
         base = v["deploy_base_dir"]
         return {"bundles": rows, "schedule": schedule_status(v), "running": bool(backup_running()),
                 "console_restore": _console_restore(),
+                "carry_over": carry_status(os.path.join(base, "fabric", "config")),
                 "site": site_name(v), "version": read_build(os.path.join(base, "fabric"))["version"],
                 "sections": [{"name": n, "what": SECTIONS[n]["what"], "depends": SECTIONS[n]["depends"],
                               "alone": SECTIONS[n].get("alone", True)} for n in ORDER]}

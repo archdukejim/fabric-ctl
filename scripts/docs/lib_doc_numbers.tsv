@@ -315,6 +315,7 @@ file	fabriclib-carryover|src/fabriclib/carryover/carry_plan.py	4
 file	fabriclib-carryover|src/fabriclib/carryover/carry_realm.py	5	
 file	fabriclib-carryover|src/fabriclib/carryover/carry_record.py	6	
 file	fabriclib-carryover|src/fabriclib/carryover/carry_request.py	7	
+file	fabriclib-carryover|src/fabriclib/carryover/carry_status.py	21	
 file	fabriclib-carryover|src/fabriclib/carryover/check_source.py	8	
 file	fabriclib-carryover|src/fabriclib/carryover/dump_people.py	9	
 file	fabriclib-carryover|src/fabriclib/carryover/dump_plan.py	10	
@@ -2521,6 +2522,7 @@ function	fabriclib-carryover|src/fabriclib/carryover/carry_realm.py|carry_realm	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_record.py|read_carry_record	1	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_record.py|write_carry_record	2	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_request.py|carry_request	1	
+function	fabriclib-carryover|src/fabriclib/carryover/carry_status.py|carry_status	1	
 function	fabriclib-carryover|src/fabriclib/carryover/check_source.py|check_source	1	
 function	fabriclib-carryover|src/fabriclib/carryover/dump_people.py|dump_people	2	
 function	fabriclib-carryover|src/fabriclib/carryover/dump_people.py|settings_groups	1	
