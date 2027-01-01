@@ -157,8 +157,17 @@ def prepare(v, s):
     print("prepared")
 
 
-def read(v, s):
+def password_grant(v, realm):
+    """The person signed in by password alone, as the hand-made client asks for her: (status, Keycloak's answer)."""
     from webui.tlsclient import TLSClient
+    ca = os.path.join(v["deploy_base_dir"], "stepca", "data", "certs", "root_ca.crt")
+    return TLSClient(v["ip_keycloak"], 8443, v["hostname_keycloak"], ca).request(
+        "POST", f"/realms/{realm}/protocol/openid-connect/token",
+        form={"grant_type": "password", "client_id": CLIENT, "client_secret": secret("/root/client-secret"),
+              "username": PERSON, "password": secret("/root/person-pw")})
+
+
+def read(v, s):
     kc, realm = keycloak_admin(v, s)
     known = secret("/root/client-secret")
     _, clients = kc.call("GET", f"/{realm}/clients?clientId={CLIENT}")
@@ -168,10 +177,7 @@ def read(v, s):
     _, links = kc.call("GET", f"/{realm}/components?type=org.keycloak.storage.UserStorageProvider")
     ca = os.path.join(v["deploy_base_dir"], "stepca", "data", "certs", "root_ca.crt")
     # the person signs in through Keycloak with the password she knows: Keycloak binds to the directory as her
-    status, token = TLSClient(v["ip_keycloak"], 8443, v["hostname_keycloak"], ca).request(
-        "POST", f"/realms/{realm}/protocol/openid-connect/token",
-        form={"grant_type": "password", "client_id": CLIENT, "client_secret": known, "username": PERSON,
-              "password": secret("/root/person-pw")})
+    status, token = password_grant(v, realm)
     with open(ca) as f:
         # by hand, not fabriclib's cert_fingerprint: this also runs on the release an install is rebuilt from
         # (the lab's OLD=published), and 0.11.0 has no such module
@@ -376,6 +382,13 @@ def rekey_cases(v, s):
         out["pages"] = second.get("seen")
     finally:
         ensure_signin_flows(kc, realm, flows)
+        # her authenticator removed again: with one, Keycloak refuses her password alone, which `read` signs in by
+        out["password alone, with an authenticator"] = password_grant(v, realm)[0]
+        user = kc.call("GET", f"/{realm}/users?username={PERSON}&exact=true")[1][0]["id"]
+        for c in kc.call("GET", f"/{realm}/users/{user}/credentials")[1]:
+            if c["type"] == "otp":
+                kc.call("DELETE", f"/{realm}/users/{user}/credentials/{c['id']}")
+        out["password alone, without"] = password_grant(v, realm)[0]
     out["ticket after"] = ticket(v)
     return out
 

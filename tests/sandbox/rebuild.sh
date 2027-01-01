@@ -269,6 +269,8 @@ check "a carried person behind a required second factor, set up at that sign-in:
     "[ \"\$(state '$OUT/rekey-cases.json' '(s[\"second factor: sign-in\"][2], s[\"second factor: set again\"], s[\"second factor: marked after\"])')\" = '(True, True, [False])' ]"
 check "...and with the code of one they have; a ticket after" \
     "[ \"\$(state '$OUT/rekey-cases.json' '(s[\"marked again\"], s[\"with a code: sign-in\"][2], s[\"with a code: set again\"], s[\"with a code: marked after\"], s[\"pages\"], s[\"ticket after\"])')\" = \"('marked', True, True, [False], ['set up', 'code'], True)\" ]"
+check "her password alone is refused while she has an authenticator, and accepted once it is removed" \
+    "[ \"\$(state '$OUT/rekey-cases.json' '(s[\"password alone, with an authenticator\"], s[\"password alone, without\"])')\" = '(400, 200)' ]"
 in_box 'fabricctl carry-over status' > "$OUT/status.log" 2>&1
 check "status names every part run" \
     "for p in settings pki dns people signin machines; do grep -q \"^\$p:\" '$OUT/status.log' || exit 1; done"
