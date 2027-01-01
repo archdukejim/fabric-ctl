@@ -77,7 +77,8 @@
                                  a whole restore (fabric not installed) or one section (installed);
                                  a folder from 0.10.0's `uninstall --export` is restored too
   fabricctl carry-over plan|run <bundle> [--only PART …] | status
-                                 take an old install's CA and DNS into a new one of another AD domain
+                                 take an old install's CA, DNS, people and single sign-on into a new one of
+                                 another AD domain
 
 Older flag forms (still supported):
   fabricctl [--interactive]      the vars editor menu      fabricctl --print   list the vars

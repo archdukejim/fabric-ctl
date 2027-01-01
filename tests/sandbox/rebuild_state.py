@@ -1,0 +1,108 @@
+"""The rebuild test's state on a set-up install (tests/sandbox/rebuild.sh), as root on the fabric host:
+    python3 rebuild_state.py prepare    a person with a password of her own, an admin's group, and what an admin
+                                        made by hand in Keycloak: a client with a secret, an identity provider
+    python3 rebuild_state.py read       what must be the same after the rebuild, as JSON
+The person's password is read from /root/person-pw and the client's secret from /root/client-secret (0600, made by
+the test); neither is printed."""
+import json
+import os
+import subprocess
+import sys
+
+sys.path[0:0] = ["/opt/fabric/lib", "/opt/fabric/lib/webui"]
+from fabriclib.common.load_vars import load_vars  # noqa: E402
+from fabriclib.directory.create_person import create_person  # noqa: E402
+from fabriclib.directory.run_op import run_op  # noqa: E402
+from fabriclib.keycloak.keycloak_admin import keycloak_admin  # noqa: E402
+from fabriclib.pki.common.cert_fingerprint import cert_fingerprint  # noqa: E402
+from fabriclib.secrets.load_secrets import load_secrets  # noqa: E402
+
+PERSON, GROUP, CLIENT, IDP = "alice", "crew", "rebuild-app", "rebuild-idp"
+SAMDB = "import json, sys; sys.path.insert(0, '/fabric'); G = json.load(sys.stdin)\n" \
+        "from open_samdb import open_samdb; samdb, lp = open_samdb('/data/etc/smb.conf')\n"
+BIND = """
+from samba.credentials import Credentials, DONT_USE_KERBEROS
+from samba.samdb import SamDB
+c = Credentials(); c.guess(lp); c.set_username(G['user']); c.set_password(G['password'])
+c.set_kerberos_state(DONT_USE_KERBEROS)
+try:
+    SamDB(url='ldap://127.0.0.1', credentials=c, lp=lp).search(base='', scope=0, attrs=['dnsHostName'])
+    print('signed-in')
+except Exception:
+    print('refused')
+"""
+LOOK = """
+import ldb
+r = samdb.search(base=str(samdb.domain_dn()), scope=ldb.SCOPE_SUBTREE,
+                 expression='(sAMAccountName=%s)' % G['name'], attrs=['uidNumber', 'gidNumber', 'memberOf', 'mail'])
+print(json.dumps({a: sorted(str(x).split(',')[0] for x in r[0].get(a, [])) for a in
+                  ('uidNumber', 'gidNumber', 'memberOf', 'mail')} if r else None))
+"""
+
+
+def secret(path):
+    with open(path) as f:
+        return f.read().strip()
+
+
+def in_dc(code, given):
+    """Python as root inside the DC, what it needs on stdin; its last line."""
+    res = subprocess.run(["docker", "exec", "-i", "samba", "python3", "-c", SAMDB + code], input=json.dumps(given),
+                         capture_output=True, text=True)
+    return (res.stdout.strip().splitlines() or [res.stderr.strip()[-200:]])[-1]
+
+
+def prepare(v, s):
+    create_person(v, "test", PERSON, "Alice", "Test", f"{PERSON}@{v['domain']}", source="test")
+    # a password she chose herself, as a change at first sign-in leaves it
+    print(in_dc("samdb.setpassword('(sAMAccountName=%s)' % G['user'], G['password'], "
+                "force_change_at_next_login=False)\nprint('password set')",
+                {"user": PERSON, "password": secret("/root/person-pw")}))
+    run_op(v, s, "create_group", {"name": GROUP, "description": "The crew"})
+    run_op(v, s, "add_group_member", {"group": GROUP, "uid": PERSON})
+    kc, realm = keycloak_admin(v, s)
+    kc.call("POST", f"/{realm}/clients",
+            {"clientId": CLIENT, "secret": secret("/root/client-secret"), "publicClient": False,
+             "directAccessGrantsEnabled": True, "redirectUris": ["https://app.example/cb"],
+             "protocol": "openid-connect"})
+    kc.call("POST", f"/{realm}/identity-provider/instances",
+            {"alias": IDP, "providerId": "oidc", "enabled": False,
+             "config": {"clientId": "x", "clientSecret": "idp-" + secret("/root/client-secret"),
+                        "authorizationUrl": "https://idp.example/a", "tokenUrl": "https://idp.example/t"}})
+    print("prepared")
+
+
+def read(v, s):
+    from webui.tlsclient import TLSClient
+    kc, realm = keycloak_admin(v, s)
+    known = secret("/root/client-secret")
+    _, clients = kc.call("GET", f"/{realm}/clients?clientId={CLIENT}")
+    have = kc.call("GET", f"/{realm}/clients/{clients[0]['id']}/client-secret")[1].get("value") if clients else None
+    _, keys = kc.call("GET", f"/{realm}/keys")
+    idp, _ = kc.call("GET", f"/{realm}/identity-provider/instances/{IDP}", allow=(404,))
+    _, links = kc.call("GET", f"/{realm}/components?type=org.keycloak.storage.UserStorageProvider")
+    ca = os.path.join(v["deploy_base_dir"], "stepca", "data", "certs", "root_ca.crt")
+    # the person signs in through Keycloak with the password she knows: Keycloak binds to the directory as her
+    status, token = TLSClient(v["ip_keycloak"], 8443, v["hostname_keycloak"], ca).request(
+        "POST", f"/realms/{realm}/protocol/openid-connect/token",
+        form={"grant_type": "password", "client_id": CLIENT, "client_secret": known, "username": PERSON,
+              "password": secret("/root/person-pw")})
+    with open(ca) as f:
+        root = cert_fingerprint(f.read())
+    print(json.dumps({
+        "ad_domain": v["ad_domain"], "root": root,
+        "person": json.loads(in_dc(LOOK, {"name": PERSON}) or "null"),
+        "group": json.loads(in_dc(LOOK, {"name": GROUP}) or "null"),
+        "person binds with her password": in_dc(BIND, {"user": PERSON, "password": secret("/root/person-pw")}),
+        "client secret is the known one": have == known,
+        "identity provider": idp == 200,
+        "signing keys": sorted(k["kid"] for k in keys.get("keys") or [] if k.get("kid")),
+        "directory link": [(c.get("config") or {}).get("usersDn") for c in links],
+        "token": [status, sorted(token)[:1] if isinstance(token, dict) else str(token)[:80],
+                  (token.get("error_description") if isinstance(token, dict) else "")],
+    }, indent=1))
+
+
+if __name__ == "__main__":
+    vars_ = load_vars()
+    {"prepare": prepare, "read": read}[sys.argv[1]](vars_, load_secrets(v=vars_))

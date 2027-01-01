@@ -1,5 +1,5 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
-docs/pending/dev-0.12.0-carry-over/1.3.7.NEW-file.md	f2d49323568c7a8b4106c047d91816d6bf165b35	2027-01-01	
+docs/pending/dev-0.12.0-carry-over/1.3.7.NEW-file.md	1a367e6fcd629b62ac657601eb53d3e39d375006	2027-01-01	
 docs/pending/dev-0.12.0-carry-over/2.3.6.NEW-q21-realm.md	7c032538c7f807cb803d432fec83f0563be629e9	2027-01-01	
 docs/pending/dev-0.12.0-carry-over/3.2.4.NEW-rebuild-other-ad-domain.md	42f350f5fda39ea54d6faa61ea9a6681a64cb995	2027-01-01	
 docs/pending/dev-0.12.0-carry-over/4.3.7.NEW-carry-over.md	31479bfeaadcdd471aceaee968887619f0c8b915	2027-01-01	
@@ -35,7 +35,7 @@ src/fabriclib/carryover/plan_carry_over.py	ffbe96bde137fc53e2101642d1186e264f867
 src/fabriclib/carryover/read_source.py	332249f0029fd86796cb467641ec03961aa3085b	2027-01-01	
 src/fabriclib/carryover/run_carry_over_command.py	356f10e97f93384c100fde582e64650a68384888	2027-01-01	
 src/fabriclib/carryover/write_settings_file.py	78057bcb3f3d9264c35a959db297816b9cfb690f	2027-01-01	
-src/fabriclib/cli.py	4cdb9cb8a57bf5f4be03c9782e5ce7766f5b53dc	2027-01-01	
+src/fabriclib/cli.py	4a40c0db99cf4d9e939cf761e25187f488cb836f	2027-01-01	
 src/fabriclib/pki/common/README.md	8710d25ae0a752df3c030a771164df624c5e558c	2027-01-01	
 src/fabriclib/pki/common/cert_fingerprint.py	a038442e870451923a8d570ab81a30ca3f119687	2027-01-01	
 tests/README.md	029fd96de8a0d5339bd153af110efeae957dbdca	2027-01-01	
@@ -46,3 +46,6 @@ tests/carryover/merge_dns_test.py	d88d000f2def642b27250b8dbff51b60e465c825	2027-
 tests/run-all.sh	8b38aacceac70e82f6dd5020fc9189a69cfeaa00	2027-01-01	
 tests/samba/README.md	1707c97380b96b8ed651a9603ea07e33516b4b60	2027-01-01	
 tests/samba/carry_people.py	45aa56c692f173859d7d93eb786dbde29fb56c8c	2027-01-01	
+tests/sandbox/README.md	8816ac71b8b7233a774f8498e6e33bc15662477f	2027-01-01	
+tests/sandbox/rebuild.sh	2ae206d2bfc69cf3cabf3acd8165a91f276ebd78	2027-01-01	
+tests/sandbox/rebuild_state.py	ef190e1b1d5c06d6e66029354f19f6fb56f44cdb	2027-01-01	
