@@ -16,7 +16,7 @@
 #   proxies  on ub26-2 (tests/lab/rebuild_proxies.sh): Caddy with certificates by HTTP-01, nginx with one by DNS-01,
 #            both proxying to a name of the domain, and an app behind Caddy that signs people in through fabric. The
 #            router keeps the old root, as a client that trusted it (tests/lab/rebuild_client.sh)
-#   rebuild  on ub24-1, by 3.2.4.NEW-rebuild-other-ad-domain: a bundle, copied off, uninstall, the carry-over's
+#   rebuild  on ub24-1, by 3.2.4.2: a bundle, copied off, uninstall, the carry-over's
 #            settings and CA, setup in same-domain mode, then DNS, the plan, the people and single sign-on
 #   after    nothing on ub26-2 or the router was touched: the same certificates served and accepted with the old
 #            root, every record answering as before, the proxies reaching what they proxy to, the person signing in
@@ -119,7 +119,7 @@ if has rebuild; then
     check "before setup: the settings file is written and the CA put in place" \
         "grep -q 'settings written to /root/fabric-carry-over/vars.yaml' '$OUT/carry-before.log' \
          && grep -q 'the CA put in place' '$OUT/carry-before.log'"
-    # what setup asks and the carry-over never brings (3.2.4.NEW-rebuild-other-ad-domain), answered in the file
+    # what setup asks and the carry-over never brings (3.2.4.2), answered in the file
     on "$F" "umask 077; { cat /root/fabric-carry-over/vars.yaml
              printf 'domain: $D\nhostname: g23-vm-ub24-1\nhost_ip: $F\nlan_cidr: 10.88.0.0/24\nlan_gateway: $C\n'
              printf 'ad_domain: $D\nad_same_domain_ack: true\n'; } > /root/vars-new.yaml"
