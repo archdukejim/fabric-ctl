@@ -10,5 +10,5 @@ def permanent_mark(key):
     Returns: str: " ⚠ Permanent" (yellow on a terminal; the same words uncoloured with NO_COLOR or without a terminal)
              for an immutable setting; "" for one that can change.
     Fails:   never.
-    Feeds:   setup/collect_vars (_ask), setup/ask_ad_domain, setup/choose_plan (Advanced)."""
+    Feeds:   setup/collect_vars (_ask), setup/ask_netbios, setup/choose_plan (Advanced)."""
     return f" {YELLOW}⚠ Permanent{NC}" if key in IMMUTABLE_KEYS else ""

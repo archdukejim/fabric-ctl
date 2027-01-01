@@ -2,6 +2,7 @@ import os
 import shutil
 
 from fabriclib.common.errors import ValidationError
+from fabriclib.dns.file_zones import file_zones
 from fabriclib.dns.rfc2136_settings import rfc2136_settings
 from fabriclib.dns.split.split_answers import split_answers
 from fabriclib.keycloak.render_signin_theme import render_signin_theme
@@ -72,8 +73,8 @@ def render_templates(paths, jinja_env, context, final_vars, secrets, tsig_keys, 
     rpzs = split["views"] + ([split["rest"]] if split["rest"] else [])
     for name in BIND_CONFIG:
         render(f"bind9/config/{name}.j2", f"bind9/config/{name}", split_views=split)
-    for key, records in (final_vars.get("dns") or {}).items():
-        zone = final_vars.get("domain") if key == "dynamic_zone_var" else key
+    # in same-domain mode the domain's zone is AD's and has no file; each challenge name has one (1.4.1.15)
+    for zone, records in file_zones(final_vars, context):
         render("bind9/data/zone.j2", f"bind9/data/db.{zone}", zone_name=zone, zone_records=records)
     for s in rpzs:                              # each network's own answers, an RPZ installed and reloaded as a zone
         render("bind9/data/split.rpz.j2", f"bind9/data/db.{s['rpz']}", split=s)

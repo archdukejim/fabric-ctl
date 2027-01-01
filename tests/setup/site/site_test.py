@@ -170,10 +170,10 @@ with tempfile.TemporaryDirectory() as base:
     order = []
     bad_seen = {}
     bad = {"DNS domain": "not a domain", "This host's name": "bad.name", "This host's LAN address": "999.1.1.1",
-           "LAN subnet": "not-a-cidr", "LAN gateway": "nope", "Organisation's name": "<bad>", "Windows (AD) domain": "x.local",
+           "LAN subnet": "not-a-cidr", "LAN gateway": "nope", "Organisation's name": "<bad>",
            "Domain short name": "12345"}
     good = {"DNS domain": "lan.example", "This host's name": "fabric-test", "This host's LAN address": "",
-            "LAN subnet": "", "LAN gateway": "", "Organisation's name": "Example", "Windows (AD) domain": "",
+            "LAN subnet": "", "LAN gateway": "", "Organisation's name": "Example",
             "Domain short name": ""}
     deadline = time.time() + 60
     while t.is_alive() and time.time() < deadline:
@@ -198,9 +198,9 @@ with tempfile.TemporaryDirectory() as base:
         browser.answer(page, good[key] or browser.field(page, "value") or "")
         time.sleep(0.05)
     t.join(10)
-    check("Guided's questions all came through the page, in order", order[:2] == ["DNS domain", "This host's name"] and order[-2:] == ["Windows (AD) domain", "Domain short name"], order)
-    check("the answers reached setup's settings", box.get("value", {}).get("domain") == "lan.example" and box["value"].get("ad_domain")
-          and box["value"].get("ad_netbios") == box["value"]["ad_domain"].split(".")[0].upper(), box)
+    check("Guided's questions all came through the page, in order", order[:2] == ["DNS domain", "This host's name"] and order[-2:] == ["Organisation's name", "Domain short name"], order)
+    check("the answers reached setup's settings", box.get("value", {}).get("domain") == "lan.example" and box["value"].get("ad_domain") == "lan.example"
+          and box["value"].get("ad_same_domain_ack") is True and box["value"].get("ad_netbios") == box["value"]["ad_domain"].split(".")[0].upper(), box)
 
     # permanent mark and the question's shape
     view = question_view("setup.vars.domain", "  DNS domain (e.g. home.arpa) \x1b[93m⚠ Permanent\x1b[0m [home.arpa]: ", False)

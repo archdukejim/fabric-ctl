@@ -1,5 +1,6 @@
 from fabriclib.common.errors import ValidationError
 from fabriclib.common.load_vars import load_vars
+from fabriclib.dns.ad_zone.ad_zone_status import ad_zone_status
 from fabriclib.dns.common.fabric_record import fabric_record
 from fabriclib.dns.constants import RECORD_TYPES
 from fabriclib.dns.format_value import format_value
@@ -10,6 +11,7 @@ from fabriclib.dns.zone_name import zone_name
 from fabriclib.dns.split.offered_subnets import offered_subnets
 from fabriclib.dns.split.zone_networks import zone_networks
 from fabriclib.ipam.common.plan_cache import load_plan_cache
+from fabriclib.samba.same_domain import same_domain
 
 # the stored field a record's one value is (its edit row, 2.1.4.15)
 EDIT_VALUE = {"A": "ip", "AAAA": "ip", "CNAME": "canonical", "MX": "exchange", "TXT": "text", "SRV": "target"}
@@ -45,7 +47,8 @@ def _records(data, key, home, in_split):
 def zone_detail(key):
     """Purpose: One zone for the zone page: its records with display values, where each A/AAAA record's automatic PTR
              goes (or why there is none), BIND's sync status, and its networks and split tabs (decision 2.1.4.18).
-    Inputs:  key — str zone key in `dns:`. Reads vars.yaml and the plan's copy; runs sync_status (docker exec rndc).
+    Inputs:  key — str zone key in `dns:`. Reads vars.yaml and the plan's copy; runs sync_status (docker exec rndc),
+             or for the domain's own zone in same-domain mode ad_zone_status (the directory asked, 1.4.1.15.3).
     Returns: {"key", "name", "records" (the All networks tab): [{"type", "index", "name", "value", "fabric"
              ({"service", "setting"} for one of fabric's own names, 2.1.2.22, else None), "edit" ({"value", and
              "priority", "weight", "port" as stored}: its edit row, 2.1.4.15), for A/AAAA "ptr", "ptr_note",
@@ -69,6 +72,8 @@ def zone_detail(key):
         plan = {}
     splits = [{"index": i, "subnets": list(s.get("subnets") or []), "records": _records(data, key, s, True)}
               for i, s in enumerate(zone.get("splits") or [])]
-    return {"key": key, "name": name, "records": _records(data, key, zone, False), "status": sync_status(name)[1],
+    # same-domain mode: the domain's zone is the directory's, compared record by record (1.4.1.15.3)
+    status = ad_zone_status(data) if key == "dynamic_zone_var" and same_domain(data) else sync_status(name)
+    return {"key": key, "name": name, "records": _records(data, key, zone, False), "status": status[1],
             "networks": zone_networks(zone), "offered": [] if reverse else offered_subnets(data, plan),
             "splits": splits, "mappable": not reverse and key != "dynamic_zone_var", "splittable": not reverse}

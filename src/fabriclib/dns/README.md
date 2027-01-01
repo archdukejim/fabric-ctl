@@ -47,6 +47,7 @@ seconds (`publish_zone_list.py`).
 | `edit_tsig_names.py` | A key's names added or removed one at a time, a record with its aliases added or removed whole, a Custom key's scope and types; every refusal of 1.4.1.9.3 (2.1.4.13) |
 | `zone_records_for.py` | A zone's records found by the zone's name (a key's `domain`) |
 | `record_aliases.py` | An A or AAAA record's aliases in its zone: every CNAME pointing at it, chains included, loops cut (2.1.4.14) |
+| `file_zones.py` | The zones BIND serves from a rendered file, with their records: not the domain's own in same-domain mode, and each challenge zone then (1.4.1.15) |
 | `alias_grants.py` | What each key's `records_with_aliases` grants as the zone is now: BIND's grants at every render, and the key's page (2.1.4.14) |
 | `key_record_choices.py` | The zone's A, AAAA and CNAME names a key's names are picked from, an address with its aliases (2.1.4.12) |
 | `tsig_key_mode.py` | A key's mode as shown: ACME (DNS-01) when it holds no more than ACME mode gives, else Custom (2.1.4.12) |
@@ -70,5 +71,6 @@ seconds (`publish_zone_list.py`).
 | `publish_plan_records.py` | The same quick path for the address plan's DNS (Sync now): the zone list, and every zone whose records changed reloaded under the running BIND |
 | `common/` | Helpers shared by these files |
 | `links/` | Linked zones: zones another DNS server answers (2.1.4.19, 1.4.1.14) |
+| `ad_zone/` | Same-domain mode: fabric's records in AD's zone, through the DC's publisher (1.4.1.15) |
 | `split/` | Split DNS: a record answering one VLAN alone (2.1.4.16) |
 | `changed_names.py` | The names whose records an apply or Sync now is about to change, so the filtering resolver forgets them (2.1.10.46) |

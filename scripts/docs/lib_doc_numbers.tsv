@@ -101,6 +101,7 @@ file	fabricctl-jinja|src/containers/samba/delete_ou.py	120
 file	fabricctl-jinja|src/containers/samba/directory_op.py	25	
 file	fabricctl-jinja|src/containers/samba/directory_scope.py	164	
 file	fabricctl-jinja|src/containers/samba/directory_size.py	165	
+file	fabricctl-jinja|src/containers/samba/dns_record.py	176	
 file	fabricctl-jinja|src/containers/samba/domain_admin.py	172	
 file	fabricctl-jinja|src/containers/samba/domain_facts.py	140	
 file	fabricctl-jinja|src/containers/samba/edit_person.py	121	
@@ -179,6 +180,7 @@ file	fabricctl-jinja|src/containers/samba/place_fabric_host.py	91
 file	fabricctl-jinja|src/containers/samba/plan_cidrs.py	150	
 file	fabricctl-jinja|src/containers/samba/policy_entries.py	52	
 file	fabricctl-jinja|src/containers/samba/protect_top_tier.py	97	
+file	fabricctl-jinja|src/containers/samba/publish_zone.py	177	
 file	fabricctl-jinja|src/containers/samba/pull_sysvol.py	61	
 file	fabricctl-jinja|src/containers/samba/reaching_grants.py	141	
 file	fabricctl-jinja|src/containers/samba/read_conflicts.py	169	
@@ -192,6 +194,7 @@ file	fabricctl-jinja|src/containers/samba/read_scan_requests.py	152
 file	fabricctl-jinja|src/containers/samba/read_site_tree.py	146	
 file	fabricctl-jinja|src/containers/samba/read_sites.py	65	
 file	fabricctl-jinja|src/containers/samba/read_usn.py	153	
+file	fabricctl-jinja|src/containers/samba/read_zone.py	178	
 file	fabricctl-jinja|src/containers/samba/refresh_sudo_hosts.py	85	
 file	fabricctl-jinja|src/containers/samba/remove_device.py	37	
 file	fabricctl-jinja|src/containers/samba/remove_gpo.py	113	
@@ -234,6 +237,10 @@ file	fabricctl-jinja|src/containers/samba/unlock_person.py	137
 file	fabricctl-jinja|src/containers/samba/windows_baseline_policy.py	48	
 file	fabricctl-jinja|src/containers/samba/write_plan.py	154	
 file	fabricctl-jinja|src/containers/samba/write_scan_request.py	155	
+file	fabricctl-jinja|src/containers/samba/write_zone_node.py	179	
+file	fabricctl-jinja|src/containers/samba/zone_publish_plan.py	180	
+file	fabricctl-jinja|src/containers/samba/zone_published.py	181	
+file	fabricctl-jinja|src/containers/samba/zone_tool.py	182	
 file	fabricctl-lib|src/federation/server.py	1	
 file	fabricctl-lib|src/ux/cli/keycloak_bootstrap.py	2	
 file	fabriclib-access|src/fabriclib/access/check_access.py	1	
@@ -546,6 +553,13 @@ file	fabriclib-dns_filter|src/fabriclib/dns_filter/start_log_collect.py	58
 file	fabriclib-dns_filter|src/fabriclib/dns_filter/sync_adguard.py	49	
 file	fabriclib-dns_filter|src/fabriclib/dns_filter/update_lists.py	12	
 file	fabriclib-dns|src/fabriclib/dns/acme_picks.py	53	
+file	fabriclib-dns|src/fabriclib/dns/ad_zone/ad_zone_status.py	105	
+file	fabriclib-dns|src/fabriclib/dns/ad_zone/challenge_zones.py	106	
+file	fabriclib-dns|src/fabriclib/dns/ad_zone/check_domain_keys.py	107	
+file	fabriclib-dns|src/fabriclib/dns/ad_zone/publish_ad_zone.py	108	
+file	fabriclib-dns|src/fabriclib/dns/ad_zone/refuse_held_name.py	109	
+file	fabriclib-dns|src/fabriclib/dns/ad_zone/wanted_records.py	110	
+file	fabriclib-dns|src/fabriclib/dns/ad_zone/zone_request.py	111	
 file	fabriclib-dns|src/fabriclib/dns/add_acl_entries.py	1	
 file	fabriclib-dns|src/fabriclib/dns/add_record.py	2	
 file	fabriclib-dns|src/fabriclib/dns/add_tsig_key.py	3	
@@ -565,6 +579,7 @@ file	fabriclib-dns|src/fabriclib/dns/common/zone_records.py	46
 file	fabriclib-dns|src/fabriclib/dns/create_zone_tsig_key.py	5	
 file	fabriclib-dns|src/fabriclib/dns/drop_removed_names.py	56	
 file	fabriclib-dns|src/fabriclib/dns/edit_tsig_names.py	57	
+file	fabriclib-dns|src/fabriclib/dns/file_zones.py	112	
 file	fabriclib-dns|src/fabriclib/dns/find_changed_zones.py	6	
 file	fabriclib-dns|src/fabriclib/dns/format_value.py	7	
 file	fabriclib-dns|src/fabriclib/dns/freeze_and_install.py	41	
@@ -1146,6 +1161,7 @@ file	fabriclib-samba|src/fabriclib/samba/run_converge.py	17
 file	fabriclib-samba|src/fabriclib/samba/run_domain_command.py	4	
 file	fabriclib-samba|src/fabriclib/samba/run_gpo_command.py	10	
 file	fabriclib-samba|src/fabriclib/samba/run_signin_suffix_command.py	54	
+file	fabriclib-samba|src/fabriclib/samba/same_domain.py	56	
 file	fabriclib-samba|src/fabriclib/samba/set_domain_password_policy.py	5	
 file	fabriclib-samba|src/fabriclib/samba/set_gpo_policy.py	14	
 file	fabriclib-samba|src/fabriclib/samba/set_kerberos_policy.py	47	
@@ -1215,7 +1231,7 @@ file	fabriclib-setup|src/fabriclib/setup/advanced/common/parts.py	63
 file	fabriclib-setup|src/fabriclib/setup/advanced/menu_items.py	64	
 file	fabriclib-setup|src/fabriclib/setup/advanced/setup_menu.py	65	
 file	fabriclib-setup|src/fabriclib/setup/apply_plan_defaults.py	66	
-file	fabriclib-setup|src/fabriclib/setup/ask_ad_domain.py	39	
+file	fabriclib-setup|src/fabriclib/setup/ask_ad_domain.py	39	0.11.0 / 2026-12-31
 file	fabriclib-setup|src/fabriclib/setup/ask_dc_name.py	48	0.7.2 / 2026-10-18
 file	fabriclib-setup|src/fabriclib/setup/ask_first_admin.py	45	
 file	fabriclib-setup|src/fabriclib/setup/ask_kerberos.py	46	0.6.4 / 2026-10-09
@@ -1360,6 +1376,7 @@ file	fabriclib-setup|src/fabriclib/setup/start_bootstrap.py	32
 file	fabriclib-setup|src/fabriclib/setup/start_services.py	33	
 file	fabriclib-setup|src/fabriclib/setup/start_unit.py	34	
 file	fabriclib-setup|src/fabriclib/setup/stop_for_copy.py	155	
+file	fabriclib-setup|src/fabriclib/setup/take_ad_domain.py	167	
 file	fabriclib-setup|src/fabriclib/setup/uninstall.py	35	
 file	fabriclib-setup|src/fabriclib/setup/upgrade_vars.py	36	
 file	fabriclib-setup|src/fabriclib/setup/verify_install.py	37	
@@ -2044,6 +2061,9 @@ function	fabricctl-jinja|src/containers/samba/directory_scope.py|in_an_ou	1
 function	fabricctl-jinja|src/containers/samba/directory_scope.py|is_fabric_host_dn	3	
 function	fabricctl-jinja|src/containers/samba/directory_scope.py|is_person_dn	2	
 function	fabricctl-jinja|src/containers/samba/directory_size.py|directory_size	1	
+function	fabricctl-jinja|src/containers/samba/dns_record.py|_host	1	
+function	fabricctl-jinja|src/containers/samba/dns_record.py|pack_record	3	
+function	fabricctl-jinja|src/containers/samba/dns_record.py|unpack_record	2	
 function	fabricctl-jinja|src/containers/samba/domain_admin.py|domain_admin	1	
 function	fabricctl-jinja|src/containers/samba/domain_facts.py|domain_facts	1	
 function	fabricctl-jinja|src/containers/samba/edit_person.py|_record	2	0.8.0 / 2026-10-22
@@ -2247,6 +2267,7 @@ function	fabricctl-jinja|src/containers/samba/policy_entries.py|_write	1
 function	fabricctl-jinja|src/containers/samba/policy_entries.py|policy_entries	3	
 function	fabricctl-jinja|src/containers/samba/policy_entries.py|policy_targets	4	
 function	fabricctl-jinja|src/containers/samba/protect_top_tier.py|protect_top_tier	1	
+function	fabricctl-jinja|src/containers/samba/publish_zone.py|publish_zone	1	
 function	fabricctl-jinja|src/containers/samba/pull_sysvol.py|_owner	6	
 function	fabricctl-jinja|src/containers/samba/pull_sysvol.py|_owners	3	0.7.2 / 2026-10-19
 function	fabricctl-jinja|src/containers/samba/pull_sysvol.py|_root_site	8	
@@ -2276,6 +2297,8 @@ function	fabricctl-jinja|src/containers/samba/read_scan_requests.py|read_scan_re
 function	fabricctl-jinja|src/containers/samba/read_site_tree.py|read_site_tree	1	
 function	fabricctl-jinja|src/containers/samba/read_sites.py|read_sites	1	
 function	fabricctl-jinja|src/containers/samba/read_usn.py|read_usn	1	
+function	fabricctl-jinja|src/containers/samba/read_zone.py|read_zone	2	
+function	fabricctl-jinja|src/containers/samba/read_zone.py|zone_dn	1	
 function	fabricctl-jinja|src/containers/samba/refresh_sudo_hosts.py|_computed_group	2	
 function	fabricctl-jinja|src/containers/samba/refresh_sudo_hosts.py|refresh_sudo_hosts	1	
 function	fabricctl-jinja|src/containers/samba/remove_device.py|remove_device	1	
@@ -2340,6 +2363,17 @@ function	fabricctl-jinja|src/containers/samba/write_plan.py|values_of	1
 function	fabricctl-jinja|src/containers/samba/write_plan.py|write_plan	7	
 function	fabricctl-jinja|src/containers/samba/write_scan_request.py|request_dn	1	
 function	fabricctl-jinja|src/containers/samba/write_scan_request.py|write_scan_request	2	
+function	fabricctl-jinja|src/containers/samba/write_zone_node.py|write_zone_node	1	
+function	fabricctl-jinja|src/containers/samba/zone_publish_plan.py|_ad_own	2	
+function	fabricctl-jinja|src/containers/samba/zone_publish_plan.py|_apex	3	
+function	fabricctl-jinja|src/containers/samba/zone_publish_plan.py|_name	1	
+function	fabricctl-jinja|src/containers/samba/zone_publish_plan.py|_records	4	
+function	fabricctl-jinja|src/containers/samba/zone_publish_plan.py|zone_publish_plan	5	
+function	fabricctl-jinja|src/containers/samba/zone_published.py|_folder	1	
+function	fabricctl-jinja|src/containers/samba/zone_published.py|read_published	2	
+function	fabricctl-jinja|src/containers/samba/zone_published.py|write_published	3	
+function	fabricctl-jinja|src/containers/samba/zone_tool.py|main	2	
+function	fabricctl-jinja|src/containers/samba/zone_tool.py|run	1	
 function	fabricctl-lib|src/federation/server.py|Handler.after_join	1	
 function	fabricctl-lib|src/federation/server.py|Handler.client_ip	3	
 function	fabricctl-lib|src/federation/server.py|Handler.do_GET	5	
@@ -2807,6 +2841,16 @@ function	fabriclib-dns_filter|src/fabriclib/dns_filter/update_lists.py|_fetch	1
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/update_lists.py|_rules	4	
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/update_lists.py|update_lists	3	
 function	fabriclib-dns|src/fabriclib/dns/acme_picks.py|acme_picks	1	
+function	fabriclib-dns|src/fabriclib/dns/ad_zone/ad_zone_status.py|ad_zone_status	1	
+function	fabriclib-dns|src/fabriclib/dns/ad_zone/challenge_zones.py|_grant	1	
+function	fabriclib-dns|src/fabriclib/dns/ad_zone/challenge_zones.py|challenge_zones	2	
+function	fabriclib-dns|src/fabriclib/dns/ad_zone/check_domain_keys.py|check_domain_keys	1	
+function	fabriclib-dns|src/fabriclib/dns/ad_zone/publish_ad_zone.py|publish_ad_zone	1	
+function	fabriclib-dns|src/fabriclib/dns/ad_zone/refuse_held_name.py|refuse_held_name	1	
+function	fabriclib-dns|src/fabriclib/dns/ad_zone/wanted_records.py|_name	1	
+function	fabriclib-dns|src/fabriclib/dns/ad_zone/wanted_records.py|_target	2	
+function	fabriclib-dns|src/fabriclib/dns/ad_zone/wanted_records.py|wanted_records	3	
+function	fabriclib-dns|src/fabriclib/dns/ad_zone/zone_request.py|zone_request	1	
 function	fabriclib-dns|src/fabriclib/dns/add_acl_entries.py|_check_entry	1	
 function	fabriclib-dns|src/fabriclib/dns/add_acl_entries.py|add_acl_entries	2	
 function	fabriclib-dns|src/fabriclib/dns/add_record.py|add_record	1	
@@ -2840,6 +2884,7 @@ function	fabriclib-dns|src/fabriclib/dns/drop_removed_names.py|drop_removed_name
 function	fabriclib-dns|src/fabriclib/dns/edit_tsig_names.py|_names	1	
 function	fabriclib-dns|src/fabriclib/dns/edit_tsig_names.py|_scope	2	
 function	fabriclib-dns|src/fabriclib/dns/edit_tsig_names.py|edit_tsig_names	3	
+function	fabriclib-dns|src/fabriclib/dns/file_zones.py|file_zones	1	
 function	fabriclib-dns|src/fabriclib/dns/find_changed_zones.py|_not_loaded	2	
 function	fabriclib-dns|src/fabriclib/dns/find_changed_zones.py|find_changed_zones	1	
 function	fabriclib-dns|src/fabriclib/dns/format_value.py|format_value	1	
@@ -3720,6 +3765,7 @@ function	fabriclib-samba|src/fabriclib/samba/run_domain_command.py|run_domain_co
 function	fabriclib-samba|src/fabriclib/samba/run_gpo_command.py|_files	1	
 function	fabriclib-samba|src/fabriclib/samba/run_gpo_command.py|run_gpo_command	2	
 function	fabriclib-samba|src/fabriclib/samba/run_signin_suffix_command.py|run_signin_suffix_command	1	
+function	fabriclib-samba|src/fabriclib/samba/same_domain.py|same_domain	1	
 function	fabriclib-samba|src/fabriclib/samba/set_domain_password_policy.py|set_domain_password_policy	1	
 function	fabriclib-samba|src/fabriclib/samba/set_gpo_policy.py|set_gpo_policy	1	
 function	fabriclib-samba|src/fabriclib/samba/set_kerberos_policy.py|set_kerberos_policy	1	
@@ -3836,7 +3882,7 @@ function	fabriclib-setup|src/fabriclib/setup/advanced/setup_menu.py|setup_menu	3
 function	fabriclib-setup|src/fabriclib/setup/apply_plan_defaults.py|apply_plan_defaults	1	
 function	fabriclib-setup|src/fabriclib/setup/ask_ad_domain.py|_number	1	0.6.4 / 2026-10-09
 function	fabriclib-setup|src/fabriclib/setup/ask_ad_domain.py|_rule	3	0.6.4 / 2026-10-09
-function	fabriclib-setup|src/fabriclib/setup/ask_ad_domain.py|ask_ad_domain	2	
+function	fabriclib-setup|src/fabriclib/setup/ask_ad_domain.py|ask_ad_domain	2	0.11.0 / 2026-12-31
 function	fabriclib-setup|src/fabriclib/setup/ask_dc_name.py|ask_dc_name	1	0.7.2 / 2026-10-18
 function	fabriclib-setup|src/fabriclib/setup/ask_first_admin.py|ask_first_admin	1	
 function	fabriclib-setup|src/fabriclib/setup/ask_kerberos.py|ask_kerberos	1	0.6.4 / 2026-10-09
@@ -4205,6 +4251,7 @@ function	fabriclib-setup|src/fabriclib/setup/start_unit.py|_unit_state	2	0.10.0 
 function	fabriclib-setup|src/fabriclib/setup/start_unit.py|start_unit	1	
 function	fabriclib-setup|src/fabriclib/setup/stop_for_copy.py|_still_running	1	
 function	fabriclib-setup|src/fabriclib/setup/stop_for_copy.py|stop_for_copy	2	
+function	fabriclib-setup|src/fabriclib/setup/take_ad_domain.py|take_ad_domain	1	
 function	fabriclib-setup|src/fabriclib/setup/uninstall.py|_reset_failed	3	
 function	fabriclib-setup|src/fabriclib/setup/uninstall.py|_stop_timers	2	
 function	fabriclib-setup|src/fabriclib/setup/uninstall.py|uninstall	1	

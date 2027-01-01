@@ -45,7 +45,7 @@ def _check(qid):
 def ask(qid, prompt, default=None):
     """Purpose: ask a person one question on the terminal: the only place fabric reads an answer (manual 1.1.5.6).
              What the person sees is the prompt exactly as given.
-    Inputs:  qid — the question's stable ID, "<area>.<name>" (e.g. "setup.ad_domain"; from the key for a prompt
+    Inputs:  qid — the question's stable ID, "<area>.<name>" (e.g. "setup.ad_netbios"; from the key for a prompt
              asked in a loop: "menu.vars.<key>"); prompt — str shown as input() shows it; default — returned when
              the answer is empty (None: the empty answer is returned).
     Returns: the answer with surrounding whitespace stripped, or default when it is empty and a default is given.

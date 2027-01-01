@@ -15,7 +15,7 @@ from fabriclib.samba.refuse_named_dc import refuse_named_dc
 from fabriclib.setup.detect_network import detect_network
 from fabriclib.security.check_signin_lowering import check_signin_lowering
 from fabriclib.samba.suggested_netbios import suggested_netbios
-from fabriclib.setup.ask_ad_domain import ask_ad_domain
+from fabriclib.setup.take_ad_domain import take_ad_domain
 from fabriclib.setup.ask_netbios import ask_netbios
 from fabriclib.samba.tier_policy_defaults import tier_policy_defaults
 from fabriclib.setup.common.ask_setting import ask_setting
@@ -112,8 +112,9 @@ def collect_vars(ctx, ask=True):
              this release no longer takes are listed and ignored (_drop_retired). Existing installs keep their
              digest-pinned images (upgrade_vars); image_* keys set explicitly are recorded in image_pins.
              Missing/invalid required values are asked for (defaults from detect_network; the first admin by
-             ask_first_admin); the AD domain is asked when missing (ask_ad_domain); the DC's name is never asked
-             (fabric names it, finish_vars' name_dc, 2.1.6.65): a --file or custom-vars.yaml that names it is
+             ask_first_admin); the AD domain, when missing, is the domain's own name (take_ad_domain,
+             2.1.6.126); the DC's name is never asked (fabric names it, finish_vars' name_dc, 2.1.6.65): a
+             --file or custom-vars.yaml that names it is
              refused while no DC is installed, and on an installed host the installed DC's name is kept over the
              file's; the rest takes defaults changed later (2.1.2.16): the password
              policy (DEFAULT_POLICY, a vars file's keys kept, 2.1.6.35), the memory (set_ram_capacity) and, on a
@@ -196,14 +197,17 @@ def collect_vars(ctx, ask=True):
         # the first Directory Administrator (user name, first and last names, an optional e-mail, password) is asked
         # by ask_first_admin, only when setup creates them (2.1.6.69, 2.1.6.93)
 
-        # The directory (manual 1.6.3): the AD domain is asked (permanent, 2.1.6.11); its password policy starts from
+        # The directory (manual 1.6.3): the AD domain is the domain's own name (2.1.6.126; permanent, 2.1.6.11)
+        # unless a vars file names another; an unattended file names it itself. Its password policy starts from
         # the default, a vars file's keys kept, and is changed later (2.1.6.35, 2.1.2.16)
-        if not data.get("ad_domain"):
-            if ctx.non_interactive:
+        if ctx.non_interactive:
+            if not data.get("ad_domain"):
                 raise SetupError("missing in the vars file: ad_domain (manual 1.1.9.7: the directory's domain is "
-                                 "permanent and has no default)")
+                                 "permanent and has no default; for the domain's own name, as setup takes it, set "
+                                 "it to the same name with ad_same_domain_ack: true beside it)")
+        elif not ctx.join_invitation:
             ctx.vars = data
-            ask_ad_domain(ctx)
+            take_ad_domain(ctx)                 # the domain's own name, nothing asked (2.1.6.126)
         # the Domain short name (1.6.3.20): asked once, with the AD domain; an install that has one keeps it
         if not data.get("ad_netbios") and not provisioned and not ctx.join_invitation:
             if ctx.non_interactive:

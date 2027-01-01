@@ -8,6 +8,8 @@ from fabriclib.dhcp.clear_stale_dhcp_names import clear_stale_dhcp_names
 from fabriclib.dhcp.hand_set_addresses import hand_set_addresses
 from fabriclib.dhcp.kea_key.kea_key import kea_key
 from fabriclib.dhcp.reload_kea import reload_kea
+from fabriclib.dns.ad_zone.errors import NotAllPublished
+from fabriclib.dns.ad_zone.publish_ad_zone import publish_ad_zone
 from fabriclib.dns.freeze_and_install import freeze_and_install
 from fabriclib.dns.install_zone_file import install_zone_file
 from fabriclib.dns.reload_zone import reload_zone
@@ -183,6 +185,13 @@ def restart_changed(paths, final_vars, secrets, state, bind_ids):
             if final_vars.get("install_keycloak") and install_sso_keytab(final_vars) and "keycloak" in running:
                 print("Restarting Keycloak (Kerberos sign-in keytab)...")
                 _quiet(["systemctl", "restart", "keycloak"], "Restart of keycloak", 180)
+            try:                                  # same-domain mode: fabric's records into AD's zone (1.4.1.15)
+                in_ad = publish_ad_zone(final_vars)
+                if in_ad and (in_ad["added"] or in_ad["changed"] or in_ad["removed"]):
+                    print(f"The domain's zone: {len(in_ad['added'])} name(s) added, {len(in_ad['changed'])} "
+                          f"changed, {len(in_ad['removed'])} removed")
+            except NotAllPublished as e:          # the rest is published: said, and the apply goes on
+                print(f"Warning: {e}")
             if write_bind_dlz(final_vars):        # the first provisioning: BIND now serves the AD zone
                 print("Restarting bind9 (the AD zone through DLZ)...")
                 _quiet(["systemctl", "restart", "bind9"], "Restart of bind9", 60)

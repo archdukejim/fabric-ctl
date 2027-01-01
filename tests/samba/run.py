@@ -74,12 +74,18 @@ check("refused: a sign-in suffix of one label; the AD domain itself; an extra eq
 # covers: setting:ad_domain -
 check("refused: no AD domain (it has no default)", refused({**GOOD, "ad_domain": ""}, "ad_domain is required"))
 check("refused: an AD domain of one label", refused({**GOOD, "ad_domain": "ad"}, "not a valid DNS domain"))
-check("refused: fabric's own domain (same-domain mode dropped, 2.1.6.11)",
-      refused({**GOOD, "ad_domain": "lan.test"}, "cannot be fabric's own domain"))
+# covers: setting:ad_same_domain_ack +-
+check("refused: fabric's own domain without its acknowledgement, saying it is same-domain mode and permanent "
+      "(1.6.3.19)", refused({**GOOD, "ad_domain": "lan.test"}, "Set ad_same_domain_ack: true")
+      and refused({**GOOD, "ad_domain": "lan.test", "ad_same_domain_ack": "yes"}, "that is same-domain mode"))
+check("accepted: fabric's own domain with the acknowledgement: same-domain mode",
+      not refused({**GOOD, "ad_domain": "lan.test", "ad_same_domain_ack": True}, ""))
 check("accepted: any other domain, not only the suggested ad.<domain>",
       not refused({**GOOD, "ad_domain": "corp.example.net"}, ""))
-check("refused: a parent of fabric's domain", refused({**GOOD, "ad_domain": "test.x", "domain": "lan.test.x"},
-                                                       "parent of fabric's domain"))
+check("refused: the name above fabric's domain, saying parent mode is not built, with the acknowledgement too",
+      refused({**GOOD, "ad_domain": "test.x", "domain": "lan.test.x"}, "parent mode, which is not built")
+      and refused({**GOOD, "ad_domain": "test.x", "domain": "lan.test.x", "ad_same_domain_ack": True},
+                  "parent mode, which is not built"))
 # covers: setting:ad_netbios -
 check("refused: a Domain short name over 15 characters, of digits only, or the host's own name (1.6.3.20)",
       refused({**GOOD, "ad_netbios": "A" * 16}, "at most 15") and refused({**GOOD, "ad_netbios": "12345"}, "only digits")
@@ -156,27 +162,51 @@ import io  # noqa: E402
 import types  # noqa: E402
 
 from fabriclib.samba.check_password_policy import DEFAULT_POLICY, check_password_policy  # noqa: E402
-from fabriclib.setup.ask_ad_domain import ask_ad_domain  # noqa: E402
+from fabriclib.setup.take_ad_domain import take_ad_domain  # noqa: E402
 
 
-def ask(answers):
-    """setup's directory question with these answers; the AD domain set and what was printed."""
-    feed, real = iter(answers), builtins.input
-    ctx = types.SimpleNamespace(vars={"domain": "lan.test"})
-    builtins.input = lambda prompt="": (print(prompt), next(feed))[1]
+def take(given, base=""):
+    """setup's directory step on these settings; the settings after it, what was printed, and whether anything was
+    asked (nothing may be)."""
+    real, asked = builtins.input, []
+    ctx = types.SimpleNamespace(vars=dict(given), deploy_base=base)
+    builtins.input = lambda prompt="": (asked.append(prompt), "")[1]
     out = io.StringIO()
     try:
         with contextlib.redirect_stdout(out):
-            ask_ad_domain(ctx)
+            take_ad_domain(ctx)
     finally:
         builtins.input = real
-    return ctx.vars, out.getvalue()
+    return ctx.vars, out.getvalue(), asked
 
 
-got, said = ask(["lan.test", ""])
-check("only the AD domain is asked: fabric's own domain refused, Enter takes the suggestion; no policy question",
-      got == {"domain": "lan.test", "ad_domain": "ad.lan.test"} and "a domain of two labels or more" in said
-      and "password" not in said.lower(), (got, said))
+got, said, asked = take({"domain": "lan.test"})
+check("a new install's AD domain is its own domain name, acknowledged, with nothing asked (2.1.6.126); what that "
+      "means is said, permanence included; no policy question",
+      got == {"domain": "lan.test", "ad_domain": "lan.test", "ad_same_domain_ack": True} and not asked
+      and "kept in the directory" in said and "permanent" in said and "password" not in said.lower(), (got, said))
+check("and the settings check takes what setup took",
+      not refused({**GOOD, "domain": got["domain"], "ad_domain": got["ad_domain"],
+                   "ad_same_domain_ack": got["ad_same_domain_ack"]}, ""))
+got, said, asked = take({"domain": "home.arpa"})
+check("home.arpa, the default, is taken, with one line saying two fabrics cannot both keep it and trust each other",
+      got["ad_domain"] == "home.arpa" and "cannot later trust each other" in said and not asked, said)
+check("negative: another domain gets no such line", "trust each other" not in take({"domain": "lan.test"})[1])
+got, said, asked = take({"domain": "lan.test", "ad_domain": "ad.corp.test"})
+check("negative: an AD domain a vars file named is kept as it is, apart, and nothing is said",
+      got == {"domain": "lan.test", "ad_domain": "ad.corp.test"} and said == "" and not asked, (got, said))
+got, said, asked = take({"domain": "new.test", "ad_domain": "old.test", "ad_same_domain_ack": True})
+check("a domain name changed before the domain exists: the AD domain setup took follows it",
+      got["ad_domain"] == "new.test" and got["ad_same_domain_ack"] is True and "new.test" in said, (got, said))
+import tempfile as _taken  # noqa: E402
+made = _taken.mkdtemp()
+os.makedirs(os.path.join(made, "samba", "data"), exist_ok=True)
+open(os.path.join(made, "samba", "data", ".fabric-provisioned"), "w").close()
+got, said, asked = take({"domain": "new.test", "ad_domain": "old.test", "ad_same_domain_ack": True}, made)
+check("negative: once the domain exists its name is never changed", got["ad_domain"] == "old.test" and said == "",
+      (got, said))
+got, said, asked = take({"domain": "lan.test", "ad_domain": "LAN.test", "ad_same_domain_ack": True})
+check("the same name again changes nothing and says nothing", got["ad_domain"] == "LAN.test" and said == "")
 try:
     check_password_policy(dict(DEFAULT_POLICY))
     ok_default = True

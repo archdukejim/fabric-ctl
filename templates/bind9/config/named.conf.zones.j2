@@ -4,6 +4,9 @@
 {% for zone_key, zone_records in dns.items() %}
 {% set zone_name = domain if zone_key == 'dynamic_zone_var' else zone_key %}
 {% set _ = local_zones.append(zone_name) %}
+{# same-domain mode (manual 1.4.1.15): the domain's own zone is AD's, answered from the DC's database through DLZ;
+   it has no file and no zone statement here, and fabric's records are published into it by the DC #}
+{% if not (zone_name == domain and (ad_domain | default('', true)) | lower == domain | lower) %}
 zone "{{ zone_name }}" {
     type master;
     file "/var/lib/bind/db.{{ zone_name }}";
@@ -61,6 +64,23 @@ zone "{{ zone_name }}" {
 {% endif %}
 {% endfor %}
 {% endif %}
+{% endfor %}
+    };
+};
+
+{% endif %}
+{% endfor %}
+{% for cz in challenge_zones | default([]) %}
+// same-domain mode (manual 1.4.1.15.4): AD's zone takes no TSIG update, so this challenge name is a zone of its own,
+// answered before AD's; only its key writes here (BIND's journal), fabric never rewrites the records
+zone "{{ cz.zone }}" {
+    type master;
+    file "/var/lib/bind/db.{{ cz.zone }}";
+    allow-query { {% for acl_name in bind_acls.keys() %}"{{ acl_name }}"; {% endfor %}};
+    allow-transfer { none; };
+    update-policy {
+{% for g in cz.grants %}
+        grant "{{ g.key }}" name {{ cz.zone }}. {{ g.types | join(' ') }};
 {% endfor %}
     };
 };

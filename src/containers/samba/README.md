@@ -144,3 +144,10 @@ and mounted read-only. `converge.py` runs as root inside the DC on its own datab
 | `domain_admin.py` | Whether a person is one of Domain Admins (RID 512, nested), for the console's Backups page (1.3.7.12) |
 | `signin_name.py` | The pass over people's one rule (1.6.3.21): the long name a person should have, and the names set by hand that are left alone |
 | `ensure_signin_suffixes.py` | The domain's sign-in suffixes (`uPNSuffixes`), fabric's record of the ones it listed (only those are ever taken off), and the pass over people's long names; nothing written where no suffix was ever set (1.6.3.21) |
+| `zone_publish_plan.py` | The publisher's plan in same-domain mode (1.4.1.15.2), pure: what a publish adds, changes, removes and leaves alone in AD's zone, the clashes it skips, and the list of its names written first and last |
+| `dns_record.py` | One record of AD's zone between the directory's packed form and the publisher's (type, value) pair (1.4.1.15.2) |
+| `read_zone.py` | Every live record of AD's zone for the domain; where that zone is kept |
+| `write_zone_node.py` | One name of AD's zone given exactly these records, or taken out |
+| `zone_published.py` | The publisher's list of the names it wrote, one entry each in `CN=dns-published,CN=fabric,CN=System` (no schema change) |
+| `publish_zone.py` | fabric's records written into AD's zone: added, changed, removed, clashes skipped and named; every record packed before anything is written |
+| `zone_tool.py` | The publisher's entry point (as root, like move_tool): publish, status, holders |

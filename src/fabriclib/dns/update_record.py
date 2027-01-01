@@ -5,6 +5,7 @@ from fabriclib.common.load_vars import load_vars
 from fabriclib.common.save_vars import save_vars
 from fabriclib.common.vars_lock import vars_lock
 from fabriclib.common.write_audit import write_audit
+from fabriclib.dns.ad_zone.refuse_held_name import refuse_held_name
 from fabriclib.dns.common.fabric_record import fabric_record
 from fabriclib.dns.constants import RECORD_TYPES
 from fabriclib.dns.drop_removed_names import drop_removed_names
@@ -34,7 +35,8 @@ def update_record(actor, key, rtype, index, expected_name, form, source="cli", s
              (unknown zone or type, index out of range, another name); "<name> is provided by fabric (…)" for one
              of fabric's own names (or, in a split, own_in_split's); "a CNAME with that name already exists";
              "nothing to change"; split_home's (a stale split); refuse_linked_name's (a
-             name in a linked zone); validate_record's;
+             name in a linked zone); refuse_held_name's (same-domain mode, a new name that is a joined machine's,
+             AD's or a challenge name); validate_record's;
              OSError or yaml.YAMLError from vars_lock, load_vars, save_vars, write_audit.
     Feeds:   agent route POST /v1/zones/<key>/records/update (fabric-agent, src/agent/post_dns)."""
     if rtype not in RECORD_TYPES:
@@ -58,6 +60,8 @@ def update_record(actor, key, rtype, index, expected_name, form, source="cli", s
         if home is not zone:
             own_in_split(data, key, new["name"])
         refuse_linked_name(data, key, new["name"])              # another server answers it (1.4.1.14)
+        if home is zone and new["name"] != old.get("name"):     # same-domain mode: a machine's or AD's (1.4.1.15.2)
+            refuse_held_name(data, key, rtype, new["name"])
         new = {**new, **{k: old[k] for k in KEPT if k in old and k not in new}}
         if new == old:
             raise ValidationError("nothing to change: the record is already so")

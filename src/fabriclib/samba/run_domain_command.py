@@ -161,6 +161,9 @@ def run_domain_command(v, args):
     if args[0] == "status":
         s = domain_status(v)
         print(f"domain {s['domain']} (realm {s['realm']}, Domain short name {s['netbios']})")
+        print("mode: same-domain (the AD domain is fabric's DNS domain; its DNS records are kept in the directory)"
+              if s["mode"] == "same-domain" else
+              f"mode: apart (fabric's DNS domain is {v.get('domain')}; the AD domain has a zone of its own)")
         print(f"this DC {s['dc']}: {'running' if s['running'] else 'NOT running'}")
         for line in s["roles"]:
             print(f"  {line}")
