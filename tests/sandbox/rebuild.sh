@@ -178,7 +178,7 @@ check "before setup: the settings file is written and the CA put in place" \
 check "the settings file names neither the old AD domain nor the host" \
     "! in_box 'grep -qE \"^(ad_domain|domain|host_ip|hostname|dc_name):\" /root/fabric-carry-over/vars.yaml'"
 # what setup asks and the carry-over never brings (3.2.4.2 step 7), answered in the file
-in_box "{ cat /root/fabric-carry-over/vars.yaml; printf 'domain: lan.test\nhostname: fabric-sbx\nhost_ip: $IP\nlan_cidr: $SUBNET\nlan_gateway: 10.81.0.1\nad_domain: lan.test\nad_same_domain_ack: true\n'; } > /root/vars-new.yaml"
+in_box "{ cat /root/fabric-carry-over/vars.yaml; printf 'domain: lan.test\nhostname: fabric-sbx\nhost_ip: $IP\nlan_cidr: $SUBNET\nlan_gateway: 10.81.0.1\nad_domain: lan.test\n'; } > /root/vars-new.yaml"
 in_box 'fabricctl setup --file /root/vars-new.yaml --non-interactive --yes --approve all --admin-password-file /root/admin-pw' \
     > "$OUT/setup-new.log" 2>&1
 check "the new install: setup completes in same-domain mode, on the carried CA" \

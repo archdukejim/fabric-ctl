@@ -575,7 +575,6 @@
 "setting:ad_password_policy": "templates/vars.yaml.j2"
 "setting:ad_realm": "templates/vars.yaml.j2"
 "setting:ad_rpc_ports": "templates/vars.yaml.j2"
-"setting:ad_same_domain_ack": "templates/vars.yaml.j2"
 "setting:ad_signin_suffix": "templates/vars.yaml.j2"
 "setting:ad_signin_suffixes_extra": "templates/vars.yaml.j2"
 "setting:ad_tier_password_policies": "templates/vars.yaml.j2"
