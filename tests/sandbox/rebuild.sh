@@ -11,6 +11,9 @@
 #      realm's signing keys; a second run adding nothing; doctor.
 #
 #   sudo tests/sandbox/rebuild.sh            (KEEP=1 leaves the sandbox running)
+#   sudo ROUTE=question tests/sandbox/rebuild.sh     the same rebuild through setup's own question, answered in a
+#                                                    terminal (answer_setup.py): one run in place of the carry-over's
+#                                                    commands around setup (1.3.7.16.4 as built)
 #
 # Shares the sandbox suite's lock: never runs beside it. Needs privileged Docker.
 # -----------------------------------------------------------------------
@@ -114,6 +117,51 @@ B="/root/kept/$(basename "$B")"
 in_box 'fabricctl uninstall --yes --no-backup' > "$OUT/uninstall.log" 2>&1
 check "fabric is uninstalled, the package kept" "! in_box 'test -e /opt/fabric/config/vars.yaml' && in_box 'command -v fabricctl' >/dev/null"
 
+if [ "${ROUTE:-commands}" = question ]; then
+echo "--- step 5 to 8 as one run: setup's own question, answered in a terminal (1.3.7.16.4 as built)"
+# what a person types: yes to the carry-over, the bundle and its key, yes at its plan, then what is never carried
+# (3.2.4.2 step 7), the first administrator's password, and Proceed. Every other question gets Enter, its default
+cat > "$OUT/rules.json" <<RULES
+[["Carry over from an install that exists", "y"],
+ ["The bundle: its number", "$B"],
+ ["The bundle's passphrase", {"file": "/root/bundle-pw"}],
+ ["Carry these over", "y"],
+ ["DNS domain \\\\(e\\\\.g\\\\.", "lan.test"],
+ ["This host's name", "fabric-sbx"],
+ ["This host's LAN address", "$IP"],
+ ["LAN subnet \\\\(CIDR\\\\)", "$SUBNET"],
+ ["LAN gateway", "10.81.0.1"],
+ ["Password for .*not shown", {"file": "/root/admin-pw"}],
+ ["The same again", {"file": "/root/admin-pw"}],
+ ["\\\\[P\\\\]roceed.*\\\\[Q\\\\]uit", "p", "last"]]
+RULES
+docker cp "$OUT/rules.json" "$NAME:/root/rules.json"
+docker cp "$REPO/tests/sandbox/answer_setup.py" "$NAME:/root/answer_setup.py"
+# covers: ask:setup.carry_over ask:carry_over.bundle ask:carry_over.key ask:carry_over.start +
+in_box 'python3 /root/answer_setup.py /root/rules.json /root/setup-question.log' > "$OUT/answers.log" 2>&1
+echo "setup's exit status: $?" >> "$OUT/answers.log"
+docker cp "$NAME:/root/setup-question.log" "$OUT/setup-new.log"
+in_box 'cat /opt/fabric/config/setup-run.yaml' > "$OUT/setup-run.yaml" 2>/dev/null
+# the checks below read the commands' three logs: on this route all of it is the one terminal's
+for f in plan carry-before plan-after carry-after; do cp "$OUT/setup-new.log" "$OUT/$f.log"; done
+check "setup asks the carry-over, its bundle, its key and its yes, and ends well" \
+    "grep -q 'Carry over from an install that exists' '$OUT/answers.log' && grep -q 'The bundle: its number' '$OUT/answers.log' \
+     && grep -q 'Carry these over' '$OUT/answers.log' && grep -qx \"setup's exit status: 0\" '$OUT/answers.log'"
+check "the plan of every part is shown before the yes, then the settings and the CA are carried" \
+    "grep -q '^settings:' '$OUT/setup-new.log' && grep -q '^people:' '$OUT/setup-new.log' \
+     && grep -q 'settings written to /root/fabric-carry-over/vars.yaml' '$OUT/setup-new.log' \
+     && grep -q 'the CA put in place' '$OUT/setup-new.log'"
+check "the new install: setup completes in same-domain mode, on the carried CA" \
+    "grep -q 'fabric is ready' '$OUT/setup-new.log' && in_box 'grep -qx \"ad_domain: lan.test\" /opt/fabric/config/vars.yaml'"
+check "the rest is carried by setup's own run once its last step is done, and the run's record says so" \
+    "grep -q 'carrying over the rest from' '$OUT/setup-new.log' && grep -q '  dns: ' '$OUT/setup-new.log' \
+     && grep -q '  people: ' '$OUT/setup-new.log' && grep -q '  signin: the realm carried whole' '$OUT/setup-new.log' \
+     && grep -qx 'state: done' '$OUT/setup-run.yaml' \
+     && awk '/^carried:/{c=1;next} /^[^ ]/{c=0} c && /^  state: done/{f=1} END{exit !f}' '$OUT/setup-run.yaml'"
+check "the bundle's key is in no record, no log and no file left behind" \
+    "! grep -qF \"\$(cat '$OUT/bundle-pw')\" '$OUT/setup-new.log' '$OUT/answers.log' \
+     && ! in_box 'grep -rqF \"\$(cat /root/bundle-pw)\" /opt/fabric/config /run/fabric-setup 2>/dev/null'"
+else
 echo "--- step 5 to 7: the plan, the settings and the CA carried, setup in same-domain mode"
 # covers: cli:carry-over.plan +
 in_box "fabricctl carry-over plan $B --key-file /root/bundle-pw" > "$OUT/plan.log" 2>&1
@@ -145,6 +193,7 @@ in_box "fabricctl carry-over run $B --yes --key-file /root/bundle-pw" > "$OUT/ca
 check "the run carries dns, the address plan, people and signin" \
     "grep -q '  dns: ' '$OUT/carry-after.log' && grep -q '  people: ' '$OUT/carry-after.log' \
      && grep -q '  signin: the realm carried whole' '$OUT/carry-after.log'"
+fi
 in_box 'python3 /root/rebuild_state.py read' > "$OUT/after.json" 2> "$OUT/after.err"
 same() { [ "$(state "$OUT/before.json" "$1")" = "$(state "$OUT/after.json" "$1")" ] && [ -n "$(state "$OUT/after.json" "$1")" ]; }
 check "the AD domain is the domain's own name now" \

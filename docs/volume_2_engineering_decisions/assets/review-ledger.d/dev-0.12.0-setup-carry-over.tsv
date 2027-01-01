@@ -8,13 +8,13 @@ src/fabriclib/setup/README.md	8f8c27c1a590bd39c45a866632baefcd6a542d8a	2027-01-0
 src/fabriclib/setup/ask_carry_over.py	fdc2a5c55f507436b291507ab6056be7ccc13804	2027-01-01	
 src/fabriclib/setup/context.py	7a419f9f3553392eab63d03309c804ab55311e57	2027-01-01	
 src/fabriclib/setup/detach/README.md	b034397ca38845aaf1ec256970f8eb08a5d19747	2027-01-01	
-src/fabriclib/setup/detach/hand_over.py	a02d9ca8107b2d559999916e86fcb7045f85e055	2027-01-01	
+src/fabriclib/setup/detach/hand_over.py	7e0e2fcb6658109375cdaebf2df90d4c3638dbc6	2027-01-01	
 src/fabriclib/setup/detach/run_carry_over.py	40714515a941730ba06c569fc02c0127499a746c	2027-01-01	
 src/fabriclib/setup/detach/run_worker.py	66325338515dbd53f40df91e0e78d85a110cfa73	2027-01-01	
 src/fabriclib/setup/run_setup.py	1629d8cdc0ad1804ed992363b0ba9c810c6cda68	2027-01-01	
 src/fabriclib/setup/site/README.md	864c9f789891058efaf3dc154d6c0b263d3bab62	2027-01-01	
 src/fabriclib/setup/site/ask_restore.py	9f7b1601e5eaee7c32d67a004be6aeb887bef380	2027-01-01	
-src/fabriclib/setup/site/ask_start.py	f213baf12aa36868910f30166d008f8ee3f8755f	2027-01-01	
+src/fabriclib/setup/site/ask_start.py	a33329c3a946f4bb6e9b8f246e9370f4306ebcf4	2027-01-01	
 src/fabriclib/setup/site/guided_site.py	5ee924eb9bb35757831ddbe2b7d2921bb9ceb088	2027-01-01	
 src/fabriclib/setup/site/listener/page_for.py	99144cf3e1dbe8c24563e0c632eb87253e3bec81	2027-01-01	
 src/fabriclib/setup/site/listener/request_handler.py	a72c977b611cfcb6897aca1c6bbf79e9477367fb	2027-01-01	
@@ -23,6 +23,9 @@ src/fabriclib/setup/site/question_view.py	6107567780bad3bbc7fb30d8f699aabdbb9e91
 tests/carryover/carry_over_test.py	baa5f3b86edbe80487d2c5e36637b83880b32c84	2027-01-01	
 tests/entrypoints.yaml	021c230bfe09f673b4ecf7fd9d2c2771af06ed52	2027-01-01	
 tests/run-all.sh	33792f439e9c33cf36e53dda9f829a2c9e35f245	2027-01-01	
+tests/sandbox/README.md	3748439f8aee479c73180463af9013b2ab236336	2027-01-01	
+tests/sandbox/answer_setup.py	e7487b983a41a9dc8b56f0a1582d83d8de01295c	2027-01-01	
+tests/sandbox/rebuild.sh	bb694b9f97e09886f32f6687bdd85111bb353066	2027-01-01	
 tests/setup/README.md	6a4d21ed3edf02ee7dc9f443cc8b71e5fa0a94fd	2027-01-01	
 tests/setup/ask_carry_over_test.py	706ca18b9318dca7b30f2eb8dc60d1292d51ef96	2027-01-01	
 tests/setup/detach/README.md	9143aabb6463c7d88616f92a8c826d2e0b7075af	2027-01-01	
@@ -30,3 +33,4 @@ tests/setup/detach/hand_over_test.py	1b99c8703c878e87381ad79bd0fe43421b294eae	20
 tests/setup/detach/run_carry_over_test.py	778cc89e415633c9e4c88901c136e930eb6b766b	2027-01-01	
 tests/setup/detach/run_worker_test.py	6fa15a3a716688d64e98328951b7821ccd363f13	2027-01-01	
 tests/setup/site/ask_restore_test.py	52fbd191be2f1fab72d37688ce5c910678b46b2b	2027-01-01	
+tests/setup/site/upload_test.py	a4aaea73439d6b7bebb3c898b51fa5079f575064	2027-01-01	

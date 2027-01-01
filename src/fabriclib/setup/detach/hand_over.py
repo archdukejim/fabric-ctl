@@ -44,7 +44,8 @@ def hand_over(ctx, steps, record, launch=launch_worker, follow=follow_run, detac
              ctx.carry_key handed over with the other secrets); launch, follow, detach — launch_worker,
              follow_run, can_detach (tests give their own); handoff_dir — where the hand-off file goes.
     Returns: the run's exit status (follow_run's: 0, 1, 130); on a host not booted with systemd, said so, the steps
-             run here (run_steps) with the same record, and after them the rest of a carry-over (run_carry_over). The record gets a new id, state "running", the hand-off
+             run here (run_steps) with the same record, and after them the rest of a carry-over (run_carry_over).
+             The record gets a new id, state "running", the hand-off
              file's path (None without secrets), started; the previous run's hand-off file, if one was left, is
              removed. While deploy is ahead, ctx.vars is saved to fabric.yaml first (the unit reads its settings from
              it, as deploy does).

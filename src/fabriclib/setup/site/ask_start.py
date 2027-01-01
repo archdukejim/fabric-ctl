@@ -10,7 +10,8 @@ def ask_start():
     Fails:   never for a bad answer: it is said, and asked again.
     Feeds:   setup/run_setup (once the site is open)."""
     while True:
-        answer = ask("setup.start", "[N]ew install, [R]estore from a backup, or [C]arry over from an old install? [n]: ", "n").strip().lower()
+        answer = ask("setup.start", "[N]ew install, [R]estore from a backup, or [C]arry over from an old install? "
+                     "[n]: ", "n").strip().lower()
         if answer in ("n", "new"):
             return "new"
         if answer in ("r", "restore"):
