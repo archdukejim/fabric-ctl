@@ -30,6 +30,7 @@ src/fabriclib/dns/file_zones.py	0290db2a475d258c41d325d31be9c07627b8af6b	2027-01
 src/fabriclib/dns/publish_plan_records.py	ed6a2eb7c1d9539f9f06cb15492d2f16b928da27	2027-01-01	
 src/fabriclib/dns/update_record.py	d0d1fa366d1f49bf41cb7f6b7cc8f5561171b0c1	2027-01-01	
 src/fabriclib/dns/zone_detail.py	5d641d3c57d192316820daf65e9a018df9288b23	2027-01-01	
+src/fabriclib/keycloak/install_sso_keytab.py	65e6f6f6f7671e3f48ffab4fbb9e1047c39bfdd2	2027-01-01	
 src/fabriclib/menu/edit_dns_zone.py	f127eda156c3da5c48e14295e85103afa6343ba2	2027-01-01	
 src/fabriclib/samba/domain_status.py	54df8023e63aead8380d56cc98caddc7b495f104	2027-01-01	
 src/fabriclib/samba/run_domain_command.py	196ce1f5e51787659d97a991bff36e618188a33d	2027-01-01	

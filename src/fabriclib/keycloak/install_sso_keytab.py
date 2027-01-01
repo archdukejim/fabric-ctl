@@ -29,7 +29,8 @@ def install_sso_keytab(v):
     krb5 = (f"# fabric (manual 2.3.6.2.6.2): Keycloak accepts tickets of the AD realm for fabric's names\n"
             f"[libdefaults]\n  default_realm = {realm}\n  dns_lookup_kdc = false\n  rdns = false\n"
             f"[realms]\n  {realm} = {{\n    kdc = {v['host_ip']}\n  }}\n"
-            f"[domain_realm]\n  .{v['domain']} = {realm}\n  .{v['ad_domain']} = {realm}\n")
+            f"[domain_realm]\n" + "".join(                       # each name once (same-domain mode: one name)
+                f"  .{name} = {realm}\n" for name in dict.fromkeys((v["domain"], v["ad_domain"]))))
     changed = write_file_if_changed(os.path.join(folder, "krb5.conf"), krb5, 0o444, 0, gid)
     with open(src, "rb") as f:
         data = f.read()
