@@ -144,7 +144,7 @@ tests/proxy/sync_apps_gate_test.py	0bbfc3802f2e48af61d13e4d27ff50948233de1a	2027
 tests/render.py	f104b6f454ec933d0a49c077dfe2a5ea936f1a36	2027-01-01	
 tests/run-all.sh	2cd41e3711eb9c817723092dc2036e77a98a1c40	2027-01-01	
 tests/sandbox/login_test.py	ae3484a0df80cf7f0f257512bfb56984f3a23b2f	2027-01-01	
-tests/sandbox/rebuild.sh	a33b4d74a97c9fd1cee02e5a18ed2cc73306a277	2027-01-01	
+tests/sandbox/rebuild.sh	07663c76cb4820f0dec437dcd510666bf1ae737b	2027-01-01	
 tests/sandbox/rebuild_state.py	72f6af2792368255a231fefc0fb9b81224f4a41d	2027-01-01	
 tests/sandbox/run.sh	242284202f8a7c65687bb2ea052060ce202eb0be	2027-01-01	
 tests/theme/README.md	421c8acd195635a47c004d020e772363f3bc1a2c	2027-01-01	
