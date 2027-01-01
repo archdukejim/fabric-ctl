@@ -38,6 +38,7 @@ src/fabriclib/carryover/write_settings_file.py	78057bcb3f3d9264c35a959db297816b9
 src/fabriclib/cli.py	4a40c0db99cf4d9e939cf761e25187f488cb836f	2027-01-01	
 src/fabriclib/pki/common/README.md	8710d25ae0a752df3c030a771164df624c5e558c	2027-01-01	
 src/fabriclib/pki/common/cert_fingerprint.py	a038442e870451923a8d570ab81a30ca3f119687	2027-01-01	
+src/ux/cli/fabricctl	6758c00c4a993564441dfd72c7b7e85065bbfa9e	2027-01-01	
 tests/README.md	029fd96de8a0d5339bd153af110efeae957dbdca	2027-01-01	
 tests/backup/make_backup_test.py	e3178e1372dcd8c61bfdadbeb3ce78dcd4d31c42	2027-01-01	
 tests/carryover/README.md	bd54195eed08297afb882a37ed6715fbda23ef35	2027-01-01	
