@@ -70,5 +70,6 @@ seconds (`publish_zone_list.py`).
 | `publish_plan_records.py` | The same quick path for the address plan's DNS (Sync now): the zone list, and every zone whose records changed reloaded under the running BIND |
 | `common/` | Helpers shared by these files |
 | `links/` | Linked zones: zones another DNS server answers (2.1.4.19, 1.4.1.14) |
+| `ad_zone/` | Same-domain mode: fabric's records in AD's zone, through the DC's publisher (1.4.1.15) |
 | `split/` | Split DNS: a record answering one VLAN alone (2.1.4.16) |
 | `changed_names.py` | The names whose records an apply or Sync now is about to change, so the filtering resolver forgets them (2.1.10.46) |

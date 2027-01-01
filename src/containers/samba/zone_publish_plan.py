@@ -73,7 +73,7 @@ def zone_publish_plan(wanted, held, published, machines=()):
              the next: a name is on the list before its record exists and until its record is gone.
     Inputs:  wanted — dict, name -> iterable of (type, value), the zone's records as vars.yaml holds them after the
              render; held — dict, name -> iterable of (type, value), every live record of AD's zone; published —
-             iterable of names the publisher wrote before (fabricDnsPublished); machines — iterable of the joined
+             iterable of names the publisher wrote before (zone_published); machines — iterable of the joined
              machines' names, to say whose a clashing name is.
     Returns: dict: add, change (name -> sorted list of (type, value) to write as the name's whole record set; for
              `@`, the DC's records it holds among them),
