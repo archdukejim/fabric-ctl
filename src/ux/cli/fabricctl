@@ -6,6 +6,7 @@
 #   setup / reinstall / uninstall / restore / help
 #                                  -> the packaged code (an upgraded package
 #                                     is what gets deployed)
+#   carry-over, before setup       -> the packaged code too
 #   everything else                -> the deployed install
 set -euo pipefail
 SRC=/usr/lib/fabricctl/fabric
@@ -28,6 +29,8 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 if [ ! -f "$INSTALL/lib/manage.sh" ]; then
+    # the carry-over's first parts run before setup (manual 1.3.7.16, 4.3.7): from the packaged code, as setup does
+    if [ "${1:-}" = carry-over ]; then exec python3 "$SRC/lib/fabriclib/cli.py" "$@"; fi
     echo "fabric is not set up on this host yet. Run: sudo fabricctl setup   (or: --file vars.yaml)" >&2
     exit 1
 fi

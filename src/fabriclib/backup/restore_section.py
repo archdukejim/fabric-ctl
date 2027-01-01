@@ -126,6 +126,7 @@ def restore_section(base, config_dir, path, section, key, installed_version, act
             if manifest.get("method") == "online":
                 folder = os.path.join(DUMPS, section)
                 dumps = sorted(os.listdir(folder)) if os.path.isdir(folder) else []
+                dumps = [d for d in dumps if d != "carry-over"]      # a carry-over's file, not a restore's
                 if section == "directory" and dumps:
                     write_restore_pending(config_dir, {"directory": os.path.join(folder, dumps[0])})
                     load_directory_dump(base, config_dir)

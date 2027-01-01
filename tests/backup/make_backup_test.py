@@ -57,6 +57,8 @@ def plan(base, v, method, only=None):
 def bundle(plan_, host, meta, kind, passphrase=None, public_key=None, folder=None):
     extra = dict((s, x) for s, _, x, _ in plan_).get("secrets")
     packed["secrets"] = sorted(os.listdir(extra)) if extra else []
+    people = dict((s, x) for s, _, x, _ in plan_).get("directory")
+    packed["directory"] = sorted(os.listdir(people)) if people else []
     packed["meta"] = meta
     path = os.path.join(tmp, f"fabric-{host}-20261123T000000Z-{kind}.fabric.tar")
     open(path, "w").close()
@@ -87,6 +89,56 @@ check("the manifest carries fabric_subnet and the plan's subnets, for a restore'
       and packed["meta"]["plan_subnets"] == [{"name": "iot", "cidr": "10.20.0.0/24"}], packed["meta"])
 mb.make_backup(tmp, {"hostname": "fabric-1"}, "/x/fabric-secrets.yml", "manual", "online", passphrase="p" * 12)
 check("...fabric_subnet's default when the settings leave it out", packed["meta"]["fabric_subnet"] == "10.255.0.0/24")
+
+# the carry-over's people file (1.3.7.17): read from the DC before any stop, packed with the directory
+check("a host with no domain: the bundle is made, and its manifest names no people part",
+      packed["meta"]["carry_over"] == ["settings", "pki", "dns"] and packed["directory"] == [], packed)
+# its address plan too (dump_plan), read the same way and named as the part `plan`
+os.makedirs(os.path.join(tmp, "samba", "data"))
+
+
+def people(v, dest_dir):
+    events.append("people")
+    os.makedirs(os.path.join(dest_dir, "carry-over"))
+    open(os.path.join(dest_dir, "carry-over", "people.json"), "w").write("{}")
+
+
+def plan_with_directory(base, v, method, only=None):
+    return [("secrets", [], None, None), ("directory", [], None, None)]
+
+
+def address_plan(v, dest_dir):
+    events.append("plan")
+    os.makedirs(os.path.join(dest_dir, "carry-over"), exist_ok=True)
+    open(os.path.join(dest_dir, "carry-over", "plan.json"), "w").write("{}")
+
+
+mb.dump_people, mb.dump_plan, mb.backup_plan = people, address_plan, plan_with_directory
+for method in ("online", "cold"):
+    events.clear()
+    mb.make_backup(tmp, {"hostname": "fabric-1"}, "/x/fabric-secrets.yml", "manual", method, passphrase="p" * 12)
+    check(f"{method}: the people file is read while the DC runs" + (", before the stop" if method == "cold" else "")
+          + ", packed with the directory section, and the manifest names the part",
+          packed["directory"] == ["carry-over"] and {"people", "plan"} <= set(packed["meta"]["carry_over"])
+          and (max(events.index("people"), events.index("plan")) < events.index("stop") if method == "cold"
+               else {"people", "plan"} <= set(events)),
+          (events, packed))
+events.clear()
+mb.make_backup(tmp, {"hostname": "fabric-1"}, "/x/fabric-secrets.yml", "manual", "online", passphrase="p" * 12,
+               only={"directory"})
+check("negative: a safety bundle of one section reads no people file and no plan file",
+      "people" not in events and "plan" not in events, events)
+
+
+def no_dc(v, dest_dir):
+    raise mb.ValidationError("the domain controller is not running")
+
+
+mb.dump_people = mb.dump_plan = no_dc
+mb.make_backup(tmp, {"hostname": "fabric-1"}, "/x/fabric-secrets.yml", "manual", "online", passphrase="p" * 12)
+check("negative: the DC not answering: the bundle is still made, and its manifest names no people part",
+      "people" not in packed["meta"]["carry_over"] and "plan" not in packed["meta"]["carry_over"]
+      and packed["directory"] == [], packed)
 
 print(f"\n{'all passed' if not FAILED else f'{FAILED} failed'}")
 sys.exit(1 if FAILED else 0)

@@ -9,16 +9,17 @@ UNTAR = ["tar", "--extract", "--file=-", "--xattrs", "--xattrs-include=*", "--ac
          "--same-permissions", "--same-owner"]
 
 
-def open_section(path, section, identity, dest="/"):
+def open_section(path, section, identity, dest="/", only=None):
     """Purpose: unpack one section of a checked bundle (check_bundle) into place, `age -d | zstd -d | tar -x`, owners,
              modes, ACLs and extended attributes as they were.
     Inputs:  path — the bundle; section — its name; identity — the bundle's private key (bundle_key_from.py);
              dest — where the archive's paths (absolute paths without their slash) go: "/" to put them back,
-             or a scratch folder (an online dump read before it is loaded).
+             or a scratch folder (an online dump read before it is loaded); only — the archive's paths to unpack
+             (files, or folders with all they hold; no slash in front), or None for all of it.
     Returns: None.
-    Fails:   ValidationError when age, zstd or tar fails (a wrong key, a section cut short); KeyError when the
-             section is not in the bundle.
-    Feeds:   restore_bundle, restore_section."""
+    Fails:   ValidationError when age, zstd or tar fails (a wrong key, a section cut short, a path in `only` the
+             section does not hold); KeyError when the section is not in the bundle.
+    Feeds:   restore_bundle, restore_section, carryover/read_source, carryover/place_ca."""
     with tarfile.open(path, mode="r:") as outer:
         src = outer.extractfile(f"{section}.tar.zst.age")
         rid, wid = os.pipe()
@@ -31,7 +32,8 @@ def open_section(path, section, identity, dest="/"):
         zstd = subprocess.Popen(["zstd", "-q", "-d", "-c"], stdin=age.stdout, stdout=subprocess.PIPE,
                                 stderr=errs["zstd"])
         age.stdout.close()
-        tar = subprocess.Popen([*UNTAR, f"--directory={dest}"], stdin=zstd.stdout, stderr=errs["tar"])
+        tar = subprocess.Popen([*UNTAR, f"--directory={dest}", *(only or [])], stdin=zstd.stdout,
+                               stderr=errs["tar"])
         zstd.stdout.close()
         try:
             for chunk in iter(lambda: src.read(1 << 20), b""):
