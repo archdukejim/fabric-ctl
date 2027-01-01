@@ -588,7 +588,7 @@ def applied(page, cookie):
     body = ""
     for _ in range(600):
         body = req("GET", f"/changes/{page}", ALICE, cookie=cookie)[3]
-        if 'http-equiv="refresh"' not in body:
+        if 'http-equiv="refresh" content="2"' not in body:       # its own reload, not the session's end
             break
         time.sleep(0.2)
     return html.unescape(body)

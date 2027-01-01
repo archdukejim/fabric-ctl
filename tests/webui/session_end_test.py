@@ -24,6 +24,7 @@ from webui.httpio.local_path import local_path  # noqa: E402
 from webui.session.find_session import find_session  # noqa: E402
 from webui.session.session_ends import session_ends  # noqa: E402
 from webui.views import timer_css  # noqa: E402
+from webui.views.render_page import render_page  # noqa: E402
 
 FAILED = 0
 IDLE = 2
@@ -138,6 +139,19 @@ check("a session past its longest life: to the sign-in, whatever its use", st ==
       and "old" not in app.sessions, (st, loc))
 st, loc, body, _ = req("GET", "/session/ended?next=/dns")
 check("negative: no session at all: to the sign-in", st == 303 and loc == "/login?next=%2Fdns", (st, loc))
+
+# --- a page that reloads itself keeps its own refresh: a browser obeys only the first one in a page
+ctx = {"user": "alice", "csrf": "t", "perms": [], "version": "0", "session": session_ends(900, 28800, 1000, 1000)}
+job = {"id": "j1", "kind": "backup", "state": "running", "log": [], "result": None, "started": 1000, "by": "alice"}
+running = render_page("job", ctx=ctx, job=job)
+check("a page that reloads itself has one refresh, its own (or it would stop updating), and still the warning",
+      running.count('http-equiv="refresh"') == 1 and '<meta http-equiv="refresh" content="2">' in running
+      and "/static/timer.css?warn=840" in running and 'class="session-warn"' in running, running[:700])
+done = render_page("job", ctx=ctx, job=dict(job, state="done"))
+check("...and once it stops reloading, the session's end leaves the page as on any other",
+      done.count('http-equiv="refresh"') == 1 and 'content="902;url=/session/ended?next=' in done, done[:700])
+check("negative: a page with no session has no refresh and no warning",
+      "http-equiv" not in render_page("ended", back="/") and "session-warn" not in render_page("ended", back="/"))
 
 server.shutdown()
 print("\nall passed" if not FAILED else f"\n{FAILED} FAILED")

@@ -1,5 +1,5 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
-docs/pending/dev-0.12.0-session-end/1.8.2.NEW-session-end.md	2356a473be30702a684d4dc1dbc43c94d17c6da5	2027-01-01	
+docs/pending/dev-0.12.0-session-end/1.8.2.NEW-session-end.md	bceea58c6f904f339a23dcad29eb5a620dafd8e6	2027-01-01	
 docs/pending/dev-0.12.0-session-end/4.8.1.NEW-session-end.md	7094aa30ad8bc8a97fce53e1c110466a953af033	2027-01-01	
 docs/volume_2_engineering_decisions/2.1.8-webui.md	4952ba6483f626ec1b1a4c90afcc7312596f820a	2027-01-01	
 src/webui/devpreview/dev_handler.py	bbcd058137ba1bdeca7354cfdb7e6306eef7f276	2027-01-01	
@@ -19,10 +19,10 @@ src/webui/views/ended_page.py	f713fa1aa5a2106f6e8ddd6617a1787be40f87f4	2027-01-0
 src/webui/views/timer_css.py	3d064f285bf10f167518db2bdd722c0646d822b5	2027-01-01	
 static/webui-app/app.css	2500da772c5633d02436a519bbb752ff4d213b2e	2027-01-01	
 templates/webui-app/README.md	b90ff9d2fbf0935a1238a1b249eca4781c2592bb	2027-01-01	
-templates/webui-app/base.html	313953a62847b7a0e695af0faa420e78f5de80e4	2027-01-01	
+templates/webui-app/base.html	745598ae5b75f28d66c1bc3e596c324453e821ed	2027-01-01	
 templates/webui-app/ended.html	902af8404d830af35324aad945b10a7cec34d29f	2027-01-01	
 tests/run-all.sh	7cf457a536897f94460e52d4ad0c629352b4e508	2027-01-01	
 tests/webui/README.md	2941d6369897390ad68a467b56705a77f46f2560	2027-01-01	
-tests/webui/session_end_test.py	232260a3e870d7a3356dad08ef849b97674dfb17	2027-01-01	
-tests/webui/test_container.py	3365c813a0ad7bcc65015918cc1874137fb35cfc	2027-01-01	
+tests/webui/session_end_test.py	c163ed151b5be06b7726c1be485c2de88ec5b115	2027-01-01	
+tests/webui/test_container.py	8c75a2af34ee886e74a678234a88508d5f9022c5	2027-01-01	
 tests/webui/test_devserver.py	15fb9921b41f62bac77671f773bb8ce2270920f2	2027-01-01	
