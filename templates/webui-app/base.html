@@ -5,11 +5,14 @@
 <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
 <link rel="stylesheet" href="/static/app.css">{% if ctx and ctx.colours %}<link rel="stylesheet" href="{{ ctx.colours }}">{% endif %}{% set own %}{% block head %}{% endblock %}{% endset %}{{ own }}
 {# the session's end on the page (manual 1.8.2): at the end the browser leaves the page, so nothing of it stays on
-   the screen; a minute before, the warning below shows. No script: a meta refresh and a timed stylesheet.
+   the screen; a minute before, the warning below shows. The console's one script (2.1.8.71) runs both, and "Stay
+   signed in" then keeps the page as it is. Without script, inside noscript: a meta refresh and a timed stylesheet.
    A page that reloads itself (a running job, pending changes) keeps its own refresh and gets none here: a browser
    obeys only the first, and each reload meets the session's end at the server anyway #}
-{% set ends = ctx.get('session') if ctx else none %}{% if ends and 'http-equiv="refresh"' not in own %}<meta http-equiv="refresh" content="{{ ends.left + 2 }};url=/session/ended?next={{ (ends.path or page or '/') | urlencode }}">
-{% endif %}{% if ends %}<link rel="stylesheet" href="/static/timer.css?warn={{ ends.warn }}&amp;shown={{ ends.shown }}">{% endif %}</head>
+{% set ends = ctx.get('session') if ctx else none %}{% if ends %}{% set ended = '/session/ended?next=' ~ ((ends.path or page or '/') | urlencode) %}
+<noscript>{% if 'http-equiv="refresh"' not in own %}<meta http-equiv="refresh" content="{{ ends.left + 2 }};url={{ ended }}">
+{% endif %}<link rel="stylesheet" href="/static/timer.css?warn={{ ends.warn }}&amp;shown={{ ends.shown }}"></noscript>
+<script src="/static/session.js" defer></script>{% endif %}</head>
 <body>
 {% if ctx %}
 {# the frame (manual 1.8.6.2): a bar across the top, the navigation down the left; on a narrow screen the navigation
@@ -39,12 +42,14 @@
     <button class="link">Sign out</button></form>
   </div></details>
 </header>
-{% if ends %}<div class="session-warn" role="alert"><div class="session-text">
-  {% if ends.by == 'idle' %}<p><strong>You will be signed out in {{ 'one minute' if ends.shown == 60 else ends.shown ~ ' seconds' }}.</strong>
-  The console signs out after {{ ends.minutes }} minute{{ '' if ends.minutes == 1 else 's' }} without use. Staying signed in loads this page again: what is typed in a form and not saved is lost.</p>
-  <form method="post" action="/session/keep"><input type="hidden" name="csrf" value="{{ ctx.csrf }}"><input type="hidden" name="next" value="{{ ends.path or page or '/' }}"><button>Stay signed in</button></form>
-  {% else %}<p><strong>Your session ends in {{ 'one minute' if ends.shown == 60 else ends.shown ~ ' seconds' }}.</strong>
-  A session lasts {{ ends.hours }} hours at most, however much it is used. Save your work now; you will be asked to sign in again.</p>{% endif %}
+{# both texts are drawn, the one that does not apply hidden: after "Stay signed in" the script may switch them #}
+{% if ends %}{% set count = 'one minute' if ends.shown == 60 else ends.shown ~ ' seconds' %}
+<div class="session-warn" role="alert" data-left="{{ ends.left }}" data-warn-for="{{ ends.shown }}" data-idle="{{ ends.idle }}" data-to-max="{{ ends.to_max }}" data-ended="{{ ended }}"><div class="session-text">
+  <div class="session-by" data-by="idle"{{ '' if ends.by == 'idle' else ' hidden' }}><p><strong>You will be signed out in <span class="session-count">{{ count }}</span>.</strong>
+  The console signs out after {{ ends.minutes }} minute{{ '' if ends.minutes == 1 else 's' }} without use.<span class="session-plain"> Staying signed in loads this page again: what is typed in a form and not saved is lost.</span></p>
+  <form method="post" action="/session/keep"><input type="hidden" name="csrf" value="{{ ctx.csrf }}"><input type="hidden" name="next" value="{{ ends.path or page or '/' }}"><button>Stay signed in</button></form></div>
+  <div class="session-by" data-by="max"{{ ' hidden' if ends.by == 'idle' else '' }}><p><strong>Your session ends in <span class="session-count">{{ count }}</span>.</strong>
+  A session lasts {{ ends.hours }} hours at most, however much it is used. Save your work now; you will be asked to sign in again.</p></div>
   </div><div class="session-left" aria-hidden="true"></div></div>{% endif %}
 {% if ctx.preview %}<p class="devbanner">DEV PREVIEW — sample data, no sign-in, nothing is saved or applied</p>{% endif %}
 {% if ctx.get('reminders') %}<div class="warn-text reminders" role="status"><strong>Reminder:</strong>{% if ctx.get('reminders_at') %} <span class="muted small">as read at {{ ctx.reminders_at | at_utc }}</span>{% endif %}

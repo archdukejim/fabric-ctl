@@ -1159,9 +1159,18 @@ check("audit log records TSIG and PKI actions", "TSIG_ADD" in body and "TSIG_SEC
 # the session's end on the page (manual 1.8.2): a minute's warning, then the page is left
 st, hd, sc, body = req("GET", "/audit", ALICE, cookie=session)
 check("a signed-in page leaves itself when the session would end (idle 900 s), and times its warning a minute before",
-      '<meta http-equiv="refresh" content="902;url=/session/ended?next=/audit">' in body
-      and 'href="/static/timer.css?warn=840&amp;shown=60"' in body and 'action="/session/keep"' in body
-      and "script" not in hd.get("Content-Security-Policy", ""), body[:600])
+      '<noscript><meta http-equiv="refresh" content="902;url=/session/ended?next=/audit">' in body
+      and 'href="/static/timer.css?warn=840&amp;shown=60"></noscript>' in body and 'action="/session/keep"' in body
+      and '<script src="/static/session.js" defer></script>' in body and 'data-left="900"' in body
+      and "script-src 'self'" in hd.get("Content-Security-Policy", "")
+      and "unsafe" not in hd.get("Content-Security-Policy", ""), body[:600])
+st, hd, sc, body = req("GET", "/static/session.js", ALICE)
+check("the console's one script (2.1.8.71) is served as a script",
+      st == 200 and hd.get("Content-Type", "").startswith("text/javascript") and "session-warn" in body, (st, hd))
+st, hd, sc, body = req("POST", "/session/keep", POSTH, {"csrf": csrf, "next": "/audit", "quiet": "1"}, cookie=session)
+check("Stay signed in, asked by the script -> 204, nothing to load", st == 204 and not hd.get("Location"), (st, hd))
+st, hd, sc, body = req("POST", "/session/keep", POSTH, {"csrf": "wrong", "quiet": "1"}, cookie=session)
+check("negative: ...refused without the page's token (403)", st == 403, st)
 st, hd, sc, body = req("GET", "/static/timer.css?warn=840&shown=60", ALICE)
 check("the warning's timing is a stylesheet (no inline style, no script)",
       st == 200 and hd.get("Content-Type", "").startswith("text/css") and "animation-delay:840s" in body, (st, body))

@@ -64,7 +64,8 @@ def post_action(h, sess, path, form):
              1.8.9.4);
              /settings/backups/… (Backups: now, schedule, restore, 1.3.7.9); /settings/… (the setup wizard: step,
              plan, import, apply, dismiss); /theme/change (the theme builder; only in the dev preview yet).
-    Returns: /session/keep (the session warning's "Stay signed in"): 303 to the form's next, a local path, else /;
+    Returns: /session/keep (the session warning's "Stay signed in"): 303 to the form's next, a local path, else /,
+             or 204 with no body when the form says quiet=1 (the page's script asked: the page stays as it is);
              /logout: session dropped, LOGOUT audited, 303 to Keycloak's logout URL clearing the session cookie;
              the rest as their route modules.
     Fails:   404 for an unknown path; agent errors propagate to handle_request (400, redirect to /login, 403, 503).
@@ -78,6 +79,8 @@ def post_action(h, sess, path, form):
         return h.redirect(h.app.oidc.logout_url(sess["id_token"], h.app.public_url + "/"),
                           [cookie_header(SESSION_COOKIE, "", 0)])
     if path == "/session/keep":         # the warning's button: this request is the use that puts the end off (1.8.2)
+        if form.get("quiet") == "1":    # asked by the page's script (2.1.8.71): nothing to load again
+            return h.send(204, "", "text/plain; charset=utf-8")
         return h.redirect(local_path(form.get("next")))
     if path.startswith("/bind9/zone/"):
         return zone_post(h, user, path, form)

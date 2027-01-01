@@ -95,7 +95,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Cross-Origin-Opener-Policy", "same-origin")
         self.send_header("Content-Security-Policy",
-                         "default-src 'none'; style-src 'self'; img-src 'self'; "
+                         "default-src 'none'; style-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; "
                          f"form-action 'self' {self.app.sso_origin}; frame-ancestors 'none'; base-uri 'none'")
         for k, v in (headers or []):
             self.send_header(k, v)
@@ -167,10 +167,11 @@ class Handler(BaseHTTPRequestHandler):
         Inputs:  method — 'GET' or 'POST'. Reads the path and query (first value per key), the client-certificate
                  headers, the session cookie, and for POST the Origin header and the form's csrf field.
         Returns: the response: /api/… → api_call (a product's client's call, passed to fabric-agent with its own
-                 token: no session is looked for); GET /static/app.css → 200 stylesheet; GET /static/timer.css →
-                 the session warning's delays; GET /session/ended → session_ended (a page whose timer ran out);
-                 GET /login and GET /oidc/callback → start_login / finish_login (no session needed); no valid
-                 session → 303 to /login; POST → post_action; GET → get_page.
+                 token: no session is looked for); GET /static/app.css → 200 stylesheet; GET /static/session.js →
+                 the console's one script (2.1.8.71); GET /static/timer.css → the session warning's delays; GET
+                 /session/ended → session_ended (a page whose timer ran out); GET /login and GET /oidc/callback →
+                 start_login / finish_login (no session needed); no valid session → 303 to /login; POST →
+                 post_action; GET → get_page.
         Fails:   403 without an accepted client certificate (when the web console requires one); 403 'CSRF check
                  failed' when Origin is not public_url or csrf does not match the session's; 400 with the message on
                  agentclient.ValidationError; 303 to /login on AuthError; 403 'Not allowed: …' on PermissionDenied;
@@ -197,6 +198,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, views.css(), "text/css; charset=utf-8")
             if path == "/static/favicon.svg" and method == "GET":   # the tab's icon, signed in or not
                 return self.send(200, views.favicon(), "image/svg+xml")
+            if path == "/static/session.js" and method == "GET":    # the console's one script (2.1.8.71)
+                return self.send(200, views.script(), "text/javascript; charset=utf-8")
             if path == "/static/timer.css" and method == "GET":     # a page's session warning, timed (1.8.2)
                 return self.send(200, views.timer_css(query), "text/css; charset=utf-8")
             if path == "/session/ended" and method == "GET":        # a page's own timer ran out: never counts as use
