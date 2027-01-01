@@ -50,4 +50,5 @@ tests/dns/ad_zone/refuse_held_name_test.py	3b46a2cf2c2dcaaf401075e1a3de6c700ac21
 tests/dns/ad_zone/wanted_records_test.py	1bcd5c1ea9f72d0141c92d49bd9ccfd148f4cdc4	2027-01-01	
 tests/samba/publish_zone.py	891d75148c8322d1ae104b7435a73ff08cc54d4c	2027-01-01	
 tests/samba/zone_publish_plan_test.py	9b546af4a592a3af2db876aaf064058363a5da48	2027-01-01	
-tests/sandbox/run.sh	ef41b798c904d0ffc67af99d6634ae6c20c589d0	2027-01-01	
+tests/sandbox/rfc2136_test.sh	27f6848dee8dfc4a887cbe66ec92ed2d6b302dc4	2027-01-01	
+tests/sandbox/run.sh	cc6f35a9badac228e25ac12cfa03fc06b17de0fe	2027-01-01	
