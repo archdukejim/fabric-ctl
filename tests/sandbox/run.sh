@@ -76,6 +76,8 @@ TSIG_SECRET=$(openssl rand -base64 32)
 # AD_DOMAIN=lan.test runs the whole suite in same-domain mode (manual 1.6.3.19): the AD domain is fabric's own, its
 # acknowledgement beside it.
 AD="${AD_DOMAIN:-ad.test}"
+REALM="${AD^^}"                          # the Kerberos realm
+AD_DN="DC=${AD//./,DC=}"                # the domain's DN
 MODE=""; [ "$AD" = lan.test ] && MODE="ad_same_domain_ack: true"
 cat > "$OUT/vars.yaml" <<EOF
 domain: lan.test
@@ -545,7 +547,7 @@ host_account() { in_box "docker exec samba ldbsearch -H /data/private/sam.ldb '(
 # covers: cli:setup +
 check "setup made the host a member with its own account: the keytab holds FABRIC-SBX\$'s keys only, never the DC's (0600), sssd runs" \
     "[ \"\$(in_box 'stat -c %a /etc/krb5.keytab /etc/sssd/sssd.conf' | sort -u)\" = 600 ] \
-     && in_box 'klist -k /etc/krb5.keytab' | grep -qF ' FABRIC-SBX\$@AD.TEST' && ! in_box 'klist -k /etc/krb5.keytab' | grep -qi 'DC-FABRIC-SBX' \
+     && in_box 'klist -k /etc/krb5.keytab' | grep -qF " FABRIC-SBX\$@$REALM" && ! in_box 'klist -k /etc/krb5.keytab' | grep -qi 'DC-FABRIC-SBX' \
      && ! in_box 'klist -k /etc/krb5.keytab' | grep -qi krbtgt \
      && in_box 'systemctl is-active sssd' | grep -qx active"
 # sssd starts its responders itself; the packages' socket units masked, none failed (1.6.7.8, 2.1.6.95)
@@ -673,7 +675,7 @@ DCNAME=$(in_box "sed -n 's/^ad_server = //p' /etc/sssd/sssd.conf")
 in_box "adcli update --domain=$AD --domain-controller=$DCNAME --computer-password-lifetime=0 --verbose" > "$OUT/adcli-update.log" 2>&1
 KVNO2=$(in_box 'klist -k /etc/krb5.keytab' | awk '/FABRIC-SBX\$@/ {print $1}' | sort -n | tail -1)
 in_box 'systemctl restart sssd; sss_cache -E' >/dev/null 2>&1
-host_kinit() { in_box "KRB5CCNAME=FILE:/tmp/cc-host kinit -k 'FABRIC-SBX\$@AD.TEST' && kdestroy -c FILE:/tmp/cc-host"; }
+host_kinit() { in_box "KRB5CCNAME=FILE:/tmp/cc-host kinit -k 'FABRIC-SBX\$@$REALM' && kdestroy -c FILE:/tmp/cc-host"; }
 check "the renewal sssd runs (adcli, from the host's keytab) changes the password: its keys move on, the host signs in with them, sssd still resolves the Directory Administrator (whose sign-in stays refused: 2.1.6.78)" \
     "[ -n '$KVNO1' ] && [ '${KVNO2:-0}' -gt '$KVNO1' ] && host_kinit && in_box 'getent passwd pat.admin' >/dev/null \
      && ! pam pat.admin /root/admin-pw"
@@ -720,7 +722,7 @@ check "password-policy --tier enterprise-admin shows fabric-admin's own policy (
     "in_box 'fabricctl domain password-policy --tier enterprise-admin' | grep -q 'lockout_threshold: 3'"
 in_box 'fabricctl domain password-policy --tier directory-admins --minimum-length 16' > "$OUT/tier-da.log" 2>&1
 check "password-policy --tier directory-admins --minimum-length 16: saved, applied, audited; the PSO on directory-admins says 16" \
-    "in_box \"docker exec samba ldbsearch -H /data/private/sam.ldb -b 'CN=fabric-directory-admins,CN=Password Settings Container,CN=System,DC=ad,DC=test' -s base msDS-MinimumPasswordLength\" | grep -qx 'msDS-MinimumPasswordLength: 16' \
+    "in_box \"docker exec samba ldbsearch -H /data/private/sam.ldb -b 'CN=fabric-directory-admins,CN=Password Settings Container,CN=System,$AD_DN' -s base msDS-MinimumPasswordLength\" | grep -qx 'msDS-MinimumPasswordLength: 16' \
      && in_box 'grep -q AD_TIER_PASSWORD_POLICY /opt/fabric/archive/audit.log'"
 in_box 'fabricctl domain password-policy --tier enterprise-admin --lockout-minutes 0' > "$OUT/tier-ea0.log" 2>&1
 # covers: cli:domain.password-policy -
@@ -1298,9 +1300,17 @@ agent_json /v1/zones/dynamic_zone_var/networks '{"actor": "sandbox", "networks":
 check "negative: the site's own domain mapped: refused, saying to split it" "grep -q 'never mapped' '$OUT/map-own.json'"
 agent_json /v1/apply '{"actor": "sandbox"}' > "$OUT/split-apply.json"
 check "applied" "grep -q '\"ok\": true' '$OUT/split-apply.json'"
-check "a LAN client: the split's answer from the resolver and from BIND, and its PTR" \
-    "[ \"\$(lan_dig @$IP split-name.lan.test)\" = 10.77.0.60 ] && [ \"\$(lan_dig -p $BIND_PORT @$IP split-name.lan.test)\" = 10.77.0.60 ] \
-     && [ \"\$(lan_dig -x 10.77.0.60 @$IP)\" = split-name.lan.test. ]"
+check "a LAN client: the split's answer from the resolver, and its PTR" \
+    "[ \"\$(lan_dig @$IP split-name.lan.test)\" = 10.77.0.60 ] && [ \"\$(lan_dig -x 10.77.0.60 @$IP)\" = split-name.lan.test. ]"
+if [ "$AD" = lan.test ]; then
+    # same-domain mode (1.4.1.15): the domain's zone is AD's, in BIND's default view only; a network's view has no
+    # zone of that name, so a LAN client gets the domain's answers, a split's among them, from the resolver alone
+    check "same-domain mode: BIND itself gives a LAN client no answer for the domain (the resolver does)" \
+        "[ -z \"\$(lan_dig -p $BIND_PORT @$IP split-name.lan.test)\" ]"
+else
+    check "a LAN client: the split's answer from BIND too" \
+        "[ \"\$(lan_dig -p $BIND_PORT @$IP split-name.lan.test)\" = 10.77.0.60 ]"
+fi
 check "...a name the split kept as it was, and the mapped zone" \
     "[ \"\$(lan_dig @$IP split-all.lan.test)\" = 10.77.0.51 ] && [ \"\$(lan_dig @$IP x.map.test)\" = 10.77.0.70 ]"
 check "a client in no such network: the All networks answer from both servers" \
