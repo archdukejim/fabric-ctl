@@ -186,6 +186,8 @@ check "negative: the password Keycloak read the old directory with opens nothing
      && [ \"\$(state '$OUT/after.json' 's[\"old directory password binds\"]')\" = refused ]"
 check "she signs in through Keycloak with the password she knows, by the client's old secret" \
     "[ \"\$(state '$OUT/after.json' 's[\"token\"][0]')\" = 200 ]"
+check "the token names her in the same groups, by the mapper set by hand on the client (crew among them)" \
+    "same 's[\"token groups\"]' && state '$OUT/after.json' 's[\"token groups\"]' | grep -q \"'crew'\""
 # covers: cli:carry-over.status +
 in_box 'fabricctl carry-over status' > "$OUT/status.log" 2>&1
 check "status names every part run" \

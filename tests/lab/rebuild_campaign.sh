@@ -92,8 +92,8 @@ if has proxies; then
          && [ \"\$(grep -c '^page .*rebuild-backend' '$OUT/client-before.txt')\" = 2 ] \
          && grep -q '^page app.$D:443 .*rebuild-app' '$OUT/client-before.txt'"
     signin > "$OUT/app-before.json" 2> "$OUT/app-before.err"
-    check "the old install: the person signs in to the app behind Caddy, through fabric" \
-        "grep -q '\"user\": \"alice\"' '$OUT/app-before.json'"
+    check "the old install: the person signs in to the app behind Caddy, through fabric, and the app sees her group" \
+        "grep -q '\"user\": \"alice\"' '$OUT/app-before.json' && grep -q '\"groups\": \[[^]]*\"crew\"' '$OUT/app-before.json'"
     on "$F" "$STATE read" > "$OUT/before.json" 2> "$OUT/before.err"
     check "the old install: she signs in through Keycloak and binds to the directory" \
         "[ \"\$(state '$OUT/before.json' 's[\"token\"][0]')\" = 200 ] \
@@ -127,7 +127,7 @@ if has rebuild; then
              --admin-password-file /root/lab-admin-pw > /tmp/lab-setup-new.log 2>&1; tail -4 /tmp/lab-setup-new.log' \
         > "$OUT/setup-new.log" 2>&1
     check "the new install: setup completes in same-domain mode, on the carried CA" \
-        "grep -q 'fabric is ready' '$OUT/setup-new.log' && on $F 'grep -qx \"ad_domain: $D\" /opt/fabric/config/vars.yaml'"
+        "on $F 'grep -q \"fabric is ready\" /tmp/lab-setup-new.log && grep -qx \"ad_domain: $D\" /opt/fabric/config/vars.yaml'"
     on "$F" "fabricctl carry-over run $B --yes --key-file /root/bundle-pw" > "$OUT/carry-after.log" 2>&1
     check "the run carries dns, the address plan, people and signin" \
         "grep -q '  dns: ' '$OUT/carry-after.log' && grep -q '  plan: ' '$OUT/carry-after.log' \

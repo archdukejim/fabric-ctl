@@ -7,6 +7,7 @@ The person's password is read from /root/person-pw and the client's secret from 
 the test); neither is printed. prepare keeps the password Keycloak reads the old directory with in
 /root/old-directory-pw (0600): read proves it opens nothing afterwards. REBUILD_CAMS and REBUILD_CAM name the
 plan's subnet and address where the sandbox's do not fit (the lab)."""
+import base64
 import hashlib
 import json
 import os
@@ -84,7 +85,12 @@ def prepare(v, s):
     kc.call("POST", f"/{realm}/clients",
             {"clientId": CLIENT, "secret": secret("/root/client-secret"), "publicClient": False,
              "directAccessGrantsEnabled": True, "redirectUris": ["https://app.example/cb"],
-             "protocol": "openid-connect"})
+             "protocol": "openid-connect",
+             # as an app that asks who is in which group: set by hand on the client, so it must be carried too
+             "protocolMappers": [{
+                 "name": "groups", "protocol": "openid-connect", "protocolMapper": "oidc-group-membership-mapper",
+                 "config": {"claim.name": "groups", "full.path": "false", "id.token.claim": "true",
+                            "access.token.claim": "true", "userinfo.token.claim": "true"}}]})
     kc.call("POST", f"/{realm}/identity-provider/instances",
             {"alias": IDP, "providerId": "oidc", "enabled": False,
              "config": {"clientId": "x", "clientSecret": "idp-" + secret("/root/client-secret"),
@@ -112,6 +118,11 @@ def read(v, s):
               "password": secret("/root/person-pw")})
     with open(ca) as f:
         root = cert_fingerprint(f.read())
+    try:                                    # the groups the token names her in, as the app reads them
+        body = token["access_token"].split(".")[1]
+        groups = sorted(json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))).get("groups") or [])
+    except (KeyError, TypeError, IndexError, ValueError):
+        groups = None
     plan = site_plan(read_plan(v, s, of=v["site_name"]), v["site_name"])
     cams = next((x for x in plan["subnets"] if x["cidr"] == CAMS), {})
     print(json.dumps({
@@ -146,6 +157,7 @@ def read(v, s):
         "identity provider": idp == 200,
         "signing keys": sorted(k["kid"] for k in keys.get("keys") or [] if k.get("kid")),
         "directory link": [(c.get("config") or {}).get("usersDn") for c in links],
+        "token groups": groups,
         "token": [status, sorted(token)[:1] if isinstance(token, dict) else str(token)[:80],
                   (token.get("error_description") if isinstance(token, dict) else "")],
     }, indent=1))

@@ -51,12 +51,17 @@ apt-get install -y -qq caddy >/dev/null
 echo "--- fabric's root trusted, and fabric's DNS used"
 install -m 0644 /root/fabric-root.crt "$ROOT"
 update-ca-certificates >/dev/null
+# in the machine's own network settings (netplan names the lab's NIC as the link is named, 3.1.5.3), as an owner's
+# machine has it: a setting made with resolvectl alone is lost when the network is configured again (run 1)
 LINK=$(ip -o route show default | awk '{print $5; exit}')
-resolvectl dns "$LINK" "$F"
-resolvectl domain "$LINK" "~."
+netplan set "ethernets.$LINK.nameservers.addresses=null"      # set alone adds to the list: the old server stays first
+netplan set "ethernets.$LINK.nameservers.addresses=[$F]"
+netplan apply
+for i in $(seq 1 12); do getent hosts "ca.$D" >/dev/null && break; sleep 5; done
 for n in ca caddy app nginx backend sso; do
     getent hosts "$n.$D" >/dev/null || { echo "refused: $n.$D does not resolve through fabric at $F" >&2; exit 1; }
 done
+resolvectl dns "$LINK" | grep -q "$F" || { echo "refused: $LINK does not use fabric's DNS at $F" >&2; exit 1; }
 
 echo "--- what the proxies proxy to, and the app"
 install -d -m 0755 /srv/rebuild-backend

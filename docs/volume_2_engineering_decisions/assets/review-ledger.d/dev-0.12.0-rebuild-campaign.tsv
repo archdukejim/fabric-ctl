@@ -4,9 +4,9 @@ docs/volume_3_installation/3.1.5-hyperv-lab.md	01e79b85009c7e5bfbf6ce87252455d80
 scripts/lab/start_lab.ps1	e332748505a329b0878ff621a5a3a056d68be9f3	2027-01-01	
 tests/lab/README.md	3b47b93640dcf6fc9219213d7f1d4c12b8662b32	2027-01-01	
 tests/lab/rebuild_app.py	09b2f3e5c157c3e7bce7dd97ff11f20f47e74794	2027-01-01	
-tests/lab/rebuild_campaign.sh	a6b0d13dd71ac0243b71f6f4d45b563eee45462d	2027-01-01	
+tests/lab/rebuild_campaign.sh	32b85ad6845abe413dd8a094df9e6d56f0c02ce7	2027-01-01	
 tests/lab/rebuild_client.sh	8196486a0259bf69021e2a7a777e8edf8cf12111	2027-01-01	
-tests/lab/rebuild_proxies.sh	9cb5ad3345acd143ed4239d8e10b0d0e1bb173b0	2027-01-01	
+tests/lab/rebuild_proxies.sh	37d86fdd4e24b5e105d2bf17da3c516a5e89e857	2027-01-01	
 tests/lab/rebuild_vars.yaml	5d4f2d2a6752b3075078fefa4dc9c1d35c793936	2027-01-01	
-tests/sandbox/rebuild.sh	e78f6ec9a98be3c743281bc2e0906cc4f217e640	2027-01-01	
-tests/sandbox/rebuild_state.py	ee6ebfeeba9433cafe722700467a27d9db6b2f80	2027-01-01	
+tests/sandbox/rebuild.sh	0a83629fc8289f30d8adc609882a51e3d17f7eee	2027-01-01	
+tests/sandbox/rebuild_state.py	941245f846abb046d3d8f6c54b904c65d0f9d2e0	2027-01-01	
