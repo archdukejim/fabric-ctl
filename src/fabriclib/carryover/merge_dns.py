@@ -110,7 +110,7 @@ def _allowed(new, keys=(), policies=None):
 
 
 def merge_dns(new, old, old_secrets, refuse=lambda key, rtype, name: None):
-    """Purpose: the carry-over's `dns` part as a change to the settings (manual 1.3.7.16.2, 1.3.7.NEW-file): the
+    """Purpose: the carry-over's `dns` part as a change to the settings (manual 1.3.7.16.2, 1.3.7.17): the
              source's zones, records, TSIG keys, ACLs and linked zones added to this install's where nothing of
              the same name is here. Nothing here is changed or removed, so a second run adds nothing.
     Inputs:  new — this install's vars.yaml (not changed); old — the source's vars.yaml whole (its domain,

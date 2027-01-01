@@ -90,7 +90,7 @@ check("the manifest carries fabric_subnet and the plan's subnets, for a restore'
 mb.make_backup(tmp, {"hostname": "fabric-1"}, "/x/fabric-secrets.yml", "manual", "online", passphrase="p" * 12)
 check("...fabric_subnet's default when the settings leave it out", packed["meta"]["fabric_subnet"] == "10.255.0.0/24")
 
-# the carry-over's people file (1.3.7.NEW-file): read from the DC before any stop, packed with the directory
+# the carry-over's people file (1.3.7.17): read from the DC before any stop, packed with the directory
 check("a host with no domain: the bundle is made, and its manifest names no people part",
       packed["meta"]["carry_over"] == ["settings", "pki", "dns"] and packed["directory"] == [], packed)
 # its address plan too (dump_plan), read the same way and named as the part `plan`

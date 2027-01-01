@@ -12,7 +12,7 @@ HEAD = ("# fabric carry-over (manual 1.3.7.16): the old install's settings, for 
 
 
 def write_settings_file(old, parts, work_dir=WORK_DIR):
-    """Purpose: the carry-over's `settings` part (manual 1.3.7.NEW-file): the settings file setup is run with, written
+    """Purpose: the carry-over's `settings` part (manual 1.3.7.17): the settings file setup is run with, written
              root-only. A file that is there already and differs is the operator's (edited, or of another
              source): it is left.
     Inputs:  old — the source's vars.yaml; parts — the parts run before setup (carried_settings); work_dir — the

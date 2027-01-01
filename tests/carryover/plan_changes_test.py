@@ -1,4 +1,4 @@
-"""The carry-over's `plan` part as one change to a site's address plan (manual 1.3.7.16.2, 1.3.7.NEW-file), without
+"""The carry-over's `plan` part as one change to a site's address plan (manual 1.3.7.16.2, 1.3.7.17), without
 a host: the plan's own rules run for real on an old site's plan carried into a new install's. What is added, what
 is listed and left, and that a second run adds nothing.
     python3 tests/carryover/plan_changes_test.py"""

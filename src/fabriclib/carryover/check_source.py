@@ -5,7 +5,7 @@ from fabriclib.common.errors import ValidationError
 
 
 def check_source(path, package_version, v=None):
-    """Purpose: whether a file is a carry-over's source (manual 1.3.7.16.1, 1.3.7.16.4, 1.3.7.NEW-file), before any key
+    """Purpose: whether a file is a carry-over's source (manual 1.3.7.16.1, 1.3.7.16.4, 1.3.7.17), before any key
              is asked: a whole bundle made by this release or later, which says what it can feed, and not one of
              this same domain.
     Inputs:  path — the file; package_version — this package's fabric version; v — this install's vars.yaml once

@@ -10,7 +10,7 @@ NAME = "plan.json"
 
 def dump_plan(v, dest_dir, read=read_plan):
     """Purpose: this site's address plan written for a bundle's `directory` section while the DC runs (manual
-             1.3.7.NEW-file): what the carry-over's `plan` part reads. The plan lives in the directory
+             1.3.7.17): what the carry-over's `plan` part reads. The plan lives in the directory
              (1.10.4.4), so it is read as every read of it is, by the DC's agent account. No secret is in it.
     Inputs:  v — vars (site_name, dc_name); dest_dir — the section's dump folder (made; 0700); read — the read of
              the plan (tests).

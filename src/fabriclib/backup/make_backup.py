@@ -44,7 +44,7 @@ def _linked(path):
 
 def _root_fingerprint(base):
     """Purpose: the fingerprint of the install's root CA certificate, for the manifest (a carry-over's `pki` part
-             checks the CA it unpacks against it, manual 1.3.7.NEW-file).
+             checks the CA it unpacks against it, manual 1.3.7.17).
     Inputs:  base — install root.
     Returns: "AA:BB:…", or "" when there is no CA (or its certificate cannot be read).
     Fails:   never.
@@ -63,7 +63,7 @@ def _meta(base, v, method, only=None):
              lan_gateway, dns_server, base, method, linked (whether it has linked sites, 2.1.1.77); fabric_subnet and
              plan_subnets (the plan this site last read, for a restore's collision checks, 2.1.1.107); only (sorted),
              for a bundle of some sections, which a whole restore refuses; ad_domain, ca_fingerprint and carry_over
-             (the carry-over's parts a whole bundle can feed, 1.3.7.NEW-file; not in a bundle of some sections).
+             (the carry-over's parts a whole bundle can feed, 1.3.7.17; not in a bundle of some sections).
     Fails:   never (an unknown version is "?").
     Feeds:   make_backup."""
     build = read_build(os.path.join(base, "fabric"))
@@ -108,7 +108,7 @@ def make_backup(base, v, secrets_file, kind, method, passphrase=None, public_key
                     export_secrets(secrets_file, os.path.join(DUMPS, "secrets", "fabric-secrets.yml"))
                 meta = _meta(base, v, method, only)
                 if only is None:
-                    # the carry-over's people (1.3.7.NEW-file), read while the DC still runs; a bundle is made
+                    # the carry-over's people (1.3.7.17), read while the DC still runs; a bundle is made
                     # without them when it does not answer, and its manifest then does not name the part
                     try:
                         if not os.path.isdir(os.path.join(base, "samba", "data")):

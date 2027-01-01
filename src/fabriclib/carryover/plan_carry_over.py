@@ -38,7 +38,7 @@ def plan_carry_over(base, config_dir, manifest, old, set_up, request=zone_reques
         lines, runs = [], part in BUILT and part in feeds and (part in BEFORE_SETUP) != set_up
         skip = False                # does not run, and a run of every part passes it by without refusing
         if part not in BUILT:
-            lines.append("not built in this release (manual 1.3.7.NEW-file): nothing is carried")
+            lines.append("not built in this release (manual 1.3.7.17): nothing is carried")
         elif part not in feeds:
             skip = True
             lines.append("the file does not hold it")

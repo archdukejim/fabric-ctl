@@ -14,7 +14,7 @@ PACKED = os.path.join(DUMPS, "directory", FOLDER, NAME).lstrip("/")     # as the
 
 def carry_people(v, path, identity, passwords=True, dry=False, request=carry_request, scratch_root="/run"):
     """Purpose: the carry-over's `people` part on a set-up install (manual 1.3.7.16.2, 1.3.7.16.3,
-             1.3.7.NEW-file): the bundle's people file unpacked into RAM, handed to the new DC on stdin and
+             1.3.7.17): the bundle's people file unpacked into RAM, handed to the new DC on stdin and
              removed. People and the admins' own groups are made again under the same names and ids, each person
              with their password's hash, in the groups of theirs this domain has.
     Inputs:  v — this install's vars (site_name, ldap_groups: the users gid and the groups the settings make); path —

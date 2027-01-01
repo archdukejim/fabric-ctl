@@ -1,4 +1,4 @@
-"""The carry-over's parts (manual 1.3.7.16.2, 1.3.7.NEW-file): their order, where each runs, and the settings that are
+"""The carry-over's parts (manual 1.3.7.16.2, 1.3.7.17): their order, where each runs, and the settings that are
 never carried. Constants only; carried_settings and run_carry_over_command read them."""
 
 ORDER = ("settings", "pki", "dns", "plan", "people", "signin")      # plan: the address plan (1.10.4)

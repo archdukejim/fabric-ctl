@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The carry-over from a bundle (manual 1.3.7.NEW-file): a real bundle of a temporary install in apart mode, made and
+"""The carry-over from a bundle (manual 1.3.7.17): a real bundle of a temporary install in apart mode, made and
 opened with the real age, zstd and tar, carried into a second temporary install. The source's checks, what is read
 from it, the settings file, the CA put in place, the DNS part with its apply and the DC stood in for, the record,
 and the command's refusals. Root: owners are kept. The real services are the sandbox's.

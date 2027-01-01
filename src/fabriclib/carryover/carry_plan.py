@@ -54,7 +54,7 @@ def _read_file(path, identity, scratch_root):
 
 def carry_plan(v, path, identity, actor="root", dry=False, apply=None, edit=edit_plan, read=read_plan,
                networks=read_address_plan, scratch_root="/run"):
-    """Purpose: the carry-over's `plan` part on a set-up install (manual 1.3.7.16.2, 1.3.7.NEW-file): the old
+    """Purpose: the carry-over's `plan` part on a set-up install (manual 1.3.7.16.2, 1.3.7.17): the old
              site's address plan, read from the bundle, added to this site's where it is not there yet
              (plan_changes), written in one change as every change of the plan is (edit_plan: checked, as the
              DC's agent account, audited), then an apply, so Kea, DNS and the firewall are rendered from it.

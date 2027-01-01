@@ -88,7 +88,7 @@ def _point_links(data, base, password):
 def carry_realm(config_dir, v, path, identity, dry=False, admin=keycloak_admin, converge=configure_keycloak,
                 secrets=load_secrets, scratch_root="/run"):
     """Purpose: the carry-over's `signin` part on a set-up install (manual 1.3.7.16.2 "Whole realm",
-             1.3.7.NEW-file; spike Q21): this install's realm, which setup made and nobody has used, is replaced
+             1.3.7.17; spike Q21): this install's realm, which setup made and nobody has used, is replaced
              by the old install's whole realm without its users, then fabric's own convergence points it at this
              install: the directory link (pointed at this domain in the file first, _point_links), the
              Kerberos settings and fabric's own clients' secrets become this install's. Every other client

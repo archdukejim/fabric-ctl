@@ -44,7 +44,7 @@ def _apply():
 
 
 def carry_dns(config_dir, old, old_secrets, dry=False, apply=None, request=zone_request):
-    """Purpose: the carry-over's `dns` part on a set-up install (manual 1.3.7.16.2, 1.3.7.NEW-file): the source's zones,
+    """Purpose: the carry-over's `dns` part on a set-up install (manual 1.3.7.16.2, 1.3.7.17): the source's zones,
              records, TSIG keys with their secrets, ACLs and linked zones added where nothing of the same name is
              here (merge_dns), each new key's secret saved before its key so the apply never makes another, then
              an apply, which publishes them as this install's mode does (1.4.1.15). When the apply refuses them,

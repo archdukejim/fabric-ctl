@@ -30,7 +30,7 @@ def _load(path):
 
 
 def read_source(path, identity, manifest, secrets=True, scratch_root="/run"):
-    """Purpose: what the carry-over's parts read from a bundle besides folders (manual 1.3.7.NEW-file): the source's
+    """Purpose: what the carry-over's parts read from a bundle besides folders (manual 1.3.7.17): the source's
              vars.yaml, and fabric's own secrets as every bundle packs them readable (its config folder's file, or
              the copy read out of OpenBao when the bundle was made). Unpacked into RAM, read, removed.
     Inputs:  path — the bundle (check_source passed it); identity — the bundle's private key; manifest — its

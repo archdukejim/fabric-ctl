@@ -1,6 +1,6 @@
 # spikes/keycloak-realm
 
-Spike Q21 (manual `2.3.6.NEW-q21-realm`): Keycloak's whole realm carried without its users, on a set-up sandbox
+Spike Q21 (manual `2.3.6.33`): Keycloak's whole realm carried without its users, on a set-up sandbox
 install. Throwaway: its outcome is in the manual, and the carry-over's `signin` part is built from it
 (`src/fabriclib/carryover/dump_realm.py`, `carry_realm.py`).
 

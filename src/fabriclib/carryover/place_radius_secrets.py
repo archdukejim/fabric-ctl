@@ -4,7 +4,7 @@ from fabriclib.secrets.save_secrets import save_secrets
 
 
 def place_radius_secrets(config_dir, kept, old_secrets):
-    """Purpose: with the carry-over's `settings` part (manual 1.3.7.NEW-file): the shared secret of each RADIUS
+    """Purpose: with the carry-over's `settings` part (manual 1.3.7.17): the shared secret of each RADIUS
              client the carried settings name, put into fabric's secrets file before setup, so setup keeps it
              (merge_radius_clients makes a new one only when none is there). An access point or a switch holds
              its copy of that secret: made new, every one of them would have to be set up again.

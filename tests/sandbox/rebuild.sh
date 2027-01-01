@@ -1,6 +1,6 @@
 #!/bin/bash
 # -----------------------------------------------------------------------
-# The rebuild under another AD domain, end to end (manual 3.2.4.NEW-rebuild-other-ad-domain, 1.3.7.16): in a
+# The rebuild under another AD domain, end to end (manual 3.2.4.2, 1.3.7.16): in a
 # disposable systemd + Docker sandbox (the sandbox suite's image, its own name, network and Docker volume),
 #   this checkout's package -> setup with the AD domain apart (ad.lan.test) -> a person with her own password, an
 #   admin's group with a grant, a host group with a sudo rule, a VLAN and an address of the plan, a RADIUS client,
@@ -127,7 +127,7 @@ check "before setup: the settings file is written and the CA put in place" \
      && grep -q 'the CA put in place' '$OUT/carry-before.log' && in_box 'test -s /opt/stepca/data/certs/root_ca.crt'"
 check "the settings file names neither the old AD domain nor the host" \
     "! in_box 'grep -qE \"^(ad_domain|domain|host_ip|hostname|dc_name):\" /root/fabric-carry-over/vars.yaml'"
-# what setup asks and the carry-over never brings (3.2.4.NEW-rebuild-other-ad-domain step 7), answered in the file
+# what setup asks and the carry-over never brings (3.2.4.2 step 7), answered in the file
 in_box "{ cat /root/fabric-carry-over/vars.yaml; printf 'domain: lan.test\nhostname: fabric-sbx\nhost_ip: $IP\nlan_cidr: $SUBNET\nlan_gateway: 10.81.0.1\nad_domain: lan.test\nad_same_domain_ack: true\n'; } > /root/vars-new.yaml"
 in_box 'fabricctl setup --file /root/vars-new.yaml --non-interactive --yes --approve all --admin-password-file /root/admin-pw' \
     > "$OUT/setup-new.log" 2>&1

@@ -9,7 +9,7 @@ from fabriclib.secrets.save_secrets import save_secrets
 
 
 def place_ca(base, config_dir, path, identity, manifest, old_secrets):
-    """Purpose: the carry-over's `pki` part from a bundle (manual 1.3.7.16.2, 1.3.7.NEW-file): the old install's CA put
+    """Purpose: the carry-over's `pki` part from a bundle (manual 1.3.7.16.2, 1.3.7.17): the old install's CA put
              in place whole before setup (its root and intermediate keys, its database with every certificate it
              issued and every ACME account), and the CA's password in fabric's secrets file, so setup's `pki` step
              finds a CA and keeps it. Unpacked beside its place, checked, then moved in: a CA that fails a check

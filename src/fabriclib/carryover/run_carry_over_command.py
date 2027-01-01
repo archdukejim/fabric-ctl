@@ -55,7 +55,7 @@ def _parts(args, set_up):
         if part not in ORDER:
             raise ValidationError(f"no part {part!r}: one of {', '.join(ORDER)}")
         if part not in BUILT:
-            raise ValidationError(f"the {part} part is not built in this release (manual 1.3.7.NEW-file): nothing "
+            raise ValidationError(f"the {part} part is not built in this release (manual 1.3.7.17): nothing "
                                   "was changed")
         if part in BEFORE_SETUP and set_up:
             raise ValidationError(f"the {part} part runs before setup, and fabric is set up here: nothing was "
@@ -165,7 +165,7 @@ def _run(args, base, config_dir, path, version, set_up, actor, work_dir):
 
 
 def run_carry_over_command(args, base, cli, work_dir=WORK_DIR):
-    """Purpose: `fabricctl carry-over plan | run | status` (manual 1.3.7.16.4, 1.3.7.NEW-file): routes, asks and
+    """Purpose: `fabricctl carry-over plan | run | status` (manual 1.3.7.16.4, 1.3.7.17): routes, asks and
              prints.
     Inputs:  args — the arguments after `carry-over`; base — the install root; cli — the cli.py this runs from
              (its package's version is this release's); work_dir — where the settings file and the record are

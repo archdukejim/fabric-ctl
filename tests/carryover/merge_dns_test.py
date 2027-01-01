@@ -1,4 +1,4 @@
-"""The carry-over's `dns` part as a change to the settings (manual 1.3.7.16.2, 1.3.7.NEW-file), without a host: an
+"""The carry-over's `dns` part as a change to the settings (manual 1.3.7.16.2, 1.3.7.17), without a host: an
 install in apart mode (`ad.<domain>`) carried into one in same-domain mode. What is added, what is listed and left,
 and that a second run adds nothing.
     python3 tests/carryover/merge_dns_test.py"""

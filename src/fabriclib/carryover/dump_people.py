@@ -22,7 +22,7 @@ def settings_groups(v):
 
 def dump_people(v, dest_dir, request=carry_request):
     """Purpose: the domain's people and the admins' own groups written for a bundle's `directory` section while the
-             DC runs (manual 1.3.7.NEW-file): what the carry-over's `people` part reads. The file holds each
+             DC runs (manual 1.3.7.17): what the carry-over's `people` part reads. The file holds each
              password's hash, as the DC's database in the same section does: it is written root-only into the
              RAM folder the section is packed from, and nowhere else.
     Inputs:  v — vars (ldap_groups: the groups the settings make); dest_dir — the section's dump folder (made;

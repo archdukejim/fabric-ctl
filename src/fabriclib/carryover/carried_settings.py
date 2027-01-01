@@ -3,7 +3,7 @@ from fabriclib.carryover.parts import CARRIED_POLICIES, DNS_KEYS, LEFT_OUT, LEFT
 
 
 def carried_settings(old, parts):
-    """Purpose: the settings the carry-over gives the new setup (manual 1.3.7.16.2, 1.3.7.NEW-file): the source's
+    """Purpose: the settings the carry-over gives the new setup (manual 1.3.7.16.2, 1.3.7.17): the source's
              vars.yaml without the permanent settings, the host's own, what a render makes from them, and the
              `dns` part's, which are merged after setup. The domain's policies (passwords, the tiers' passwords,
              Kerberos tickets) are carried though they are named `ad_*`: they are rules for people, not the

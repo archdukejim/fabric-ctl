@@ -25,7 +25,7 @@ def _holds(option_set):
 
 
 def _options(old, here, key, site, label, defs, changes, added, listed):
-    """Purpose: one DHCP option set carried (manual 1.3.7.NEW-file): written when the set here is empty, checked as
+    """Purpose: one DHCP option set carried (manual 1.3.7.17): written when the set here is empty, checked as
              an edit of it is; listed when the set here holds anything else.
     Inputs:  old, here — the source's set and this install's (None: not made yet); key — "domain" or the
              site's name; site — this site; label — what to call it; defs — the definitions in force above
@@ -98,7 +98,7 @@ def _entries(old_sub, target, site, work, records, changes, added, listed):
 
 def plan_changes(v, old, plan, read, org):
     """Purpose: the carry-over's `plan` part as one change to this site's address plan (manual 1.3.7.16.2,
-             1.3.7.NEW-file): the old site's number, VLANs, subnets, ranges, addresses and option sets that are
+             1.3.7.17): the old site's number, VLANs, subnets, ranges, addresses and option sets that are
              not here, each checked by the plan's own rules (1.10.4.3.2) against the plan as it stands with what
              this run adds. Nothing here is changed or removed: what is here under the same name is left, and
              listed when it differs; an entry a rule refuses is listed with the rule's own words.

@@ -12,7 +12,7 @@ PORT = "9009"
 
 def dump_realm(v, dest_dir, run=subprocess.run):
     """Purpose: Keycloak's own export of fabric's realm, without its users, written for a bundle's `signin` section
-             while Keycloak runs (manual 1.3.7.NEW-file, 1.3.7.16.2; spike Q21): every client with its secret,
+             while Keycloak runs (manual 1.3.7.17, 1.3.7.16.2; spike Q21): every client with its secret,
              the roles, flows, identity providers and signing keys, as the carry-over's `signin` part reads
              them. Made by `kc.sh export` inside the container, into its RAM folder, read back over stdout and
              removed there; written here root-only into the RAM folder the section is packed from.

@@ -11,4 +11,4 @@ Throwaway spikes that answer a design question before the design is complete (gl
 | [dns-filter/](dns-filter/) | 2.1.12.3's spike: BIND 9.20 as the filtering resolver — AdGuard's lists converted to RPZ, groups as chained views, DoT, safe search (manual 2.3.12.1.16) |
 | [stepca-cert-listing/](stepca-cert-listing/) | 2.1.5.13's question: how fabric lists the certificates Step-CA issues itself (ACME, SCEP, 802.1X machines) (manual 2.3.5.5) |
 | [dns-engine/](dns-engine/) | 2.1.1.49's open question: BIND in front with AdGuard Home behind it as the list matcher, driven through its API, against BIND alone with the lists merged (manual 2.3.1.18) |
-| [keycloak-realm/](keycloak-realm/) | Spike Q21: Keycloak's whole realm carried without its users: the export beside a running server, what it holds, the import and fabric's convergence after it (manual `2.3.6.NEW-q21-realm`) |
+| [keycloak-realm/](keycloak-realm/) | Spike Q21: Keycloak's whole realm carried without its users: the export beside a running server, what it holds, the import and fabric's convergence after it (manual `2.3.6.33`) |

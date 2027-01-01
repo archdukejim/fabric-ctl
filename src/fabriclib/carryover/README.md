@@ -2,7 +2,7 @@
 
 The carry-over: what an old install held, taken into a new one of another AD domain, part by part, from a backup
 bundle (manual [1.3.7.16](../../../docs/volume_1_description_and_architecture/1.3.7-backups.md) and
-`1.3.7.NEW-file`; decision `2.1.3.13`). Each part leaves what is here already and lists it.
+`1.3.7.17`; decision `2.1.3.13`). Each part leaves what is here already and lists it.
 
 | File | What |
 |---|---|
