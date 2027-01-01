@@ -200,7 +200,7 @@ with tempfile.TemporaryDirectory() as base:
     t.join(10)
     check("Guided's questions all came through the page, in order", order[:2] == ["DNS domain", "This host's name"] and order[-2:] == ["Organisation's name", "Domain short name"], order)
     check("the answers reached setup's settings", box.get("value", {}).get("domain") == "lan.example" and box["value"].get("ad_domain") == "lan.example"
-          and box["value"].get("ad_same_domain_ack") is True and box["value"].get("ad_netbios") == box["value"]["ad_domain"].split(".")[0].upper(), box)
+          and "ad_same_domain_ack" not in box["value"] and box["value"].get("ad_netbios") == box["value"]["ad_domain"].split(".")[0].upper(), box)
 
     # permanent mark and the question's shape
     view = question_view("setup.vars.domain", "  DNS domain (e.g. home.arpa) \x1b[93m⚠ Permanent\x1b[0m [home.arpa]: ", False)

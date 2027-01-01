@@ -178,7 +178,7 @@ check "before setup: the settings file is written and the CA put in place" \
 check "the settings file names neither the old AD domain nor the host" \
     "! in_box 'grep -qE \"^(ad_domain|domain|host_ip|hostname|dc_name):\" /root/fabric-carry-over/vars.yaml'"
 # what setup asks and the carry-over never brings (3.2.4.2 step 7), answered in the file
-in_box "{ cat /root/fabric-carry-over/vars.yaml; printf 'domain: lan.test\nhostname: fabric-sbx\nhost_ip: $IP\nlan_cidr: $SUBNET\nlan_gateway: 10.81.0.1\nad_domain: lan.test\nad_same_domain_ack: true\n'; } > /root/vars-new.yaml"
+in_box "{ cat /root/fabric-carry-over/vars.yaml; printf 'domain: lan.test\nhostname: fabric-sbx\nhost_ip: $IP\nlan_cidr: $SUBNET\nlan_gateway: 10.81.0.1\nad_domain: lan.test\n'; } > /root/vars-new.yaml"
 in_box 'fabricctl setup --file /root/vars-new.yaml --non-interactive --yes --approve all --admin-password-file /root/admin-pw' \
     > "$OUT/setup-new.log" 2>&1
 check "the new install: setup completes in same-domain mode, on the carried CA" \
@@ -232,6 +232,9 @@ check "kept: the address plan (the site's number, a VLAN, its subnet with its ra
 check "negative: the list made no machine account here (the old domain had lab-pc, this one has none)" \
     "[ \"\$(state '$OUT/before.json' 's[\"machines\"]')\" = \"['lab-pc']\" ] \
      && [ \"\$(state '$OUT/after.json' 's[\"machines\"]')\" = '[]' ]"
+# the access row the old site kept for the cameras' VLAN (2.1.3.14): carried, not left to be set again by hand
+check "kept: what the cameras' VLAN reaches (its access row: DNS and NTP allowed, SSH denied)" \
+    "[ \"\$(state '$OUT/after.json' '[(r[\"dns\"], r[\"ntp\"], r[\"ssh\"]) for r in s[\"plan\"][\"rules\"]]')\" = \"[('allow', 'allow', 'deny')]\" ]"
 check "kept: her password (she binds to the new directory with it)" \
     "[ \"\$(state '$OUT/after.json' 's[\"person binds with her password\"]')\" = signed-in ]"
 check "kept: the hand-made client's secret, the identity provider, the realm's signing keys" \
