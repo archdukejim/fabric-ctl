@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}{{ friendly_name | default(ca_name) }}{% endblock %}</title>
-{# the look and the colours every page fabric serves shares (manual 1.4.2.NEW-hosted-pages), served at /shared/; a page on
+{# the look and the colours every page fabric serves shares (manual 1.4.2.8), served at /shared/; a page on
    another name (an app's) says where they are there #}
 <link rel="icon" type="image/svg+xml" href="{{ assets | default('/shared') }}/favicon.svg">
 <link rel="stylesheet" href="{{ assets | default('/shared') }}/theme.css">

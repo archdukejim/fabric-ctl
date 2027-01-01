@@ -24,7 +24,7 @@ def check_colour(value, what):
 
 
 def check_theme(theme):
-    """Purpose: a whole theme before it is kept or written into a stylesheet (manual 1.8.6.NEW-modern-look): every part
+    """Purpose: a whole theme before it is kept or written into a stylesheet (manual 1.8.6.16): every part
              there, nothing beside it, each colour a colour.
     Inputs:  theme — any, as new_theme gives it.
     Returns: the theme, its name trimmed, as new plain data.

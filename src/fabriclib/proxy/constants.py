@@ -37,7 +37,7 @@ BLOCKS = {"location", "limit_except"}
 # where the apps' files live, under nginx's folder (1.8.10.6, 1.8.10.17)
 APPS_DIRS = ("apps.d", "apps.next", "apps.good", "apps.failed", "apps.run")
 
-# what nginx says itself on an app's name when it has no answer from the app (1.4.2.NEW-hosted-pages): {status: (the
+# what nginx says itself on an app's name when it has no answer from the app (1.4.2.8): {status: (the
 # heading, what happened and who can help)}. The app's own errors are never replaced
 APP_ERRORS = {
     403: ("You cannot open this app", "You are signed in, but your account is not in a group that may open it. Ask the "

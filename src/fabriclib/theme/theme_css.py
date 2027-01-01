@@ -4,7 +4,7 @@ from fabriclib.theme.constants import KEYS
 
 def theme_css(theme, mode=""):
     """Purpose: a theme as the stylesheet that sets the 30 names app.css and the other pages draw from (manual
-             1.8.6.NEW-modern-look, 1.4.2.NEW-hosted-pages): light, and dark where the device asks for it.
+             1.8.6.16, 1.4.2.8): light, and dark where the device asks for it.
     Inputs:  theme — any: it is checked whole again here, since its values become CSS; mode — "light" or "dark" to show
              that one whatever the device asks (the theme page's example), "" to follow the device.
     Returns: str, the stylesheet.

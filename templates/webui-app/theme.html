@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{# the theme builder (manual 1.8.6.NEW-modern-look): one form, every button sends all of it; no script, so Preview draws
+{# the theme builder (manual 1.8.6.16): one form, every button sends all of it; no script, so Preview draws
    the page in the colours chosen. Colours are shown in SVG: the page carries no inline style #}
 {% macro swatch(fills) %}<svg class="swatch" viewBox="0 0 {{ (fills | length) * 16 }} 16" aria-hidden="true">{% for f in fills %}<rect x="{{ loop.index0 * 16 }}" width="16" height="16" fill="{{ f }}"/>{% endfor %}</svg>{% endmacro %}
 {% macro picked(name, label) %}<input type="color" name="c.{{ name }}" value="{{ colours[name] }}" aria-label="{{ label }}">{% endmacro %}

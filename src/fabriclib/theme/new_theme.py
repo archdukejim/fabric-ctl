@@ -4,7 +4,7 @@ from fabriclib.theme.rules import RULES
 
 
 def new_theme(palette):
-    """Purpose: a theme that is one of fabric's palettes, unchanged (manual 1.8.6.NEW-modern-look).
+    """Purpose: a theme that is one of fabric's palettes, unchanged (manual 1.8.6.16).
     Inputs:  palette — its name.
     Returns: {"name", "base" (both the palette's name), "light", "dark" ({name: "#rrggbb"}), "follow" ({follower:
              {"from": a main colour, "own": [the modes it was set apart in]}}), "set" ([modes' main colours set by hand:

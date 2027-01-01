@@ -20,7 +20,7 @@ AREAS = [("Symbol", [("symbol", "Symbol, the f"), ("thread", "Symbol, the thread
 
 
 def theme(ctx, whose, mode, shown, checks, palettes, may_save=True, changed=False, own=True):
-    """Purpose: The Theme page (manual 1.8.6.NEW-modern-look): a palette, nine main colours with what follows each,
+    """Purpose: The Theme page (manual 1.8.6.16): a palette, nine main colours with what follows each,
              every colour on its own under Advanced, and the contrast checks; drawn in the theme it shows.
     Inputs:  ctx — page context; whose — "mine" or "site"; mode — "light" or "dark", the colours shown and changed;
              shown — the theme, saved or a draft; checks — its contrast checks by mode; palettes — fabric's, each a

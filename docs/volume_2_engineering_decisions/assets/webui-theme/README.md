@@ -1,8 +1,8 @@
 # webui-theme: the approved mockup of the new look and the theme builder
 
-Approved by the owner on 2027-01-01 (2.1.8.NEW-hosted-look, 2.1.8.NEW-symbol); the design is 1.8.6.NEW-modern-look and
-1.4.2.NEW-hosted-pages, for 0.12.0. It shows the look and the rules; it is not code to ship. It repaints while a colour is
-picked by script, which the console does not send (2.1.8.41; the open point of 2.1.8.NEW-hosted-look.2).
+Approved by the owner on 2027-01-01 (2.1.8.72, 2.1.8.73); the design is 1.8.6.16 and
+1.4.2.8, for 0.12.0. It shows the look and the rules; it is not code to ship. It repaints while a colour is
+picked by script, which the console does not send (2.1.8.41; the open point of 2.1.8.72.2).
 
 | File | What |
 |---|---|

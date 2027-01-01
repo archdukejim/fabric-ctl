@@ -1193,7 +1193,7 @@ print("the CA at /certs/: no certs.<domain> server, name or CNAME; ca.<domain> a
       "host's own name; leaves name the CRL at ca.<domain>; the page, scripts and README use it (1.5.1.5, 1.5.1.6)")
 # the info site's look (manual 1.4.2.7, 2.1.4.11): the landing and certificate pages take the setup site's stylesheet,
 # script and pictures at /shared/, with the colours in a file of their own; the manual viewer adds its own rules to them
-# (1.4.2.NEW-hosted-pages)
+# (1.4.2.8)
 _manual = env.get_template('nginx/www/manual/index.html.j2').render(**full)
 for _name, _p in (("landing", _landing), ("certificates", _page), ("manual", _manual)):
     assert 0 < _p.find('href="/shared/theme.css"') < _p.find('href="/shared/site.css"'), (_name, "the colours first")
@@ -1212,7 +1212,7 @@ _ngx_full = env.get_template('nginx/nginx.conf.j2').render(**full)
 assert _ngx_full.count("location /shared/ {\n            root /srv/www;\n            expires -1;") == 4, \
     "/shared/ on each server with the pages and on Keycloak's name, asked again each time"
 print("the info site's look: the landing and certificate pages and the manual on one look and one file of colours at "
-      "/shared/, every command with Copy, a section per system (1.4.2.7, 1.4.2.NEW-hosted-pages)")
+      "/shared/, every command with Copy, a section per system (1.4.2.7, 1.4.2.8)")
 # Free-text labels (manual 1.1.5.7): whatever they hold, the settings file reads them back exactly, the pages escape
 # them, and the client scripts quote them, so nothing in a label is ever run on a client.
 import subprocess  # noqa: E402

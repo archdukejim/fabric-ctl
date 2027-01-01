@@ -5,7 +5,7 @@ from fabriclib.theme.constants import MODES, PAIRS
 
 
 def contrast_checks(theme):
-    """Purpose: how every measured pair of a theme reads, against WCAG 2.2 AA (manual 1.8.6.NEW-modern-look).
+    """Purpose: how every measured pair of a theme reads, against WCAG 2.2 AA (manual 1.8.6.16).
     Inputs:  theme — check_theme's.
     Returns: {mode: [{"colour", "on" (the two names), "what" (a person's words), "ratio" (one decimal, rounded down, so
              a failing pair never shows as passing), "least", "passes"}]}, in PAIRS' order.

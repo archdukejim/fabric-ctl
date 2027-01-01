@@ -92,7 +92,7 @@ def fake_agent(state, who, method, route, body):
              {"error": "you need the permission …"} or "not allowed"; 404 {"error": "not found"}.
     Fails:   never for refusals; a bug in a fake area propagates (the preview's request fails, shown in its log).
     Feeds:   fake_connection.FakeConnection.request."""
-    try:                                   # themes: not in the agent's own table yet (1.8.6.NEW-modern-look)
+    try:                                   # themes: not in the agent's own table yet (1.8.6.16)
         answer = fake_themes(state, who, method, route, body or {})
     except ValidationError as exc:
         answer = 400, {"error": str(exc)}

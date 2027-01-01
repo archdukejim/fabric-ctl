@@ -2,7 +2,7 @@ from webui.agentclient.connection import call_agent
 
 
 def save_theme(whose, theme):
-    """Purpose: Keep a theme (manual 1.8.6.NEW-modern-look). Agent route: POST /v1/themes/save (a person's own; the
+    """Purpose: Keep a theme (manual 1.8.6.16). Agent route: POST /v1/themes/save (a person's own; the
              site's for the Directory Administrators, checked by the agent).
     Inputs:  whose — "mine" or "site"; theme — the theme; None: the person uses the site's again.
     Returns: {"failing": how many contrast pairs fail, in both modes}.

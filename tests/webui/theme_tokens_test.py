@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The theme's colours (manual 1.4.2.NEW-hosted-pages): the console's app.css and the other pages' theme.css name the same
+"""The theme's colours (manual 1.4.2.8): the console's app.css and the other pages' theme.css name the same
 30 colours with the same values, light and dark, and the look beside theme.css names none of its own.
 
     python3 tests/webui/theme_tokens_test.py

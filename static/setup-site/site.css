@@ -1,5 +1,5 @@
 /* the look of every page fabric serves but the console: the setup site, the info and certificate pages, the manual.
-   Nothing here names a colour: they are theme.css's (manual 1.4.2.NEW-hosted-pages). */
+   Nothing here names a colour: they are theme.css's (manual 1.4.2.8). */
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 a { color: var(--link); text-underline-offset: 2px; } a:hover { color: var(--button-hover); }

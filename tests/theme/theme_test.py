@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A theme's rules (manual 1.8.6.NEW-modern-look): the palettes fabric ships, what follows a changed colour, the contrast
+"""A theme's rules (manual 1.8.6.16): the palettes fabric ships, what follows a changed colour, the contrast
 checks, and every refusal. cases.json holds 60 runs of edits with what each colour became in the mockup the owner approved
 (Volume 2's assets/webui-theme/index.html), so the rules here are that mockup's.
 

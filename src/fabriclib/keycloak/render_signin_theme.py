@@ -6,7 +6,7 @@ from fabriclib.keycloak.signin_page_suffixes import signin_page_suffixes
 from fabriclib.setup.site.read_site_files import read_site_files
 
 THEME = "fabric"                                  # the realm's login theme (ensure_realm), and its folder's name
-# the colours fabric ships, for when the web server's own file does not answer (manual 1.4.2.NEW-hosted-pages)
+# the colours fabric ships, for when the web server's own file does not answer (manual 1.4.2.8)
 COLOURS = "theme.css"
 # in order: each file names the versions of those before it
 FILES = (("keycloak/theme/long-name.js.j2", "login/resources/js/long-name.js", "script_version"),
@@ -15,7 +15,7 @@ FILES = (("keycloak/theme/long-name.js.j2", "login/resources/js/long-name.js", "
 
 
 def render_signin_theme(jinja_env, out, final_vars):
-    """Purpose: render fabric's sign-in page (manual 1.6.3.21, 1.4.2.NEW-hosted-pages) into the render folder:
+    """Purpose: render fabric's sign-in page (manual 1.6.3.21, 1.4.2.8) into the render folder:
              Keycloak's own page with fabric's look and one script, which sends a long name as the short one. The
              theme's properties name each file with its content's hash, so a changed file is a changed address.
     Inputs:  jinja_env; out — the render folder; final_vars — rendered settings (signin_page_suffixes' inputs).

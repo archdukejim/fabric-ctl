@@ -3,7 +3,7 @@ from webui.devpreview.fabric_rules import (FABRIC_PERMISSIONS, PALETTES, change_
 
 
 def fake_themes(state, who, method, route, body):
-    """Purpose: The fake agent's themes (manual 1.8.6.NEW-modern-look), by fabriclib's own rules, kept in memory. The
+    """Purpose: The fake agent's themes (manual 1.8.6.16), by fabriclib's own rules, kept in memory. The
              real agent's wait for fabric's own database; until then the page shows only here.
     Inputs:  state — DevState (data["themes"]: {"mine", "site"}); who — {"user", "perms"}: every permission stands for a
              Directory Administrator; method; route — segments after /v1/; body — dict.

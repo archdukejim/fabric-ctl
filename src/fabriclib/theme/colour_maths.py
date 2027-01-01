@@ -1,4 +1,4 @@
-"""Sums on colours (manual 1.8.6.NEW-modern-look), every colour "#rrggbb": contrast as WCAG 2.2 defines it, and the
+"""Sums on colours (manual 1.8.6.16), every colour "#rrggbb": contrast as WCAG 2.2 defines it, and the
 mixes and corrections the theme's rules are made of."""
 import math
 

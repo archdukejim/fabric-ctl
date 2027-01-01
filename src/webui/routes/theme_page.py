@@ -8,7 +8,7 @@ MODES = ("light", "dark")
 
 
 def theme_page(h, sess, ctx, path, query):
-    """Purpose: The Theme page and its stylesheet (manual 1.8.6.NEW-modern-look): /theme, /theme/colours.css. Only in
+    """Purpose: The Theme page and its stylesheet (manual 1.8.6.16): /theme, /theme/colours.css. Only in
              the dev preview until themes can be saved (they wait for fabric's own database).
     Inputs:  h — the request handler; sess — the session (theme_drafts: {"mine"|"site": {"theme", "checks"}}, changes
              previewed and not saved); ctx — page context; path; query — for ("site", else the person's own), mode

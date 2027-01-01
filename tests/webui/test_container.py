@@ -399,7 +399,7 @@ st, _, _, body = req("GET", "/theme", ALICE, cookie=plain)
 post, *_ = req("POST", "/theme/change", PLAINH, {"csrf": pcsrf, "do": "save", "name": "x"}, cookie=plain)
 # covers: web:get.theme -
 # covers: web:post.theme.change -
-check("negative: the theme builder is not in the console until themes can be saved (1.8.6.NEW-modern-look): no page, its "
+check("negative: the theme builder is not in the console until themes can be saved (1.8.6.16): no page, its "
       "form refused", (st, post) == (404, 404), (st, post, body[:400]))
 for path in ("/dns/zones", "/overview/doctor", "/changes/people"):
     st, *_ = req("GET", path, ALICE, cookie=plain)

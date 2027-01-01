@@ -17,7 +17,7 @@ def _block(colours, scheme, where=":root"):
 
 
 def theme_css(theme, mode="", safe=None):
-    """Purpose: A theme as the stylesheet loaded after app.css (manual 1.8.6.NEW-modern-look): the strict
+    """Purpose: A theme as the stylesheet loaded after app.css (manual 1.8.6.16): the strict
              Content-Security-Policy allows no inline style. Each name and value is checked again here, whatever the
              agent checked: nothing but a colour may reach a stylesheet.
     Inputs:  theme — {"light", "dark": {name: "#rrggbb"}}; mode — "light" or "dark" to show that one whatever the device

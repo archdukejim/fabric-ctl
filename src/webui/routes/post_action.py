@@ -119,7 +119,7 @@ def post_action(h, sess, path, form):
         return kea_post(h, _segments(path, 2), form)
     if path.startswith("/apps/"):                       # Web server · Proxied apps (1.8.10.12)
         return apps_post(h, sess, _segments(path, 2), form)
-    if path == "/theme/change":                         # the theme builder (1.8.6.NEW-modern-look)
+    if path == "/theme/change":                         # the theme builder (1.8.6.16)
         return theme_post(h, sess, form)
     if path.startswith("/dns-filter/"):
         return dns_filter_post(h, sess, _segments(path, 2), form)

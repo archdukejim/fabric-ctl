@@ -95,7 +95,7 @@ check "negative: the manual is not served over plain HTTP on the landing names (
 check "a proxied app's name on port 80 goes to HTTPS" "$(get "grafana.$DOMAIN" /x?y=1)" "301 https://grafana.$DOMAIN/x?y=1"
 check "negative: a disabled app's name is not served as an app (the landing page's, as any other name)" \
   "$(get "old.$DOMAIN" /)" "302 http://old.$DOMAIN/info/"
-# no answer from an app, or from the sign-in gate, shows fabric's page with its status (1.4.2.NEW-hosted-pages): here
+# no answer from an app, or from the sign-in gate, shows fabric's page with its status (1.4.2.8): here
 # neither runs. Its files are open on the app's own name, past the gate; nothing else of the web server's is
 app() { docker exec "$C" curl -sk -o /tmp/body -w '%{http_code}' --resolve "$1.$DOMAIN:443:127.0.0.1" "https://$1.$DOMAIN$2" || true; }
 r=$(app grafana /); b=$(body)

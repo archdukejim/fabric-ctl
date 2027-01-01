@@ -1,9 +1,9 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
-docs/pending/dev-0.12.0-site-look-design/1.4.2.NEW-hosted-pages.md	d18240706686cd14d8998058dab4304c49a1f2d3	2027-01-01	
-docs/pending/dev-0.12.0-site-look-design/1.8.6.NEW-modern-look.md	45b8f3730a248ec18af5f8a9d788eef95882eb29	2027-01-01	
-docs/pending/dev-0.12.0-site-look-design/2.1.1.NEW-look-release.md	66e273be3bdea8a3e6b8d7384c3c3fdef8b97b2f	2027-01-01	
-docs/pending/dev-0.12.0-site-look-design/2.1.8.NEW-hosted-look.md	368089caebc0acf3e7114d42ddb875a75a8c2321	2027-01-01	
-docs/pending/dev-0.12.0-site-look-design/2.1.8.NEW-symbol.md	a0889d506faf9aa1661439e27d0c6602536848be	2027-01-01	
+docs/pending/dev-0.12.0-site-look-design/1.4.2.8.md	d18240706686cd14d8998058dab4304c49a1f2d3	2027-01-01	
+docs/pending/dev-0.12.0-site-look-design/1.8.6.16.md	45b8f3730a248ec18af5f8a9d788eef95882eb29	2027-01-01	
+docs/pending/dev-0.12.0-site-look-design/2.1.1.121.md	66e273be3bdea8a3e6b8d7384c3c3fdef8b97b2f	2027-01-01	
+docs/pending/dev-0.12.0-site-look-design/2.1.8.72.md	368089caebc0acf3e7114d42ddb875a75a8c2321	2027-01-01	
+docs/pending/dev-0.12.0-site-look-design/2.1.8.73.md	a0889d506faf9aa1661439e27d0c6602536848be	2027-01-01	
 docs/volume_1_description_and_architecture/1.1.4-roadmap.md	caee61b04499fdbdc8dae285bfe1bc76618f792e	2027-01-01	
 docs/volume_1_description_and_architecture/1.4.2-landing-links.md	d4038f297593420da2487f6ac46fc4cfbd8c7366	2027-01-01	
 docs/volume_1_description_and_architecture/1.8.6-console-redo.md	199a23f8dfd31fbf91c5cfad8371de7ab91b94ee	2027-01-01	

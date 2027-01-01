@@ -1,4 +1,4 @@
-"""The palettes fabric ships (manual 1.8.6.NEW-modern-look): each {mode: the 30 colours in constants.KEYS' order}. Every
+"""The palettes fabric ships (manual 1.8.6.16): each {mode: the 30 colours in constants.KEYS' order}. Every
 pair of constants.PAIRS passes in both modes (tests/theme/theme_test.py)."""
 from fabriclib.theme.constants import KEYS
 

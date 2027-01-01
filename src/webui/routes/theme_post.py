@@ -12,7 +12,7 @@ def _change(form, mode):
 
 
 def theme_post(h, sess, form):
-    """Purpose: The Theme page's form (POST /theme/change, manual 1.8.6.NEW-modern-look): every button sends the whole
+    """Purpose: The Theme page's form (POST /theme/change, manual 1.8.6.16): every button sends the whole
              form, so what was typed is never lost by pressing another one.
     Inputs:  h — the request handler; sess — the session (theme_drafts); form — for, mode, the changes (_change) and do:
              "preview"; "show:<mode>"; "palette:<name>"; "fix:<colour>:<ground>"; "discard"; "save"; "site" (the person

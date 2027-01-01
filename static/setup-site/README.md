@@ -2,7 +2,7 @@
 
 The stylesheet, script and drawings of web-guided setup's temporary site (manual 1.3.6). The drawings are fabric's own, not
 OS screenshots (2.1.8.47). Installed at `fabric/lib/setup-site/`, with `templates/setup-site/`. All but the `dns-*.svg`
-pictures are also the look of the info site and the manual (manual 1.4.2.7, 1.4.2.NEW-hosted-pages): the package copies them to
+pictures are also the look of the info site and the manual (manual 1.4.2.7, 1.4.2.8): the package copies them to
 `fabric/jinja/nginx/www/shared/` too, and nginx serves them at `/shared/`.
 
 | File | What |

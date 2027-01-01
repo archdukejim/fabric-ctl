@@ -1,5 +1,5 @@
 /* the manual viewer's own rules, on the look every page shares (/shared/site.css) and its colours (/shared/theme.css):
-   the volumes as tabs, and the manual's text (manual 1.4.2.NEW-hosted-pages) */
+   the volumes as tabs, and the manual's text (manual 1.4.2.8) */
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; }
 .tab { min-height: 34px; padding: 0 12px; color: var(--muted); background: none; border: 0; border-radius: 8px; font-weight: 500; }
 .tab:hover { color: var(--text); background: var(--raised); }

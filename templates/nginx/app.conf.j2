@@ -42,7 +42,7 @@ server {
     }
 {% else %}
 
-    # fabric's own page when nginx has no answer from the app (manual 1.4.2.NEW-hosted-pages); what the app itself
+    # fabric's own page when nginx has no answer from the app (manual 1.4.2.8); what the app itself
     # answers, an error too, passes as it is
 {% for status in error_pages %}
     error_page {{ status }} /.fabric/error-{{ status }}.html;

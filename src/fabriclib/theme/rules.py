@@ -1,4 +1,4 @@
-"""How the 21 colours that follow a main one are made from it (manual 1.8.6.NEW-modern-look)."""
+"""How the 21 colours that follow a main one are made from it (manual 1.8.6.16)."""
 from fabriclib.theme.colour_maths import BLACK, WHITE, contrast, ensure, luminance, mix, readable
 
 

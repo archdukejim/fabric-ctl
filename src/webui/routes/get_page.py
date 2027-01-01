@@ -239,7 +239,7 @@ def get_page(h, sess, path, query):
         return backups_page(h, sess, ctx, path, query)
     if path == "/settings" or path == "/settings/export":
         return settings_page(h, sess, ctx, path, query)
-    if path == "/theme" or path == "/theme/colours.css":     # the theme builder (1.8.6.NEW-modern-look)
+    if path == "/theme" or path == "/theme/colours.css":     # the theme builder (1.8.6.16)
         return theme_page(h, sess, ctx, path, query)
     if path == "/settings/sign-in":
         return h.send(200, views.security(ctx, actions.security_layers(), relaxed=relaxations(ctx)))

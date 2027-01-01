@@ -57,7 +57,7 @@ def _set_follow(theme, name, source):
 
 
 def change_theme(theme, mode, colours=None, follow=None, fix=None, name=None):
-    """Purpose: a theme with a person's changes, everything that follows them repainted (manual 1.8.6.NEW-modern-look).
+    """Purpose: a theme with a person's changes, everything that follows them repainted (manual 1.8.6.16).
              The main colours go first, then what follows which, then the single colours, so one form can change them
              together and a colour set by hand is never painted over by its own form.
     Inputs:  theme — new_theme's or an earlier change's; mode — the mode the colours are for; colours — {name: value},

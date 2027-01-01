@@ -1,4 +1,4 @@
-/* the colours of every page fabric serves but the console (manual 1.4.2.NEW-hosted-pages): the theme's 30 names, as
+/* the colours of every page fabric serves but the console (manual 1.4.2.8): the theme's 30 names, as
    static/webui-app/app.css has them (tests/webui/theme_tokens_test.py keeps the two the same). Sandstone ships; a site
    theme is this file written again. */
 :root{--bg:#f6f4f0;--surface:#fffdfa;--raised:#efebe4;--border:#e0d9ce;--field:#8a7f70;--side:#efebe4;

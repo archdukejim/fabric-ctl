@@ -1,4 +1,4 @@
-"""A theme's fixed facts (manual 1.8.6.NEW-modern-look): its 30 colours, the nine main ones, and the pairs whose
+"""A theme's fixed facts (manual 1.8.6.16): its 30 colours, the nine main ones, and the pairs whose
 contrast is measured."""
 
 # the colours' names, as app.css and theme.css have them, in a palette's order

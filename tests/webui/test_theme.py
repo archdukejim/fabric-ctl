@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The theme builder in the dev preview (manual 1.8.6.NEW-modern-look): the page, a palette, a main colour and what
+"""The theme builder in the dev preview (manual 1.8.6.16): the page, a palette, a main colour and what
 follows it, one colour on its own, the other mode, a pair fixed, saved and back to the site's; the site's theme saved by
 an administrator and refused to anyone else; and what is refused. The rules themselves are tests/theme/theme_test.py's.
 

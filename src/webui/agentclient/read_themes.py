@@ -2,7 +2,7 @@ from webui.agentclient.connection import call_agent
 
 
 def read_themes():
-    """Purpose: The themes the signed-in person may use (manual 1.8.6.NEW-modern-look).
+    """Purpose: The themes the signed-in person may use (manual 1.8.6.16).
              Agent route: GET /v1/themes (any signed-in person).
     Inputs:  none.
     Returns: {"mine": the person's theme, None when they use the site's; "site": the site's; "may_site": whether they

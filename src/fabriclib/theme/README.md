@@ -1,7 +1,7 @@
 # fabriclib/theme
 
 A theme's colours: fabric's palettes, what follows what, and whether it can be read (manual
-[1.8.6](../../../docs/volume_1_description_and_architecture/1.8.6-console-redo.md), 1.8.6.NEW-modern-look). Rules
+[1.8.6](../../../docs/volume_1_description_and_architecture/1.8.6-console-redo.md), 1.8.6.16). Rules
 only: nothing here stores a theme.
 
 | File | What |

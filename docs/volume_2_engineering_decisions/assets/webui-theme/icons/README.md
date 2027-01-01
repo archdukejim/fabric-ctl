@@ -1,6 +1,6 @@
 # webui-theme/icons: fabric's symbol
 
-The crossed f in deep teal (2.1.8.NEW-symbol). Drawn on a 60 by 60 grid.
+The crossed f in deep teal (2.1.8.73). Drawn on a 60 by 60 grid.
 
 | File | Use |
 |---|---|

@@ -33,4 +33,4 @@ The dev preview (`devserver.py`): the production routes and pages over in-memory
 | `fake_backup.py` | The fake agent's backups: sample bundles (one checking, one damaged), the schedule, the jobs. |
 | `fake_job.py` | A background job, done at once in the preview. |
 | `fake_apps.py` | The fake agent's proxied apps: three sample apps, each change checked by fabriclib, the nginx file rendered by the real code. |
-| `fake_themes.py` | The fake agent's themes, by fabriclib's own rules (1.8.6.NEW-modern-look): the only ones until fabric's own database. |
+| `fake_themes.py` | The fake agent's themes, by fabriclib's own rules (1.8.6.16): the only ones until fabric's own database. |

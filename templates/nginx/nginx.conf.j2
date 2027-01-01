@@ -335,7 +335,7 @@ http {
         ssl_certificate /etc/nginx/certs/{{ hostname_keycloak }}/fullchain.pem;
         ssl_certificate_key /etc/nginx/certs/{{ hostname_keycloak }}/privkey.pem;
 
-        # the sign-in page's colours and the tab's symbol (manual 1.4.2.NEW-hosted-pages)
+        # the sign-in page's colours and the tab's symbol (manual 1.4.2.8)
         location /shared/ {
             root /srv/www;
             expires -1;
