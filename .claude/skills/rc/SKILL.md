@@ -1,6 +1,6 @@
 ---
 name: rc
-description: Build fabric's release candidate on rc/<version> and open the pull request to main (decision 2.1.1.40). Use when the owner runs /rc or asks for a release candidate. Bumps the version, publishes and pins the images, runs every suite, the sandbox, the image-update test, the test-Pi upgrade test and the rehearsal of every setup route, fixes what they find, then opens the PR. Never merges.
+description: Build fabric's release candidate on rc/<version> and open the pull request to main (decision 2.1.1.40). Use when the owner runs /rc or asks for a release candidate. Checks the version, publishes and pins the images, runs every suite, the sandbox, the image-update test, the test-Pi upgrade test and the rehearsal of every setup route, fixes what they find, then opens the PR. Never merges.
 ---
 
 # /rc: fabric's release candidate
@@ -12,7 +12,8 @@ commands. The global rules apply throughout (feature branch, explicit paths, doc
 
 Arguments: the version (e.g. `0.6.4`); without one, ask.
 
-1. **Branch** `rc/<version>` from `origin/main` (or continue the existing one). Set `config/VERSION`, commit, push.
+1. **Branch** `rc/<version>` from `origin/main` (or continue the existing one). `config/VERSION` already names
+   `<version>`: the release's branch set it at its start (2.1.1.119). Check it; when it does not, stop and ask.
 2. **Gate and local suites** (WSL): the docs and lint checks, then `sudo tests/run-all.sh` (every suite but the sandbox).
    A failure is fixed before going on.
 3. **Publish the images**: `gh workflow run images.yml --repo archdukejim/fabric-ctl --ref rc/<version> -f publish=true`,
