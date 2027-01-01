@@ -42,6 +42,7 @@ from fabriclib.setup.require_terminal import require_terminal  # noqa: E402
 from fabriclib.setup.run_steps import run_steps  # noqa: E402
 from fabriclib.setup.site.close_site_port import close_site_port  # noqa: E402
 from fabriclib.setup.site.attach_site import attach_site  # noqa: E402
+from fabriclib.setup.ask_carry_over import ask_carry_over, wants_carry_over  # noqa: E402
 from fabriclib.setup.site.ask_restore import ask_restore  # noqa: E402
 from fabriclib.setup.site.ask_start import ask_start  # noqa: E402
 from fabriclib.setup.site.guided_site import GuidedSite  # noqa: E402
@@ -66,7 +67,9 @@ def main(argv=None):
              --terminal (keep
              Guided here; otherwise, on a new install, its questions go on in the browser: site/, manual 1.3.6).
     Returns: exit status: 0 done (or --list printed), 1 a SetupError (message printed), 130 interrupted (or, while
-             following the unit, detached). A full run (no --step) asks its questions here and hands the steps to
+             following the unit, detached). On a new install a person may first choose the carry-over from an old
+             install (ask_carry_over: the site's first choice, or a terminal's question after the mode; manual
+             1.3.7.16.4). A full run (no --step) asks its questions here and hands the steps to
              fabric-setup.service, following its log (detach/hand_over; decision 2.1.2.26): while that unit runs,
              setup only re-attaches to it; when the last run did not finish, it resumes from the first step that
              did not (detach/resume_run), unless --restart, --file or --join start over. The steps before deploy
@@ -180,17 +183,22 @@ def main(argv=None):
         if unknown:
             raise SetupError(f"unknown step(s): {', '.join(sorted(unknown))} (see --list)")
         jinja = os.path.join(ctx.source_dir, "jinja")
-        decided, mode = None, None
+        decided, mode, carrying = None, None, None
         if any(s in NEEDS_INPUT for s in selected):
             heading("fabric setup")
             mode = choose_mode(ctx) if args.step is None else "guided"
             if args.step is None and site_wanted(ctx, mode, args.terminal):     # the same questions, in the browser
                 site = GuidedSite(ctx).open()
-                if ask_start() == "restore":   # Restore from a backup: its own questions, then its run (1.3.7.10)
+                start = ask_start()
+                if start == "restore":         # Restore from a backup: its own questions, then its run (1.3.7.10)
                     restore = ask_restore(ctx, read_build(ctx.source_dir)["version"], upload_dir=site.upload_dir)
                     site.proceeding()
                     return hand_over(ctx, STEPS, {"options": {"restore": restore, "assume_yes": True, "guided": True,
                                                               "offline": ctx.offline}}, follow=site.follow)
+                if start == "carry":           # the old install's bundle, then setup's questions (1.3.7.16.4)
+                    carrying = ask_carry_over(ctx, read_build(ctx.source_dir)["version"], upload_dir=site.upload_dir)
+            elif args.step is None and wants_carry_over(ctx):
+                carrying = ask_carry_over(ctx, read_build(ctx.source_dir)["version"])
             collect_vars(ctx, ask=mode != "advanced")
             apply_plan_defaults(ctx)
             ctx.host_choices = initial_host_choices(ctx.config_dir, args.approve, args.decline)
@@ -224,7 +232,8 @@ def main(argv=None):
             return hand_over(ctx, STEPS, {"options": {
                 "offline": ctx.offline, "assume_yes": ctx.assume_yes, "guided": mode == "guided",
                 "join": bool(ctx.join_invitation), "admin_password": bool(ctx.admin_password),
-                "admin_password_file": ctx.admin_password_file}}, follow=site.follow if site else follow_run)
+                "admin_password_file": ctx.admin_password_file, "carry_over": carrying}},
+                follow=site.follow if site else follow_run)
         return run_steps(ctx, STEPS, selected, guided=mode == "guided")
     except SetupError as e:
         if site:

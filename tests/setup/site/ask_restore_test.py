@@ -18,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 sys.path.insert(0, os.path.join(ROOT, "src"))
 import fabriclib.backup.check_whole_restore as cwr  # noqa: E402
 import fabriclib.setup.site.ask_restore as ar  # noqa: E402
+import fabriclib.setup.site.pick_bundle as pb  # noqa: E402
 from fabriclib.common.ask import use_front_end  # noqa: E402
 from fabriclib.common.errors import ValidationError  # noqa: E402
 from fabriclib.setup.errors import SetupError  # noqa: E402
@@ -60,7 +61,7 @@ MANIFEST = {"host": "fabric-1", "domain": "lab.test", "host_ip": "10.0.0.5", "la
             "lan_gateway": "10.0.0.1", "dns_server": "10.0.0.1", "made": "2026-11-22T03:00:00Z",
             "fabric_version": "0.10.1", "opened_by": "passphrase", "base": tmp,
             "sections": [{"name": "dns"}, {"name": "directory"}, {"name": "secrets", "empty": True}]}
-ar.check_bundle = lambda path: dict(MANIFEST)
+pb.check_bundle = lambda path: dict(MANIFEST)
 LISTED = [{"file": NAME, "path": os.path.join(folder, NAME), "kind": "uninstall", "fabric_version": "0.10.1",
            "size": 3 << 20, "error": None},
           {"file": "fabric-x-20261101T000000Z-manual.fabric.tar", "path": "/nowhere", "kind": "manual",
@@ -89,13 +90,16 @@ def run(answers, refuse=None, bundles=LISTED, upload_dir=None):
 
 
 print("--- the first choice")
-view = question_view("setup.start", "[N]ew install, or [R]estore from a backup? [n]: ", False)
-check("the site shows it as two buttons, New install first (the default every probe accepts)",
-      view["choices"] == [["n", "New install"], ["r", "Restore from a backup"]] and not view["secret"], view)
+view = question_view("setup.start", "[N]ew install, [R]estore from a backup, or [C]arry over from an old install? "
+                     "[n]: ", False)
+check("the site shows it as three buttons, New install first (the default every probe accepts)",
+      view["choices"] == [["n", "New install"], ["r", "Restore from a backup"],
+                          ["c", "Carry over from an old install (a new domain name)"]] and not view["secret"], view)
 check("the restore's plan is buttons as setup's is", question_view("restore.plan", "[P]roceed or [Q]uit? ",
                                                                   False)["choices"][0][0] == "p")
 # covers: ask:setup.start +-
-for answer, want in (("n", "new"), ("", "new"), ("r", "restore"), ("Restore", "restore")):
+for answer, want in (("n", "new"), ("", "new"), ("r", "restore"), ("Restore", "restore"), ("c", "carry"),
+                     ("Carry over", "carry")):
     use_front_end(Front({"setup.start": [answer]}))
     got = ask_start()
     use_front_end(None)
@@ -150,9 +154,9 @@ def damaged(path):
     return dict(MANIFEST)
 
 
-ar.check_bundle = damaged
+pb.check_bundle = damaged
 out, err, _, front, _ = run(dict(GOOD, **{"restore.bundle": [OTHER, "1"]}))
-ar.check_bundle = lambda path: dict(MANIFEST)
+pb.check_bundle = lambda path: dict(MANIFEST)
 check("negative: a bundle that is not whole: refused, asked again, the good one taken",
       out and out["bundle"] == os.path.join(folder, NAME)
       and [q for q, _ in front.asked].count("restore.bundle") == 2, (err, front.asked))
@@ -177,7 +181,7 @@ from fabriclib.backup.receive_upload import receive_upload  # noqa: E402
 uploads = os.path.join(tmp, "upload")
 ar.open_upload_dir = lambda path: os.makedirs(path, exist_ok=True)     # the listener's uid: tests/setup/site/upload_test.py
 checked = []
-ar._take_upload.__defaults__ = (lambda name, pieces, folder: receive_upload(
+pb._take_upload.__defaults__ = (lambda name, pieces, folder: receive_upload(
     name, pieces, folder=folder, check=lambda part: checked.append(open(part, "rb").read())),)
 UP = "fabric-fabric-1-20261120T030000Z-manual.fabric.tar"
 
@@ -209,7 +213,7 @@ check("an upload's path: copied whole into the backups folder as root's, checked
       and checked == [b"the bundle's bytes"] and not os.path.exists(uploads), (out, checked))
 refusing = (lambda name, pieces, folder: receive_upload(name, pieces, folder=folder, check=lambda part: (
     _ for _ in ()).throw(ValidationError("its dns section differs from the manifest's"))),)
-ar._take_upload.__defaults__ = refusing
+pb._take_upload.__defaults__ = refusing
 os.makedirs(uploads, exist_ok=True)
 out, err, _, front, _ = run(dict(GOOD, **{"restore.bundle": [upload(UP.replace("1120", "1121")), "1"]}),
                            upload_dir=uploads)
@@ -229,7 +233,7 @@ if hasattr(os, "symlink"):
         linked = False
     if linked:
         try:
-            ar._take_upload(link, folder)
+            pb._take_upload(link, folder)
             took = True
         except (ValidationError, OSError):
             took = False

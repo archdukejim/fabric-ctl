@@ -19,6 +19,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from support import Browser, check, finish, free_ports, label_of, listener_lib  # noqa: E402
 import fabriclib.setup.site.ask_restore as ar  # noqa: E402
+import fabriclib.setup.site.pick_bundle as pb  # noqa: E402
 import fabriclib.setup.site.guided_site as gs  # noqa: E402
 from fabriclib.backup.receive_upload import receive_upload  # noqa: E402
 from fabriclib.setup.context import SetupContext  # noqa: E402
@@ -36,9 +37,9 @@ DATA = os.urandom(3 << 20)
 MANIFEST = {"host": "fabric-1", "domain": "lab.test", "host_ip": "10.0.0.5", "lan_cidr": "10.0.0.0/24",
             "lan_gateway": "10.0.0.1", "made": "2026-11-22T03:00:00Z", "fabric_version": "0.10.1",
             "opened_by": "passphrase", "sections": [{"name": "dns"}]}
-ar.check_bundle = lambda path: dict(MANIFEST)
+pb.check_bundle = lambda path: dict(MANIFEST)
 checked = []
-ar._take_upload.__defaults__ = (lambda name, pieces, folder: receive_upload(
+pb._take_upload.__defaults__ = (lambda name, pieces, folder: receive_upload(
     name, pieces, folder=folder, check=lambda part: checked.append(open(part, "rb").read() == DATA)),)
 if USER is None:                         # not root: the listener runs as this user, so its folder is this user's
     ar.open_upload_dir = lambda path: open_upload_dir(path, uid=os.getuid())

@@ -17,5 +17,6 @@ killed mid-work, then re-attached).
 | `launch_worker_test.py` | `systemd-run` with `--collect`, the run's log and `setup --worker <run>`; only `SUDO_USER`/`SSH_CONNECTION` passed, no secret; a refusal named |
 | `follow_run_test.py` | The log shown as it grows (a split character whole); the run's result as the exit status; Ctrl-C detaches (130); a killed unit or no log said |
 | `hand_over_test.py` | Settings saved, secrets in the hand-off file only, run recorded, unit started and followed; a failed start leaves no secret; without systemd the steps run in the session |
+| `run_carry_over_test.py` | The rest of setup's carry-over after the last step: the outcome kept for the finish, a refusal or a resumed run said with the command that finishes it, setup's result left alone |
 | `resume_run_test.py` | A resume asks no questions but a needed secret (the invitation, the admin's password), keeps the options, the steps done and the services to restart; unattended without the password file refused |
 | `run_worker_test.py` | The unit runs the recorded run's remaining steps with the handed-over secrets and no terminal; a unit killed mid-step (SIGTERM) and restarted carries on from that step with the secrets, then removes the hand-off (2.1.2.28); another run id, a finished run or refused secrets run nothing |

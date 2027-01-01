@@ -18,7 +18,7 @@ ROUTES = {("get", "/"): "_home", ("get", "/events"): "_events", ("get", "/static
           ("get", "/check-result/*"): "_check_result",
           ("post", "/code"): "_code", ("post", "/answer"): "_answer", ("post", "/cancel"): "_cancel",
           ("post", "/finish"): "_finish", ("post", "/upload"): "_upload"}
-UPLOAD_QID = "restore.bundle"      # the one question an upload answers (manual 1.3.7.10)
+UPLOAD_QIDS = ("restore.bundle", "carry_over.bundle")      # the questions an upload answers (manual 1.3.7.10)
 DISCARD_MAX = (8 << 30) + (1 << 20)   # what a refused upload from a signed-in browser is read to its end up to
 # what a browser whose session has ended is told (decision 2.1.8.62)
 ENDED = {"taken": "This session was ended from another browser, which now holds setup. Use that browser, or enter "
@@ -151,7 +151,7 @@ class RequestHandler(RequestBase):
             return
         state, length = self.server.state, int(given)
         with state.changed:
-            asking = state.phase == "question" and bool(state.question) and state.question.get("qid") == UPLOAD_QID
+            asking = state.phase == "question" and bool(state.question) and state.question.get("qid") in UPLOAD_QIDS
         if not asking or not state.upload_dir:
             self._refuse(409, "Refused: setup is not asking for a bundle now. Nothing was kept.")
             self._discard(length)

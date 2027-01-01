@@ -30,6 +30,7 @@
 | `ask_netbios.py` | The Domain short name (permanent, 1.6.3.20), asked after the AD domain; its first label suggested, or no default when that collides |
 | `take_ad_domain.py` | A new install's AD domain: the install's own domain name, nothing asked (same-domain mode, 2.1.6.126); one that is set is kept |
 | `ask_site_number.py` | The site's number, asked once at the start step while the site has none (1.10.4.18.1): the suggestion its default, taken unattended; a read-only DC's site not asked |
+| `ask_carry_over.py` | Setup's own carry-over (manual 1.3.7.16.4): a terminal's offer, the old install's bundle and key, the plan, one yes, then the parts before setup; the rest is `detach/run_carry_over.py`'s |
 | `ask_first_admin.py` | The first admin's password, chosen in setup: typed twice and checked against the policy, or from `--admin-password-file` (2.1.6.33) |
 | `preflight.py` | Refuse a host without amd64/arm64, root, enough RAM or the cgroup memory controller; warn about untested OS and conflicting listeners |
 | `condition_host.py` | Host packages and Docker Engine (compose v2, buildx) from the Ubuntu archive; no apt source added |

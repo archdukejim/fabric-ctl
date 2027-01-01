@@ -25,5 +25,6 @@ bundle (manual [1.3.7.16](../../../docs/volume_1_description_and_architecture/1.
 | `place_radius_secrets.py` | With the `settings` part: each carried RADIUS client's shared secret put into fabric's secrets before setup, so access points keep working |
 | `plan_carry_over.py` | What each part would do here, with nothing changed |
 | `read_source.py` | The source's `vars.yaml` and fabric's own secrets, read in RAM |
+| `carry_over.py` | The carry-over from one file: the source checked and opened, the plan shown, each part run in order, recorded and audited; the command and setup both call it |
 | `run_carry_over_command.py` | `fabricctl carry-over plan\|run\|status`: routes, asks and prints |
 | `write_settings_file.py` | The `settings` part: the settings file setup is run with |

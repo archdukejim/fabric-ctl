@@ -309,6 +309,7 @@ file	fabriclib-breakglass|src/fabriclib/breakglass/run_admin_command.py	6
 file	fabriclib-breakglass|src/fabriclib/breakglass/write_break_glass_file.py	4	
 file	fabriclib-carryover|src/fabriclib/carryover/carried_settings.py	1	
 file	fabriclib-carryover|src/fabriclib/carryover/carry_dns.py	2	
+file	fabriclib-carryover|src/fabriclib/carryover/carry_over.py	20	
 file	fabriclib-carryover|src/fabriclib/carryover/carry_people.py	3	
 file	fabriclib-carryover|src/fabriclib/carryover/carry_plan.py	4	
 file	fabriclib-carryover|src/fabriclib/carryover/carry_realm.py	5	
@@ -1257,6 +1258,7 @@ file	fabriclib-setup|src/fabriclib/setup/advanced/menu_items.py	64
 file	fabriclib-setup|src/fabriclib/setup/advanced/setup_menu.py	65	
 file	fabriclib-setup|src/fabriclib/setup/apply_plan_defaults.py	66	
 file	fabriclib-setup|src/fabriclib/setup/ask_ad_domain.py	39	0.11.0 / 2026-12-31
+file	fabriclib-setup|src/fabriclib/setup/ask_carry_over.py	168	
 file	fabriclib-setup|src/fabriclib/setup/ask_dc_name.py	48	0.7.2 / 2026-10-18
 file	fabriclib-setup|src/fabriclib/setup/ask_first_admin.py	45	
 file	fabriclib-setup|src/fabriclib/setup/ask_kerberos.py	46	0.6.4 / 2026-10-09
@@ -1309,6 +1311,7 @@ file	fabriclib-setup|src/fabriclib/setup/detach/launch_worker.py	90
 file	fabriclib-setup|src/fabriclib/setup/detach/read_handoff.py	91	
 file	fabriclib-setup|src/fabriclib/setup/detach/read_run.py	92	
 file	fabriclib-setup|src/fabriclib/setup/detach/resume_run.py	93	
+file	fabriclib-setup|src/fabriclib/setup/detach/run_carry_over.py	169	
 file	fabriclib-setup|src/fabriclib/setup/detach/run_restore.py	157	
 file	fabriclib-setup|src/fabriclib/setup/detach/run_worker.py	94	
 file	fabriclib-setup|src/fabriclib/setup/detach/unit_running.py	95	
@@ -1381,6 +1384,7 @@ file	fabriclib-setup|src/fabriclib/setup/site/mint_site_cert.py	132
 file	fabriclib-setup|src/fabriclib/setup/site/new_code.py	133	
 file	fabriclib-setup|src/fabriclib/setup/site/open_site_port.py	134	
 file	fabriclib-setup|src/fabriclib/setup/site/open_upload_dir.py	163	
+file	fabriclib-setup|src/fabriclib/setup/site/pick_bundle.py	170	
 file	fabriclib-setup|src/fabriclib/setup/site/pick_port.py	135	
 file	fabriclib-setup|src/fabriclib/setup/site/port_holder.py	136	
 file	fabriclib-setup|src/fabriclib/setup/site/print_site_start.py	137	
@@ -2504,6 +2508,8 @@ function	fabriclib-carryover|src/fabriclib/carryover/carried_settings.py|carried
 function	fabriclib-carryover|src/fabriclib/carryover/carry_dns.py|_apply	2	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_dns.py|_asked_once	1	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_dns.py|carry_dns	3	
+function	fabriclib-carryover|src/fabriclib/carryover/carry_over.py|_show	1	
+function	fabriclib-carryover|src/fabriclib/carryover/carry_over.py|carry_over	2	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_people.py|carry_people	1	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_plan.py|_apply	1	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_plan.py|_read_file	2	
@@ -2537,7 +2543,7 @@ function	fabriclib-carryover|src/fabriclib/carryover/read_source.py|_load	1
 function	fabriclib-carryover|src/fabriclib/carryover/read_source.py|read_source	2	
 function	fabriclib-carryover|src/fabriclib/carryover/run_carry_over_command.py|_parts	1	
 function	fabriclib-carryover|src/fabriclib/carryover/run_carry_over_command.py|_run	3	
-function	fabriclib-carryover|src/fabriclib/carryover/run_carry_over_command.py|_show	2	
+function	fabriclib-carryover|src/fabriclib/carryover/run_carry_over_command.py|_show	2	0.11.0 / 2027-01-01
 function	fabriclib-carryover|src/fabriclib/carryover/run_carry_over_command.py|run_carry_over_command	4	
 function	fabriclib-carryover|src/fabriclib/carryover/write_settings_file.py|write_settings_file	1	
 function	fabriclib-common|src/fabriclib/common/apply_intent.py|apply_intent	1	
@@ -3961,6 +3967,8 @@ function	fabriclib-setup|src/fabriclib/setup/apply_plan_defaults.py|apply_plan_d
 function	fabriclib-setup|src/fabriclib/setup/ask_ad_domain.py|_number	1	0.6.4 / 2026-10-09
 function	fabriclib-setup|src/fabriclib/setup/ask_ad_domain.py|_rule	3	0.6.4 / 2026-10-09
 function	fabriclib-setup|src/fabriclib/setup/ask_ad_domain.py|ask_ad_domain	2	0.11.0 / 2026-12-31
+function	fabriclib-setup|src/fabriclib/setup/ask_carry_over.py|ask_carry_over	2	
+function	fabriclib-setup|src/fabriclib/setup/ask_carry_over.py|wants_carry_over	1	
 function	fabriclib-setup|src/fabriclib/setup/ask_dc_name.py|ask_dc_name	1	0.7.2 / 2026-10-18
 function	fabriclib-setup|src/fabriclib/setup/ask_first_admin.py|ask_first_admin	1	
 function	fabriclib-setup|src/fabriclib/setup/ask_kerberos.py|ask_kerberos	1	0.6.4 / 2026-10-09
@@ -4074,6 +4082,7 @@ function	fabriclib-setup|src/fabriclib/setup/detach/launch_worker.py|launch_work
 function	fabriclib-setup|src/fabriclib/setup/detach/read_handoff.py|read_handoff	1	
 function	fabriclib-setup|src/fabriclib/setup/detach/read_run.py|read_run	1	
 function	fabriclib-setup|src/fabriclib/setup/detach/resume_run.py|resume_run	1	
+function	fabriclib-setup|src/fabriclib/setup/detach/run_carry_over.py|run_carry_over	1	
 function	fabriclib-setup|src/fabriclib/setup/detach/run_restore.py|_now	1	
 function	fabriclib-setup|src/fabriclib/setup/detach/run_restore.py|run_restore	2	
 function	fabriclib-setup|src/fabriclib/setup/detach/run_worker.py|run_worker	1	
@@ -4174,9 +4183,9 @@ function	fabriclib-setup|src/fabriclib/setup/set_ram_capacity.py|set_ram_capacit
 function	fabriclib-setup|src/fabriclib/setup/setup_local_admin.py|run	1	
 function	fabriclib-setup|src/fabriclib/setup/setup_openbao.py|_save_recovery	1	
 function	fabriclib-setup|src/fabriclib/setup/setup_openbao.py|run	2	
-function	fabriclib-setup|src/fabriclib/setup/site/ask_restore.py|_pick_bundle	1	
+function	fabriclib-setup|src/fabriclib/setup/site/ask_restore.py|_pick_bundle	1	0.11.0 / 2027-01-01
 function	fabriclib-setup|src/fabriclib/setup/site/ask_restore.py|_show	2	
-function	fabriclib-setup|src/fabriclib/setup/site/ask_restore.py|_take_upload	4	
+function	fabriclib-setup|src/fabriclib/setup/site/ask_restore.py|_take_upload	4	0.11.0 / 2027-01-01
 function	fabriclib-setup|src/fabriclib/setup/site/ask_restore.py|ask_restore	3	
 function	fabriclib-setup|src/fabriclib/setup/site/ask_start.py|ask_start	1	
 function	fabriclib-setup|src/fabriclib/setup/site/attach_server.py|AttachServer.__init__	1	
@@ -4234,6 +4243,7 @@ function	fabriclib-setup|src/fabriclib/setup/site/listener/multipart_reader.py|M
 function	fabriclib-setup|src/fabriclib/setup/site/listener/multipart_reader.py|MultipartReader.read_part	4	
 function	fabriclib-setup|src/fabriclib/setup/site/listener/multipart_reader.py|MultipartReader.read_small	5	
 function	fabriclib-setup|src/fabriclib/setup/site/listener/notes_html.py|notes_html	1	
+function	fabriclib-setup|src/fabriclib/setup/site/listener/page_for.py|_carried	8	
 function	fabriclib-setup|src/fabriclib/setup/site/listener/page_for.py|_field	2	
 function	fabriclib-setup|src/fabriclib/setup/site/listener/page_for.py|_finish	4	
 function	fabriclib-setup|src/fabriclib/setup/site/listener/page_for.py|_log_text	1	
@@ -4299,6 +4309,8 @@ function	fabriclib-setup|src/fabriclib/setup/site/mint_site_cert.py|mint_site_ce
 function	fabriclib-setup|src/fabriclib/setup/site/new_code.py|new_code	1	
 function	fabriclib-setup|src/fabriclib/setup/site/open_site_port.py|open_site_port	1	
 function	fabriclib-setup|src/fabriclib/setup/site/open_upload_dir.py|open_upload_dir	1	
+function	fabriclib-setup|src/fabriclib/setup/site/pick_bundle.py|_take_upload	1	
+function	fabriclib-setup|src/fabriclib/setup/site/pick_bundle.py|pick_bundle	2	
 function	fabriclib-setup|src/fabriclib/setup/site/pick_port.py|pick_port	1	
 function	fabriclib-setup|src/fabriclib/setup/site/port_holder.py|port_holder	1	
 function	fabriclib-setup|src/fabriclib/setup/site/print_site_start.py|print_site_start	1	

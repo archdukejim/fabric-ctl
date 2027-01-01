@@ -3,7 +3,8 @@ import re
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 _BRACKET = re.compile(r"\s*\[([^\]]*)\]\s*:?\s*$")
 PLAN_CHOICES = [("p", "Proceed (allows the host changes listed)"), ("q", "Cancel: change nothing")]
-START_CHOICES = [("n", "New install"), ("r", "Restore from a backup")]
+START_CHOICES = [("n", "New install"), ("r", "Restore from a backup"),
+                 ("c", "Carry over from an old install (a new domain name)")]
 PLANS = ("setup.plan", "restore.plan")
 YES_NO = [("y", "Yes"), ("n", "No")]
 
