@@ -57,6 +57,7 @@ Nothing here yet — nothing to install on its own: see [1.7](../volume_1_descri
 ## 3.9 Federation
 
 - [3.9.1 Joining an existing fabric](3.9.1-joining.md)
+- 3.9.9 Connected fabrics — nothing to install until 0.12.0 builds it: see [1.9.9](../volume_1_description_and_architecture/1.9.9-connected-fabrics.md)
 
 ## 3.10 DHCP: Kea
 
