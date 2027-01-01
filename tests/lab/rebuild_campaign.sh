@@ -7,8 +7,11 @@
 # Python runs here: every check runs on the lab VMs over SSH with the lab key.
 #
 #   DEB=<the branch's .deb> tests/lab/rebuild_campaign.sh
-#   [ONLY="install proxies rebuild after renew" picks steps; all by default, each needs those before it]
+#   [ONLY="upgrades install proxies rebuild after renew" picks steps; all by default, each needs those before it]
 #
+#   upgrades each VM's own apt upgrades, run and finished first (tests/host/wait_for_apt.sh, 3.1.2.9): a VM from an old
+#            checkpoint upgrades systemd within minutes of its start and restarts its services. In run 3 that
+#            restarted Caddy while the resolver was down, and Caddy stayed stopped; in run 1 it undid a DNS setting
 #   install  fabric on ub24-1 from DEB with tests/lab/rebuild_vars.yaml (3.1.5.9); a person with her own password, an
 #            admin's group with a grant, a host group with a sudo rule, a VLAN of the plan, a client with a secret
 #            and an identity provider made by hand in Keycloak (tests/sandbox/rebuild_state.py); a DNS-01 key for
@@ -29,7 +32,7 @@
 set -uo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 F=10.88.0.10; P=10.88.0.21; C=10.88.0.2; D=lab.test
-ONLY="${ONLY:-install proxies rebuild after renew}"
+ONLY="${ONLY:-upgrades install proxies rebuild after renew}"
 OUT="${FABRIC_TEST_OUT:-/tmp/fabric-tests}/rebuild-campaign"; mkdir -p "$OUT"
 SSH=(-i "$HOME/.ssh/g23_lab" -o "UserKnownHostsFile=$HOME/fabric-lab/known_hosts" -o BatchMode=yes -o ConnectTimeout=20
      -o ServerAliveInterval=15 -o ServerAliveCountMax=4)
@@ -56,6 +59,22 @@ seen() {
 signin() { on "$F" "curl -sS --max-time 40 --cacert /root/fabric-old-root.crt --data-urlencode username=alice \
                     --data-urlencode password@/root/person-pw https://app.$D/login"; }
 [ -z "${DEB:-}" ] && has install && { echo "refused: DEB names no package (3.1.5.9 step 1)" >&2; exit 2; }
+
+if has upgrades; then
+    echo "--- upgrades: each VM's own apt upgrades, before anything is installed"
+    # wait_for_apt's own ssh, with the lab's list of known hosts
+    ssh() { command ssh -o "UserKnownHostsFile=$HOME/fabric-lab/known_hosts" "$@"; }
+    # shellcheck source=tests/host/wait_for_apt.sh
+    . "$REPO/tests/host/wait_for_apt.sh"
+    for ip in "$C" "$F" "$P"; do
+        TARGET="labadmin@$ip" KEY="$HOME/.ssh/g23_lab" wait_for_apt > "$OUT/apt-$ip.log" 2>&1 &
+    done
+    wait
+    unset -f ssh
+    check "every VM's own apt upgrades are done (they restart services, and once stopped Caddy for good)" \
+        "for ip in $C $F $P; do grep -q 'done after' '$OUT/apt-'\$ip.log || exit 1; done"
+    [ "$FAIL" -eq 0 ] || { echo "the VMs are not settled: nothing was installed"; echo; echo "$PASS passed, $FAIL failed"; exit 1; }
+fi
 
 if has install; then
     echo "--- install: the old install, its AD domain apart (ad.$D)"
