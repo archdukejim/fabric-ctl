@@ -6,7 +6,7 @@
 #   admin's group with a grant, a host group with a sudo rule, a VLAN and an address of the plan, a RADIUS client,
 #   records, a TSIG key, a client and an identity provider made by hand in Keycloak
 #   -> a bundle -> uninstall -> carry-over (settings, pki) -> setup in same-domain mode (lan.test)
-#   -> carry-over (dns, plan, people, signin)
+#   -> carry-over (dns, plan, people, signin, machines)
 #   -> the same CA, the same answers, the key's secret, the person's ids and password, the client's secret, the
 #      realm's signing keys; a second run adding nothing; doctor.
 #
@@ -195,6 +195,10 @@ in_box "fabricctl carry-over run $B --yes --key-file /root/bundle-pw" > "$OUT/ca
 check "the run carries dns, the address plan, people and signin" \
     "grep -q '  dns: ' '$OUT/carry-after.log' && grep -q '  people: ' '$OUT/carry-after.log' \
      && grep -q '  signin: the realm carried whole' '$OUT/carry-after.log'"
+check "the old domain's machine is listed as still to join, and none was made here; fabric's own host is not listed" \
+    "grep -q '  machines: 1 still to join this domain' '$OUT/carry-after.log' \
+     && grep -q '  left: machine lab-pc (desktop) . it is still joined to the old domain' '$OUT/carry-after.log' \
+     && ! grep -q 'left: machine fabric-sbx' '$OUT/carry-after.log'"
 fi
 in_box 'python3 /root/rebuild_state.py read' > "$OUT/after.json" 2> "$OUT/after.err"
 same() { [ "$(state "$OUT/before.json" "$1")" = "$(state "$OUT/after.json" "$1")" ] && [ -n "$(state "$OUT/after.json" "$1")" ]; }
@@ -225,6 +229,9 @@ check "kept: the host group, and the sudo rule on it with the same people and co
 check "kept: the address plan (the site's number, a VLAN, its subnet with its ranges, an address), and its name answers" \
     "same 's[\"plan\"]' && [ \"\$(state '$OUT/after.json' 's[\"plan\"][\"addresses\"][0][\"name\"]')\" = cam1 ] \
      && [ \"\$(answer cam1.lan.test)\" = '10.81.20.5 ' ]"
+check "negative: the list made no machine account here (the old domain had lab-pc, this one has none)" \
+    "[ \"\$(state '$OUT/before.json' 's[\"machines\"]')\" = \"['lab-pc']\" ] \
+     && [ \"\$(state '$OUT/after.json' 's[\"machines\"]')\" = '[]' ]"
 check "kept: her password (she binds to the new directory with it)" \
     "[ \"\$(state '$OUT/after.json' 's[\"person binds with her password\"]')\" = signed-in ]"
 check "kept: the hand-made client's secret, the identity provider, the realm's signing keys" \
@@ -242,7 +249,7 @@ check "the token names her in the same groups, by the mapper set by hand on the 
 # covers: cli:carry-over.status +
 in_box 'fabricctl carry-over status' > "$OUT/status.log" 2>&1
 check "status names every part run" \
-    "for p in settings pki dns people signin; do grep -q \"^\$p:\" '$OUT/status.log' || exit 1; done"
+    "for p in settings pki dns people signin machines; do grep -q \"^\$p:\" '$OUT/status.log' || exit 1; done"
 in_box "fabricctl carry-over run $B --yes --key-file /root/bundle-pw" > "$OUT/carry-again.log" 2>&1
 check "a second run adds nothing, and leaves the realm alone" \
     "grep -q '  dns: 0 added' '$OUT/carry-again.log' && grep -q '  people: 0 added' '$OUT/carry-again.log' \
@@ -267,7 +274,7 @@ print("something left and listed:", any(x["listed"] for x in p))
 print("host paths:", any(s in json.dumps(c) for s in ("/root/", "/var/")))
 PY
 check "the agent tells the console what was carried: every part in order, what each left, and no host path" \
-    "grep -qx 'parts: settings pki dns plan people signin' '$OUT/agent-carried.txt' && grep -qx 'error: none' '$OUT/agent-carried.txt' \
+    "grep -qx 'parts: settings pki dns plan people signin machines' '$OUT/agent-carried.txt' && grep -qx 'error: none' '$OUT/agent-carried.txt' \
      && grep -qx 'counts: True' '$OUT/agent-carried.txt' && grep -qx 'something left and listed: True' '$OUT/agent-carried.txt' \
      && grep -qx 'host paths: False' '$OUT/agent-carried.txt'"
 check "doctor passes after the rebuild" "! grep -q '✗' '$OUT/doctor.log' && grep -q '✓' '$OUT/doctor.log'"

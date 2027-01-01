@@ -190,6 +190,8 @@ if has rebuild; then
     check "the new install: setup completes in same-domain mode, on the carried CA" \
         "on $F 'grep -q \"fabric is ready\" /tmp/lab-setup-new.log && grep -qx \"ad_domain: $D\" /opt/fabric/config/vars.yaml'"
     on "$F" "fabricctl carry-over run $B --yes --key-file /root/bundle-pw" > "$OUT/carry-after.log" 2>&1
+    check "the old domain's machine is listed as still to join" \
+        "grep -q '  left: machine lab-pc' '$OUT/carry-after.log'"
     check "the run carries dns, the address plan, people and signin" \
         "grep -q '  dns: ' '$OUT/carry-after.log' && grep -q '  plan: ' '$OUT/carry-after.log' \
          && grep -q '  people: ' '$OUT/carry-after.log' && grep -q '  signin: the realm carried whole' '$OUT/carry-after.log'"
