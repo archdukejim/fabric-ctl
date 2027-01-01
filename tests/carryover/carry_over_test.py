@@ -22,6 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, "src"))
 import fabriclib.backup.make_backup as mb  # noqa: E402
 import fabriclib.carryover.carry_dns as cd  # noqa: E402
+import fabriclib.carryover.carry_people as cp  # noqa: E402
 import fabriclib.carryover.read_source as rs  # noqa: E402
 import fabriclib.carryover.run_carry_over_command as rcc  # noqa: E402
 from fabriclib.backup.bundle_key_from import bundle_key_from  # noqa: E402
@@ -102,6 +103,10 @@ write(os.path.join(old_base, "nginx", "certs", "fabric.key"), "the old install's
 dumps = os.path.join(tmp, "dumps", "secrets")
 write(os.path.join(dumps, "fabric-secrets.yml"), yaml.safe_dump(SECRETS))
 rs.DUMPED = os.path.join(dumps, "fabric-secrets.yml").lstrip("/")
+PEOPLE = {"people": [{"uid": "alice", "uidNumber": 1000005, "hash": "aGFzaGhhc2hoYXNoaGFzaA=="}], "groups": []}
+people_dir = os.path.join(tmp, "dumps", "directory")
+write(os.path.join(people_dir, "carry-over", "people.json"), json.dumps(PEOPLE))
+cp.PACKED = os.path.join(people_dir, "carry-over", "people.json").lstrip("/")
 folder = os.path.join(tmp, "backups")
 mb.kept_plan_subnets = lambda: []
 META = dict(mb._meta(old_base, V, "cold"), fabric_version="0.12.0")
@@ -112,8 +117,9 @@ check("a whole bundle's manifest names the AD domain, the root's fingerprint and
 check("a bundle of some sections names no part", "carry_over" not in mb._meta(old_base, V, "online", {"dns"}))
 
 
-def bundle(meta, kind, secrets_dir=dumps):
-    plan = [(s, section_paths(s, old_base, V), secrets_dir if s == "secrets" else None, None) for s in ORDER]
+def bundle(meta, kind, secrets_dir=dumps, people=people_dir):
+    extra = {"secrets": secrets_dir, "directory": people}
+    plan = [(s, section_paths(s, old_base, V), extra.get(s), None) for s in ORDER]
     return make_bundle(plan, "fabric", meta, kind, passphrase=PASS, folder=folder)
 
 
@@ -283,6 +289,34 @@ check("positive: after setup the record moves into fabric's config folder, the e
       and [f"A nas of {D}", dict(did["listed"])[f"A nas of {D}"]] in record["dns"]["listed"]
       and stat.S_IMODE(os.stat(os.path.join(new_config, "carry-over.json")).st_mode) == 0o600, record)
 
+# --- the people part: the file handed to the DC (stood in for here; the real DCs are tests/samba/carry_people.py)
+asked_dc = []
+
+
+def new_dc(req):
+    asked_dc.append(req)
+    return {"added": ["person alice"], "listed": [["alice in directory-admins", "a tier's group is never carried"]]}
+
+
+NEWV = {"site_name": "hq", "ldap_groups": [{"name": "users", "gidNumber": 5000},
+                                           {"name": "auditors", "gidNumber": 5003, "bundle": "auditor"}]}
+out = cp.carry_people(NEWV, src, identity, request=new_dc, scratch_root=scratch)
+check("positive: the bundle's people file is handed to the new DC whole, with this install's site, gid and groups",
+      asked_dc[-1] == {"op": "import", "data": PEOPLE, "site": "hq", "gid": 5000, "passwords": True,
+                       "bundles": ["auditors", "users"], "dry": False}
+      and out == {"added": ["person alice"],
+                  "listed": [("alice in directory-admins", "a tier's group is never carried")]}, asked_dc[-1])
+check("...and nothing of it is left unpacked", os.listdir(scratch) == [], os.listdir(scratch))
+cp.carry_people(NEWV, src, identity, passwords=False, dry=True, request=new_dc, scratch_root=scratch)
+check("positive: --no-passwords and a plan reach the DC as such",
+      (asked_dc[-1]["passwords"], asked_dc[-1]["dry"]) == (False, True))
+nopeople = bundle(META, "scheduled", people=None)
+check("negative: a bundle made while its DC was not running holds no people: refused, saying so",
+      "holds no people" in (refused(lambda: cp.carry_people(NEWV, nopeople, bundle_key_from(nopeople,
+                                                                                            passphrase=PASS),
+                                                            request=new_dc, scratch_root=scratch)) or "")
+      and os.listdir(scratch) == [])
+
 # --- the command
 audits = []
 rcc.write_audit = lambda *a, **k: audits.append(a)
@@ -309,7 +343,8 @@ check("usage: no arguments, and a run with no file",
 check("positive: status on a host where nothing ran", "no part" in run(["status"], fresh, work2)[1])
 # covers: cli:carry-over.status -
 check("negative: status takes no argument", run(["status", "more"], fresh, work2)[0] == 2)
-for part, word in (("people", "not built"), ("dns", "once fabric is set up"), ("bogus", "no part 'bogus'")):
+for part, word in (("signin", "not built"), ("dns", "once fabric is set up"), ("people", "once fabric is set up"),
+                   ("bogus", "no part 'bogus'")):
     status, _, err = run(["run", src, "--only", part, "--key-file", keyfile], fresh, work2)
     check(f"negative: --only {part} before setup is refused, nothing changed",
           status == 1 and word in err and os.listdir(fresh) == [] and not os.path.exists(work2), err)
@@ -351,9 +386,24 @@ check("positive: status names the parts run and their source",
 status, out, err = run(["run", src, "--yes", "--key-file", keyfile], fresh, work2)
 check("positive: the run again changes nothing", status == 0 and "holds them already" in out
       and "is in place already" in out, out + err)
+rcc.carry_people = lambda v, path, identity, passwords=True, dry=False: (
+    asked_dc.append({"dry": dry, "passwords": passwords, "site": v.get("site_name")})
+    or {"added": ["person alice"], "listed": [("alice in directory-admins", "a tier's group is never carried")]})
+rcc.sync_grants = lambda v, actor, source, quiet=False: asked_dc.append("grants")
 status, out, err = run(["plan", src, "--key-file", keyfile], new_base, work2)
 check("positive: on the set-up install the plan shows the dns part, with what is left and why",
       status == 0 and "dns:" in out and "runs before setup, and fabric is set up here" in out, out + err)
+check("positive: ...and the people it would add, what it leaves, and that passwords are kept; nothing is made",
+      "add: person alice" in out and "alice in directory-admins" in out and "keeps their password" in out
+      and asked_dc[-1] == {"dry": True, "passwords": True, "site": asked_dc[-1]["site"]}, out)
+# covers: cli:carry-over.run +
+status, out, err = run(["run", src, "--only", "people", "--no-passwords", "--yes", "--key-file", keyfile],
+                       new_base, work2)
+record = json.load(open(os.path.join(new_config, "carry-over.json"))) if status == 0 else {}
+check("positive: run --only people --no-passwords carries the people without hashes, compiles the grants, and "
+      "records and audits the part",
+      status == 0 and asked_dc[-2:] == [{"dry": False, "passwords": False, "site": asked_dc[-2]["site"]}, "grants"]
+      and "people" in record and audits[-1][1] == "CARRY_OVER_PEOPLE", out + err)
 
 shutil.rmtree(tmp, ignore_errors=True)
 print("\nall passed" if not FAILED else f"\n{FAILED} FAILED")

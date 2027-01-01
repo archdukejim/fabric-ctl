@@ -11,6 +11,7 @@ from fabriclib.backup.make_bundle import FOLDER, make_bundle
 from fabriclib.backup.read_build import read_build
 from fabriclib.backup.section_paths import section_paths
 from fabriclib.backup.sections import ORDER
+from fabriclib.carryover.dump_people import dump_people
 from fabriclib.carryover.parts import BUILT
 from fabriclib.common.console import info, ok
 from fabriclib.common.errors import ValidationError
@@ -79,8 +80,9 @@ def make_backup(base, v, secrets_file, kind, method, passphrase=None, public_key
                 folder=FOLDER, only=None):
     """Purpose: make one bundle of the install (manual 1.3.7.4): online while fabric runs (by hand, scheduled), or
              cold (uninstall, reinstall: fabric stopped and proven stopped). Either way fabric's secrets are read out of
-             OpenBao into RAM and packed in the secrets section, for the restore's setup. One at a time, with room for
-             it checked first, and audited either way.
+             OpenBao into RAM and packed in the secrets section, for the restore's setup, and a whole bundle's
+             directory section gains the people file a carry-over reads (dump_people), taken before any stop. One at
+             a time, with room for it checked first, and audited either way.
     Inputs:  base — install root; v — vars.yaml dict; secrets_file — fabric-secrets.yml's path; kind — bundle kind;
              method — "online" or "cold"; passphrase / public_key — exactly one (make_bundle); actor, source — who
              (audit); folder — the backups folder; only — the sections to pack (the others empty), or None for all.
@@ -101,13 +103,26 @@ def make_backup(base, v, secrets_file, kind, method, passphrase=None, public_key
                 # runs again (an online bundle's vault snapshot loads only after; found by the sandbox, 2026-11-23)
                 if (only is None or "secrets" in only) and secrets_in_openbao(secrets_file):
                     export_secrets(secrets_file, os.path.join(DUMPS, "secrets", "fabric-secrets.yml"))
+                meta = _meta(base, v, method, only)
+                if only is None:
+                    # the carry-over's people (1.3.7.NEW-file), read while the DC still runs; a bundle is made
+                    # without them when it does not answer, and its manifest then does not name the part
+                    try:
+                        if not os.path.isdir(os.path.join(base, "samba", "data")):
+                            raise ValidationError("no domain is installed")
+                        dump_people(v, os.path.join(DUMPS, "directory"))
+                    except ValidationError as exc:
+                        meta["carry_over"] = [p for p in meta["carry_over"] if p != "people"]
+                        info(f"the bundle holds no people for a carry-over: {exc}")
                 if method == "cold":
                     info("stopping fabric for a consistent copy")
                     stop_for_copy(base)
                 plan = backup_plan(base, v, method, only=only)
-                if os.path.isdir(os.path.join(DUMPS, "secrets")):
-                    plan = [(s, p, os.path.join(DUMPS, "secrets") if s == "secrets" else x, a) for s, p, x, a in plan]
-                path = make_bundle(plan, v.get("hostname") or "fabric", _meta(base, v, method, only), kind,
+                for held in ("secrets", "directory"):        # what was read before the stop: packed with its section
+                    if os.path.isdir(os.path.join(DUMPS, held)):
+                        plan = [(s, p, os.path.join(DUMPS, held) if s == held else x, a)
+                                for s, p, x, a in plan]
+                path = make_bundle(plan, v.get("hostname") or "fabric", meta, kind,
                                    passphrase=passphrase, public_key=public_key, folder=folder)
             finally:
                 shutil.rmtree(DUMPS, ignore_errors=True)

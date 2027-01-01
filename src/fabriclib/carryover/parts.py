@@ -2,7 +2,7 @@
 never carried. Constants only; carried_settings and run_carry_over_command read them."""
 
 ORDER = ("settings", "pki", "dns", "people", "signin")
-BUILT = ("settings", "pki", "dns")              # the parts this release runs; the others are named and refused
+BUILT = ("settings", "pki", "dns", "people")    # the parts this release runs; the others are named and refused
 BEFORE_SETUP = ("settings", "pki")              # run on a host where fabric is installed and not set up
 WORK_DIR = "/root/fabric-carry-over"            # before setup: the settings file for setup, and the record
 RECORD = "carry-over.json"

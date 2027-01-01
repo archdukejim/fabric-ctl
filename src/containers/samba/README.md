@@ -151,3 +151,6 @@ and mounted read-only. `converge.py` runs as root inside the DC on its own datab
 | `zone_published.py` | The publisher's list of the names it wrote, one entry each in `CN=dns-published,CN=fabric,CN=System` (no schema change) |
 | `publish_zone.py` | fabric's records written into AD's zone: added, changed, removed, clashes skipped and named; every record packed before anything is written |
 | `zone_tool.py` | The publisher's entry point (as root, like move_tool): publish, status, holders |
+| `carry_tool.py` | The carry-over's entry point (as root, like zone_tool): export, import (1.3.7.16.2) |
+| `carry_people_out.py` | The domain's people and the admins' own groups as another domain takes them: fields, ids, state, groups by kind, each password's hash |
+| `carry_people_in.py` | The same made again in this domain under the same names and ids, the hash stored as it was; every clash listed and left; a tier's group never given |

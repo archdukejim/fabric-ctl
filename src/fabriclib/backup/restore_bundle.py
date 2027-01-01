@@ -59,6 +59,8 @@ def restore_bundle(base, path, key, changes=None, package_version="?", actor="ro
         for section in ORDER:
             open_section(path, section, identity, dest="/")
         del identity
+        # a carry-over's people file (password hashes) is no part of a restore: not left in RAM
+        shutil.rmtree(os.path.join(DUMPS, "directory", "carry-over"), ignore_errors=True)
         leftover = []
         if changed:
             v = load_vars(vars_file)

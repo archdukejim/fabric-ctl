@@ -6,6 +6,7 @@ from fabriclib.backup.bundle_key_from import bundle_key_from
 from fabriclib.backup.read_backup_key import read_backup_key
 from fabriclib.backup.read_build import read_build
 from fabriclib.carryover.carry_dns import carry_dns
+from fabriclib.carryover.carry_people import carry_people
 from fabriclib.carryover.carry_record import read_carry_record, write_carry_record
 from fabriclib.carryover.check_source import check_source
 from fabriclib.carryover.parts import BEFORE_SETUP, BUILT, ORDER, WORK_DIR
@@ -17,13 +18,16 @@ from fabriclib.common.ask import ask
 from fabriclib.common.errors import ValidationError
 from fabriclib.common.load_vars import load_vars
 from fabriclib.common.write_audit import write_audit
+from fabriclib.grants.sync_grants import sync_grants
 
 USAGE = """usage: fabricctl carry-over plan <bundle.fabric.tar> [--key-file PATH | --key-stdin]
-       fabricctl carry-over run <bundle.fabric.tar> [--only PART …] [--yes] [--key-file PATH | --key-stdin]
+       fabricctl carry-over run <bundle.fabric.tar> [--only PART …] [--no-passwords] [--yes]
+                                [--key-file PATH | --key-stdin]
        fabricctl carry-over status
   Takes what an old install held into a new one of another AD domain (manual 1.3.7.16). The file is a backup
-  bundle made by fabric 0.12.0 or later. Parts: settings and pki run before setup, dns once fabric is set up;
-  each leaves what is here already and lists it. `plan` changes nothing."""
+  bundle made by fabric 0.12.0 or later. Parts: settings and pki run before setup, dns and people once fabric is
+  set up; each leaves what is here already and lists it. People keep their passwords unless --no-passwords.
+  `plan` changes nothing."""
 
 
 def _parts(args, set_up):
@@ -87,7 +91,9 @@ def _run(args, base, config_dir, path, version, set_up, actor, work_dir):
     old, _ = read_source(path, identity, manifest, secrets=False)
     print(f"{path}: {manifest.get('host')}, {manifest.get('made')}, fabric {manifest.get('fabric_version')}, "
           f"domain {manifest.get('domain')}, AD domain {manifest.get('ad_domain')}")
-    plan = plan_carry_over(base, config_dir, manifest, old, set_up)
+    passwords = "--no-passwords" not in args
+    plan = plan_carry_over(base, config_dir, manifest, old, set_up, source=(path, identity), passwords=passwords,
+                           people=carry_people)
     _show(plan, parts)
     if not running:
         return 0
@@ -123,8 +129,14 @@ def _run(args, base, config_dir, path, version, set_up, actor, work_dir):
             out = carry_dns(config_dir, old, old_secrets)
             did, listed = out["added"], out["listed"]
             print(f"  dns: {len(did)} added, {len(listed)} left")
-            for what, why in listed:
-                print(f"  left: {what} — {why}")
+        if part == "people":
+            out = carry_people(v, path, identity, passwords=passwords)
+            if out["added"]:                 # their site's group reaches the grants at once (1.6.13.4)
+                sync_grants(v, actor, "cli", quiet=True)
+            did, listed = out["added"], out["listed"]
+            print(f"  people: {len(did)} added, {len(listed)} listed")
+        for what, why in listed:
+            print(f"  left: {what} — {why}")
         write_carry_record(config_dir, part, manifest, path, did, listed, set_up, work_dir)
         write_audit(actor, f"CARRY_OVER_{part.upper()}", f"file={os.path.basename(path)} made={manifest.get('made')} "
                     f"did={len(did)} left={len(listed)}")
