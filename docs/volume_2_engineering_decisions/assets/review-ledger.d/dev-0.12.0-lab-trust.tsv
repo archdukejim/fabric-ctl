@@ -1,8 +1,8 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
 docs/pending/dev-0.12.0-lab-trust/1.9.9.NEW-build-order.md	cd37cf3de868d59f07eed0f430b3c7fc06c6acb6	2027-01-01	
-docs/pending/dev-0.12.0-lab-trust/1.9.9.NEW-lab-beside-lan.md	a7ffa81d76b1b32f72e2e5562179a118be43cc9a	2027-01-01	
-docs/pending/dev-0.12.0-lab-trust/1.9.9.NEW-what-crosses.md	9aa0d2fe6507256b6fdf82870d92cc4e17bb5dee	2027-01-01	
-docs/pending/dev-0.12.0-lab-trust/2.1.9.NEW-lab-beside-lan.md	9c66d5475986a4cbc6268093cd3fb1a284af93b4	2027-01-01	
+docs/pending/dev-0.12.0-lab-trust/1.9.9.NEW-lab-beside-lan.md	5649eb48eeecc3f8987a575930316bc7764c508c	2027-01-01	
+docs/pending/dev-0.12.0-lab-trust/1.9.9.NEW-what-crosses.md	3d45dae4242f62178173a9a7933f47bc037c4063	2027-01-01	
+docs/pending/dev-0.12.0-lab-trust/2.1.9.NEW-lab-beside-lan.md	03b94d13d08fb599e062d9bd9713b9df1c734908	2027-01-01	
 docs/volume_1_description_and_architecture/1.9.9-connected-fabrics.md	03ed0a234aeaed84b953b368de389b11822d6256	2027-01-01	
 docs/volume_1_description_and_architecture/README.md	554d767d84736f887456dd450123f2f8d9132d2a	2027-01-01	
 docs/volume_3_installation/README.md	3c191d5dbf9a090e27590f82bc275ab2eb2484a0	2027-01-01	
