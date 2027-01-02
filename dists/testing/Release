@@ -1,0 +1,28 @@
+Architectures: amd64 arm64
+Codename: testing
+Components: main
+Date: Sat, 02 Jan 2027 03:49:59 +0000
+Description: fabric release candidates, for testing before a release (manual 3.14.1)
+Label: fabric
+Origin: open-fabric
+Suite: testing
+MD5Sum:
+ 2cf24f0357d00860d6e4f6f39a1c72b2             1481 main/binary-amd64/Packages
+ f92f0d1c4f0327b5e5cf92021a1831cb              952 main/binary-amd64/Packages.gz
+ 2cf24f0357d00860d6e4f6f39a1c72b2             1481 main/binary-arm64/Packages
+ f92f0d1c4f0327b5e5cf92021a1831cb              952 main/binary-arm64/Packages.gz
+SHA1:
+ 95e5e1bea318b3c003eed6a72d0fa519b36eec39             1481 main/binary-amd64/Packages
+ 0ddb8b9b91a9da091f6daac5379db0a0af9917ff              952 main/binary-amd64/Packages.gz
+ 95e5e1bea318b3c003eed6a72d0fa519b36eec39             1481 main/binary-arm64/Packages
+ 0ddb8b9b91a9da091f6daac5379db0a0af9917ff              952 main/binary-arm64/Packages.gz
+SHA256:
+ 10b34f5884957b4d0d7fd1b8b8d5d368269d3605862590f984f5fea6ca5b5e86             1481 main/binary-amd64/Packages
+ cc02334152fb9d7ec3310d44c654b3c6ca2e5ed0be357205785dab9e8df942e9              952 main/binary-amd64/Packages.gz
+ 10b34f5884957b4d0d7fd1b8b8d5d368269d3605862590f984f5fea6ca5b5e86             1481 main/binary-arm64/Packages
+ cc02334152fb9d7ec3310d44c654b3c6ca2e5ed0be357205785dab9e8df942e9              952 main/binary-arm64/Packages.gz
+SHA512:
+ 94bc5941f57e2f67922b256b5a44e305328da2045b632cad1b45007551083a20c5aed05f4f9db75f484211c1858c1b0048035bc93a7398aa205f736d992554fd             1481 main/binary-amd64/Packages
+ 11afcc0b41d400e5e5299c2b7ca588af1fb0fa76a86fd36450aa1e815275d633df7c82f4c737feb1643ade8969ae6c3cb518e46cb60f3aa5823a02a28b2b2cec              952 main/binary-amd64/Packages.gz
+ 94bc5941f57e2f67922b256b5a44e305328da2045b632cad1b45007551083a20c5aed05f4f9db75f484211c1858c1b0048035bc93a7398aa205f736d992554fd             1481 main/binary-arm64/Packages
+ 11afcc0b41d400e5e5299c2b7ca588af1fb0fa76a86fd36450aa1e815275d633df7c82f4c737feb1643ade8969ae6c3cb518e46cb60f3aa5823a02a28b2b2cec              952 main/binary-arm64/Packages.gz

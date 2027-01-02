@@ -1,0 +1,26 @@
+Package: fabricctl
+Architecture: all
+Version: 0.12.0~git20270102034741.7208a8b
+Priority: optional
+Section: admin
+Maintainer: fabric <archdukejim@users.noreply.github.com>
+Depends: python3 (>= 3.10), python3-yaml, python3-jinja2, python3-bcrypt, chrony, openssl, curl, ca-certificates, iptables, ufw, dnsutils, age, zstd, iputils-arping
+Recommends: python3-pykcs11, python3-pykmip
+Suggests: docker.io, docker-compose-v2, docker-buildx, ykcs11, opensc-pkcs11, pcscd, softhsm2
+Conflicts: systemd-timesyncd
+Filename: pool/testing/fabricctl_0.12.0~git20270102034741.7208a8b_all.deb
+Size: 3629548
+MD5sum: 2dbf925a6df0fbf57227705e38a084dc
+SHA1: de6b2e3f5c6420878d25cc1e583a4174ee66f6e0
+SHA256: aa247af967d1d9e92d9e29948e96df1b29e555de77af33eefa3b3b132a66e025
+SHA512: e8af8df9e9eff5173a653e1077f28b3744d03917b3b0eb6ed06a3b548c49c907f3821a4bd105a0e18cf8d01331a86f6039886321b0832bc79c4234c774b71e19
+Homepage: https://github.com/archdukejim/fabric-ctl
+Description: install, secure and run a small network fabric
+ fabricctl sets up and manages fabric on this host: authoritative DNS
+ (BIND9) with RFC2136/TSIG, an internal PKI (Step-CA), secrets (OpenBao),
+ 389 Directory Server, Keycloak SSO and the fabric-ctl web UI behind
+ client certificates and OIDC; optionally Kea DHCP, 802.1X (FreeRADIUS)
+ and log forwarding (Fluent Bit) — every service in a hardened container
+ under systemd (fabric.target). Installing the package changes nothing; run
+ `sudo fabricctl setup` to install fabric.
+
