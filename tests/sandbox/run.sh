@@ -250,8 +250,16 @@ check "the DC listens for LDAPS on fabric_net's gateway (10.255.0.1) as well as 
 check "Keycloak's LDAP federation and FreeRADIUS's LDAPS go to the gateway, never the LAN address" "in_box \"docker exec postgres psql -tA -U fabric_admin -d keycloak -c \\\"SELECT value FROM component_config WHERE name = 'connectionUrl'\\\"\" | grep -qx 'ldaps://10.255.0.1:636' && { ! in_box 'systemctl is-enabled freeradius' >/dev/null 2>&1 || in_box 'grep -q ldaps://10.255.0.1:636 /opt/freeradius/config/fabric-radius.json'; }"
 # one dig, compared whole: a query lost on a slow runner read as a wrong answer, and nothing said what came back
 # (2.3.1.63). An empty answer is asked once more, and a failure prints what dig answered
-dc_a() { in_box "dig +short @$IP $DC_NAME A" | sort -u; }
-DC_A=$(dc_a); [ -n "$DC_A" ] || { sleep 3; DC_A=$(dc_a); }
+dc_a() {
+    local try answer=""
+    for try in 1 2; do
+        answer=$(in_box "dig +short @$IP $DC_NAME A" | sort -u)
+        if [ -n "$answer" ] || [ "$try" = 2 ]; then break; fi
+        sleep 3
+    done
+    echo "$answer"
+}
+DC_A=$(dc_a)
 check "the DC's name in DNS is the LAN address only (the gateway it listens on never published)"     "[ '$DC_A' = '$IP' ]"
 [ "$DC_A" = "$IP" ] || echo "     dig answered: ${DC_A:-nothing, twice}"
 
@@ -1553,8 +1561,9 @@ check "the announce came along in the bundle and was taken out once the host is 
 IP_OLD=$IP; IP=$IP2
 check "the zone answers with the new address only" \
     "[ \"\$(in_box 'dig +short +time=2 +tries=1 @$IP2 ns.lan.test')\" = '$IP2' ]"
-check "the DC's own name is at the new address, not the old one" \
-    "[ \"\$(in_box 'dig +short @$IP2 $DC_NAME A' | sort -u)\" = '$IP2' ]"
+DC_A=$(dc_a)                        # asked as at the install: the 0.12.0 candidate's run missed it once (2.3.1.65)
+check "the DC's own name is at the new address, not the old one" "[ '$DC_A' = '$IP2' ]"
+[ "$DC_A" = "$IP2" ] || echo "     dig answered: ${DC_A:-nothing, twice}"
 check "the DC's certificate names the new address (re-issued from the same CA)" \
     "in_box 'echo | openssl s_client -connect $IP2:636 2>/dev/null | openssl x509 -noout -ext subjectAltName' | grep -q '$IP2' \
      && [ \"\$(in_box 'openssl x509 -noout -fingerprint -sha256 -in /opt/stepca/data/certs/root_ca.crt')\" = '$CA_FP' ]"
