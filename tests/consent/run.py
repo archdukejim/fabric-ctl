@@ -617,6 +617,17 @@ once = jh._with_sss(nss)
 check("nsswitch: sss after the files for passwd and group, a sudoers line added; a second pass changes nothing",
       "passwd:         files systemd sss\n" in once and "sudoers:        files sss\n" in once
       and "hosts: files dns\n" in once and jh._with_sss(once) == once, once)
+for left in ("sudoers: ", "sudoers:", "sudoers: sss", "sudoers:         sss"):     # as 26.04's libsss-sudo leaves it
+    fixed = jh._with_sss(nss + left + "\n")
+    check(f"nsswitch: {left!r} gets the local files before sss, so local accounts keep sudo (2.3.1.65)",
+          [x for x in fixed.splitlines() if x.startswith("sudoers")] == ["sudoers:        files sss"]
+          and jh._with_sss(fixed) == fixed, fixed)
+check("nsswitch: another source an admin set is kept, sss after it; Ubuntu's own line is left alone",
+      "sudoers: ldap files sss\n" in jh._with_sss(nss + "sudoers: ldap files\n")
+      and "sudoers: files  sss\n" in jh._with_sss(nss + "sudoers: files  sss\n"))
+noted = jh._with_sss(nss + "sudoers: files # the host's own\n")
+check("nsswitch: sss goes before a line's comment, once", "sudoers: files sss # the host's own\n" in noted
+      and jh._with_sss(noted) == noted, noted)
 hosts = "127.0.0.1 localhost\n10.88.0.10 dc-0001.ad.test\n10.88.0.50 nas\n"
 moved_hosts = jh._hosts_with(hosts, "dc-0001.ad.test", "10.88.0.13", True)
 check("after a move: /etc/hosts names the DC at the new address only, the old line dropped, the others kept (2.1.1.74)",

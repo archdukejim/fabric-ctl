@@ -105,7 +105,9 @@ def _preload(account, server):
 
 def _with_sss(text):
     """Purpose: nsswitch.conf with sss after the local files for the databases domain sign-in needs (passwd, group,
-             sudoers); every other line as it was.
+             sudoers); every other line as it was. A line with no source but sss gets the local files first: Ubuntu
+             26.04's libsss-sudo leaves `sudoers:` empty when it is updated on a host without that line, and sss alone
+             there makes sudo ignore /etc/sudoers, so no local account has sudo (2.3.1.65).
     Inputs:  text — the file's content.
     Returns: the new content (the same str when nothing was missing).
     Fails:   never.
@@ -115,8 +117,15 @@ def _with_sss(text):
         db = line.split(":", 1)[0].strip()
         if db in NSS_DATABASES and ":" in line and not line.lstrip().startswith("#"):
             seen.add(db)
-            if "sss" not in line.split(":", 1)[1].split():
-                lines[n], changed = line.rstrip() + " sss", True
+            value, mark, note = line.partition("#")
+            sources = value.split(":", 1)[1].split()
+            if not set(sources) - {"sss"}:
+                value, changed = f"{db + ':':<16}files sss", True
+            elif "sss" not in sources:
+                value, changed = value.rstrip() + " sss", True
+            else:
+                continue
+            lines[n] = f"{value} {mark}{note}".rstrip()
     added = [f"{db + ':':<16}files sss" for db in NSS_DATABASES if db not in seen]
     if not changed and not added:
         return text
