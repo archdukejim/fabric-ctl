@@ -1,18 +1,22 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
 config/images.lock.yaml	fc3e8e3648137fbf25c6105d3601a8e4260baefc	2027-01-02	
-docs/volume_1_description_and_architecture/1.1.4-roadmap.md	50ee460ba89dbebdd06e5dc7383c2ce31f423b4f	2027-01-02	
+docs/volume_1_description_and_architecture/1.1.4-roadmap.md	0559b61c431275cee1d48b1de922c6d19133ff16	2027-01-02	
 docs/volume_1_description_and_architecture/1.17.24-fabriclib-setup.md	17995de67e11c970654f1199eb7290599aee6a65	2027-01-02	
 docs/volume_1_description_and_architecture/1.17.6-fabriclib-consent.md	5fd8df7f28eb1525cefc25149ce694604994970c	2027-01-02	
 docs/volume_1_description_and_architecture/1.2.9-host-consent.md	2c41c139496e83855c47389caf71d8ac8b09efa5	2027-01-02	
 docs/volume_1_description_and_architecture/1.6.11-host-access.md	8df1f87b9bc973139997cfe2156f39e8db1f90cc	2027-01-02	
+docs/volume_2_engineering_decisions/2.1.1-product.md	bfc6b58ed40ef4d406fc3ad66a643917bfe84f73	2027-01-02	
 docs/volume_2_engineering_decisions/2.1.6-identity.md	a198006d350f6767bfbcbf0430a2a7994c6bbd9e	2027-01-02	
-docs/volume_2_engineering_decisions/2.3.1-product-notes.md	c6703fa7fbd3b6e67233857eaf7e3a9910c978b8	2027-01-02	
+docs/volume_2_engineering_decisions/2.3.1-product-notes.md	56c1eeaf8cb2436da8c40fa1d7ff987347c00027	2027-01-02	
+docs/volume_3_installation/3.3.1-running-setup.md	1ebde5e01cc62f1a7b6c3b62c5530f597c2fc2ac	2027-01-02	
+docs/volume_4_operations/4.6.9-administrators.md	d61c5f045627cab72274364ed7194630e106b173	2027-01-02	
 scripts/docs/lib_doc_numbers.tsv	e6fa57e4822dafc30cc16c7ecafb585b70a73efb	2027-01-02	
 scripts/images/pin_published.py	72524d94576265f3e8764e80001ce978061ec020	2027-01-02	
 src/fabriclib/consent/load_consent.py	8f5051e24812575fc3b7465a86e521c2d144799b	2027-01-02	
 src/fabriclib/consent/plan_member.py	9020c1b7a7b5afbeaae715e36c68ea3d9a6a548d	2027-01-02	
 src/fabriclib/setup/join_host_domain.py	a41bc58767dee71b53ee5bab3c95237e093d0b5f	2027-01-02	
 tests/consent/run.py	95d620957378739b248c88e350f64b3c5a946df8	2027-01-02	
+tests/host/installer.py	8e9a9c87f5c6b598eba683f4ff030fe228851325	2027-01-02	
 tests/host/run.sh	d1069581a0168c08bb7c0b8218488b407d635aad	2027-01-02	
 tests/host/upgrade.sh	d0a2098151c969a4a4b6260bb5b8a70d1092151b	2027-01-02	
 tests/images/README.md	39e284678d3dddd98945b6d14993a6a52da35207	2027-01-02	

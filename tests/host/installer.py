@@ -77,6 +77,7 @@ PROMPTS = [
     ("admin_pw", r"Password for [^\n]+\(web console sign-in, not shown\): $"),
     ("admin_pw2", r"The same again: $"),
     ("mode", r"Guided, Advanced or Quit\? \[G/a/q\] $"),
+    ("carry_over", r"into a new domain\)\? \[y/N\]: $"),               # 1.3.7.16.4: no unless y
     ("menu", r"\[P\]roceed.*a number to change it, or \[Q\]uit: $"),
     ("plan", r"\[P\]roceed.*\[Q\]uit\? $"),
     ("yesno", r"\? \[[Yy]/[nN]\] $"),
@@ -118,6 +119,11 @@ def drive(answers, log, drop_at=None):
                         os.write(fd, (answer + "\r").encode())
                         screen = ""
                         break
+            elif time.time() - last > 60 and re.search(r"[:?\])] $", re.sub(r"\x1b\[[0-9;]*m", "", screen)[-3:]):
+                # a question PROMPTS does not know waits for ever: 0.12.0's carry-over did (2.3.1.65)
+                print(f"FAIL a question this test does not know: {screen[-300:]!r}", flush=True)
+                os.kill(pid, 9)
+                break
             elif time.time() - last > 900:
                 print("no output for 15 minutes: stopped", flush=True)
                 os.kill(pid, 9)
@@ -155,6 +161,7 @@ bad = {
     "admin_pw": ["short", "x" + ADMIN.title() + "-9", "Good-Pass-1234", "Good-Pass-1234"],
     "admin_pw2": ["nope", "Good-Pass-1234"],
     "mode": ["x", "g"],
+    "carry_over": [""],
     # the plan: no choice, then the menu (a number not on the list, the ports turned off), then Proceed
     "plan": ["x", "m", "p"],
     "menu": ["99", "14", "p"],          # 14: the ports fabric needs
@@ -199,6 +206,9 @@ check("the start, the plan and the menu ask again after an answer that is no cho
       names.count("mode") == 2 and "answer g (guided), a (advanced) or q (quit)" in text
       and names.count("plan") == 3 and "'x': answer p, m or q" in text
       and "'99' is not on the list: a number from 1 to" in text, names)
+# covers: ask:setup.carry_over -
+check("the carry-over is offered once, after the mode, and Enter is no: no bundle is asked for (1.3.7.16.4)",
+      names.count("carry_over") == 1 and "The bundle: its number" not in text, names)
 check("no separate consent question: the plan lists every host change and Proceed is the one yes (2.1.2.18)",
       "consent" not in names and "Packages (required)" in text and "[P]roceed allows all of these" in text, names)
 check(f"the AD domain is not asked: it is the domain's own name ({AD}), said with what that means (2.1.6.126); the "
@@ -220,6 +230,7 @@ check("…and nothing was started or changed: no containers, ufw's rules as they
 # ---- run 2: valid answers, everything allowed; the install finished and looked at
 good = {
     "mode": ["a"],
+    "carry_over": ["what"],             # anything but y or yes is no
     # Proceed before the required items have values (refused), the domain, the organisation, the first admin; the host's
     # own rules turned on (the ports and securing come back with them), then off again (kept beside fabric's)
     "menu": ["p", "1", "3", "6", "16", "16", "p"],    # 6: the first admin; 16: the host's own rules
