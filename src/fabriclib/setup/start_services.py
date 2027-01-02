@@ -18,6 +18,7 @@ from fabriclib.logs.deploy_fluentbit import deploy_fluentbit
 from fabriclib.federation.common.is_root_site import is_root_site
 from fabriclib.ipam.move_subnets_to_plan import move_subnets_to_plan
 from fabriclib.keycloak.install_sso_keytab import install_sso_keytab
+from fabriclib.own_db.settle_own_db import settle_own_db
 from fabriclib.samba.converge_domain import converge_domain
 from fabriclib.samba.allow_rodc_cache import allow_rodc_cache
 from fabriclib.samba.finish_join import finish_join
@@ -47,7 +48,7 @@ def run(ctx):
              on; fabric-federation running when federation_endpoint is on. Once Keycloak's password is OpenBao's,
              Postgres's roles are made to match fabric's secrets before Keycloak starts (a reinstall's fresh data
              folder, 2.1.7.4). After an online bundle's restore (1.3.7.6), the domain's copy is loaded before the DC
-             starts and Keycloak's database once Postgres runs.
+             starts and Keycloak's database once Postgres runs; then fabric's own database is there (1.9.8.16).
     Fails:   SetupError when a container is not healthy (start_unit), the domain cannot be converged, the default
              device roles cannot be made, a CA file Fluent Bit needs is missing, or Keycloak configuration still fails
              after 6 tries; CalledProcessError from systemctl.
@@ -80,6 +81,8 @@ def run(ctx):
         try:
             if unit == "postgres" and load_signin_dump(ctx.config_dir):
                 ok("postgres: Keycloak's database from the backup bundle (1.3.7.6)")
+            for line in settle_own_db(v, ctx.config_dir) if unit == "postgres" else ():
+                ok(f"postgres: {line}")
         except ValidationError as e:
             raise SetupError(str(e))
 

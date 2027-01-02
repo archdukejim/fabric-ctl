@@ -17,6 +17,7 @@ from webui.devpreview.fake_misc import fake_misc
 from webui.devpreview.fake_network import fake_network
 from webui.devpreview.fake_pending import fake_pending
 from webui.devpreview.fake_reads import fake_reads
+from webui.devpreview.fake_themes import fake_themes
 
 
 def _read_groups(state, who, route, body):
@@ -91,6 +92,12 @@ def fake_agent(state, who, method, route, body):
              {"error": "you need the permission …"} or "not allowed"; 404 {"error": "not found"}.
     Fails:   never for refusals; a bug in a fake area propagates (the preview's request fails, shown in its log).
     Feeds:   fake_connection.FakeConnection.request."""
+    try:                                   # themes: not in the agent's own table yet (1.8.6.16)
+        answer = fake_themes(state, who, method, route, body or {})
+    except ValidationError as exc:
+        answer = 400, {"error": str(exc)}
+    if answer is not None:
+        return answer
     need = required_permission(method, route) if required_permission else "session"
     if need is None:
         return 403, {"error": "not allowed"}

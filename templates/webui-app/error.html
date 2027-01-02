@@ -1,3 +1,4 @@
-{% extends "base.html" %}{% block body %}
-<section class="card narrow"><h1>{{ status }}</h1><p>{{ message }}</p>
-<p><a href="/login">Sign in again</a></p></section>{% endblock %}
+{% extends "base.html" %}{% from "symbols.html" import symbol %}{% block body %}
+<section class="card narrow">{{ symbol() }}<p><span class="pill bad">{{ status }}</span></p>
+<h1>{{ {403: "You can't open this", 404: "This page is not here"}.get(status, "This did not work") }}</h1><p>{{ message }}</p>
+<p><a class="btn" href="/login">Sign in again</a></p></section>{% endblock %}

@@ -29,6 +29,8 @@ email_domains = ["*"]
 # (nginx: /oauth2/auth?allowed_groups=...), so one gate serves every app
 oidc_groups_claim = "groups"
 skip_provider_button = true
+# fabric's error page (error.html); every other page stays its own
+custom_templates_dir = "/etc/oauth2-proxy/templates"
 cookie_name = "_fabric_app"
 cookie_secure = true
 cookie_samesite = "lax"

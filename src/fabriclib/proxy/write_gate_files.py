@@ -6,10 +6,11 @@ from fabriclib.common.write_file_if_changed import write_file_if_changed
 
 
 def write_gate_files(v, secrets, jinja_env):
-    """Purpose: the sign-in gate's files (manual 1.8.10.9): its settings, its secrets and the fabric root CA it checks
-             Keycloak with, in <deploy base>/apps-auth.
+    """Purpose: the sign-in gate's files (manual 1.8.10.9): its settings, its error page, its secrets and the fabric
+             root CA it checks Keycloak with, in <deploy base>/apps-auth.
     Inputs:  v — rendered settings (deploy_base_dir, service_users.appsauth, the template's names); secrets —
-             apps_oidc_secret, apps_cookie_secret; jinja_env — the templates (apps-auth/oauth2-proxy.cfg.j2).
+             apps_oidc_secret, apps_cookie_secret; jinja_env — the templates (apps-auth/oauth2-proxy.cfg.j2 and
+             error.html.j2).
     Returns: True when a file changed (the gate restarts to read it).
     Fails:   KeyError when a secret is missing; OSError from writing; jinja2 errors from the template.
     Feeds:   proxy/sync_apps_gate (an apps Apply), deploy/deploy_optional_parts (every apply).
@@ -22,6 +23,10 @@ def write_gate_files(v, secrets, jinja_env):
     ensure_dir(folder, 0o750, 0, gid)
     changed = write_file_if_changed(os.path.join(folder, "oauth2-proxy.cfg"),
                                     jinja_env.get_template("apps-auth/oauth2-proxy.cfg.j2").render(**v), 0o640, 0, gid)
+    pages = os.path.join(folder, "templates")
+    ensure_dir(pages, 0o750, 0, gid)
+    changed |= write_file_if_changed(os.path.join(pages, "error.html"),
+                                     jinja_env.get_template("apps-auth/error.html.j2").render(**v), 0o640, 0, gid)
     env = (f"OAUTH2_PROXY_CLIENT_SECRET={secrets['apps_oidc_secret']}\n"
            f"OAUTH2_PROXY_COOKIE_SECRET={secrets['apps_cookie_secret']}\n")
     changed |= write_file_if_changed(os.path.join(folder, "secrets.env"), env, 0o600, 0, 0)

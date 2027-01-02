@@ -15,6 +15,7 @@ from fabriclib.carryover.dump_machines import dump_machines
 from fabriclib.carryover.dump_people import dump_people
 from fabriclib.carryover.dump_plan import dump_plan
 from fabriclib.carryover.dump_realm import dump_realm
+from fabriclib.carryover.dump_themes import dump_themes
 from fabriclib.carryover.parts import BUILT
 from fabriclib.common.console import info, ok
 from fabriclib.common.errors import ValidationError
@@ -139,6 +140,12 @@ def make_backup(base, v, secrets_file, kind, method, passphrase=None, public_key
                     except ValidationError as exc:
                         meta["carry_over"] = [p for p in meta["carry_over"] if p != "signin"]
                         info(f"the bundle holds no realm for a carry-over: {exc}")
+                    try:                     # people's themes and the site's, beside it (1.9.8.16)
+                        if v.get("install_keycloak"):
+                            dump_themes(os.path.join(DUMPS, "signin"))
+                            meta["themes"] = True
+                    except ValidationError as exc:
+                        info(f"the bundle holds no themes for a carry-over: {exc}")
                 if method == "cold":
                     info("stopping fabric for a consistent copy")
                     stop_for_copy(base)

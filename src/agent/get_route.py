@@ -58,6 +58,7 @@ from fabriclib.samba.gpo_overview import gpo_overview
 from fabriclib.samba.kerberos_overview import kerberos_overview
 from fabriclib.radius.radius_overview import radius_overview
 from fabriclib.system.service_status import service_status
+from fabriclib.system.list_endpoints import list_endpoints
 from fabriclib.system.version_info import version_info
 from fabriclib.vault.detect_devices import detect_devices
 from fabriclib.vault.list_slots import list_slots
@@ -72,6 +73,7 @@ from fabriclib.settings.export_settings import export_settings
 from fabriclib.settings.settings_overview import settings_overview
 from fabriclib.sizing.state import read_sizing
 from agent.get_backup import get_backup
+from agent.theme_routes import get_themes
 from fabriclib.proxy.apps_overview import apps_overview
 
 
@@ -108,6 +110,7 @@ def _reminders_stale(out):
 READS = {
     ("version",): lambda: {**version_info(), "host": load_vars().get("hostname", ""),          # the top bar (1.8.6.2)
                            "domain": load_vars().get("domain", "")},
+    ("endpoints",): lambda: list_endpoints(load_vars()),       # for products (1.3.3.5)
     ("services",): lambda: service_status(),
     ("overview",): _overview,
     ("updates",): lambda: {"rows": image_status(SetupContext(deploy_base=load_vars()["deploy_base_dir"]).load_state())},
@@ -252,6 +255,7 @@ def get_route(route, user=None, perms=None):
              people/<uid>: person_overview (a person's page); machines: list_machines (Computers);
              machines/<name>: machine_overview (a computer's page); sites: site_overview (Sites); sites/tree:
              site_selector (the top bar's site selector); directory: directory_overview (the Directory's Overview);
+             themes[/shown]: get_themes' (1.8.6.16);
              sizing: read_sizing (the timer's last result, this person's alerts, 1.8.8.8);
              overview: {"services", "reminders"}; updates: {"rows"}: image_status; KEPT_FIXED, zones/<key>,
              account/groups and domain/grants/explain/...: for a signed-in person, what fabric-agent keeps, with
@@ -296,6 +300,8 @@ def get_route(route, user=None, perms=None):
         return _kept(("account", "groups", user), lambda: my_groups(load_vars(), user), perms)
     if route[:1] == ["pending"] and len(route) <= 2:
         return _pending(route, user, perms)
+    if route[:1] == ["themes"]:                     # the theme builder, and each page's colours (1.8.6.16)
+        return get_themes(route, user, perms)
     if route == ["sizing"]:                         # the file the timer writes, less what this person dismissed
         return read_sizing(os.path.join(load_vars()["deploy_base_dir"], "fabric", "config"), user)
     if len(route) == 2 and route[0] == "groups":

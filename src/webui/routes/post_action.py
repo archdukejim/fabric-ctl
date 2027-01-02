@@ -22,6 +22,7 @@ from webui.routes.tsig_post import tsig_post
 from webui.routes.security_post import security_post
 from webui.routes.settings_post import settings_post
 from webui.routes.backups_post import backups_post
+from webui.routes.theme_post import theme_post
 from webui.routes.vault_post import vault_post
 from webui.routes.zone_post import zone_post
 from webui.routes.zones_post import zones_post
@@ -62,7 +63,7 @@ def post_action(h, sess, path, form):
              /bind9/tsig/…; /overview/sizing/dismiss (a sizing alert, 1.8.8.8); /kept/refresh (a page's Refresh,
              1.8.9.4);
              /settings/backups/… (Backups: now, schedule, restore, 1.3.7.9); /settings/… (the setup wizard: step,
-             plan, import, apply, dismiss).
+             plan, import, apply, dismiss); /theme/change (the theme builder).
     Returns: /session/keep (the session warning's "Stay signed in"): 303 to the form's next, a local path, else /,
              or 204 with no body when the form says quiet=1 (the page's script asked: the page stays as it is);
              /logout: session dropped, LOGOUT audited, 303 to Keycloak's logout URL clearing the session cookie;
@@ -121,6 +122,8 @@ def post_action(h, sess, path, form):
         return kea_post(h, _segments(path, 2), form)
     if path.startswith("/apps/"):                       # Web server · Proxied apps (1.8.10.12)
         return apps_post(h, sess, _segments(path, 2), form)
+    if path == "/theme/change":                         # the theme builder (1.8.6.16)
+        return theme_post(h, sess, form)
     if path.startswith("/dns-filter/"):
         return dns_filter_post(h, sess, _segments(path, 2), form)
     if path.startswith("/freeradius/clients"):

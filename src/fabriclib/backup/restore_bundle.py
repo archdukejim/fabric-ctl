@@ -18,6 +18,8 @@ from fabriclib.common.save_vars import save_vars
 from fabriclib.common.write_audit import write_audit
 from fabriclib.setup.common.network_problem import network_problem
 from fabriclib.setup.detach.constants import RECORD
+from fabriclib.own_db.dump_own_db import NAME as OWN_DUMP
+from fabriclib.own_db.load_own_dump import PENDING
 
 DUMP_FILES = {"directory": None, "secrets": "openbao.snap", "signin": "keycloak.pgdump"}
 
@@ -83,6 +85,9 @@ def restore_bundle(base, path, key, changes=None, package_version="?", actor="ro
                 dump = name if name in found else next((f for f in found if f.endswith(".tar.bz2")), None)
                 if dump and (name is None or dump == name):
                     pending[section] = os.path.join(folder, dump)
+            own = os.path.join(DUMPS, "signin", OWN_DUMP)    # not in a bundle made before 0.12.0 (1.9.8.16)
+            if os.path.exists(own):
+                pending[PENDING] = own
         if "lan_cidr" in changed and manifest.get("lan_cidr"):    # the plan's LAN subnet moves too (1.3.7.7)
             pending["plan_move"] = {"from": manifest["lan_cidr"], "to": changed["lan_cidr"][1]}
         write_restore_pending(config, pending)

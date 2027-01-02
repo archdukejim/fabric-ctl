@@ -941,6 +941,14 @@ check "people: without the admin bundle, a fabric-group member's sign-in cannot 
     "in_box 'python3 /root/reset_guard.py' | grep -q 'in a fabric group (auditors)'"
 check "sign-in: admin gets in; HTTP, missing/foreign certs, non-admins and borrowed certs are refused" \
     "! grep -q '^FAIL' '$OUT/login.log' && [ \"\$(grep -c '^PASS' '$OUT/login.log')\" -ge 11 ]"
+# the API for other products, the whole chain (1.3.3.4.7; 2.1.3.10 point 9): a client made on the host, Keycloak's
+# token, and calls through nginx and the web control to fabric-agent and the DC that read and change the address plan
+docker cp "$REPO/tests/sandbox/api_door_test.py" "$NAME:/root/api_door_test.py"
+in_box "python3 /root/api_door_test.py /opt/fabric/config/vars.yaml" > "$OUT/api-door.log" 2>&1
+grep '^FAIL' "$OUT/api-door.log" | sed 's/^/    api door: /'
+# covers: web:get.api.* web:post.api.* +
+check "the API for other products: a client reads the plan and changes it through the door, with a grant; refused without" \
+    "grep -q '^all passed' '$OUT/api-door.log' && [ \"\$(grep -c '^PASS' '$OUT/api-door.log')\" -ge 18 ]"
 # the setup wizard (manual 1.8.5.10 "Finished"): a fresh install opens it on the admin's first Overview of a sign-in
 # (login_test.py with WIZARD=open requires it), the admin dismisses it through the console, recorded beside the settings
 # covers: web:get.settings web:post.settings.dismiss +
@@ -1230,6 +1238,10 @@ check "restore: OpenBao unlocked with its own key, not re-initialised; fabric's 
 check "restore: the embedded TSIG key still updates DNS" "[ \"\$(t2136 npm '$TSIG_SECRET' npm)\" = '4 passed, 0 failed' ]"
 check "restore: the domain is back (erin, added after the reinstall, exists again)" \
     "in_box \"docker exec samba ldbsearch -H /data/private/sam.ldb '(sAMAccountName=erin)' sAMAccountName\" | grep -qx 'sAMAccountName: erin'"
+EMBER=$(python3 -c "import sys; sys.path.insert(0, '$REPO/src'); from fabriclib.theme.palettes import PALETTES; print(PALETTES['Ember']['light']['accent1'])")
+in_box 'docker exec postgres psql -U fabric_own -d fabric -tAc "SELECT count(*) FROM person_theme"' > "$OUT/themes-restore.txt" 2>&1
+check "restore: the themes login_test.py saved are back: the site's on the pages fabric serves, a person's in the database" \
+    "in_box 'cat /opt/nginx/www/shared/theme.css' | grep -q -- '--accent1:$EMBER;' && grep -qx 1 '$OUT/themes-restore.txt'"
 in_box 'fabricctl doctor' > "$OUT/doctor-restore.log" 2>&1
 check "restore: doctor passes" "! grep -q '✗' '$OUT/doctor-restore.log' && grep -q '✓' '$OUT/doctor-restore.log'"
 doctor_why "$OUT/doctor-restore.log"

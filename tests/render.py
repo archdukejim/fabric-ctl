@@ -999,7 +999,8 @@ _zone["dynamic_zone_var"].setdefault("CNAME", []).append(
     {"name": "nas", "canonical": "nas25", "link": {"label": None, "port": None, "path": "/ui/"}})
 _landing = env.get_template('nginx/www/landing/index.html.j2').render(**{**full, 'dns': _zone})
 # covers: setting:dns +
-assert f'href="https://host1.{v2["domain"]}:8006/"' in _landing and '>Proxmox host1<' in _landing, _landing[-1500:]
+assert (f'<a href="https://host1.{v2["domain"]}:8006/">Proxmox host1 <span class="small">host1.{v2["domain"]}</span></a>'
+        in _landing), _landing[-1500:]
 assert f'href="https://nas.{v2["domain"]}/ui/"' in _landing and "printer" not in _landing and "Apps" not in _landing
 assert _landing.index("This network") < _landing.index(f'nas.{v2["domain"]}') < _landing.index("Proxmox host1"), \
     "sorted by label, whatever its case"
@@ -1191,23 +1192,27 @@ assert any(f"{_certs_url} (check its fingerprint" in x for x in acme_info(v2)), 
 print("the CA at /certs/: no certs.<domain> server, name or CNAME; ca.<domain> and /certificates redirect to the "
       "host's own name; leaves name the CRL at ca.<domain>; the page, scripts and README use it (1.5.1.5, 1.5.1.6)")
 # the info site's look (manual 1.4.2.7, 2.1.4.11): the landing and certificate pages take the setup site's stylesheet,
-# script and pictures at /shared/; the old look's stylesheet and theme menu stay the manual viewer's alone
+# script and pictures at /shared/, with the colours in a file of their own; the manual viewer adds its own rules to them
+# (1.4.2.8)
 _manual = env.get_template('nginx/www/manual/index.html.j2').render(**full)
-for _name, _p in (("landing", _landing), ("certificates", _page)):
+for _name, _p in (("landing", _landing), ("certificates", _page), ("manual", _manual)):
+    assert 0 < _p.find('href="/shared/theme.css"') < _p.find('href="/shared/site.css"'), (_name, "the colours first")
+    assert 'href="/shared/favicon.svg"' in _p and '<svg class="symbol"' in _p, (_name, "fabric's symbol")
     assert 'href="/shared/site.css"' in _p and 'src="/shared/site.js"' in _p, (_name, _p[:600])
-    assert '/style.css' not in _p and 'theme-select' not in _p and 'class="card' not in _p, (_name, "the old look")
+    assert 'theme-select' not in _p and 'class="card' not in _p, (_name, "the old look")
+    assert ('href="/style.css"' in _p) == (_name == "manual"), (_name, "the manual viewer's own rules")
 assert _page.count("<pre") == _page.count('<div class="copy"><pre') >= 10, "every command block has its Copy button"
 assert _page.count('class="copy-button" hidden') == _page.count("<pre"), "Copy shows only where script can copy"
 assert all(f'<details id="{_i}"' in _page for _i in ("tab-windows", "tab-linux", "tab-apple", "tab-android",
                                                      "tab-browsers", "tab-devices", "tab-formats")), "one per system"
 assert 'data-os="Ubuntu"' in _page and 'data-os="macOS"' in _page and 'onclick=' not in _page, "opens without script"
 assert all(f'src="/shared/trust-{_o}.svg"' in _page for _o in ("windows", "ubuntu", "macos")), "the setup site's pictures"
-assert 'href="/style.css"' in _manual and 'theme-select' in _manual and '/shared/site.css' not in _manual, \
-    "the manual viewer keeps its look"
+assert _manual.count('class="tab"') == 5 and 'id="markdown-content"' in _manual, "the manual's volumes as tabs"
 _ngx_full = env.get_template('nginx/nginx.conf.j2').render(**full)
-assert _ngx_full.count("location /shared/ {\n            root /srv/www;") == 3, "/shared/ on each server with the pages"
-print("the info site's look: the landing and certificate pages on the setup site's look at /shared/, every command with "
-      "Copy, a section per system; the manual viewer keeps its own (1.4.2.7)")
+assert _ngx_full.count("location /shared/ {\n            root /srv/www;\n            expires -1;") == 4, \
+    "/shared/ on each server with the pages and on Keycloak's name, asked again each time"
+print("the info site's look: the landing and certificate pages and the manual on one look and one file of colours at "
+      "/shared/, every command with Copy, a section per system (1.4.2.7, 1.4.2.8)")
 # Free-text labels (manual 1.1.5.7): whatever they hold, the settings file reads them back exactly, the pages escape
 # them, and the client scripts quote them, so nothing in a label is ever run on a client.
 import subprocess  # noqa: E402

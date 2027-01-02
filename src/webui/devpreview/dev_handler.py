@@ -132,6 +132,7 @@ class DevHandler(BaseHTTPRequestHandler):
         Feeds:   _run."""
         return {"user": self.who["user"], "csrf": "dev", "perms": list(self.who["perms"]), "id_token": "dev",
                 "sid": "dev", "auth_at": 4102444800, "reminders": [], "wizard_opened": True, "preview": True,
+                "theme_drafts": self.state.theme_drafts,
                 "domain_admin": set(self.who["perms"]) >= set(FABRIC_PERMISSIONS)}
 
     def _run(self, method):
@@ -147,6 +148,8 @@ class DevHandler(BaseHTTPRequestHandler):
         with self.state.lock:
             if path == "/static/app.css" and method == "GET":
                 return self.send(200, views.css(), "text/css; charset=utf-8")
+            if path == "/static/favicon.svg" and method == "GET":
+                return self.send(200, views.favicon(), "image/svg+xml")
             if path == "/static/session.js" and method == "GET":
                 return self.send(200, views.script(), "text/javascript; charset=utf-8")
             if path == "/static/timer.css" and method == "GET":

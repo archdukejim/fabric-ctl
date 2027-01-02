@@ -29,6 +29,7 @@ from fabriclib.dns.changed_names import changed_names
 from fabriclib.dhcp.keep_hand_set_addresses import keep_hand_set_addresses
 from fabriclib.federation.deploy_federation_endpoint import deploy_federation_endpoint
 from fabriclib.ipam.options.watch_state import save_watch_state
+from fabriclib.own_db.settle_own_db import settle_own_db
 
 
 def _kea_steps(p, changed, restart, start_services):
@@ -112,6 +113,12 @@ def _deploy(paths, start_services):
         # (2.1.4.8)
         if renew_landing_cert(paths, final_vars):
             changed.add("nginx")
+        if final_vars.get("install_keycloak"):      # fabric's own database: an upgrade's new tables (1.9.8.16)
+            try:
+                for line in settle_own_db(final_vars, paths["config"]):
+                    print(f"  {line}")
+            except ValidationError as e:            # themes only: never a reason to fail an apply
+                print(f"  Themes are not settled, the next apply tries again: {e}")
     record_build(paths["config"])
     if p["dns_digest"] is not None:        # BIND took this plan's names: only now may the poll count DNS current
         save_watch_state("plan-dns", {"dns": p["dns_digest"]})

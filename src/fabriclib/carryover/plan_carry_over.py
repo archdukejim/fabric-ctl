@@ -6,6 +6,7 @@ from fabriclib.carryover.carry_machines import carry_machines
 from fabriclib.carryover.carry_people import carry_people
 from fabriclib.carryover.carry_plan import carry_plan
 from fabriclib.carryover.carry_realm import carry_realm
+from fabriclib.carryover.carry_themes import carry_themes
 from fabriclib.carryover.parts import BEFORE_SETUP, BUILT, ORDER
 from fabriclib.common.load_vars import load_vars
 from fabriclib.dns.ad_zone.zone_request import zone_request
@@ -19,7 +20,8 @@ FIRST_SIGN_IN = ("Kerberos (single sign-on, a ticket for a file share) works for
 
 
 def plan_carry_over(base, config_dir, manifest, old, set_up, request=zone_request, source=None, passwords=True,
-                    people=carry_people, realm=carry_realm, carried=None, plan=carry_plan, machines=carry_machines):
+                    people=carry_people, realm=carry_realm, carried=None, plan=carry_plan, machines=carry_machines,
+                    themes=carry_themes):
     """Purpose: what a carry-over from this source would do here, part by part, with nothing changed (manual
              1.3.7.16.2: each part shows what it will do before it does it). Of the bundle, only its settings and,
              on a set-up install, its people file are opened.
@@ -29,7 +31,7 @@ def plan_carry_over(base, config_dir, manifest, old, set_up, request=zone_reques
              and sign-in parts'
              plans, or None to leave them unread; passwords — whether hashes would be carried; people, realm —
              the people and sign-in parts' runners (tests); plan — the address plan part's, machines — the machines
-             part's (tests); carried —
+             part's, themes — the themes carried with the sign-in part (tests); carried —
              the record of the parts run here before
              (carry_record's), or None.
     Returns: [{"part", "runs": bool (it can run here now), "skip": bool (it has nothing to do here: a run of
@@ -110,6 +112,10 @@ def plan_carry_over(base, config_dir, manifest, old, set_up, request=zone_reques
                              "at this install. Everyone is signed out")
                 lines += [f"carry: {what}" for what in did["added"]]
                 lines += [f"left: {what} — {why}" for what, why in did["listed"]]
+                if manifest.get("themes"):
+                    did = themes(v, source[0], source[1], dry=True)
+                    lines += [f"carry: {what}" for what in did["added"]]
+                    lines += [f"left: {what} — {why}" for what, why in did["listed"]]
         if part == "machines" and runs and source:
             did = machines(load_vars(os.path.join(config_dir, "vars.yaml")), source[0], source[1], dry=True)
             lines.append("a list only: nothing is made for a machine here")

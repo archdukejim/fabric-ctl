@@ -25,6 +25,7 @@ The page templates (Jinja2, rendered by `views/render_page.py` with autoescape; 
 | `policies.html` | Directory · Policies: the password policy, Group Policy, the sudo rules |
 | `people.html` | Directory · People: the list, a person's page, Add person |
 | `error.html` | The error page |
+| `symbols.html` | Macros: fabric's symbol (2.1.8.73) and the navigation's icons, drawn in the theme's colours |
 | `ended.html` | The page a window shows once its timer ran out while the session lives elsewhere: no data, a link back |
 | `freeradius.html` | The freeradius page |
 | `dns_filter.html` | The DNS filter tab |
@@ -36,6 +37,7 @@ The page templates (Jinja2, rendered by `views/render_page.py` with autoescape; 
 | `radius_secret.html` | The radius secret page |
 | `stepca.html` | The stepca page |
 | `lifetimes.html` | PKI → Lifetimes: fabric's own, ACME, hand-issued and 802.1X lifetimes, the next renewals, the limits |
+| `theme.html` | The theme builder (1.8.6.16): palettes, main colours, contrast with Fix, Advanced, an example |
 | `tsig_result.html` | The tsig result page |
 | `federation.html` | The Federation tab |
 | `security.html` | The Security page (sign-in layers, raises, Kerberos on/off; lowering shown as the host command) |

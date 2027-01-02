@@ -9,6 +9,7 @@ from fabriclib.backup.pause_unit import pause_unit
 from fabriclib.backup.save_vault_snapshot import save_vault_snapshot
 from fabriclib.backup.section_paths import section_paths
 from fabriclib.backup.sections import ORDER
+from fabriclib.own_db.dump_own_db import dump_own_db
 
 DUMPS = "/run/fabric/backup/dumps"       # RAM: an online section's dumps, packed under this path, then removed
 # the DC's databases and their locks: Samba's offline copy (dump_directory) stands for them in an online bundle
@@ -47,6 +48,7 @@ def backup_plan(base, v, method, dumps=DUMPS, only=None):
             elif section == "signin" and v.get("install_keycloak"):
                 os.makedirs(folder, mode=0o700, exist_ok=True)
                 dump_signin(os.path.join(folder, "keycloak.pgdump"))
+                dump_own_db(folder)                         # beside it, in the same Postgres (1.9.8.16)
                 extra = folder
             elif section == "secrets" and os.path.isdir(os.path.join(base, "openbao", "data")):
                 os.makedirs(folder, mode=0o700, exist_ok=True)

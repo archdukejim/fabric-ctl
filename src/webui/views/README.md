@@ -13,6 +13,7 @@ Every page (Jinja2 templates in ../templates, autoescaped, no inline script or s
 | `nav_menu.py` | The navigation down the left for one person: the entries they may see, each linked to its first page they may see, the page shown's entry open. |
 | `continue_page.py` | The 'Signed in' page that moves on to the target with a meta refresh and a link. |
 | `css.py` | The whole stylesheet (static/webui-app/app.css), served as /static/app.css (light and dark colour schemes). |
+| `favicon.py` | The browser tab's icon, fabric's symbol (static/webui-app/favicon.svg), served as /static/favicon.svg. |
 | `script.py` | The console's one script (static/webui-app/session.js), served as /static/session.js (decision 2.1.8.71). |
 | `ended_page.py` | The page a window shows once its timer ran out while the session was in use in another window. |
 | `timer_css.py` | The two delays of a page's session warning as a stylesheet, /static/timer.css (no inline style; used without script). |
@@ -42,6 +43,8 @@ Every page (Jinja2 templates in ../templates, autoescaped, no inline script or s
 | `render_page.py` | Render one template in the frame (top bar, navigation, the message of the last action), hiding the pages, sub-menus and forms the signed-in person has no permission for. |
 | `stepca.py` | The Step-CA tab: CA details, sign a CSR, new key + certificate, inspect, convert, or the issued list. |
 | `lifetimes.py` | PKI → Lifetimes: the lifetimes and renewal, the next renewals, the form for `pki:settings`. |
+| `theme.py` | The theme builder (1.8.6.16): palettes, nine main colours and what follows each, every colour on its own, contrast. |
+| `theme_css.py` | A theme as a stylesheet, each name and value checked again: nothing but a colour reaches it. |
 | `tsig_result.py` | The page that shows a TSIG key's secret and RFC2136 client settings once. |
 | `__init__.py` | Imports every function of this folder, so callers keep `module.function` |
 | `federation.py` | The Federation tab: sites, replication, conflicts, limits, the address plan. |

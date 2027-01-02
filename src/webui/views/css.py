@@ -19,5 +19,5 @@ def css():
     try:
         return _CSS
     except NameError:
-        _CSS = open(CSS_FILE).read()
+        _CSS = open(CSS_FILE, encoding="utf-8").read()
         return _CSS

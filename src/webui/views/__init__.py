@@ -9,6 +9,7 @@ from webui.views.audit import audit  # noqa: F401
 from webui.views.bind9 import bind9  # noqa: F401
 from webui.views.continue_page import continue_page  # noqa: F401
 from webui.views.css import css  # noqa: F401
+from webui.views.favicon import favicon  # noqa: F401
 from webui.views.ended_page import ended_page  # noqa: F401
 from webui.views.script import script  # noqa: F401
 from webui.views.timer_css import timer_css  # noqa: F401
@@ -18,6 +19,8 @@ from webui.views.groups import groups  # noqa: F401
 from webui.views.computers import computers  # noqa: F401
 from webui.views.ous import ous  # noqa: F401
 from webui.views.tree import tree  # noqa: F401
+from webui.views.theme import theme  # noqa: F401
+from webui.views.theme_css import theme_css  # noqa: F401
 from webui.views.access import access  # noqa: F401
 from webui.views.sites import sites  # noqa: F401
 from webui.views.kerberos import kerberos  # noqa: F401

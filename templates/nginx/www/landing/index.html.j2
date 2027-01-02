@@ -8,12 +8,14 @@
 
 {% block content %}
 {# a new device reads this over plain HTTP (2.1.4.3): it fetches the CA here and checks it before trusting it #}
+<section>
 <h1>Trust this network</h1>
 <p>Install this network's root certificate on a new device, then everything here opens over HTTPS.
 Download it here or from <a href="/certs/">/certs/</a> (every system's format), and check that its SHA-256
 fingerprint is exactly:</p>
 <p class="fingerprint"><code id="root-fp">(see /certs/ca-certs.json)</code></p>
-<p><a class="button secondary" href="/certs/root-ca.crt">Download the root certificate</a></p>
+<p class="row"><a class="button" href="/certs/root-ca.crt">Download the root certificate</a> <a class="button secondary" href="/certs/">Every system's format</a></p>
+</section>
 <script>
   fetch("/certs/ca-certs.json").then(r => r.json()).then(info => {
     const root = info["root-ca"] || {};
@@ -23,9 +25,9 @@ fingerprint is exactly:</p>
 
 <h2>Documentation &amp; Setup</h2>
 <ul class="links">
-  <li><a href="/manual/" class="button secondary">Infrastructure Manual (Documentation)</a></li>
-  <li><a href="/certs/" class="button secondary">CA Certificates (every system) &amp; Installers</a></li>
-  <li><a href="/certs/#join" class="button secondary">Join a machine to the domain</a></li>
+  <li><a href="/manual/">Manual <span class="small">How this network is built and run</span></a></li>
+  <li><a href="/certs/">CA certificates <span class="small">Every system, and installers</span></a></li>
+  <li><a href="/certs/#join">Join a machine <span class="small">Add it to the domain</span></a></li>
 </ul>
 
 {# links from the site's DNS records marked for the landing page (manual 1.4.2.2, 2.1.4.2) #}
@@ -35,14 +37,14 @@ fingerprint is exactly:</p>
   {% if r.link and '*' not in r.name %}
     {% set host = domain if r.name == '@' else r.name ~ '.' ~ domain %}
     {% set url = 'https://' ~ host ~ ((':' ~ r.link.port) if r.link.port else '') ~ (r.link.path or '/') %}
-    {% set _ = marked.append({'label': r.link.label or host, 'url': url}) %}
+    {% set _ = marked.append({'label': r.link.label or host, 'host': host, 'url': url}) %}
   {% endif %}
 {% endfor %}{% endfor %}
 {% if marked %}
 <h2>This network</h2>
 <ul class="links">
   {% for item in marked | sort(attribute='label') %}
-  <li><a href="{{ item.url }}" class="button secondary">{{ item.label }}</a></li>
+  <li><a href="{{ item.url }}">{{ item.label }}{% if item.label != item.host %} <span class="small">{{ item.host }}</span>{% endif %}</a></li>
   {% endfor %}
 </ul>
 {% endif %}
@@ -50,7 +52,7 @@ fingerprint is exactly:</p>
 <h2>Links</h2>
 <ul class="links">
   {% for item in links %}
-  <li><a href="https://{{ item.link }}" class="button secondary">{{ item.name }}</a></li>
+  <li><a href="https://{{ item.link }}">{{ item.name }} <span class="small">{{ item.link }}</span></a></li>
   {% endfor %}
 </ul>
 {% endif %}

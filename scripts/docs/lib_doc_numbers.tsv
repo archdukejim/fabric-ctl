@@ -1,5 +1,6 @@
 # fabric: numbers of the function reference (manual 1.17.1.2). Written by gen_lib_doc.py; never edit.
 file	fabricctl-agent|src/agent/apply_filter_now.py	48	
+file	fabricctl-agent|src/agent/authorize_client.py	68	
 file	fabricctl-agent|src/agent/backup_file.py	53	
 file	fabricctl-agent|src/agent/bundle_checks.py	54	
 file	fabricctl-agent|src/agent/change_dns_filter.py	49	
@@ -60,6 +61,8 @@ file	fabricctl-agent|src/agent/read_tree.py	44
 file	fabricctl-agent|src/agent/read_tsig_edit.py	52	
 file	fabricctl-agent|src/agent/require_domain_admin.py	58	
 file	fabricctl-agent|src/agent/server.py	13	
+file	fabricctl-agent|src/agent/theme_cache.py	69	
+file	fabricctl-agent|src/agent/theme_routes.py	70	
 file	fabricctl-jinja|packaging/images/bake_env.py	9	
 file	fabricctl-jinja|packaging/images/dirsrv/dscontainer-launch.py	1	0.5.0 / 2026-10-04
 file	fabricctl-jinja|packaging/images/samba/entrypoint.sh	11	
@@ -94,8 +97,10 @@ file	fabricctl-jinja|src/containers/samba/carry_sudo_in.py	186
 file	fabricctl-jinja|src/containers/samba/carry_tool.py	187	
 file	fabricctl-jinja|src/containers/samba/change_own_password.py	117	
 file	fabricctl-jinja|src/containers/samba/check_grant.py	103	
+file	fabricctl-jinja|src/containers/samba/client_tool.py	188	
 file	fabricctl-jinja|src/containers/samba/compile_grants.py	104	
 file	fabricctl-jinja|src/containers/samba/converge.py	13	
+file	fabricctl-jinja|src/containers/samba/create_client_account.py	189	
 file	fabricctl-jinja|src/containers/samba/create_group.py	118	
 file	fabricctl-jinja|src/containers/samba/create_host_group.py	77	
 file	fabricctl-jinja|src/containers/samba/create_machine.py	46	
@@ -137,6 +142,7 @@ file	fabricctl-jinja|src/containers/samba/ensure_sudo_rule.py	47	0.7.2 / 2026-10
 file	fabricctl-jinja|src/containers/samba/ensure_tier_policies.py	100	
 file	fabricctl-jinja|src/containers/samba/ensure_top_tier.py	95	
 file	fabricctl-jinja|src/containers/samba/explain_grants.py	107	
+file	fabricctl-jinja|src/containers/samba/find_client.py	190	
 file	fabricctl-jinja|src/containers/samba/find_gpo.py	79	
 file	fabricctl-jinja|src/containers/samba/find_machine.py	53	
 file	fabricctl-jinja|src/containers/samba/find_person.py	68	
@@ -156,6 +162,7 @@ file	fabricctl-jinja|src/containers/samba/host_groups.py	80
 file	fabricctl-jinja|src/containers/samba/id_layout.py	73	
 file	fabricctl-jinja|src/containers/samba/legacy_logon_groups.py	81	0.7.2 / 2026-10-19
 file	fabricctl-jinja|src/containers/samba/link_device_cert.py	34	
+file	fabricctl-jinja|src/containers/samba/list_client_accounts.py	191	
 file	fabricctl-jinja|src/containers/samba/list_groups.py	126	
 file	fabricctl-jinja|src/containers/samba/list_host_groups.py	82	
 file	fabricctl-jinja|src/containers/samba/list_machines.py	54	
@@ -201,6 +208,7 @@ file	fabricctl-jinja|src/containers/samba/read_sites.py	65
 file	fabricctl-jinja|src/containers/samba/read_usn.py	153	
 file	fabricctl-jinja|src/containers/samba/read_zone.py	178	
 file	fabricctl-jinja|src/containers/samba/refresh_sudo_hosts.py	85	
+file	fabricctl-jinja|src/containers/samba/remove_client_account.py	192	
 file	fabricctl-jinja|src/containers/samba/remove_device.py	37	
 file	fabricctl-jinja|src/containers/samba/remove_gpo.py	113	
 file	fabricctl-jinja|src/containers/samba/remove_gpo.py (gone 0.7.2 / 2026-10-19)	86	0.7.2 / 2026-10-19
@@ -317,11 +325,13 @@ file	fabriclib-carryover|src/fabriclib/carryover/carry_realm.py	5
 file	fabriclib-carryover|src/fabriclib/carryover/carry_record.py	6	
 file	fabriclib-carryover|src/fabriclib/carryover/carry_request.py	7	
 file	fabriclib-carryover|src/fabriclib/carryover/carry_status.py	21	
+file	fabriclib-carryover|src/fabriclib/carryover/carry_themes.py	24	
 file	fabriclib-carryover|src/fabriclib/carryover/check_source.py	8	
 file	fabriclib-carryover|src/fabriclib/carryover/dump_machines.py	23	
 file	fabriclib-carryover|src/fabriclib/carryover/dump_people.py	9	
 file	fabriclib-carryover|src/fabriclib/carryover/dump_plan.py	10	
 file	fabriclib-carryover|src/fabriclib/carryover/dump_realm.py	11	
+file	fabriclib-carryover|src/fabriclib/carryover/dump_themes.py	25	
 file	fabriclib-carryover|src/fabriclib/carryover/merge_dns.py	12	
 file	fabriclib-carryover|src/fabriclib/carryover/place_ca.py	13	
 file	fabriclib-carryover|src/fabriclib/carryover/place_radius_secrets.py	14	
@@ -330,6 +340,19 @@ file	fabriclib-carryover|src/fabriclib/carryover/plan_changes.py	16
 file	fabriclib-carryover|src/fabriclib/carryover/read_source.py	17	
 file	fabriclib-carryover|src/fabriclib/carryover/run_carry_over_command.py	18	
 file	fabriclib-carryover|src/fabriclib/carryover/write_settings_file.py	19	
+file	fabriclib-clients|src/fabriclib/clients/add_client.py	1	
+file	fabriclib-clients|src/fabriclib/clients/call_limit.py	2	
+file	fabriclib-clients|src/fabriclib/clients/client_known.py	3	
+file	fabriclib-clients|src/fabriclib/clients/client_names.py	4	
+file	fabriclib-clients|src/fabriclib/clients/client_request.py	5	
+file	fabriclib-clients|src/fabriclib/clients/client_roles.py	6	
+file	fabriclib-clients|src/fabriclib/clients/client_routes.py	7	
+file	fabriclib-clients|src/fabriclib/clients/list_clients.py	8	
+file	fabriclib-clients|src/fabriclib/clients/remove_client.py	9	
+file	fabriclib-clients|src/fabriclib/clients/rotate_client.py	10	
+file	fabriclib-clients|src/fabriclib/clients/run_client_command.py	11	
+file	fabriclib-clients|src/fabriclib/clients/verify_client_token.py	12	
+file	fabriclib-clients|src/fabriclib/clients/write_client_secret.py	13	
 file	fabriclib-common|src/fabriclib/common/apply_intent.py	30	
 file	fabriclib-common|src/fabriclib/common/ask.py	28	
 file	fabriclib-common|src/fabriclib/common/console.py	1	
@@ -957,6 +980,7 @@ file	fabriclib-keycloak|src/fabriclib/keycloak/install_sso_keytab.py	27
 file	fabriclib-keycloak|src/fabriclib/keycloak/keycloak_admin.py	14	
 file	fabriclib-keycloak|src/fabriclib/keycloak/list_app_clients.py	23	
 file	fabriclib-keycloak|src/fabriclib/keycloak/quote.py	15	
+file	fabriclib-keycloak|src/fabriclib/keycloak/realm_verifier.py	39	
 file	fabriclib-keycloak|src/fabriclib/keycloak/remove_app_client.py	24	
 file	fabriclib-keycloak|src/fabriclib/keycloak/remove_retired_client.py	32	
 file	fabriclib-keycloak|src/fabriclib/keycloak/render_signin_theme.py	36	
@@ -1047,6 +1071,11 @@ file	fabriclib-ntp|src/fabriclib/ntp/deploy_chrony.py	2
 file	fabriclib-ntp|src/fabriclib/ntp/normalize_ntp.py	3	
 file	fabriclib-ntp|src/fabriclib/ntp/query_time.py	4	
 file	fabriclib-ntp|src/fabriclib/ntp/time_status.py	5	
+file	fabriclib-own_db|src/fabriclib/own_db/dump_own_db.py	1	
+file	fabriclib-own_db|src/fabriclib/own_db/ensure_own_db.py	2	
+file	fabriclib-own_db|src/fabriclib/own_db/load_own_dump.py	3	
+file	fabriclib-own_db|src/fabriclib/own_db/run_own_psql.py	4	
+file	fabriclib-own_db|src/fabriclib/own_db/settle_own_db.py	5	
 file	fabriclib-pki|src/fabriclib/pki/acme_info.py	46	
 file	fabriclib-pki|src/fabriclib/pki/acme_machines.py	47	
 file	fabriclib-pki|src/fabriclib/pki/ca_summary.py	1	
@@ -1426,15 +1455,31 @@ file	fabriclib-system|src/fabriclib/system/control_stack.py	2
 file	fabriclib-system|src/fabriclib/system/host_networks.py	9	
 file	fabriclib-system|src/fabriclib/system/host_ram_gb.py	8	
 file	fabriclib-system|src/fabriclib/system/host_reminders.py	14	
+file	fabriclib-system|src/fabriclib/system/list_endpoints.py	17	
 file	fabriclib-system|src/fabriclib/system/memory_limit_mb.py	11	
 file	fabriclib-system|src/fabriclib/system/plan_memory.py	12	
 file	fabriclib-system|src/fabriclib/system/relaxed_settings.py	6	
 file	fabriclib-system|src/fabriclib/system/render_template_file.py	3	
+file	fabriclib-system|src/fabriclib/system/run_endpoints_command.py	18	
 file	fabriclib-system|src/fabriclib/system/service_status.py	4	
 file	fabriclib-system|src/fabriclib/system/show_app_states.py	16	
 file	fabriclib-system|src/fabriclib/system/show_memory_plan.py	13	
 file	fabriclib-system|src/fabriclib/system/show_relaxed_settings.py	7	
 file	fabriclib-system|src/fabriclib/system/version_info.py	5	
+file	fabriclib-theme|src/fabriclib/theme/change_theme.py	1	
+file	fabriclib-theme|src/fabriclib/theme/check_theme.py	2	
+file	fabriclib-theme|src/fabriclib/theme/colour_maths.py	3	
+file	fabriclib-theme|src/fabriclib/theme/contrast_checks.py	4	
+file	fabriclib-theme|src/fabriclib/theme/forget_theme.py	5	
+file	fabriclib-theme|src/fabriclib/theme/new_theme.py	6	
+file	fabriclib-theme|src/fabriclib/theme/palettes.py	7	
+file	fabriclib-theme|src/fabriclib/theme/publish_site_theme.py	8	
+file	fabriclib-theme|src/fabriclib/theme/read_kept_themes.py	9	
+file	fabriclib-theme|src/fabriclib/theme/rules.py	10	
+file	fabriclib-theme|src/fabriclib/theme/save_kept_theme.py	11	
+file	fabriclib-theme|src/fabriclib/theme/site_theme_files.py	12	
+file	fabriclib-theme|src/fabriclib/theme/symbol_svg.py	13	
+file	fabriclib-theme|src/fabriclib/theme/theme_css.py	14	
 file	fabriclib-undo|src/fabriclib/undo/remove_host_account.py	9	
 file	fabriclib-undo|src/fabriclib/undo/undo_firewall.py	1	
 file	fabriclib-undo|src/fabriclib/undo/undo_group.py	2	
@@ -1531,8 +1576,10 @@ file	webui|src/webui/agentclient/directory_overview.py	226
 file	webui|src/webui/agentclient/dns_filter_change.py	145	
 file	webui|src/webui/agentclient/dns_filter_overview.py	146	
 file	webui|src/webui/agentclient/domain_overview.py	125	
+file	webui|src/webui/agentclient/draft_theme.py	344	
 file	webui|src/webui/agentclient/explain_grants.py	248	
 file	webui|src/webui/agentclient/federation_overview.py	130	
+file	webui|src/webui/agentclient/forward_call.py	345	
 file	webui|src/webui/agentclient/gpo_change.py	126	
 file	webui|src/webui/agentclient/gpo_overview.py	127	
 file	webui|src/webui/agentclient/hold_change.py	211	
@@ -1586,6 +1633,7 @@ file	webui|src/webui/agentclient/raise_signin_layer.py	132
 file	webui|src/webui/agentclient/read_audit.py	32	
 file	webui|src/webui/agentclient/read_job.py	141	
 file	webui|src/webui/agentclient/read_lifetimes.py	309	
+file	webui|src/webui/agentclient/read_themes.py	346	
 file	webui|src/webui/agentclient/relaxed_settings.py	120	
 file	webui|src/webui/agentclient/remove_client_class.py	33	
 file	webui|src/webui/agentclient/remove_radius_client.py	34	0.8.0 / 2026-10-23
@@ -1601,6 +1649,7 @@ file	webui|src/webui/agentclient/rotate_radius_secret.py	39
 file	webui|src/webui/agentclient/rotate_tsig_key.py	40	
 file	webui|src/webui/agentclient/save_device.py	41	0.8.0 / 2026-10-23
 file	webui|src/webui/agentclient/save_role.py	42	0.8.0 / 2026-10-23
+file	webui|src/webui/agentclient/save_theme.py	347	
 file	webui|src/webui/agentclient/scan_subnet.py	278	
 file	webui|src/webui/agentclient/scannable_subnets.py	279	
 file	webui|src/webui/agentclient/security_layers.py	133	
@@ -1616,6 +1665,7 @@ file	webui|src/webui/agentclient/settings_overview.py	193
 file	webui|src/webui/agentclient/settings_plan.py	194	
 file	webui|src/webui/agentclient/show_grant.py	250	
 file	webui|src/webui/agentclient/show_group.py	231	
+file	webui|src/webui/agentclient/shown_theme.py	348	
 file	webui|src/webui/agentclient/sign_csr.py	45	
 file	webui|src/webui/agentclient/site_overview.py	256	
 file	webui|src/webui/agentclient/site_tree.py	274	
@@ -1668,6 +1718,7 @@ file	webui|src/webui/devpreview/fake_network.py	207
 file	webui|src/webui/devpreview/fake_ous.py	245	
 file	webui|src/webui/devpreview/fake_pending.py	215	
 file	webui|src/webui/devpreview/fake_reads.py	208	
+file	webui|src/webui/devpreview/fake_themes.py	349	
 file	webui|src/webui/devpreview/fake_tree.py	295	
 file	webui|src/webui/devpreview/sample_data.py	186	
 file	webui|src/webui/devpreview/sample_radius_guides.py	68	
@@ -1683,6 +1734,7 @@ file	webui|src/webui/oidc.py	76
 file	webui|src/webui/routes/access_page.py	252	
 file	webui|src/webui/routes/account_page.py	222	
 file	webui|src/webui/routes/account_post.py	223	
+file	webui|src/webui/routes/api_call.py	350	
 file	webui|src/webui/routes/apps_page.py	331	
 file	webui|src/webui/routes/apps_post.py	332	
 file	webui|src/webui/routes/backups_page.py	322	
@@ -1739,6 +1791,9 @@ file	webui|src/webui/routes/site_link.py	275
 file	webui|src/webui/routes/sites_page.py	258	
 file	webui|src/webui/routes/stepca_page.py	86	
 file	webui|src/webui/routes/stepca_post.py	87	
+file	webui|src/webui/routes/theme_files.py	351	
+file	webui|src/webui/routes/theme_page.py	352	
+file	webui|src/webui/routes/theme_post.py	353	
 file	webui|src/webui/routes/tree_page.py	297	
 file	webui|src/webui/routes/tsig_post.py	88	
 file	webui|src/webui/routes/vault_post.py	89	
@@ -1775,6 +1830,7 @@ file	webui|src/webui/views/dirsrv.py	108	0.5.0 / 2026-10-05
 file	webui|src/webui/views/dns_filter.py	151	
 file	webui|src/webui/views/ended_page.py	341	
 file	webui|src/webui/views/error_page.py	109	
+file	webui|src/webui/views/favicon.py	354	
 file	webui|src/webui/views/federation.py	131	
 file	webui|src/webui/views/freeradius.py	110	
 file	webui|src/webui/views/groups.py	234	
@@ -1806,10 +1862,14 @@ file	webui|src/webui/views/settings.py	199
 file	webui|src/webui/views/settings_plan.py	200	
 file	webui|src/webui/views/sites.py	260	
 file	webui|src/webui/views/stepca.py	118	
+file	webui|src/webui/views/theme.py	355	
+file	webui|src/webui/views/theme_css.py	356	
 file	webui|src/webui/views/timer_css.py	342	
 file	webui|src/webui/views/tree.py	298	
 file	webui|src/webui/views/tsig_result.py	119	
 function	fabricctl-agent|src/agent/apply_filter_now.py|apply_filter_now	1	
+function	fabricctl-agent|src/agent/authorize_client.py|authorize_client	2	
+function	fabricctl-agent|src/agent/authorize_client.py|call_address	1	
 function	fabricctl-agent|src/agent/backup_file.py|backup_file	1	
 function	fabricctl-agent|src/agent/bundle_checks.py|BundleChecks.__init__	1	
 function	fabricctl-agent|src/agent/bundle_checks.py|BundleChecks._run	2	
@@ -1975,6 +2035,12 @@ function	fabricctl-agent|src/agent/read_tree.py|read_tree	1
 function	fabricctl-agent|src/agent/read_tsig_edit.py|read_tsig_edit	1	
 function	fabricctl-agent|src/agent/require_domain_admin.py|require_domain_admin	1	
 function	fabricctl-agent|src/agent/server.py|main	1	
+function	fabricctl-agent|src/agent/theme_cache.py|ThemeCache.__init__	1	
+function	fabricctl-agent|src/agent/theme_cache.py|ThemeCache.forget	3	
+function	fabricctl-agent|src/agent/theme_cache.py|ThemeCache.get	2	
+function	fabricctl-agent|src/agent/theme_routes.py|_save	2	
+function	fabricctl-agent|src/agent/theme_routes.py|get_themes	1	
+function	fabricctl-agent|src/agent/theme_routes.py|post_themes	3	
 function	fabricctl-jinja|packaging/images/bake_env.py|bake_env	1	
 function	fabricctl-jinja|packaging/images/dirsrv/dscontainer-launch.py|_signal	1	0.5.0 / 2026-10-04
 function	fabricctl-jinja|packaging/images/samba/entrypoint.sh|clear_data	3	
@@ -2082,12 +2148,15 @@ function	fabricctl-jinja|src/containers/samba/check_grant.py|_group_refused	2
 function	fabricctl-jinja|src/containers/samba/check_grant.py|_list	1	
 function	fabricctl-jinja|src/containers/samba/check_grant.py|_sites	5	
 function	fabricctl-jinja|src/containers/samba/check_grant.py|check_grant	4	
+function	fabricctl-jinja|src/containers/samba/client_tool.py|run	1	
 function	fabricctl-jinja|src/containers/samba/compile_grants.py|_set_rights	2	
 function	fabricctl-jinja|src/containers/samba/compile_grants.py|_sets	1	
 function	fabricctl-jinja|src/containers/samba/compile_grants.py|_sids	4	
 function	fabricctl-jinja|src/containers/samba/compile_grants.py|compile_grants	3	
 function	fabricctl-jinja|src/containers/samba/converge.py|_sid	1	0.5.0 / 2026-10-05
 function	fabricctl-jinja|src/containers/samba/converge.py|converge	2	
+function	fabricctl-jinja|src/containers/samba/create_client_account.py|_taken	1	
+function	fabricctl-jinja|src/containers/samba/create_client_account.py|create_client_account	2	
 function	fabricctl-jinja|src/containers/samba/create_group.py|create_group	1	
 function	fabricctl-jinja|src/containers/samba/create_host_group.py|create_host_group	1	
 function	fabricctl-jinja|src/containers/samba/create_machine.py|create_machine	1	
@@ -2183,6 +2252,7 @@ function	fabricctl-jinja|src/containers/samba/ensure_tier_policies.py|ensure_tie
 function	fabricctl-jinja|src/containers/samba/ensure_top_tier.py|ensure_top_tier	1	
 function	fabricctl-jinja|src/containers/samba/explain_grants.py|_account	1	
 function	fabricctl-jinja|src/containers/samba/explain_grants.py|explain_grants	2	
+function	fabricctl-jinja|src/containers/samba/find_client.py|find_client	1	
 function	fabricctl-jinja|src/containers/samba/find_gpo.py|find_gpo	1	
 function	fabricctl-jinja|src/containers/samba/find_machine.py|find_machine	1	
 function	fabricctl-jinja|src/containers/samba/find_person.py|find_person	1	
@@ -2242,6 +2312,7 @@ function	fabricctl-jinja|src/containers/samba/id_layout.py|laid_out	1	0.7.2 / 20
 function	fabricctl-jinja|src/containers/samba/legacy_logon_groups.py|_has_group	1	0.7.2 / 2026-10-19
 function	fabricctl-jinja|src/containers/samba/legacy_logon_groups.py|legacy_logon_groups	2	0.7.2 / 2026-10-19
 function	fabricctl-jinja|src/containers/samba/link_device_cert.py|link_device_cert	1	
+function	fabricctl-jinja|src/containers/samba/list_client_accounts.py|list_client_accounts	1	
 function	fabricctl-jinja|src/containers/samba/list_groups.py|list_groups	1	
 function	fabricctl-jinja|src/containers/samba/list_host_groups.py|list_host_groups	1	
 function	fabricctl-jinja|src/containers/samba/list_machines.py|_when	1	0.8.0 / 2026-10-23
@@ -2352,6 +2423,7 @@ function	fabricctl-jinja|src/containers/samba/read_zone.py|read_zone	2
 function	fabricctl-jinja|src/containers/samba/read_zone.py|zone_dn	1	
 function	fabricctl-jinja|src/containers/samba/refresh_sudo_hosts.py|_computed_group	2	
 function	fabricctl-jinja|src/containers/samba/refresh_sudo_hosts.py|refresh_sudo_hosts	1	
+function	fabricctl-jinja|src/containers/samba/remove_client_account.py|remove_client_account	1	
 function	fabricctl-jinja|src/containers/samba/remove_device.py|remove_device	1	
 function	fabricctl-jinja|src/containers/samba/remove_gpo.py|remove_gpo	2	
 function	fabricctl-jinja|src/containers/samba/remove_gpo.py|remove_gpo (gone 0.7.2 / 2026-10-19)	1	0.7.2 / 2026-10-19
@@ -2535,12 +2607,15 @@ function	fabriclib-carryover|src/fabriclib/carryover/carry_record.py|read_carry_
 function	fabriclib-carryover|src/fabriclib/carryover/carry_record.py|write_carry_record	2	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_request.py|carry_request	1	
 function	fabriclib-carryover|src/fabriclib/carryover/carry_status.py|carry_status	1	
+function	fabriclib-carryover|src/fabriclib/carryover/carry_themes.py|_read	1	
+function	fabriclib-carryover|src/fabriclib/carryover/carry_themes.py|carry_themes	2	
 function	fabriclib-carryover|src/fabriclib/carryover/check_source.py|check_source	1	
 function	fabriclib-carryover|src/fabriclib/carryover/dump_machines.py|dump_machines	1	
 function	fabriclib-carryover|src/fabriclib/carryover/dump_people.py|dump_people	2	
 function	fabriclib-carryover|src/fabriclib/carryover/dump_people.py|settings_groups	1	
 function	fabriclib-carryover|src/fabriclib/carryover/dump_plan.py|dump_plan	1	
 function	fabriclib-carryover|src/fabriclib/carryover/dump_realm.py|dump_realm	1	
+function	fabriclib-carryover|src/fabriclib/carryover/dump_themes.py|dump_themes	1	
 function	fabriclib-carryover|src/fabriclib/carryover/merge_dns.py|_allowed	5	
 function	fabriclib-carryover|src/fabriclib/carryover/merge_dns.py|_full	1	
 function	fabriclib-carryover|src/fabriclib/carryover/merge_dns.py|_merge_zone	4	
@@ -2562,6 +2637,28 @@ function	fabriclib-carryover|src/fabriclib/carryover/run_carry_over_command.py|_
 function	fabriclib-carryover|src/fabriclib/carryover/run_carry_over_command.py|_show	2	0.11.0 / 2027-01-01
 function	fabriclib-carryover|src/fabriclib/carryover/run_carry_over_command.py|run_carry_over_command	4	
 function	fabriclib-carryover|src/fabriclib/carryover/write_settings_file.py|write_settings_file	1	
+function	fabriclib-clients|src/fabriclib/clients/add_client.py|_keycloak_client	1	
+function	fabriclib-clients|src/fabriclib/clients/add_client.py|add_client	2	
+function	fabriclib-clients|src/fabriclib/clients/call_limit.py|CallLimit.__init__	1	
+function	fabriclib-clients|src/fabriclib/clients/call_limit.py|CallLimit.allow	2	
+function	fabriclib-clients|src/fabriclib/clients/client_known.py|client_known	1	
+function	fabriclib-clients|src/fabriclib/clients/client_names.py|actor_of	2	
+function	fabriclib-clients|src/fabriclib/clients/client_names.py|client_id	1	
+function	fabriclib-clients|src/fabriclib/clients/client_names.py|name_of	3	
+function	fabriclib-clients|src/fabriclib/clients/client_request.py|client_request	1	
+function	fabriclib-clients|src/fabriclib/clients/client_roles.py|client_roles	1	
+function	fabriclib-clients|src/fabriclib/clients/client_routes.py|_matches	1	
+function	fabriclib-clients|src/fabriclib/clients/client_routes.py|client_body_refused	3	
+function	fabriclib-clients|src/fabriclib/clients/client_routes.py|client_may_call	2	
+function	fabriclib-clients|src/fabriclib/clients/client_routes.py|client_permissions	5	
+function	fabriclib-clients|src/fabriclib/clients/client_routes.py|client_routes	4	
+function	fabriclib-clients|src/fabriclib/clients/list_clients.py|list_clients	1	
+function	fabriclib-clients|src/fabriclib/clients/remove_client.py|remove_client	1	
+function	fabriclib-clients|src/fabriclib/clients/rotate_client.py|rotate_client	1	
+function	fabriclib-clients|src/fabriclib/clients/run_client_command.py|_row	1	
+function	fabriclib-clients|src/fabriclib/clients/run_client_command.py|run_client_command	2	
+function	fabriclib-clients|src/fabriclib/clients/verify_client_token.py|verify_client_token	1	
+function	fabriclib-clients|src/fabriclib/clients/write_client_secret.py|write_client_secret	1	
 function	fabriclib-common|src/fabriclib/common/apply_intent.py|apply_intent	1	
 function	fabriclib-common|src/fabriclib/common/ask.py|_check	1	
 function	fabriclib-common|src/fabriclib/common/ask.py|_read	6	
@@ -3509,8 +3606,11 @@ function	fabriclib-keycloak|src/fabriclib/keycloak/install_sso_keytab.py|install
 function	fabriclib-keycloak|src/fabriclib/keycloak/keycloak_admin.py|keycloak_admin	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/list_app_clients.py|list_app_clients	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/quote.py|q	1	
+function	fabriclib-keycloak|src/fabriclib/keycloak/realm_verifier.py|realm_verifier	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/remove_app_client.py|remove_app_client	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/remove_retired_client.py|remove_retired_client	1	
+function	fabriclib-keycloak|src/fabriclib/keycloak/render_signin_theme.py|_version	2	
+function	fabriclib-keycloak|src/fabriclib/keycloak/render_signin_theme.py|_write	3	
 function	fabriclib-keycloak|src/fabriclib/keycloak/render_signin_theme.py|render_signin_theme	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/require_password_change.py|require_password_change	1	0.5.0 / 2026-10-04
 function	fabriclib-keycloak|src/fabriclib/keycloak/reset_sign_in.py|_q	1	0.5.0 / 2026-10-04
@@ -3524,7 +3624,7 @@ function	fabriclib-keycloak|src/fabriclib/keycloak/signin_levels.py|signin_level
 function	fabriclib-keycloak|src/fabriclib/keycloak/signin_page_suffixes.py|signin_page_suffixes	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/step.py|step	1	
 function	fabriclib-keycloak|src/fabriclib/keycloak/user_has_role.py|user_has_role	1	
-function	fabriclib-keycloak|src/fabriclib/keycloak/verify_user_token.py|_client	1	
+function	fabriclib-keycloak|src/fabriclib/keycloak/verify_user_token.py|_client	1	0.12.0 / 2027-01-01
 function	fabriclib-keycloak|src/fabriclib/keycloak/verify_user_token.py|verify_user_token	2	
 function	fabriclib-ldap|src/fabriclib/ldap/add_device.py|add_device	1	0.5.0 / 2026-10-04
 function	fabriclib-ldap|src/fabriclib/ldap/add_role.py|add_role	1	0.5.0 / 2026-10-04
@@ -3630,6 +3730,13 @@ function	fabriclib-ntp|src/fabriclib/ntp/deploy_chrony.py|deploy_chrony	1
 function	fabriclib-ntp|src/fabriclib/ntp/normalize_ntp.py|normalize_ntp	1	
 function	fabriclib-ntp|src/fabriclib/ntp/query_time.py|query_time	1	
 function	fabriclib-ntp|src/fabriclib/ntp/time_status.py|time_status	1	
+function	fabriclib-own_db|src/fabriclib/own_db/dump_own_db.py|dump_own_db	1	
+function	fabriclib-own_db|src/fabriclib/own_db/ensure_own_db.py|_make	1	
+function	fabriclib-own_db|src/fabriclib/own_db/ensure_own_db.py|ensure_own_db	2	
+function	fabriclib-own_db|src/fabriclib/own_db/load_own_dump.py|load_own_dump	1	
+function	fabriclib-own_db|src/fabriclib/own_db/run_own_psql.py|run_own_psql	2	
+function	fabriclib-own_db|src/fabriclib/own_db/run_own_psql.py|sql_text	1	
+function	fabriclib-own_db|src/fabriclib/own_db/settle_own_db.py|settle_own_db	1	
 function	fabriclib-pki|src/fabriclib/pki/acme_info.py|acme_info	1	
 function	fabriclib-pki|src/fabriclib/pki/acme_machines.py|acme_machines	1	
 function	fabriclib-pki|src/fabriclib/pki/ca_summary.py|ca_summary	1	
@@ -4399,6 +4506,8 @@ function	fabriclib-system|src/fabriclib/system/host_networks.py|host_networks	1
 function	fabriclib-system|src/fabriclib/system/host_ram_gb.py|host_ram_gb	1	
 function	fabriclib-system|src/fabriclib/system/host_reminders.py|_reminders	1	
 function	fabriclib-system|src/fabriclib/system/host_reminders.py|host_reminders	2	
+function	fabriclib-system|src/fabriclib/system/list_endpoints.py|_root	1	
+function	fabriclib-system|src/fabriclib/system/list_endpoints.py|list_endpoints	2	
 function	fabriclib-system|src/fabriclib/system/memory_limit_mb.py|memory_limit_mb	1	
 function	fabriclib-system|src/fabriclib/system/plan_memory.py|_floor	3	
 function	fabriclib-system|src/fabriclib/system/plan_memory.py|_installed	1	
@@ -4407,6 +4516,8 @@ function	fabriclib-system|src/fabriclib/system/plan_memory.py|_weight	4
 function	fabriclib-system|src/fabriclib/system/plan_memory.py|plan_memory	5	
 function	fabriclib-system|src/fabriclib/system/relaxed_settings.py|relaxed_settings	1	
 function	fabriclib-system|src/fabriclib/system/render_template_file.py|render_template_file	1	
+function	fabriclib-system|src/fabriclib/system/run_endpoints_command.py|_lines	1	
+function	fabriclib-system|src/fabriclib/system/run_endpoints_command.py|run_endpoints_command	2	
 function	fabriclib-system|src/fabriclib/system/service_status.py|_active	3	
 function	fabriclib-system|src/fabriclib/system/service_status.py|_health	1	
 function	fabriclib-system|src/fabriclib/system/service_status.py|service_status	2	
@@ -4414,6 +4525,41 @@ function	fabriclib-system|src/fabriclib/system/show_app_states.py|show_app_state
 function	fabriclib-system|src/fabriclib/system/show_memory_plan.py|show_memory_plan	1	
 function	fabriclib-system|src/fabriclib/system/show_relaxed_settings.py|show_relaxed_settings	1	
 function	fabriclib-system|src/fabriclib/system/version_info.py|version_info	1	
+function	fabriclib-theme|src/fabriclib/theme/change_theme.py|_set_colour	2	
+function	fabriclib-theme|src/fabriclib/theme/change_theme.py|_set_follow	3	
+function	fabriclib-theme|src/fabriclib/theme/change_theme.py|_spread	1	
+function	fabriclib-theme|src/fabriclib/theme/change_theme.py|change_theme	4	
+function	fabriclib-theme|src/fabriclib/theme/check_theme.py|check_colour	1	
+function	fabriclib-theme|src/fabriclib/theme/check_theme.py|check_theme	2	
+function	fabriclib-theme|src/fabriclib/theme/colour_maths.py|_hex	2	
+function	fabriclib-theme|src/fabriclib/theme/colour_maths.py|_rgb	1	
+function	fabriclib-theme|src/fabriclib/theme/colour_maths.py|_shade	8	
+function	fabriclib-theme|src/fabriclib/theme/colour_maths.py|contrast	4	
+function	fabriclib-theme|src/fabriclib/theme/colour_maths.py|ensure	7	
+function	fabriclib-theme|src/fabriclib/theme/colour_maths.py|luminance	3	
+function	fabriclib-theme|src/fabriclib/theme/colour_maths.py|mix	5	
+function	fabriclib-theme|src/fabriclib/theme/colour_maths.py|other_mode	9	
+function	fabriclib-theme|src/fabriclib/theme/colour_maths.py|readable	6	
+function	fabriclib-theme|src/fabriclib/theme/contrast_checks.py|contrast_checks	1	
+function	fabriclib-theme|src/fabriclib/theme/forget_theme.py|forget_theme	1	
+function	fabriclib-theme|src/fabriclib/theme/new_theme.py|new_theme	1	
+function	fabriclib-theme|src/fabriclib/theme/palettes.py|_colours	1	
+function	fabriclib-theme|src/fabriclib/theme/publish_site_theme.py|publish_site_theme	1	
+function	fabriclib-theme|src/fabriclib/theme/read_kept_themes.py|read_kept_themes	1	
+function	fabriclib-theme|src/fabriclib/theme/rules.py|_button_hover	2	
+function	fabriclib-theme|src/fabriclib/theme/rules.py|_button_text	3	
+function	fabriclib-theme|src/fabriclib/theme/rules.py|_field	5	
+function	fabriclib-theme|src/fabriclib/theme/rules.py|_muted	4	
+function	fabriclib-theme|src/fabriclib/theme/rules.py|_side_on	6	
+function	fabriclib-theme|src/fabriclib/theme/rules.py|_side_on_text	7	
+function	fabriclib-theme|src/fabriclib/theme/rules.py|_soft	8	
+function	fabriclib-theme|src/fabriclib/theme/rules.py|_thread	1	
+function	fabriclib-theme|src/fabriclib/theme/rules.py|paint	9	
+function	fabriclib-theme|src/fabriclib/theme/save_kept_theme.py|save_kept_theme	1	
+function	fabriclib-theme|src/fabriclib/theme/site_theme_files.py|read_site_theme_copy	1	
+function	fabriclib-theme|src/fabriclib/theme/site_theme_files.py|site_theme_files	2	
+function	fabriclib-theme|src/fabriclib/theme/symbol_svg.py|symbol_svg	1	
+function	fabriclib-theme|src/fabriclib/theme/theme_css.py|theme_css	1	
 function	fabriclib-undo|src/fabriclib/undo/remove_host_account.py|remove_host_account	1	
 function	fabriclib-undo|src/fabriclib/undo/undo_firewall.py|undo_firewall	1	
 function	fabriclib-undo|src/fabriclib/undo/undo_group.py|undo_group	1	
@@ -4558,8 +4704,10 @@ function	webui|src/webui/agentclient/directory_overview.py|directory_overview	1
 function	webui|src/webui/agentclient/dns_filter_change.py|dns_filter_change	1	
 function	webui|src/webui/agentclient/dns_filter_overview.py|dns_filter_overview	1	
 function	webui|src/webui/agentclient/domain_overview.py|domain_overview	1	
+function	webui|src/webui/agentclient/draft_theme.py|draft_theme	1	
 function	webui|src/webui/agentclient/explain_grants.py|explain_grants	1	
 function	webui|src/webui/agentclient/federation_overview.py|federation_overview	1	
+function	webui|src/webui/agentclient/forward_call.py|forward_call	1	
 function	webui|src/webui/agentclient/gpo_change.py|gpo_change	1	
 function	webui|src/webui/agentclient/gpo_overview.py|gpo_overview	1	
 function	webui|src/webui/agentclient/hold_change.py|hold_change	1	
@@ -4613,6 +4761,7 @@ function	webui|src/webui/agentclient/raise_signin_layer.py|raise_signin_layer	1
 function	webui|src/webui/agentclient/read_audit.py|read_audit	1	
 function	webui|src/webui/agentclient/read_job.py|read_job	1	
 function	webui|src/webui/agentclient/read_lifetimes.py|read_lifetimes	1	
+function	webui|src/webui/agentclient/read_themes.py|read_themes	1	
 function	webui|src/webui/agentclient/relaxed_settings.py|relaxed_settings	1	
 function	webui|src/webui/agentclient/remove_client_class.py|remove_client_class	1	
 function	webui|src/webui/agentclient/remove_radius_client.py|remove_radius_client	1	0.8.0 / 2026-10-23
@@ -4628,6 +4777,7 @@ function	webui|src/webui/agentclient/rotate_radius_secret.py|rotate_radius_secre
 function	webui|src/webui/agentclient/rotate_tsig_key.py|rotate_tsig_key	1	
 function	webui|src/webui/agentclient/save_device.py|save_device	1	0.8.0 / 2026-10-23
 function	webui|src/webui/agentclient/save_role.py|save_role	1	0.8.0 / 2026-10-23
+function	webui|src/webui/agentclient/save_theme.py|save_theme	1	
 function	webui|src/webui/agentclient/scan_subnet.py|scan_subnet	1	
 function	webui|src/webui/agentclient/scannable_subnets.py|scannable_subnets	1	
 function	webui|src/webui/agentclient/security_layers.py|security_layers	1	
@@ -4643,6 +4793,7 @@ function	webui|src/webui/agentclient/settings_overview.py|settings_overview	1
 function	webui|src/webui/agentclient/settings_plan.py|settings_plan	1	
 function	webui|src/webui/agentclient/show_grant.py|show_grant	1	
 function	webui|src/webui/agentclient/show_group.py|show_group	1	
+function	webui|src/webui/agentclient/shown_theme.py|shown_theme	1	
 function	webui|src/webui/agentclient/sign_csr.py|sign_csr	1	
 function	webui|src/webui/agentclient/site_overview.py|site_overview	1	
 function	webui|src/webui/agentclient/site_tree.py|site_tree	1	
@@ -4815,6 +4966,7 @@ function	webui|src/webui/devpreview/fake_reads.py|_sites	5
 function	webui|src/webui/devpreview/fake_reads.py|_sizing	8	
 function	webui|src/webui/devpreview/fake_reads.py|_spns	6	
 function	webui|src/webui/devpreview/fake_reads.py|fake_reads	3	
+function	webui|src/webui/devpreview/fake_themes.py|fake_themes	1	
 function	webui|src/webui/devpreview/fake_tree.py|_contents	1	
 function	webui|src/webui/devpreview/fake_tree.py|fake_tree	2	
 function	webui|src/webui/devpreview/sample_data.py|_list	1	
@@ -4848,6 +5000,7 @@ function	webui|src/webui/oidc.py|KeycloakOIDC.finish_login	6
 function	webui|src/webui/oidc.py|KeycloakOIDC.logout_url	8	
 function	webui|src/webui/oidc.py|KeycloakOIDC.refresh	7	
 function	webui|src/webui/oidc.py|KeycloakOIDC.start_login	5	
+function	webui|src/webui/oidc.py|KeycloakOIDC.verify_client_token	11	
 function	webui|src/webui/oidc.py|KeycloakOIDC.verify_id_token	10	
 function	webui|src/webui/oidc.py|b64url_decode	1	
 function	webui|src/webui/oidc.py|b64url_encode	2	
@@ -4856,6 +5009,8 @@ function	webui|src/webui/routes/access_page.py|access_page	1
 function	webui|src/webui/routes/account_page.py|_factors_url	1	
 function	webui|src/webui/routes/account_page.py|account_page	2	
 function	webui|src/webui/routes/account_post.py|account_post	1	
+function	webui|src/webui/routes/api_call.py|_answer	1	
+function	webui|src/webui/routes/api_call.py|api_call	2	
 function	webui|src/webui/routes/apps_page.py|apps_page	1	
 function	webui|src/webui/routes/apps_post.py|_app	1	
 function	webui|src/webui/routes/apps_post.py|_stored	2	
@@ -4955,6 +5110,10 @@ function	webui|src/webui/routes/site_link.py|site_link	2
 function	webui|src/webui/routes/sites_page.py|sites_page	1	
 function	webui|src/webui/routes/stepca_page.py|stepca_page	1	
 function	webui|src/webui/routes/stepca_post.py|stepca_post	1	
+function	webui|src/webui/routes/theme_files.py|theme_files	1	
+function	webui|src/webui/routes/theme_page.py|theme_page	1	
+function	webui|src/webui/routes/theme_post.py|_change	1	
+function	webui|src/webui/routes/theme_post.py|theme_post	2	
 function	webui|src/webui/routes/tree_page.py|tree_page	1	
 function	webui|src/webui/routes/tsig_post.py|_edit	2	
 function	webui|src/webui/routes/tsig_post.py|tsig_post	1	
@@ -5003,6 +5162,7 @@ function	webui|src/webui/views/dns_filter.py|_first_fetch_pending	3
 function	webui|src/webui/views/dns_filter.py|dns_filter	2	
 function	webui|src/webui/views/ended_page.py|ended_page	1	
 function	webui|src/webui/views/error_page.py|error_page	1	
+function	webui|src/webui/views/favicon.py|favicon	1	
 function	webui|src/webui/views/federation.py|federation	1	
 function	webui|src/webui/views/freeradius.py|freeradius	1	
 function	webui|src/webui/views/groups.py|_serves	2	
@@ -5040,6 +5200,9 @@ function	webui|src/webui/views/settings.py|settings	1
 function	webui|src/webui/views/settings_plan.py|settings_plan	1	
 function	webui|src/webui/views/sites.py|sites	1	
 function	webui|src/webui/views/stepca.py|stepca	1	
+function	webui|src/webui/views/theme.py|theme	1	
+function	webui|src/webui/views/theme_css.py|_block	1	
+function	webui|src/webui/views/theme_css.py|theme_css	2	
 function	webui|src/webui/views/timer_css.py|_seconds	1	
 function	webui|src/webui/views/timer_css.py|timer_css	2	
 function	webui|src/webui/views/tree.py|tree	1	
@@ -5051,6 +5214,7 @@ page	fabriclib-access	37
 page	fabriclib-backup	44	
 page	fabriclib-breakglass	34	
 page	fabriclib-carryover	46	
+page	fabriclib-clients	47	
 page	fabriclib-common	5	
 page	fabriclib-consent	6	
 page	fabriclib-core	7	
@@ -5072,6 +5236,7 @@ page	fabriclib-logs	16
 page	fabriclib-menu	17	
 page	fabriclib-move	41	
 page	fabriclib-ntp	18	
+page	fabriclib-own_db	48	
 page	fabriclib-pki	19	
 page	fabriclib-proxy	45	
 page	fabriclib-radius	20	
@@ -5084,6 +5249,7 @@ page	fabriclib-settings	33
 page	fabriclib-setup	24	
 page	fabriclib-sizing	42	
 page	fabriclib-system	25	
+page	fabriclib-theme	49	
 page	fabriclib-undo	26	
 page	fabriclib-vault	27	
 page	installers	28	

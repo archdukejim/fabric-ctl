@@ -1,6 +1,6 @@
 from urllib.parse import quote
 
-from fabriclib.proxy.constants import EVERYONE
+from fabriclib.proxy.constants import APP_ERRORS, EVERYONE
 from fabriclib.proxy.nginx_statements import nginx_statements
 
 
@@ -106,4 +106,4 @@ def render_app_conf(jinja_env, app, domain, gate=True):
     custom = _write(nginx_statements(app["custom"]), 1, lines) if app.get("custom") and not placeholder else ""
     return jinja_env.get_template("nginx/app.conf.j2").render(
         app=app, fqdn=f"{app['name']}.{domain}", zone="app_" + app["name"].replace("-", "_"), proxy_lines=lines,
-        custom=custom, groups_query=_groups_query(app), placeholder=placeholder)
+        custom=custom, groups_query=_groups_query(app), placeholder=placeholder, error_pages=APP_ERRORS)

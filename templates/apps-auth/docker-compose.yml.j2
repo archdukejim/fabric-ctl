@@ -21,6 +21,7 @@ services:
     volumes:
       - {{ deploy_base_dir }}/apps-auth/oauth2-proxy.cfg:/etc/oauth2-proxy/oauth2-proxy.cfg:ro
       - {{ deploy_base_dir }}/apps-auth/root_ca.crt:/etc/oauth2-proxy/root_ca.crt:ro
+      - {{ deploy_base_dir }}/apps-auth/templates:/etc/oauth2-proxy/templates:ro
     extra_hosts:
       # Keycloak's public name, at nginx on fabric_net (the issuer URL must match the tokens')
       - "{{ hostname_keycloak }}:{{ ip_nginx }}"

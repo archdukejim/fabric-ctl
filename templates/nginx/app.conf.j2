@@ -41,6 +41,19 @@ server {
         return 503 "{{ fqdn }} requires sign-in, and this fabric has no Keycloak yet: install Keycloak, or turn the app's sign-in off (manual 1.8.10.9).\n";
     }
 {% else %}
+
+    # fabric's own page when nginx has no answer from the app (manual 1.4.2.8); what the app itself
+    # answers, an error too, passes as it is
+{% for status in error_pages %}
+    error_page {{ status }} /.fabric/error-{{ status }}.html;
+{% endfor %}
+    location ^~ /.fabric/ {
+{% if app.sign_in %}
+        auth_request off;
+{% endif %}
+        alias /srv/www/shared/;
+        expires -1;
+    }
 {% if app.sign_in %}
 
     # Keycloak's sign-in through the gate (apps-auth, 1.8.10.9): a gate that does not answer refuses (500)

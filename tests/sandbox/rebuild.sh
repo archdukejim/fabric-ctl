@@ -262,6 +262,15 @@ check "one sign-in at fabric's page with the password she knows: signed in, a Ke
     "[ \"\$(state '$OUT/rekey.json' '(s[\"sign-in\"][2], s[\"ticket after\"], s[\"marked after\"], s[\"pwdLastSet moved\"])')\" = '(True, True, [False], True)' ]"
 check "a second sign-in sets nothing again" \
     "[ \"\$(state '$OUT/rekey.json' '(s[\"second sign-in\"][2], s[\"second sign-in set nothing\"])')\" = '(True, True)' ]"
+in_box 'python3 /root/rebuild_state.py rekey-cases' > "$OUT/rekey-cases.json" 2> "$OUT/rekey-cases.err"
+check "a carried person where the directory link is read-only, as at a child site: signed in, nothing set, still marked" \
+    "[ \"\$(state '$OUT/rekey-cases.json' '(s[\"marked\"], s[\"link before\"], s[\"read-only: sign-in\"][2], s[\"read-only: set nothing\"], s[\"read-only: marked after\"])')\" = \"('marked', ['WRITABLE'], True, True, [True])\" ]"
+check "a carried person behind a required second factor, set up at that sign-in: signed in, the keys made, the mark gone" \
+    "[ \"\$(state '$OUT/rekey-cases.json' '(s[\"second factor: sign-in\"][2], s[\"second factor: set again\"], s[\"second factor: marked after\"])')\" = '(True, True, [False])' ]"
+check "...and with the code of one they have; a ticket after" \
+    "[ \"\$(state '$OUT/rekey-cases.json' '(s[\"marked again\"], s[\"with a code: sign-in\"][2], s[\"with a code: set again\"], s[\"with a code: marked after\"], s[\"pages\"], s[\"ticket after\"])')\" = \"('marked', True, True, [False], ['set up', 'code'], True)\" ]"
+check "her password alone is refused while she has an authenticator, and accepted once it is removed" \
+    "[ \"\$(state '$OUT/rekey-cases.json' '(s[\"password alone, with an authenticator\"], s[\"password alone, without\"])')\" = '(400, 200)' ]"
 in_box 'fabricctl carry-over status' > "$OUT/status.log" 2>&1
 check "status names every part run" \
     "for p in settings pki dns people signin machines; do grep -q \"^\$p:\" '$OUT/status.log' || exit 1; done"
@@ -273,6 +282,27 @@ check "a second run adds nothing, and leaves the realm alone" \
 in_box "fabricctl carry-over run $B --only signin --yes --key-file /root/bundle-pw" > "$OUT/carry-twice.log" 2>&1
 check "negative: the realm named again is refused (not carried twice), nothing changed" \
     "grep -q 'not carried twice' '$OUT/carry-twice.log'"
+check "kept: the site's theme, on the pages fabric serves too, and her own (1.9.8.16)" \
+    "same 's[\"themes\"]' && state '$OUT/after.json' 's[\"themes\"]' | grep -q Ember \
+     && state '$OUT/after.json' 's[\"themes\"]' | grep -q Harbor && state '$OUT/after.json' 's[\"themes\"][\"served\"]' | grep -qx True"
+echo "--- an online backup's signin section put back on the running install: Keycloak's database and fabric's own beside it"
+in_box 'fabricctl backup --key-stdin < /root/bundle-pw' > "$OUT/backup-after.log" 2>&1
+B2=$(in_box 'ls -t /var/backups/fabric/*-manual.fabric.tar 2>/dev/null | head -1')
+in_box 'python3 /root/rebuild_state.py retheme' > "$OUT/retheme.json" 2>&1
+in_box "fabricctl restore $B2 --section signin --key-stdin --yes < /root/bundle-pw" > "$OUT/signin-back.log" 2>&1
+# the restore answers once its units are started; Keycloak's container counts as healthy when its port opens, before it
+# takes sign-ins. So: asked until it answers, five minutes at most, and how long it took is said
+since=$SECONDS; back=1
+while [ $((SECONDS - since)) -lt 300 ]; do
+    in_box 'python3 /root/rebuild_state.py read' > "$OUT/back.json" 2> "$OUT/back.err" && { back=0; break; }
+    sleep 5
+done
+in_box 'docker logs --tail 200 keycloak' > "$OUT/keycloak-back.log" 2>&1
+check "after the restore Keycloak takes sign-ins again by itself ($((SECONDS - since)) s)" "[ $back = 0 ]"
+check "the themes changed since are as the backup has them, in the database and on the pages, and she still signs in" \
+    "grep -q Graphite '$OUT/retheme.json' && grep -q 'signin restored from' '$OUT/signin-back.log' \
+     && [ \"\$(state '$OUT/back.json' 's[\"themes\"]')\" = \"\$(state '$OUT/after.json' 's[\"themes\"]')\" ] \
+     && [ \"\$(state '$OUT/back.json' 's[\"token\"][0]')\" = 200 ]"
 in_box 'fabricctl doctor' > "$OUT/doctor.log" 2>&1
 # the console's Backups page reads this (1.3.7.16.4): the real agent's answer after a real rebuild
 in_box 'curl -s --unix-socket /opt/webui/agent/agent.sock http://agent/v1/backup' > "$OUT/agent-backup.json" 2>/dev/null

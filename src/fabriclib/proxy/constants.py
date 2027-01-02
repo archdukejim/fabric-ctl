@@ -36,3 +36,18 @@ BLOCKS = {"location", "limit_except"}
 
 # where the apps' files live, under nginx's folder (1.8.10.6, 1.8.10.17)
 APPS_DIRS = ("apps.d", "apps.next", "apps.good", "apps.failed", "apps.run")
+
+# what nginx says itself on an app's name when it has no answer from the app (1.4.2.8): {status: (the
+# heading, what happened and who can help)}. The app's own errors are never replaced
+APP_ERRORS = {
+    403: ("You cannot open this app", "You are signed in, but your account is not in a group that may open it. Ask the "
+                                      "person who runs this network for access."),
+    429: ("Too many requests", "This browser asked for more than the app allows at once. Wait a few seconds, then try "
+                               "again."),
+    500: ("Sign-in is not answering", "The app needs to know who you are, and fabric could not check. Try again in a "
+                                      "minute. If it stays, tell the person who runs this network."),
+    502: ("This app is not answering", "It may be stopped or still starting. Try again in a minute. If it stays, tell "
+                                       "the person who runs this network."),
+    504: ("This app took too long", "It started to answer and did not finish in time. Try again. If it stays, tell the "
+                                    "person who runs this network."),
+}

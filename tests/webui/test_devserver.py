@@ -68,7 +68,7 @@ def change_ids(page):
 def nav(page):
     """The navigation's entries and their links, read from the page."""
     side = page.split('<nav class="side"', 1)[1].split("</nav>", 1)[0] if '<nav class="side"' in page else ""
-    return re.findall(r'<li class="entry[^"]*"><a href="([^"]+)"[^>]*>([^<]+)', side)
+    return re.findall(r'<li class="entry[^"]*"><a href="([^"]+)"[^>]*>(?:<svg.*?</svg>)?([^<]+)', side)
 
 
 @contextlib.contextmanager

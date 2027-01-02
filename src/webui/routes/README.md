@@ -41,6 +41,9 @@ Every page (GET) and action (POST) behind the gates; each takes the request hand
 | `stepca_page.py` | Render the Step-CA tab for one sub-view, with the CA summary, linkable devices and the issued list where needed. |
 | `stepca_post.py` | Manual PKI: each Step-CA form maps to one fabric-agent operation. |
 | `lifetimes_page.py` | Render PKI → Lifetimes from the agent's read. |
+| `theme_files.py` | What each page loads to be drawn in a theme (1.8.6.16): its stylesheet and the tab's icon. |
+| `theme_page.py` | The theme builder (1.8.6.16): a person's theme and the site's. |
+| `theme_post.py` | The theme builder's form: every button sends all of it; changes wait in the session until saved. |
 | `tsig_post.py` | TSIG keys: create and rotate at once (BIND takes them at once), remove held for DNS' Apply. |
 | `vault_post.py` | Change the vault's unlock methods: rotate the key, test or remove a method, or add a USB stick, security key or KMIP HSM — each one fabric-agent call after a recent sign-in and the host name typed as confirmation. |
 | `zone_post.py` | DNS records: add one to a zone, or delete one, held for DNS' Apply. |
@@ -64,5 +67,6 @@ Every page (GET) and action (POST) behind the gates; each takes the request hand
 | `backups_page.py` | Settings · Backups (1.3.7.9): the page, a bundle's Restore steps, a bundle's download streamed. |
 | `backups_post.py` | Backups' forms: Back up now and Restore one section (jobs), the schedule; Domain Admins after a recent sign-in. |
 | `backups_upload.py` | Upload a bundle: the form's file part streamed to fabric-agent after the CSRF field (1.3.7.9). |
+| `api_call.py` | The API for other products: `/api/v1/…` with a client's bearer token passed to fabric-agent, its answer returned as JSON; no session, cookie or form read (1.3.3.3.2). |
 | `apps_page.py` | Web server · Proxied apps (1.8.10.12): the list and an app's page (404 for an app not there). |
 | `apps_post.py` | Proxied apps' forms: add, edit, enable, disable, remove, each held; turning sign-in off after a recent sign-in. |

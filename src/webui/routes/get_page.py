@@ -30,6 +30,8 @@ from webui.routes.policies_page import policies_page
 from webui.routes.settings_page import settings_page
 from webui.routes.stepca_page import stepca_page
 from webui.routes.apps_page import apps_page
+from webui.routes.theme_files import theme_files
+from webui.routes.theme_page import theme_page
 from webui.routes.backups_page import backups_page
 from webui.session.page_context import page_context
 from webui.routes.note_kept import note_kept
@@ -127,7 +129,8 @@ def get_page(h, sess, path, query):
              (/secrets[/<view>]),
              Settings (/settings, /settings/export, /settings/sign-in, /settings/backups[/download/<file>], 1.3.7.9),
              My account (/account, /account/groups,
-             1.8.6.6), a job (/jobs/<id>), a page's pending changes and queue (/changes/<page id>, 1.8.6.5); 303
+             1.8.6.6), the theme builder (/theme; /theme/colours.css and /theme/icon.svg, which each page loads), a job
+             (/jobs/<id>), a page's pending changes and queue (/changes/<page id>, 1.8.6.5); 303
              from / to the first page they may see for a person who may not see the Overview (My account for one
              with no fabric role); 403 for a navigation page whose permission they lack (checked here too, not only
              by fabric-agent: a page that reads nothing, such as Doctor, would otherwise show; a person's or a
@@ -143,6 +146,8 @@ def get_page(h, sess, path, query):
     if (path.startswith("/sites/") or path in ("/federation", "/directory/sites")
             or path.startswith("/directory/sites/")):       # views of other sites: not in this console (1.8.6.14)
         return h.deny(404, ONE_SITE + ".")
+    if path == "/theme/colours.css" or path == "/theme/icon.svg":    # what each page loads beside itself (1.8.6.16)
+        return theme_files(h, sess, path, query)
     ctx = page_context(sess)
     if query.get("signed_in") and not ctx.get("flash"):     # back from a step-up sign-in: a fixed text, not the query's
         ctx["flash"] = {"ok": SIGNED_IN}
@@ -237,6 +242,8 @@ def get_page(h, sess, path, query):
         return backups_page(h, sess, ctx, path, query)
     if path == "/settings" or path == "/settings/export":
         return settings_page(h, sess, ctx, path, query)
+    if path == "/theme":                                     # the theme builder (1.8.6.16)
+        return theme_page(h, sess, ctx, query)
     if path == "/settings/sign-in":
         return h.send(200, views.security(ctx, actions.security_layers(), relaxed=relaxations(ctx)))
     return h.deny(404, "Not found.")

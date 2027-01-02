@@ -1,0 +1,19 @@
+{# the sign-in gate's own error page (manual 1.8.10.9, 1.4.2.8): oauth2-proxy fills in the raw parts #}
+{% set assets = '/.fabric' %}
+{# no date: the gate restarts when this file changes #}
+{% set render_date = '' %}
+{% extends "../nginx/www/shared/base.html.j2" %}
+
+{% block title %}Sign-in did not finish &mdash; {{ friendly_name | default(ca_name) }}{% endblock %}
+{% block header_subtitle %}Apps{% endblock %}
+{% block back_link %}{% endblock %}
+
+{% block content %}
+<section>
+<h1>Sign-in did not finish</h1>
+<p>{% raw %}{{ if .Message }}{{ .Message }}{{ else }}The app was not opened, because your sign-in could not be completed.{{ end }}{% endraw %}</p>
+<p class="row"><a class="button" href="/">Try again</a>
+<a class="button secondary" href="https://{{ (hostname ~ '.' ~ domain) | lower }}/info/">What this network offers</a></p>
+<p class="small">Status {% raw %}{{ .StatusCode }}{{ if .RequestID }}, request {{ .RequestID }}{{ end }}{% endraw %}</p>
+</section>
+{% endblock %}

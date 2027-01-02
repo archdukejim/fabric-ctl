@@ -20,5 +20,5 @@ def script():
     try:
         return _SCRIPT
     except NameError:
-        _SCRIPT = open(SCRIPT_FILE).read()
+        _SCRIPT = open(SCRIPT_FILE, encoding="utf-8").read()
         return _SCRIPT

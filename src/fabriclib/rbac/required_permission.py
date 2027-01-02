@@ -2,6 +2,7 @@
 # refused (default deny). "session" = any signed-in fabric user.
 GET = {
     ("version",): "session",
+    ("endpoints",): "endpoints:read",      # where the site's services are, for products (1.3.3.5)
     ("services",): "status:read", ("overview",): "status:read", ("updates",): "status:read",
     ("host-changes",): "status:read", ("relaxed-settings",): "status:read",
     ("cert-warnings",): "status:read", ("sizing",): "status:read", ("reminders",): "status:read", ("images",):
@@ -41,6 +42,7 @@ GET = {
     ("federation",): "federation:read",
     ("vault",): "vault:status", ("vault", "slots"): "vault:status", ("vault", "devices"): "vault:status",
     ("security",): "security:raise",
+    ("themes",): "session", ("themes", "shown"): "session",       # a person's own and the site's (1.8.6.16)
     ("settings",): "settings:admin", ("settings", "export"): "settings:admin",   # the setup wizard (1.8.5.6)
 }
 POST = {
@@ -50,6 +52,8 @@ POST = {
     ("settings", "plan"): "settings:admin", ("settings", "apply"): "settings:admin",
     ("settings", "dismiss"): "settings:admin",
     ("sizing", "dismiss"): "status:read",
+    # a person's own theme; the site's needs theme:site, which fabric-agent checks (1.8.6.16)
+    ("themes", "draft"): "session", ("themes", "save"): "session",
     ("zones",): "dns:write", ("zones", "*", "delete"): "dns:write",
     ("zones", "*", "records"): "dns:write", ("zones", "*", "records", "delete"): "dns:write",
     ("zones", "*", "records", "link"): "dns:write", ("zones", "*", "records", "update"): "dns:write",

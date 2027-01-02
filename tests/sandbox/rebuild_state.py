@@ -3,21 +3,27 @@ tests/lab/rebuild_campaign.sh), as root on the fabric host:
     python3 rebuild_state.py prepare    a person with a password of her own, an admin's group, and what an admin
                                         made by hand in Keycloak: a client with a secret, an identity provider
     python3 rebuild_state.py read       what must be the same after the rebuild, as JSON
+    python3 rebuild_state.py retheme    another site theme and another for the person, in place of theirs
     python3 rebuild_state.py rekey      on the rebuilt install: the carried person's Kerberos keys (1.3.7.16.3), as
                                         JSON: no ticket and the mark before; a wrong password at Keycloak's form
                                         changes nothing; one sign-in there gives a ticket and removes the mark
+    python3 rebuild_state.py rekey-cases   the same mark, with a read-only directory link and with a second factor
 The person's password is read from /root/person-pw and the client's secret from /root/client-secret (0600, made by
 the test); neither is printed. prepare keeps the password Keycloak reads the old directory with in
 /root/old-directory-pw (0600): read proves it opens nothing afterwards. REBUILD_CAMS and REBUILD_CAM name the
 plan's subnet and address where the sandbox's do not fit (the lab)."""
 import base64
+import contextlib
 import hashlib
+import hmac
 import html
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
+import time
 import urllib.parse
 
 sys.path[0:0] = ["/opt/fabric/lib", "/opt/fabric/lib/webui"]
@@ -57,6 +63,17 @@ r = samdb.search(base=str(samdb.domain_dn()), scope=ldb.SCOPE_SUBTREE,
                  expression='(sAMAccountName=%s)' % G['name'], attrs=['pwdLastSet'])
 print(str(r[0]['pwdLastSet'][0]) if r else '')
 """
+MARK = """
+import ldb
+r = samdb.search(base=str(samdb.domain_dn()), scope=ldb.SCOPE_SUBTREE,
+                 expression='(sAMAccountName=%s)' % G['name'], attrs=['objectClass'])[0]
+msg = ldb.Message(r.dn)
+if 'fabricCarried' not in [str(x) for x in r['objectClass']]:
+    msg['objectClass'] = ldb.MessageElement(['fabricCarried'], ldb.FLAG_MOD_ADD, 'objectClass')
+msg['fabricRekeyPending'] = ldb.MessageElement(['TRUE'], ldb.FLAG_MOD_REPLACE, 'fabricRekeyPending')
+samdb.modify(msg)
+print('marked')
+"""
 LOOK = """
 import ldb
 r = samdb.search(base=str(samdb.domain_dn()), scope=ldb.SCOPE_SUBTREE,
@@ -76,6 +93,26 @@ def in_dc(code, given):
     res = subprocess.run(["docker", "exec", "-i", "samba", "python3", "-c", SAMDB + code], input=json.dumps(given),
                          capture_output=True, text=True)
     return (res.stdout.strip().splitlines() or [res.stderr.strip()[-200:]])[-1]
+
+
+def themes(v, save=None):
+    """The site's theme and the person's, by name, as fabric's own database has them (1.9.8.16); save: {"site", "mine":
+    a palette} saves them first. None on a release without themes (the lab rebuilds from a published one)."""
+    try:
+        from fabriclib.theme.new_theme import new_theme
+        from fabriclib.theme.publish_site_theme import publish_site_theme
+        from fabriclib.theme.read_kept_themes import read_kept_themes
+        from fabriclib.theme.save_kept_theme import save_kept_theme
+    except ImportError:
+        return None
+    for whose, palette in (save or {}).items():
+        theme = save_kept_theme(whose, v["site_name"] if whose == "site" else PERSON, new_theme(palette), "test")
+        if whose == "site":
+            publish_site_theme(v, theme)
+    kept = {whose: (theme or {}).get("name") for whose, theme in read_kept_themes(v["site_name"], PERSON).items()}
+    with open(os.path.join(v["deploy_base_dir"], "nginx", "www", "shared", "theme.css")) as f:
+        served = f.read()
+    return {**kept, "served": bool(kept["site"]) and new_theme(kept["site"])["light"]["accent1"] in served}
 
 
 def prepare(v, s):
@@ -116,11 +153,21 @@ def prepare(v, s):
     fd = os.open(OLD_PW, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w") as f:
         f.write(s["ad_keycloak_password"] + "\n")
+    themes(v, {"site": "Ember", "mine": "Harbor"})
     print("prepared")
 
 
-def read(v, s):
+def password_grant(v, realm):
+    """The person signed in by password alone, as the hand-made client asks for her: (status, Keycloak's answer)."""
     from webui.tlsclient import TLSClient
+    ca = os.path.join(v["deploy_base_dir"], "stepca", "data", "certs", "root_ca.crt")
+    return TLSClient(v["ip_keycloak"], 8443, v["hostname_keycloak"], ca).request(
+        "POST", f"/realms/{realm}/protocol/openid-connect/token",
+        form={"grant_type": "password", "client_id": CLIENT, "client_secret": secret("/root/client-secret"),
+              "username": PERSON, "password": secret("/root/person-pw")})
+
+
+def read(v, s):
     kc, realm = keycloak_admin(v, s)
     known = secret("/root/client-secret")
     _, clients = kc.call("GET", f"/{realm}/clients?clientId={CLIENT}")
@@ -130,10 +177,7 @@ def read(v, s):
     _, links = kc.call("GET", f"/{realm}/components?type=org.keycloak.storage.UserStorageProvider")
     ca = os.path.join(v["deploy_base_dir"], "stepca", "data", "certs", "root_ca.crt")
     # the person signs in through Keycloak with the password she knows: Keycloak binds to the directory as her
-    status, token = TLSClient(v["ip_keycloak"], 8443, v["hostname_keycloak"], ca).request(
-        "POST", f"/realms/{realm}/protocol/openid-connect/token",
-        form={"grant_type": "password", "client_id": CLIENT, "client_secret": known, "username": PERSON,
-              "password": secret("/root/person-pw")})
+    status, token = password_grant(v, realm)
     with open(ca) as f:
         # by hand, not fabriclib's cert_fingerprint: this also runs on the release an install is rebuilt from
         # (the lab's OLD=published), and 0.11.0 has no such module
@@ -182,6 +226,7 @@ def read(v, s):
         "signing keys": sorted(k["kid"] for k in keys.get("keys") or [] if k.get("kid")),
         "directory link": [(c.get("config") or {}).get("usersDn") for c in links],
         "token groups": groups,
+        "themes": themes(v),
         "token": [status, sorted(token)[:1] if isinstance(token, dict) else str(token)[:80],
                   (token.get("error_description") if isinstance(token, dict) else "")],
     }, indent=1))
@@ -195,8 +240,18 @@ def ticket(v):
     return res.returncode == 0
 
 
-def form_signin(v, password):
+def otp(key):
+    """A code of Keycloak's default authenticator policy: HMAC-SHA1, 6 digits, 30 s, the key's own bytes. Keycloak
+    refuses a code twice, so this waits for the next one."""
+    time.sleep(31 - time.time() % 30)
+    mac = hmac.new(key.encode(), struct.pack(">Q", int(time.time() // 30)), hashlib.sha1).digest()
+    off = mac[-1] & 0x0F
+    return f"{(struct.unpack('>I', mac[off:off + 4])[0] & 0x7FFFFFFF) % 1000000:06d}"
+
+
+def form_signin(v, password, second=None):
     """The person at Keycloak's own sign-in form, as a browser: the form fetched, then posted with its cookies.
+    second: {} to go on through the second factor: its key is kept there ("key") and the pages seen ("seen").
     Returns (the form's status, the answer's status, whether the answer goes back to the app)."""
     from webui.tlsclient import PinnedHTTPSConnection
     realm = v.get("webui_realm") or v["domain"]
@@ -225,8 +280,26 @@ def form_signin(v, password):
     action = re.search(r'<form[^>]*id="kc-form-login"[^>]*action="([^"]+)"', page)
     if not action:
         return first, 0, False
-    status, location, _ = request("POST", html.unescape(action.group(1)),
+    status, location, page = request("POST", html.unescape(action.group(1)),
                                   {"username": PERSON, "password": password, "credentialId": ""})
+    for _ in range(6 if second is not None else 0):
+        while status in (302, 303) and not location.startswith("https://app.example/cb"):
+            status, location, page = request("GET", location)
+        if status != 200:
+            break
+        action = re.search(r'<form[^>]*action="([^"]+)"', page)
+        hidden = re.search(r'name="totpSecret"[^>]*value="([^"]+)"', page)
+        if not action or not (hidden or 'name="otp"' in page):
+            second.setdefault("seen", []).append("another page")
+            break
+        if hidden:
+            second["key"] = html.unescape(hidden.group(1))
+            second.setdefault("seen", []).append("set up")
+            form = {"totp": otp(second["key"]), "totpSecret": second["key"], "userLabel": "rebuild test"}
+        else:
+            second.setdefault("seen", []).append("code")
+            form = {"otp": otp(second["key"])}
+        status, location, page = request("POST", html.unescape(action.group(1)), form)
     return first, status, location.startswith("https://app.example/cb")
 
 
@@ -255,6 +328,72 @@ def rekey(v, s):
     print(json.dumps(out, indent=1))
 
 
+def quiet(fn):
+    """fn with what fabric's own steps print sent to stderr, so stdout holds fn's JSON alone."""
+    def run(v, s):
+        with contextlib.redirect_stdout(sys.stderr):
+            out = fn(v, s)
+        print(json.dumps(out, indent=1))
+    return run
+
+
+def mark_again(kc, realm):
+    """The person marked as carried, as carry_people_in leaves them, and Keycloak's copy of her dropped."""
+    said = in_dc(MARK, {"name": PERSON})
+    kc.call("POST", f"/{realm}/clear-user-cache", {})
+    return said
+
+
+def rekey_cases(v, s):
+    """The two sign-ins 1.3.7.21 had not proven: behind a required second factor, and where the directory link is
+    read-only, as at a child site. The link and the flow are put back as they were."""
+    from fabriclib.keycloak.ensure_rekey_mapper import ensure_rekey_mapper       # here: prepare and read also run on
+    from fabriclib.keycloak.ensure_signin_flows import ensure_signin_flows       # a release without them (the lab's)
+    kc, realm = keycloak_admin(v, s)
+    password = secret("/root/person-pw")
+    flows = {**v, "signin_kerberos": bool(v.get("signin_kerberos")) and os.path.exists(      # as configure_keycloak
+        os.path.join(v["deploy_base_dir"], "keycloak", "kerberos", "sso.keytab"))}
+    out = {"marked": mark_again(kc, realm)}
+    link = kc.call("GET", f"/{realm}/components?type=org.keycloak.storage.UserStorageProvider")[1][0]
+    writable = link["config"]["editMode"]
+    out["link before"] = writable
+    once = in_dc(PWD_SET, {"name": PERSON})
+    try:
+        kc.call("PUT", f"/{realm}/components/{link['id']}",
+                {**link, "config": {**link["config"], "editMode": ["READ_ONLY"]}})
+        ensure_rekey_mapper(kc, realm, link["id"], False)
+        out["read-only: sign-in"] = form_signin(v, password)
+        out["read-only: marked after"] = marked(v, s)
+        out["read-only: set nothing"] = in_dc(PWD_SET, {"name": PERSON}) == once
+    finally:
+        kc.call("PUT", f"/{realm}/components/{link['id']}", {**link, "config": {**link["config"], "editMode": writable}})
+        ensure_rekey_mapper(kc, realm, link["id"], writable == ["WRITABLE"])
+    second = {}
+    try:
+        ensure_signin_flows(kc, realm, {**flows, "signin_everyone_second_factor": "totp"})
+        out["second factor: sign-in"] = form_signin(v, password, second)
+        out["second factor: marked after"] = marked(v, s)
+        out["second factor: set again"] = in_dc(PWD_SET, {"name": PERSON}) != once
+        # and for someone who has the second factor already
+        out["marked again"], once = mark_again(kc, realm), in_dc(PWD_SET, {"name": PERSON})
+        out["with a code: sign-in"] = form_signin(v, password, second)
+        out["with a code: marked after"] = marked(v, s)
+        out["with a code: set again"] = in_dc(PWD_SET, {"name": PERSON}) != once
+        out["pages"] = second.get("seen")
+    finally:
+        ensure_signin_flows(kc, realm, flows)
+        # her authenticator removed again: with one, Keycloak refuses her password alone, which `read` signs in by
+        out["password alone, with an authenticator"] = password_grant(v, realm)[0]
+        user = kc.call("GET", f"/{realm}/users?username={PERSON}&exact=true")[1][0]["id"]
+        for c in kc.call("GET", f"/{realm}/users/{user}/credentials")[1]:
+            if c["type"] == "otp":
+                kc.call("DELETE", f"/{realm}/users/{user}/credentials/{c['id']}")
+        out["password alone, without"] = password_grant(v, realm)[0]
+    out["ticket after"] = ticket(v)
+    return out
+
+
 if __name__ == "__main__":
     vars_ = load_vars()
-    {"prepare": prepare, "read": read, "rekey": rekey}[sys.argv[1]](vars_, load_secrets(v=vars_))
+    {"prepare": prepare, "read": read, "rekey": rekey, "rekey-cases": quiet(rekey_cases),
+     "retheme": lambda v, s: print(json.dumps(themes(v, {"site": "Graphite", "mine": "Orchid"})))}[sys.argv[1]](vars_, load_secrets(v=vars_))

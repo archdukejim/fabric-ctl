@@ -6,6 +6,8 @@ from fabriclib.dns.file_zones import file_zones
 from fabriclib.dns.rfc2136_settings import rfc2136_settings
 from fabriclib.dns.split.split_answers import split_answers
 from fabriclib.keycloak.render_signin_theme import render_signin_theme
+from fabriclib.proxy.constants import APP_ERRORS
+from fabriclib.theme.site_theme_files import read_site_theme_copy, site_theme_files
 
 BIND_CONFIG = ("named.conf", "named.conf.acl", "named.conf.logs", "named.conf.options", "named.conf.tls",
                "named.conf.zones", "named.conf.keys", "rndc.key")
@@ -34,9 +36,9 @@ def render_templates(paths, jinja_env, context, final_vars, secrets, tsig_keys, 
     Inputs:  paths — deploy_paths(); jinja_env; context — the full render context (settings, secrets, link vars,
              federation_links, reverse_zone_names); final_vars — rendered settings; secrets — for the RFC2136
              files; tsig_keys — normalized keys; units — service_units(); reverse — reverse_zones(final_vars).
-    Returns: None. <render>/: nginx (config, web pages, certificate install scripts, static assets), each enabled
-             unit's compose file and systemd wrapper, bind9 config and zones (forward and reverse; a VLAN's own
-             answers in its views and RPZ, 2.1.4.16),
+    Returns: None. <render>/: nginx (config, web pages, certificate install scripts, static assets, the
+             apps' error pages), each enabled unit's compose file and systemd wrapper, bind9 config
+             and zones (forward and reverse; a VLAN's own answers in its views and RPZ, 2.1.4.16),
              Keycloak's sign-in page (render_signin_theme),
              the web UI config and fabric-agent unit, the federation endpoint unit, OpenBao's config, Step-CA's
              certificate templates, an rfc2136.ini per TSIG key.
@@ -55,6 +57,13 @@ def render_templates(paths, jinja_env, context, final_vars, secrets, tsig_keys, 
     for name in sorted(os.listdir(shared)):               # setup site's look the others share (1.4.2.7)
         if not name.endswith(".j2") and name != "README.md":
             shutil.copy(os.path.join(shared, name), os.path.join(out, "nginx/www/shared", name))
+    site_theme = read_site_theme_copy(paths["config"])          # the site's own colours over the shipped (1.8.6.16)
+    for name, text in (site_theme_files(site_theme) if site_theme else {}).items():
+        with open(os.path.join(out, "nginx/www/shared", name), "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+    for status, (heading, explanation) in APP_ERRORS.items():      # an app's name with no answer from the app
+        render("nginx/www/shared/error.html.j2", f"nginx/www/shared/error-{status}.html", status=status,
+               heading=heading, explanation=explanation)
     for asset in ("marked.min.js", "mermaid.min.js"):
         shutil.copy(os.path.join(jinja, "nginx/www/manual", asset), os.path.join(out, "nginx/www/manual", asset))
     domain_file = context.get("domain_file", "example_com")
