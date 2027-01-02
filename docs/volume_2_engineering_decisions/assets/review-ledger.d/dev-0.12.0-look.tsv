@@ -1,10 +1,10 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
-docs/pending/dev-0.12.0-look/1.1.4.NEW-0120-left.md	a98c6af8d1adb7220a2f3243ead1ceabe6b23ae0	2027-01-02	
-docs/pending/dev-0.12.0-look/1.9.8.NEW-own-database.md	bbb30bc79b5f700cab9b971b2d18fb6c2d5113a2	2027-01-01	
-docs/pending/dev-0.12.0-look/2.1.1.NEW-skip-0111.md	7a1ff8f3669e416c5a506d5bf24380caef5e8c4f	2027-01-02	
-docs/pending/dev-0.12.0-look/4.8.5.NEW-site-theme.md	83ae8da76310c8b574ba90b854a9cb94a02bb8dc	2027-01-01	
-docs/pending/dev-0.12.0-look/4.8.5.NEW-theme-trouble.md	ef6a51896575bf72061b71c1ffd72d5aa559e271	2027-01-01	
-docs/pending/dev-0.12.0-look/4.8.5.NEW-theme.md	6e9fb79ed73180033a1d53f02e772721d10f7d6a	2027-01-01	
+docs/pending/dev-0.12.0-look/1.1.4.7.md	a98c6af8d1adb7220a2f3243ead1ceabe6b23ae0	2027-01-02	
+docs/pending/dev-0.12.0-look/1.9.8.24.md	bbb30bc79b5f700cab9b971b2d18fb6c2d5113a2	2027-01-01	
+docs/pending/dev-0.12.0-look/2.1.1.122.md	7a1ff8f3669e416c5a506d5bf24380caef5e8c4f	2027-01-02	
+docs/pending/dev-0.12.0-look/4.8.5.5.md	83ae8da76310c8b574ba90b854a9cb94a02bb8dc	2027-01-01	
+docs/pending/dev-0.12.0-look/4.8.5.7.md	ef6a51896575bf72061b71c1ffd72d5aa559e271	2027-01-01	
+docs/pending/dev-0.12.0-look/4.8.5.6.md	6e9fb79ed73180033a1d53f02e772721d10f7d6a	2027-01-01	
 docs/volume_1_description_and_architecture/1.1.3-phases.md	91f66895b6e603f1a82eb5cd7e8a89d2ff07c09e	2027-01-02	
 docs/volume_1_description_and_architecture/1.1.4-roadmap.md	ff53c38a49620643a5b1420fc2b2bfce1b6a7179	2027-01-02	
 docs/volume_1_description_and_architecture/1.3.3-agent-api.md	57f0d15b3fe1e83addda5ac733465e1efe8dbb80	2027-01-01	
