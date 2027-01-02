@@ -55,6 +55,8 @@ Not covered (no way to force it through DNS): {{ d.safe_search_sites.not_covered
 {% for id, label in sections %}<a href="/dns-filter{{ '' if id == 'overview' else '?view=' ~ id }}" class="section{{ ' active' if id == view }}">{{ label }}</a>{% endfor %}
 </nav>
 
+{% for b in (d.parents.blocked if d and d.parents else []) %}<p class="flash warn" role="status"><strong>{{ b.name }} is blocked</strong> by {{ b.lists | join(', ') }}. It is above fabric's own domain, so other names under it do not resolve on your network; fabric's own do. Allow the domain you need under <a href="/dns-filter?view=rules">Rules</a>, or untick the list.</p>
+{% endfor %}
 {% if view == 'overview' and d %}
 {% set s = d.stats %}
 {% if s.off %}<section class="card"><h2>Statistics</h2><p class="blank">No statistics: {{ s.off }}.</p></section>

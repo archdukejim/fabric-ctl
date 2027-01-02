@@ -31,6 +31,7 @@
 "agent:get.ipam.options.*": "src/fabriclib/rbac/required_permission.py"
 "agent:get.ipam.options.*.*": "src/fabriclib/rbac/required_permission.py"
 "agent:get.ipam.scan": "src/fabriclib/rbac/required_permission.py"
+"agent:get.job-runs": "src/fabriclib/rbac/required_permission.py"
 "agent:get.jobs.*": "src/fabriclib/rbac/required_permission.py"
 "agent:get.machines": "src/fabriclib/rbac/required_permission.py"
 "agent:get.machines.*": "src/fabriclib/rbac/required_permission.py"

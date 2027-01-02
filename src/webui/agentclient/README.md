@@ -94,6 +94,7 @@ The fabric-agent API client: one file per agent route (JSON over the agent's uni
 | `vault_status.py` | OpenBao at a glance for the OpenBao page; never secrets. Agent route: GET /v1/vault (vault:status). |
 | `version_info.py` | The fabric version and build shown in every page's header. Agent route: GET /v1/version (permission: session). |
 | `zone_detail.py` | One zone's records and BIND sync status, for the forward-zone view. Agent route: GET /v1/zones/<key> (dns:read). |
+| `job_runs.py` | When fabric's scheduled jobs last ran, for the Overview. Agent route: GET /v1/job-runs (status:read). |
 | `cert_warnings.py` | What is wrong or coming with fabric's certificates, shown at the top of the overview. Agent route: GET /v1/cert-warnings (status:read). |
 | `host_reminders.py` | What every administrator is reminded of on this host (the break-glass password's file), in the top bar from each sign-in and on Overview. Agent route: GET /v1/reminders (status:read). |
 | `relaxed_settings.py` | The security relaxations turned on, shown at the top of the overview. Agent route: GET /v1/relaxed-settings (status:read). |

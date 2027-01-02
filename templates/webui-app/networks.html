@@ -201,7 +201,7 @@ for <strong>Apply</strong> in the top bar, which brings Kea and the firewall in 
 {% else %}{{ p.empty("Nothing in " ~ n.site ~ "'s plan or leases matches.") }}{% endif %}</section>{% endif %}
 
 {% if n.sync %}<section class="card"><h2>Sync now</h2>
-<p>{% if n.sync.rendered %}The poll last rendered Kea at {{ n.sync.rendered }}.{% elif n.sync.polled %}The poll has run; Kea is as the last apply rendered it.{% else %}The poll has not run yet.{% endif %}
+<p>{% if n.sync.ran %}The poll last ran at {{ n.sync.ran | at_utc }}. {% endif %}{% if n.sync.rendered %}The poll last rendered Kea at {{ n.sync.rendered }}.{% elif n.sync.polled %}The poll has run; Kea is as the last apply rendered it.{% else %}The poll has not run yet.{% endif %}
 {% if n.sync.dns_pending %}{{ p.status('warn', 'DNS waits for an apply or Sync now') }}{% else %}{{ p.status('ok', 'DNS in line with the plan') }}{% endif %}</p>
 <p class="muted">The poll brings Kea in line within 30 seconds of a change to this site's plan made elsewhere; Sync now does it at once, and publishes the plan's names in DNS. It is done at once, not held: only Kea restarts, BIND reloads its zones.</p>
 <form method="post" action="/networks/sync">{{ csrf() }}<button{{ lock('dhcp:write') }}>Sync now</button></form>

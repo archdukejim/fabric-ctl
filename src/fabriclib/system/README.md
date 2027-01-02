@@ -12,6 +12,8 @@
 | `render_template_file.py` | `fabricctl --render-jinja`: render one template with fabric's vars, for the caller |
 | `host_reminders.py` | What every administrator is reminded of on this host (the break-glass password's file, the local administrator accounts neither managed nor approved), worked out in a transient unit outside fabric-agent's sandbox (GET /v1/reminders) |
 | `relaxed_settings.py` | The security relaxations turned on (e.g. `image_signature_check: false`), for status and the web UI (Rule 10) |
+| `job_runs.py` | When fabric's scheduled jobs last ran and how each ended, from systemd (1.8.9.8) |
+| `show_job_runs.py` | Prints them for `fabricctl status` |
 | `show_relaxed_settings.py` | Prints them for `fabricctl status` |
 | `host_networks.py` | This host's IPv4 addresses by interface (`ip -j -4 addr`) |
 | `host_ram_gb.py` | This host's memory in GB, rounded (from /proc/meminfo) |

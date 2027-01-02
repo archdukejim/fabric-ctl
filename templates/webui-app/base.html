@@ -55,7 +55,7 @@
 {% if ctx.get('reminders') %}<div class="warn-text reminders" role="status"><strong>Reminder:</strong>{% if ctx.get('reminders_at') %} <span class="muted small">as read at {{ ctx.reminders_at | at_utc }}</span>{% endif %}
 <ul>{% for r in ctx.reminders %}<li>{{ r.text }}</li>{% endfor %}</ul></div>{% endif %}
 {% if ctx.get('sizing_banner') %}<div class="flash bad sizing-banner" role="alert"><strong>The host is too small for this install:</strong>{% if ctx.get('sizing_at') %} <span class="muted small">as worked out at {{ ctx.sizing_at | at_utc }}</span>{% endif %}
-<ul>{% for a in ctx.sizing_banner %}<li>{{ a.what }}. To close it: {{ a.close }}.</li>{% endfor %}</ul></div>{% endif %}
+<ul>{% for a in ctx.sizing_banner %}<li>{{ a.what }}. To close it: {{ a.close | plain }}.</li>{% endfor %}</ul></div>{% endif %}
 <div class="frame">
 <nav class="side" id="sidenav" aria-label="Navigation"><ul>
 {% for e in nav %}

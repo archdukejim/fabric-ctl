@@ -7,7 +7,7 @@ no port and no driver.
 
     python3 narrow_probe.py <width> <url> [<url> ...]     prints one JSON line per URL:
         {"url", "status", "width", "scroll_width", "wide": [up to 5 elements past the right edge],
-         "strays": [...], "lone": [...], "overlaps": [...], "error"}       (each list: up to 5)
+         "strays": [...], "lone": [...], "overlaps": [...], "touching": [...], "error"}       (each list: up to 5)
 """
 import json
 import os
@@ -37,7 +37,7 @@ WIDE_JS = """(() => {
   const shown = el => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
     return r.width > 0 && r.height > 0 && cs.position !== 'absolute' && cs.position !== 'fixed'
            && cs.visibility !== 'hidden'; };
-  const strays = [], lone = [], overlaps = [];
+  const strays = [], lone = [], overlaps = [], touching = [];
   // a field grid holds fields only: no heading, paragraph, list or table among its cells
   for (const g of document.querySelectorAll('main .grid')) {
     const gr = g.getBoundingClientRect();
@@ -50,6 +50,16 @@ WIDE_JS = """(() => {
         lone.push(name(g) + ' > ' + name(c));
     }
   }
+  // boxes one below the other have space between them (1.8.6.17): never touching
+  const boxes = 'main, main .card, main section, main details, main .flash, main .tile';
+  for (const p of document.querySelectorAll(boxes)) {
+    const kids = [...p.children].filter(el => shown(el) && !/^(inline|contents)/.test(getComputedStyle(el).display));
+    for (let i = 0; i + 1 < kids.length; i++) {
+      const a = kids[i].getBoundingClientRect(), b = kids[i + 1].getBoundingClientRect(), gap = b.top - a.bottom;
+      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && gap > -2 && gap < 4)
+        touching.push(name(p) + ': ' + name(kids[i]) + ' / ' + name(kids[i + 1]) + ' ' + Math.round(gap) + ' px');
+    }
+  }
   // no two boxes side by side or stacked overlap: the children of a card, a grid, a stack or the page's main
   for (const p of document.querySelectorAll('main, main .card, main .grid, main .stack, main .tiles')) {
     const kids = [...p.children].filter(shown);
@@ -60,7 +70,8 @@ WIDE_JS = """(() => {
     }
   }
   return JSON.stringify({scroll: document.documentElement.scrollWidth, width: w, wide: out.slice(0, 5),
-                         strays: strays.slice(0, 5), lone: lone.slice(0, 5), overlaps: overlaps.slice(0, 5)});
+                         strays: strays.slice(0, 5), lone: lone.slice(0, 5), overlaps: overlaps.slice(0, 5),
+                         touching: touching.slice(0, 5)});
 })()"""
 
 
@@ -137,7 +148,8 @@ def main():
             res = cdp.send("Runtime.evaluate", {"expression": WIDE_JS, "returnByValue": True}, session=s)
             got = json.loads(res["result"]["value"])
             out.update(status=status[-1] if status else None, width=got["width"], scroll_width=got["scroll"],
-                       wide=got["wide"], strays=got["strays"], lone=got["lone"], overlaps=got["overlaps"])
+                       wide=got["wide"], strays=got["strays"], lone=got["lone"], overlaps=got["overlaps"],
+                       touching=got["touching"])
         except Exception as exc:          # one page's failure is reported, the rest still measured
             out["error"] = str(exc)
         print(json.dumps(out), flush=True)

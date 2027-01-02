@@ -111,6 +111,8 @@ def _show(d):
         print(f"class {c['name']}: {c['test']}  {boot}")
         for o in c.get("options") or []:
             print(f"  option {o.get('name', o.get('code'))} = {o['data']}")
+    if d.get("plan_read"):
+        print(f"the subnets are the address plan's, as this site read it at {d['plan_read']} (the host's own time)")
 
 
 def _keep(one, flag):

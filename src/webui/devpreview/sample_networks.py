@@ -18,7 +18,8 @@ SAMPLE_SCAN_REQUESTS = [
      "requested_by": "lan", "actor": "alice", "state": "pending", "created": "2026-10-13T09:40:00Z", "late": False,
      "result": None}]
 # what the plan poll last reported, beside the Sync now button (manual 1.10.4.28)
-SAMPLE_SYNC = {"kea": True, "polled": True, "usn": 4711, "rendered": "2026-10-13 09:30:00", "dns_pending": True}
+SAMPLE_SYNC = {"kea": True, "polled": True, "usn": 4711, "rendered": "2026-10-13 09:30:00",
+               "ran": 1791884100, "dns_pending": True}
 # a scan of iot (scan_subnet's shape): one find nobody recorded, one with no MAC, one recorded
 SAMPLE_SCAN = {"subnet": {"name": "iot", "cidr": "10.1.20.0/24"}, "scanned": 254, "unrecorded": 2,
                "at": "2026-10-13T09:31:00",

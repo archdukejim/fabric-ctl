@@ -1,5 +1,6 @@
 from fabriclib.access.check_access import check_access
 from fabriclib.common.errors import ValidationError
+from fabriclib.ipam.common.plan_cache import load_plan_cache
 from fabriclib.ipam.scannable_subnets import scannable_subnets
 
 
@@ -10,7 +11,8 @@ def scan_overview(v, caller=None, container="samba"):
     Inputs:  v — fabric vars (install_kea, dhcp, site_name); caller — the signed-in person's user name, or None
              (root); container — the DC's container.
     Returns: {"site", "subnets": scannable_subnets' list, "may" (bool), "why" ("" or why a scan is refused here:
-             check_access's refusal, the DC not running)}.
+             check_access's refusal, the DC not running), "plan_read" (when this site last read the plan those
+             subnets come from, the host's own time; "" without a copy: 1.8.9.7)}.
     Fails:   OSError or json errors reading a damaged plan copy.
     Feeds:   agent GET /v1/ipam/scan."""
     site = v.get("site_name") or ""
@@ -19,4 +21,5 @@ def scan_overview(v, caller=None, container="samba"):
         may, why = True, ""
     except ValidationError as exc:
         may, why = False, str(exc)
-    return {"site": site, "subnets": scannable_subnets(v), "may": may, "why": why}
+    return {"site": site, "subnets": scannable_subnets(v), "may": may, "why": why,
+            "plan_read": str((load_plan_cache() or {}).get("read") or "")}

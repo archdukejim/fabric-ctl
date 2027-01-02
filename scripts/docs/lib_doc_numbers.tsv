@@ -548,6 +548,7 @@ file	fabriclib-directory|src/fabriclib/directory/update_role.py	22
 file	fabriclib-dns_filter|src/fabriclib/dns_filter/add_filter_list.py	20	0.8.0 / 2026-10-11
 file	fabriclib-dns_filter|src/fabriclib/dns_filter/add_filter_rule.py	21	
 file	fabriclib-dns_filter|src/fabriclib/dns_filter/apply_dns_filter.py	39	
+file	fabriclib-dns_filter|src/fabriclib/dns_filter/blocked_parents.py	59	
 file	fabriclib-dns_filter|src/fabriclib/dns_filter/build_adguard_config.py	1	0.6.3 / 2026-10-09
 file	fabriclib-dns_filter|src/fabriclib/dns_filter/check_filter_groups.py	28	
 file	fabriclib-dns_filter|src/fabriclib/dns_filter/check_filter_settings.py	3	
@@ -1455,6 +1456,7 @@ file	fabriclib-system|src/fabriclib/system/control_stack.py	2
 file	fabriclib-system|src/fabriclib/system/host_networks.py	9	
 file	fabriclib-system|src/fabriclib/system/host_ram_gb.py	8	
 file	fabriclib-system|src/fabriclib/system/host_reminders.py	14	
+file	fabriclib-system|src/fabriclib/system/job_runs.py	19	
 file	fabriclib-system|src/fabriclib/system/list_endpoints.py	17	
 file	fabriclib-system|src/fabriclib/system/memory_limit_mb.py	11	
 file	fabriclib-system|src/fabriclib/system/plan_memory.py	12	
@@ -1463,6 +1465,7 @@ file	fabriclib-system|src/fabriclib/system/render_template_file.py	3
 file	fabriclib-system|src/fabriclib/system/run_endpoints_command.py	18	
 file	fabriclib-system|src/fabriclib/system/service_status.py	4	
 file	fabriclib-system|src/fabriclib/system/show_app_states.py	16	
+file	fabriclib-system|src/fabriclib/system/show_job_runs.py	20	
 file	fabriclib-system|src/fabriclib/system/show_memory_plan.py	13	
 file	fabriclib-system|src/fabriclib/system/show_relaxed_settings.py	7	
 file	fabriclib-system|src/fabriclib/system/version_info.py	5	
@@ -1589,6 +1592,7 @@ file	webui|src/webui/agentclient/host_reminders.py	201
 file	webui|src/webui/agentclient/image_rows.py	140	
 file	webui|src/webui/agentclient/inspect_pem.py	21	
 file	webui|src/webui/agentclient/issue_key_pair.py	22	
+file	webui|src/webui/agentclient/job_runs.py	357	
 file	webui|src/webui/agentclient/kept_refresh.py	301	
 file	webui|src/webui/agentclient/kerberos_overview.py	261	
 file	webui|src/webui/agentclient/kerberos_overview.py (gone 0.8.0 / 2026-10-23)	254	0.8.0 / 2026-10-23
@@ -2937,6 +2941,7 @@ function	fabriclib-directory|src/fabriclib/directory/update_role.py|update_role	
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/add_filter_list.py|add_filter_list	1	0.8.0 / 2026-10-11
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/add_filter_rule.py|add_filter_rule	1	
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/apply_dns_filter.py|apply_dns_filter	1	
+function	fabriclib-dns_filter|src/fabriclib/dns_filter/blocked_parents.py|blocked_parents	1	
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/build_adguard_config.py|build_adguard_config	1	0.6.3 / 2026-10-09
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/check_filter_groups.py|_clients	1	
 function	fabriclib-dns_filter|src/fabriclib/dns_filter/check_filter_groups.py|check_filter_groups	2	
@@ -4506,6 +4511,10 @@ function	fabriclib-system|src/fabriclib/system/host_networks.py|host_networks	1
 function	fabriclib-system|src/fabriclib/system/host_ram_gb.py|host_ram_gb	1	
 function	fabriclib-system|src/fabriclib/system/host_reminders.py|_reminders	1	
 function	fabriclib-system|src/fabriclib/system/host_reminders.py|host_reminders	2	
+function	fabriclib-system|src/fabriclib/system/job_runs.py|_epoch	1	
+function	fabriclib-system|src/fabriclib/system/job_runs.py|_renewal	3	
+function	fabriclib-system|src/fabriclib/system/job_runs.py|_row	2	
+function	fabriclib-system|src/fabriclib/system/job_runs.py|job_runs	4	
 function	fabriclib-system|src/fabriclib/system/list_endpoints.py|_root	1	
 function	fabriclib-system|src/fabriclib/system/list_endpoints.py|list_endpoints	2	
 function	fabriclib-system|src/fabriclib/system/memory_limit_mb.py|memory_limit_mb	1	
@@ -4522,6 +4531,8 @@ function	fabriclib-system|src/fabriclib/system/service_status.py|_active	3
 function	fabriclib-system|src/fabriclib/system/service_status.py|_health	1	
 function	fabriclib-system|src/fabriclib/system/service_status.py|service_status	2	
 function	fabriclib-system|src/fabriclib/system/show_app_states.py|show_app_states	1	
+function	fabriclib-system|src/fabriclib/system/show_job_runs.py|_at	1	
+function	fabriclib-system|src/fabriclib/system/show_job_runs.py|show_job_runs	2	
 function	fabriclib-system|src/fabriclib/system/show_memory_plan.py|show_memory_plan	1	
 function	fabriclib-system|src/fabriclib/system/show_relaxed_settings.py|show_relaxed_settings	1	
 function	fabriclib-system|src/fabriclib/system/version_info.py|version_info	1	
@@ -4717,6 +4728,7 @@ function	webui|src/webui/agentclient/host_reminders.py|host_reminders	1
 function	webui|src/webui/agentclient/image_rows.py|image_rows	1	
 function	webui|src/webui/agentclient/inspect_pem.py|inspect_pem	1	
 function	webui|src/webui/agentclient/issue_key_pair.py|issue_key_pair	1	
+function	webui|src/webui/agentclient/job_runs.py|job_runs	1	
 function	webui|src/webui/agentclient/kept_refresh.py|kept_refresh	1	
 function	webui|src/webui/agentclient/kerberos_overview.py|kerberos_overview	2	
 function	webui|src/webui/agentclient/kerberos_overview.py|kerberos_overview (gone 0.8.0 / 2026-10-23)	1	0.8.0 / 2026-10-23
@@ -5055,6 +5067,7 @@ function	webui|src/webui/routes/dns_filter_post.py|_message	1	0.9.5 / 2026-11-07
 function	webui|src/webui/routes/dns_filter_post.py|dns_filter_post	2	
 function	webui|src/webui/routes/finish_setting_up.py|finish_setting_up	1	
 function	webui|src/webui/routes/get_page.py|_apps	5	
+function	webui|src/webui/routes/get_page.py|_jobs	6	
 function	webui|src/webui/routes/get_page.py|_overview	2	
 function	webui|src/webui/routes/get_page.py|_rest	3	
 function	webui|src/webui/routes/get_page.py|_sizing	4	

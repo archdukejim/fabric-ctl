@@ -77,7 +77,8 @@ class DevState:
                     for i, (t, n, v) in enumerate(records)]
         return {"key": key, "name": z["name"], "status": "dev preview — sample data, not served by BIND",
                 "networks": z.get("networks") or "all", "offered": self._subnets(),
-                "mappable": key != "dynamic_zone_var", "splittable": True, "records": rows(z["records"], False),
+                "mappable": key != "dynamic_zone_var", "splittable": True, "plan_read": "2026-10-23 09:30:00",
+                "records": rows(z["records"], False),
                 "splits": [{"index": i, "subnets": s["subnets"], "records": rows(s["records"], True)}
                            for i, s in enumerate(z.get("splits") or [])]}
 
