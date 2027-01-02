@@ -20,6 +20,8 @@ def show_sizing(config_dir):
         print("  not worked out yet (fabric-sizing.timer runs hourly, or: sudo fabricctl sizing refresh)")
     elif not last["alerts"]:
         print(f"  the host is big enough for this install (worked out {last['at']})")
+    else:
+        print(f"  worked out {last['at']}")
     for a in last["alerts"]:
         print(f"  {'CRITICAL' if a['level'] == 'critical' else 'warn'}: {a['what']}")
         print(f"    to close it: {a['close']}")

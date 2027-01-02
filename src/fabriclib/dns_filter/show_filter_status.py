@@ -2,6 +2,7 @@ import json
 import time
 
 from fabriclib.common.errors import ValidationError
+from fabriclib.dns_filter.blocked_parents import blocked_parents
 from fabriclib.dns_filter.common.adguard_api import adguard_api
 from fabriclib.dns_filter.common.adguard_paths import adguard_paths
 from fabriclib.dns_filter.common.list_id import list_id
@@ -25,7 +26,8 @@ def _age(ts):
 def show_filter_status(v, password=None):
     """Purpose: `fabricctl dns-filter status` (manual 1.12.2.10, 1.12.3): whether the resolver and AdGuard Home answer,
              and each of the site's lists: ticked or not, its copy (fetched, last good copy, rules, estimated memory,
-             last error) and AdGuard's own rule count; the memory rule's total.
+             last error) and AdGuard's own rule count; the memory rule's total; a list that blocks a domain above
+             fabric's own (1.12.3.NEW-parent-blocked).
     Inputs:  v — rendered vars (install_resolver, dns_filter, dns_filter_lists, memory_plan, adguard_mem_limit,
              deploy_base_dir, ip_adguard); password — adguard_api_password (None: AdGuard is not asked).
     Returns: exit status: 0 when both answer and every ticked list has a good copy; 1 otherwise (each problem
@@ -72,4 +74,7 @@ def show_filter_status(v, password=None):
     print(f"ticked lists: ~{m['estimate_mb']:.0f} MiB, ~{m['peak_mb']:.0f} MiB while AdGuard reads them"
           + (f", limit {m['limit_mb']:.0f} MiB" + ("" if m["fits"] else " — PAST THE LIMIT: untick a list")
              if m["limit_mb"] else ""))
+    for p in (blocked_parents(v, password)["blocked"] if password is not None else []):
+        print(f"warning: {', '.join(p['lists'])} blocks {p['name']}, a domain above fabric's own: names beside "
+              f"{v.get('domain')} do not resolve (allow what you need: fabricctl dns-filter, or untick the list)")
     return 0 if ok else 1

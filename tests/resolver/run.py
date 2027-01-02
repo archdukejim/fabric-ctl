@@ -510,6 +510,12 @@ try:
     check("a list ticked (its copy already fetched) is added through the API in under 2 seconds and blocks",
           took < 2 and ch == ["list added: Second"] and until(lambda: status("second-list.example") == "NXDOMAIN", 10),
           (took, ch))
+    from fabriclib.dns_filter.blocked_parents import blocked_parents  # noqa: E402
+    above = blocked_parents({**V, "domain": "lan.second-list.example"}, PW)
+    check("a list that blocks a domain above fabric's own is found and named by AdGuard itself",
+          above == {"blocked": [{"name": "second-list.example", "lists": ["Second"]}], "error": ""}, above)
+    above = blocked_parents({**V, "domain": "lan.blocked-then-allowed.example"}, PW)
+    check("negative: the owner's allow for that domain ends the warning", above == {"blocked": [], "error": ""}, above)
     V["dns_filter_lists"][1]["enabled"] = False
     ch = sync_adguard(V, PW)
     check("a list unticked stays in AdGuard, off, and no longer blocks", ch == ["list off: Second"]

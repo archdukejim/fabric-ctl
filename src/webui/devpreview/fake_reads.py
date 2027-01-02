@@ -3,7 +3,7 @@ from webui.devpreview.sample_data import (SAMPLE_ACCESS, SAMPLE_ACME, SAMPLE_CA,
                                           SAMPLE_DIRECTORY, SAMPLE_DNS_FILTER, SAMPLE_DOMAIN, SAMPLE_FEDERATION,
                                           SAMPLE_GPO,
                                           SAMPLE_IMAGES, SAMPLE_RADIUS, SAMPLE_SECURITY, SAMPLE_VAULT)
-from webui.devpreview.sample_data import SAMPLE_KEPT, SAMPLE_SIZING
+from webui.devpreview.sample_data import SAMPLE_JOB_RUNS, SAMPLE_KEPT, SAMPLE_SIZING
 from webui.devpreview.sample_radius_guides import sample_radius_guides
 from webui.devpreview.sample_settings import SAMPLE_SETTINGS, SAMPLE_SETTINGS_FILE
 from webui.devpreview.fabric_rules import ValidationError
@@ -162,7 +162,7 @@ def fake_reads(state, who, route, body):
         ("updates",): lambda: {"rows": SAMPLE_IMAGES, "kept": SAMPLE_KEPT},
         ("host-changes",): lambda: d["host_changes"], ("relaxed-settings",): lambda: d.get("relaxed_settings", []),
         ("cert-warnings",): lambda: d.get("cert_warnings", []), ("reminders",): lambda: [],
-        ("sizing",): lambda: _sizing(state),
+        ("sizing",): lambda: _sizing(state), ("job-runs",): lambda: SAMPLE_JOB_RUNS,
         ("images",): lambda: SAMPLE_IMAGES, ("audit",): lambda: d["audit"],
         ("zones",): state.zones, ("zone-links",): lambda: links_read(state),
         ("reverse-zones",): state.reverse, ("tsig",): lambda: d["tsig"],

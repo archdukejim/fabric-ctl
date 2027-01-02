@@ -36,7 +36,7 @@ defaults. Review them in the setup wizard, or keep them.</p>
 <section class="card sizing"><h2>Sizing</h2>
 <p class="muted small">What this install needs against what the host has, worked out hourly on the host; nothing is sent anywhere. Last worked out at {{ sizing.at | at_utc }}.</p>
 <ul class="plain">{% for a in sizing.alerts %}
-<li><span class="light {{ 'bad' if a.level == 'critical' else 'warn' }}" role="img" aria-label="{{ a.level }}"></span> {{ a.what }}. To close it: {{ a.close }}.
+<li><span class="light {{ 'bad' if a.level == 'critical' else 'warn' }}" role="img" aria-label="{{ a.level }}"></span> {{ a.what }}. To close it: {{ a.close | plain }}.
 <form method="post" action="/overview/sizing/dismiss" class="apply"><input type="hidden" name="csrf" value="{{ ctx.csrf }}"><input type="hidden" name="resource" value="{{ a.resource }}"><button class="ghost">Dismiss</button></form></li>
 {% endfor %}</ul></section>
 {% endif %}
@@ -57,6 +57,14 @@ defaults. Review them in the setup wizard, or keep them.</p>
 </div>
 {% endfor %}
 </section>
+{% if jobs %}
+{# when fabric's own timers last ran (manual 1.8.9.NEW-job-runs) #}
+<section class="card jobs"><h2>Scheduled jobs</h2>
+{% if jobs.error %}<p class="flash warn">{{ jobs.error }}</p>
+{% elif jobs.jobs %}{% call p.list(["", "Job", "Last run"]) %}{% for j in jobs.jobs %}<tr><td>{{ p.light('bad' if j.result == 'failed' else 'ok' if j.result in ('ok', 'running') else 'warn' if j.result == 'skipped' else '', {'ok': 'finished', 'failed': 'failed', 'running': 'running now', 'skipped': 'skipped'}.get(j.result, 'no run yet')) }}</td>
+<td data-label="Job">{{ j.what }}</td><td data-label="Last run">{% if j.at %}{{ j.at | at_utc }}{% elif j.result == 'skipped' %}skipped{% else %}<span class="muted">not since this host started</span>{% endif %}{% if j.result == 'failed' %} <span class="bad-text">failed</span>: <code>journalctl -u {{ j.name }}</code>{% endif %}</td></tr>{% endfor %}{% endcall %}
+{% else %}{{ p.empty("No scheduled job is installed.") }}{% endif %}</section>
+{% endif %}
 {% if apps %}
 {# the proxied apps (manual 1.8.10.13): each app's state, linked to its page #}
 <h2>Proxied apps</h2>

@@ -70,7 +70,7 @@ def _overview(h, sess, ctx, path):
                 h.app.sessions[sess["sid"]]["reminders_at"] = ctx["reminders_at"]
     return h.send(200, views.overview(ctx, state["services"], actions.host_changes(),
                                       actions.relaxed_settings(), actions.cert_warnings(), None, "", wizard,
-                                      sizing=_sizing(), apps=_apps(ctx)))
+                                      sizing=_sizing(), apps=_apps(ctx), jobs=_jobs()))
 
 
 def _apps(ctx):
@@ -85,6 +85,19 @@ def _apps(ctx):
     try:
         return actions.apps_overview()["apps"]
     except (actions.AgentError, actions.ValidationError, actions.PermissionDenied):
+        return None
+
+
+def _jobs():
+    """Purpose: the Overview's Scheduled jobs card (manual 1.8.9.NEW-job-runs): a failure to ask leaves the card out,
+             never the page.
+    Inputs:  none.
+    Returns: agentclient.job_runs()'s dict, or None.
+    Fails:   AuthError and PermissionDenied propagate.
+    Feeds:   get_page (/)."""
+    try:
+        return actions.job_runs()
+    except (actions.AgentError, actions.ValidationError):
         return None
 
 

@@ -317,7 +317,19 @@ def _list(name, n, group, description, homepage, enabled=None, rules=None, memor
             "error": None}
 
 
+# the Overview's Scheduled jobs card (1.8.9.NEW-job-runs): one of each outcome
+SAMPLE_JOB_RUNS = {"error": "", "jobs": [
+    {"name": "fabric-grants", "what": "Brings the access grants in line with the directory", "at": _NOW - 540,
+     "result": "failed"},
+    {"name": "fabric-certs", "what": "Renews the service certificates that are due", "at": _NOW - 7 * 3600,
+     "result": "ok"},
+    {"name": "fabric-machines", "what": "Sorts Windows machines that joined themselves", "at": _NOW - 300,
+     "result": "skipped"},
+    {"name": "fabric-plan-watch", "what": "Brings DHCP in line with the address plan", "at": _NOW - 12,
+     "result": "running"},
+    {"name": "fabric-db-rotate", "what": "Changes the database passwords that are due", "at": None, "result": ""}]}
 SAMPLE_DNS_FILTER = {
+    "parents": {"blocked": [{"name": "arpa", "lists": ["HaGeZi's top-level domains"]}], "error": ""},
     "on": True, "catalogue_fetched": _NOW - 3 * 3600,
     "categories": ["General", "Security", "Regional", "Added by URL"],
     "lists": [_list("AdGuard DNS filter", 1, "General", "Blocks ads and trackers; few false positives.",

@@ -2,7 +2,7 @@
 """Every console page at a phone's width (manual 1.8.6.9): nothing wider than the screen, the top bar's menus (the
 site selector's nested list, 1.8.6.12; the person's menu) open on each. Then at a desktop's width (1366 px), the
 layout audit's checks (2.3.8.4.3, 1.8.8.6): nothing but fields in a field grid, a form's buttons a row of their own,
-no boxes overlapping, nothing scrolling sideways. The dev preview serves the production pages; headless Chromium in the test browser image (decision 2.1.8.15: the pinned Debian base and Debian's
+no boxes overlapping or touching, nothing scrolling sideways. The dev preview serves the production pages; headless Chromium in the test browser image (decision 2.1.8.15: the pinned Debian base and Debian's
 own chromium package, driven over its DevTools pipe by narrow_probe.py) opens each at 375 px and measures it. Needs
 Docker; the image, its container and the preview's port are this run's own (manual 3.1.2.6) and removed after.
 
@@ -36,7 +36,7 @@ PAGES = ["/", "/overview/doctor", "/overview/updates", "/audit", "/dns/zones", "
          "/dns/zones?view=reverse", "/dns/zones?view=tsig", "/dns/zones?view=key&key=npm-certbot",
          "/dns/zones?view=newkey&mode=acme&zone=home.arpa", "/dns/zones?view=newkey&mode=custom",
          "/dns/zones?view=landing", "/dns-filter",
-         "/dns-filter?view=lists", "/dns-filter?view=rules", "/dns-filter?view=querylog", "/dns-filter?view=settings",
+         "/dns-filter?view=lists", "/dns-filter?view=rules", "/dns-filter?view=groups", "/dns-filter?view=querylog", "/dns-filter?view=settings",
          "/kea", "/networks", "/networks?vlan=20", "/networks?subnet=iot",
          "/networks?subnet=iot&address=10.1.20.150", "/networks?view=new-vlan", "/networks/scan",
          "/networks/rules",
@@ -53,7 +53,7 @@ PAGES = ["/", "/overview/doctor", "/overview/updates", "/audit", "/dns/zones", "
          "/secrets/method?slot=local", "/dns/zones?view=new", "/dns/zones?view=key&key=npm-certbot",
          "/directory/policies/gpo?match=example", "/8021x", "/8021x/decisions", "/8021x/guides?view=switches",
          "/8021x/guides?view=windows", "/8021x/devices", "/8021x/devices/jims-laptop", "/8021x/roles",
-         "/8021x/roles/iot", "/secrets", "/secrets/unlock", "/secrets/disk", "/secrets/secrets",
+         "/8021x/roles/iot", "/apps", "/secrets", "/secrets/unlock", "/secrets/disk", "/secrets/secrets",
          "/secrets/add-security-key", "/settings", "/settings/sign-in", "/preview/denied",
          "/account", "/account/groups", "/changes/people", "/directory/tree", "/directory/tree?ou=people",
          "/directory/tree?ou=people&move=person%3Ajim", "/settings?step=memory", "/settings?step=review",
@@ -118,7 +118,8 @@ try:
           [r for r in desk if "error" in r] or drun.stderr[-800:])
     for key, words in (("strays", "nothing but fields in a field grid (no heading, paragraph, list or table among them)"),
                        ("lone", "a form's buttons are a row of their own, the full width (never one grid cell)"),
-                       ("overlaps", "no boxes overlapping")):
+                       ("overlaps", "no boxes overlapping"),
+                       ("touching", "no boxes touching: space between one and the next")):
         found = {r["url"].split(str(PORT), 1)[1]: r[key] for r in desk if r.get(key)}
         check(f"at {DESKTOP} px on every page: {words}", not found, json.dumps(found, indent=1))
     side = {r["url"].split(str(PORT), 1)[1]: (r.get("scroll_width"), r.get("wide"))

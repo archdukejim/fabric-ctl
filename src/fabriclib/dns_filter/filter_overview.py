@@ -1,4 +1,5 @@
 from fabriclib.common.errors import ValidationError
+from fabriclib.dns_filter.blocked_parents import blocked_parents
 from fabriclib.dns_filter.common.list_memory import list_memory
 from fabriclib.dns_filter.common.lists_version import lists_version
 from fabriclib.dns_filter.common.safe_search import safe_search_summary
@@ -20,7 +21,8 @@ def filter_overview(v):
              catalogue was read (epoch) or None, "memory": list_memory's result for the ticked lists, "allow",
              "block", "upstreams", "safe_search": {"on", "youtube"} (everyone's), "groups": [{name, clients,
              safe_search, youtube, allow, block}], "safe_search_sites": safe_search_summary(), "stats":
-             dns_filter_stats' result, or {"off": reason}}.
+             dns_filter_stats' result, or {"off": reason}, "parents": blocked_parents' result
+             (1.12.3.NEW-parent-blocked)}.
     Fails:   never for the statistics (a refusal is reported in stats.off); OSError reading the state files other than
              their absence.
     Feeds:   agent/get_route (GET /v1/dns-filter)."""
@@ -29,7 +31,8 @@ def filter_overview(v):
         return {"on": False, "lists": [], "lists_version": "", "categories": [], "catalogue_fetched": None,
                 "memory": None, "allow": [],
                 "block": [], "upstreams": [], "safe_search": {"on": False, "youtube": "strict"}, "groups": [],
-                "safe_search_sites": sites, "stats": {"off": "the DNS filter is off"}}
+                "safe_search_sites": sites, "stats": {"off": "the DNS filter is off"},
+                "parents": {"blocked": [], "error": ""}}
     read = filter_lists(v)
     lists = read["lists"]
     groups = [{"name": g.get("name"), "clients": g.get("clients") or [], "safe_search": bool(g.get("safe_search")),
@@ -46,4 +49,4 @@ def filter_overview(v):
             "block": v.get("dns_filter_block") or [], "upstreams": v.get("dns_filter_upstreams") or [],
             "safe_search": {"on": bool(v.get("dns_filter_safe_search")),
                             "youtube": v.get("dns_filter_youtube") or "strict"},
-            "groups": groups, "safe_search_sites": sites, "stats": stats}
+            "groups": groups, "safe_search_sites": sites, "stats": stats, "parents": blocked_parents(v)}

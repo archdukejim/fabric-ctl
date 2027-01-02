@@ -64,6 +64,7 @@ from fabriclib.vault.detect_devices import detect_devices
 from fabriclib.vault.list_slots import list_slots
 from fabriclib.vault.vault_status import vault_status
 from fabriclib.pki.cert_warnings import cert_warnings
+from fabriclib.system.job_runs import job_runs
 from fabriclib.system.relaxed_settings import relaxed_settings
 from fabriclib.system.host_reminders import host_reminders
 from fabriclib.security.signin_layers import read_lowered, signin_rows
@@ -117,6 +118,7 @@ READS = {
     ("host-changes",): lambda: consent_status(os.path.join(load_vars()["deploy_base_dir"], "fabric", "config")),
     ("relaxed-settings",): lambda: relaxed_settings(load_vars()),
     ("cert-warnings",): lambda: cert_warnings(load_vars()),
+    ("job-runs",): lambda: job_runs(),
     ("reminders",): lambda: host_reminders(load_vars()["deploy_base_dir"]),
     ("security",): lambda: signin_rows(load_vars(), read_lowered(os.path.dirname(VARS_FILE))),
     ("zones",): lambda: list_zones(),

@@ -21,6 +21,7 @@
 {% set r = o.replication or {} %}
 {% if r.error %}<p class="flash bad">The domain controller could not be asked: {{ r.error }}</p>
 {% elif r.neighbours %}{% set failing = r.neighbours | selectattr('failures') | list %}{% set n = r.neighbours | length %}<p>{{ p.status('bad' if failing else 'ok', (failing | length ~ ' of ' ~ n ~ (' link' if n == 1 else ' links') ~ ' failing') if failing else (n ~ (' link' if n == 1 else ' links') ~ ' replicating')) }}</p>
+{% set done = r.neighbours | map(attribute='last_success') | list %}<p class="muted small">{% if done | select | list | length < n %}A link has never succeeded.{% else %}{{ 'Last' if n == 1 else 'The oldest of their last' }} success: {{ done | min }}.{% endif %}</p>
 {% if can('federation:read') %}<p><a href="/federation">Each link, on Federation</a></p>{% endif %}
 {% else %}{{ p.empty("This controller replicates with no other: it is the only one.") }}{% endif %}</section>
 <section class="card"><h2>Sites <span class="muted">{{ o.sites | length }}</span></h2>

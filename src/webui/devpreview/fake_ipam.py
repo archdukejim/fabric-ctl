@@ -91,7 +91,8 @@ def _read(state, route):
                    for s in network_read(state)["plans"][HERE]["subnets"]]
         no = state.toggles.get("noscan")
         return {"site": HERE, "subnets": subnets, "may": not no,
-                "why": "no grant gives you networks scan at lan (manual 1.10.4.34)" if no else ""}
+                "why": "no grant gives you networks scan at lan (manual 1.10.4.34)" if no else "",
+                "plan_read": "2026-10-23 09:30:00"}
     return None
 
 

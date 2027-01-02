@@ -5,6 +5,7 @@ GET = {
     ("endpoints",): "endpoints:read",      # where the site's services are, for products (1.3.3.5)
     ("services",): "status:read", ("overview",): "status:read", ("updates",): "status:read",
     ("host-changes",): "status:read", ("relaxed-settings",): "status:read",
+    ("job-runs",): "status:read",            # when fabric's timers last ran (1.8.9.NEW-job-runs)
     ("cert-warnings",): "status:read", ("sizing",): "status:read", ("reminders",): "status:read", ("images",):
     "status:read",
     ("jobs", "*"): "session",

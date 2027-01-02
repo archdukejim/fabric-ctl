@@ -55,6 +55,7 @@ def relaxed_settings(vars_, config_dir=None, daemon_json=DAEMON_JSON):
                         "effect": "sshd lets this host's local-admin in with its password (the domain's switch, set by "
                                   f"{ssh.get('by') or 'the Enterprise Admin'}): turn it off with `sudo fabricctl "
                                   "local-admin ssh off` (1.7.1.4.6)"
+                                  + (f"; last applied here at {ssh['applied_at']}" if ssh.get("applied_at") else "")
                                   + (f"; its alert acknowledged by {ssh['ack'].get('by')} at {ssh['ack'].get('when')}"
                                      if isinstance(ssh.get("ack"), dict) else "")})
     for layer, entry in read_lowered(config_dir or os.path.dirname(VARS_FILE)).items():

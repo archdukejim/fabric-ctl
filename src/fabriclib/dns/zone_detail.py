@@ -56,7 +56,8 @@ def zone_detail(key):
              page's link, 1.4.2.4, or None)}], "status" (sync message), "networks" ("all" or [CIDR]), "offered"
              ([{"cidr", "label"}]: the host's LAN and the plan's subnets; [] for a reverse zone), "splits"
              ([{"index", "subnets", "records"}]), "mappable" (False for the site's own domain and a reverse zone),
-             "splittable" (False for a reverse zone)}.
+             "splittable" (False for a reverse zone), "plan_read" (when this site last read the plan "offered"
+             comes from, the host's own time; "" for a reverse zone or without a copy: 1.8.9.7)}.
     Fails:   ValidationError "unknown zone"; OSError or yaml.YAMLError from load_vars or sync_status.
     Feeds:   agent route GET /v1/zones/<key> (fabric-agent, src/agent/, called by the web UI).
     """
@@ -76,4 +77,5 @@ def zone_detail(key):
     status = ad_zone_status(data) if key == "dynamic_zone_var" and same_domain(data) else sync_status(name)
     return {"key": key, "name": name, "records": _records(data, key, zone, False), "status": status[1],
             "networks": zone_networks(zone), "offered": [] if reverse else offered_subnets(data, plan),
-            "splits": splits, "mappable": not reverse and key != "dynamic_zone_var", "splittable": not reverse}
+            "splits": splits, "mappable": not reverse and key != "dynamic_zone_var", "splittable": not reverse,
+            "plan_read": "" if reverse else str(plan.get("read") or "")}

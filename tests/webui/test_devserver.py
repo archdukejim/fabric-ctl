@@ -958,6 +958,7 @@ with serve():
           "ad.home.arpa" in page and "Windows Server 2008 R2" in page and "pi-edge" in page and "read-only" in page
           and "holds all five roles" in page and "1 link replicating" in page and "edge, lan" in page
           and 'href="/directory/people">People</a>' in page and "NTDS Settings" not in page, page[-3000:])
+    check("...and when the link last succeeded (1.8.9.NEW-job-runs)", "Last success: 2026-10-23" in page, page[-3000:])
     page = get("/directory/people")
     check("Directory · People (admin): each person's name linking to their page, user name, e-mail, state light and "
           "last sign-in; Add person; no action inside a row (1.8.6.3)",
@@ -1649,6 +1650,20 @@ for bundle, entries in ENTRIES.items():
               wrong)
 
 with serve():
+    # what each display says of its data's age (1.8.9.NEW-job-runs)
+    page = get("/")
+    card = page.split("<h2>Scheduled jobs</h2>", 1)[-1].split("</section>", 1)[0]
+    check("Overview: Scheduled jobs: each job in words with its last run, a failed one with the command that shows why, "
+          "one with none since the host started", "Renews the service certificates" in card and " UTC" in card
+          and "journalctl -u fabric-grants" in card and "not since this host started" in card
+          and 'aria-label="skipped"' in card and 'aria-label="running now"' in card, card)
+    check("the scan page and a zone say when the address plan was read; Sync now when the poll last ran",
+          "as this site read it at" in get("/networks/scan") and "as this site read it at" in get("/dns/zones?zone=iot.home.arpa")
+          and "The poll last ran at" in get("/networks"))
+    page = get("/dns-filter?view=rules")
+    check("DNS filter: a list that blocks a domain above fabric's own is a warning on every section, naming both "
+          "(1.12.3.NEW-parent-blocked)", "arpa is blocked" in page and "top-level domains" in page
+          and "arpa is blocked" in get("/dns-filter"), page[-3000:])
     # the sizing advice (1.8.8.8): the card on Health, the banner while critical, the person's own dismissal
     page = get("/")
     check("Overview: the Sizing card names the numbers, the gap and what would close it, with Dismiss",

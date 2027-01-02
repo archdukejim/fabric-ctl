@@ -3,7 +3,7 @@ from webui.views.render_page import render_page
 
 
 def overview(ctx, services=(), host_changes=(), relaxed=(), certs=(), images=None, err="", wizard=None, page="/",
-             sizing=None, apps=None):
+             sizing=None, apps=None, jobs=None):
     """Purpose: The Overview entry's pages (manual 1.8.6.4): Health (one tile per service with a status light and a
              link to its page, only one its viewer may open; the host changes fabric may make), Doctor (run fabric's
              checks) or Updates (each service's image).
@@ -18,7 +18,8 @@ def overview(ctx, services=(), host_changes=(), relaxed=(), certs=(), images=Non
              dismissed, manual 1.8.5.3; None: not shown, e.g. without settings:admin); page — "/" (Health),
              "/overview/doctor" or "/overview/updates"; sizing — agentclient.sizing() for the Sizing card (1.8.8.8;
              None: not shown); apps — agentclient.apps_overview()'s apps for the Proxied apps tiles (1.8.10.13; None
-             or empty: not shown).
+             or empty: not shown); jobs — agentclient.job_runs() for the Scheduled jobs card (1.8.9.NEW-job-runs; None:
+             not shown).
     Returns: HTML str.
     Fails:   Jinja2 errors propagate (e.g. UndefinedError when the template reads an attribute of a value the caller
              left out).
@@ -27,4 +28,4 @@ def overview(ctx, services=(), host_changes=(), relaxed=(), certs=(), images=Non
     return render_page("overview", ctx=ctx, page=page, services=list(services), service_info=SERVICES,
                        host_changes=list(host_changes), relaxed=list(relaxed),
                        certs=list(certs), images=images, err=err, wizard=wizard, sizing=sizing,
-                       apps=list(apps or ()))
+                       apps=list(apps or ()), jobs=jobs)
