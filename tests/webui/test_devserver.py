@@ -431,6 +431,8 @@ with serve():
           and 'action="/bind9/zone/dynamic_zone_var/networks"' not in page and ">All networks <" in page
           and "split=new" in page and "<th>Subnets</th>" not in page, page.split("<main", 1)[1][:2500])
     page = get("/dns/zones?zone=iot.home.arpa")
+    check("a zone's page says every network is the site's defined ones, not every address",
+          "not every address" in get("/dns/zones?zone=iot.home.arpa"))
     check("another zone: its Networks row, every network ticked, a box per network offered",
           'action="/bind9/zone/iot.home.arpa/networks"' in page and 'name="nw_all" value="all" checked' in page
           and 'name="nw_3" value="10.1.20.0/24"> 10.1.20.0/24 (iot)' in page, page.split("<main", 1)[1][:2500])

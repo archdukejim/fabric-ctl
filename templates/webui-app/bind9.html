@@ -28,7 +28,7 @@
 {% if zone.offered %}<div class="networks"><span class="muted">Networks</span>
 {% if zone.mappable %}{% call p.locked('dns:write') %}<form method="post" action="/bind9/zone/{{ zk }}/networks" class="inline"><input type="hidden" name="csrf" value="{{ ctx.csrf }}">{{ netbox('nw', zone.networks, true) }} <button>Save networks</button></form>{% endcall +%}
 {% else %}<span>{{ netshow(zone.networks) }}</span>{% if zone.key == 'dynamic_zone_var' %} <span class="muted small">· the site's own domain answers every network (split it instead)</span>{% endif %}{% endif %}
-{% if zone.plan_read %}<span class="muted small">The networks are the address plan's, as this site read it at {{ zone.plan_read }} (the host's own time).</span>{% endif %}
+{% if zone.plan_read %}<span class="muted small">Every network means the networks defined for this site that <a href="/networks/rules">Access</a> lets use DNS, not every address. The networks are the address plan's, as this site read it at {{ zone.plan_read }} (the host's own time).</span>{% endif %}
 </div>{% endif %}
 {% if zone.splittable and (zone.splits or w) %}<div class="picker" role="tablist" aria-label="Answers by network"><a href="/dns/zones?zone={{ zk }}" class="subtab{{ ' active' if tab is none }}" role="tab"{{ ' aria-selected="true"' if tab is none }}>All networks <span class="muted">{{ zone.records | length }}</span></a>
 {% for s in zone.splits %}<a href="/dns/zones?zone={{ zk }}&amp;split={{ s.index }}" class="subtab{{ ' active' if tab == s.index }}" role="tab"{{ ' aria-selected="true"' if tab == s.index }}>{{ s.subnets | join(', ') }} <span class="muted">{{ s.records | length }}</span></a>{% endfor %}
