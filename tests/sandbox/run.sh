@@ -582,6 +582,9 @@ check "negative: the Directory Administrator's password is right (PAM authentica
 check "a wrong password is refused" "! pam fabric-admin /root/wrong-pw && ! pam pat.admin /root/wrong-pw"
 check "fabric-admin has sudo on the host (its local rule); negative: the Directory Administrator has none (no domain sudo rule reaches it)" \
     "in_box 'sudo -l -U fabric-admin' | grep -q '(ALL : ALL) ALL' && in_box 'sudo -l -U pat.admin 2>&1' | grep -q 'not allowed'"
+check "sudo reads this host's own files only, and a local account keeps it with sssd stopped (2.1.6.128)" \
+    "in_box 'grep -E ^sudoers: /etc/nsswitch.conf' | grep -qxE 'sudoers: +files' && in_box 'systemctl stop sssd' \
+     && in_box 'sudo -l -U localop' | grep -q '(ALL : ALL) ALL'; s=\$?; in_box 'systemctl start sssd'; [ \"\$s\" = 0 ]"
 check "negative: any other person (bob) resolves but is refused too, and has no sudo" \
     "in_box 'getent passwd bob' >/dev/null && ! pam bob /dev/null acct_mgmt \
      && in_box 'sudo -l -U bob 2>&1' | grep -q 'not allowed'"

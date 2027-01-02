@@ -1,12 +1,22 @@
 # path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
 config/images.lock.yaml	fc3e8e3648137fbf25c6105d3601a8e4260baefc	2027-01-02	
-docs/volume_1_description_and_architecture/1.17.24-fabriclib-setup.md	ef969735ffbbc297922ad02ea20a9c4d0afd588c	2027-01-02	
-docs/volume_2_engineering_decisions/2.3.1-product-notes.md	a3e3a36a201c74a178ea90a65cf9d501b42a4ae9	2027-01-02	
+docs/volume_1_description_and_architecture/1.1.4-roadmap.md	50ee460ba89dbebdd06e5dc7383c2ce31f423b4f	2027-01-02	
+docs/volume_1_description_and_architecture/1.17.24-fabriclib-setup.md	17995de67e11c970654f1199eb7290599aee6a65	2027-01-02	
+docs/volume_1_description_and_architecture/1.17.6-fabriclib-consent.md	5fd8df7f28eb1525cefc25149ce694604994970c	2027-01-02	
+docs/volume_1_description_and_architecture/1.2.9-host-consent.md	2c41c139496e83855c47389caf71d8ac8b09efa5	2027-01-02	
+docs/volume_1_description_and_architecture/1.6.11-host-access.md	8df1f87b9bc973139997cfe2156f39e8db1f90cc	2027-01-02	
+docs/volume_2_engineering_decisions/2.1.6-identity.md	a198006d350f6767bfbcbf0430a2a7994c6bbd9e	2027-01-02	
+docs/volume_2_engineering_decisions/2.3.1-product-notes.md	c6703fa7fbd3b6e67233857eaf7e3a9910c978b8	2027-01-02	
+scripts/docs/lib_doc_numbers.tsv	e6fa57e4822dafc30cc16c7ecafb585b70a73efb	2027-01-02	
 scripts/images/pin_published.py	72524d94576265f3e8764e80001ce978061ec020	2027-01-02	
-src/fabriclib/setup/join_host_domain.py	2f0274a75a51888dd54a8c823cc994482b3ac637	2027-01-02	
-tests/consent/run.py	ec84616eb721392450c44c55a7e215ef3104bb84	2027-01-02	
+src/fabriclib/consent/load_consent.py	8f5051e24812575fc3b7465a86e521c2d144799b	2027-01-02	
+src/fabriclib/consent/plan_member.py	9020c1b7a7b5afbeaae715e36c68ea3d9a6a548d	2027-01-02	
+src/fabriclib/setup/join_host_domain.py	a41bc58767dee71b53ee5bab3c95237e093d0b5f	2027-01-02	
+tests/consent/run.py	95d620957378739b248c88e350f64b3c5a946df8	2027-01-02	
+tests/host/run.sh	d1069581a0168c08bb7c0b8218488b407d635aad	2027-01-02	
+tests/host/upgrade.sh	02b309a738e78952efdb537c96b9269d858eb8b6	2027-01-02	
 tests/images/README.md	39e284678d3dddd98945b6d14993a6a52da35207	2027-01-02	
 tests/images/pin_published_test.py	88636deddb857ab5589cee842a0631b8e66d996e	2027-01-02	
 tests/images/previous.yaml	c5d2e7e22f2d4e6585bfe978418fdbab543e0f23	2027-01-02	
 tests/images/run.sh	ded9ffb1985b7b3b3a916d60d6b1f8863ddcebe7	2027-01-02	
-tests/sandbox/run.sh	e805150b441a1e40e6d1b70e3d8ffef53012b407	2027-01-02	
+tests/sandbox/run.sh	d8fa9b22c1f6f2ae36520edc4b43449dd692f6ce	2027-01-02	

@@ -4250,6 +4250,7 @@ function	fabriclib-setup|src/fabriclib/setup/init_pki.py|run	7
 function	fabriclib-setup|src/fabriclib/setup/issue_service_cert.py|issue_service_cert	1	
 function	fabriclib-setup|src/fabriclib/setup/join_federation.py|run	1	
 function	fabriclib-setup|src/fabriclib/setup/join_host_domain.py|_answers	15	
+function	fabriclib-setup|src/fabriclib/setup/join_host_domain.py|_host_nss	18	
 function	fabriclib-setup|src/fabriclib/setup/join_host_domain.py|_hosts_with	17	
 function	fabriclib-setup|src/fabriclib/setup/join_host_domain.py|_keys	1	
 function	fabriclib-setup|src/fabriclib/setup/join_host_domain.py|_pam_on	5	
@@ -4263,7 +4264,7 @@ function	fabriclib-setup|src/fabriclib/setup/join_host_domain.py|_recorded_accou
 function	fabriclib-setup|src/fabriclib/setup/join_host_domain.py|_resolves	4	
 function	fabriclib-setup|src/fabriclib/setup/join_host_domain.py|_sssd_on	7	
 function	fabriclib-setup|src/fabriclib/setup/join_host_domain.py|_sudo_rs	6	
-function	fabriclib-setup|src/fabriclib/setup/join_host_domain.py|_with_sss	2	
+function	fabriclib-setup|src/fabriclib/setup/join_host_domain.py|_with_sss	2	0.12.0 / 2027-01-01
 function	fabriclib-setup|src/fabriclib/setup/join_host_domain.py|_write	9	
 function	fabriclib-setup|src/fabriclib/setup/join_host_domain.py|run	10	
 function	fabriclib-setup|src/fabriclib/setup/mint_extra_certs.py|mint_extra_certs	1	

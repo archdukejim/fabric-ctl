@@ -16,6 +16,10 @@ SUDOERS = "/etc/sudoers.d/fabric-admin"
 KEYTAB = "/etc/krb5.keytab"
 NSSWITCH = "/etc/nsswitch.conf"
 HOSTS = "/etc/hosts"
+# what setup does to nsswitch.conf, and how it was listed until 0.12.0, which did more: a yes to that covers this, so an
+# unattended upgrade is not stopped to ask for less (2.1.6.128; load_consent)
+NSS_CHANGE = f"{NSSWITCH}: sss for passwd and group; sudo's rules from this host's own files only (2.1.6.128)"
+NARROWED = {NSS_CHANGE: f"{NSSWITCH}: sss for passwd, group and sudoers"}
 # the host files the step keeps before its first change and the undo puts back (common/keep_original)
 KEPT_FILES = (KRB5_CONF, SSSD_CONF, SUDOERS, KEYTAB, NSSWITCH, HOSTS)
 # what was on before fabric (PAM profiles, sssd enabled, sudo's alternative, sssd's socket units: "sockets") and the
@@ -75,7 +79,7 @@ def plan_member(v):
     return [f"apt: install {p}" for p in missing_packages(_packages(v))] + account[:-1] + [
         f"{KRB5_CONF}: the realm {v.get('ad_realm')}, its KDC this host's domain controller",     # unnamed: 2.1.6.65
         account[-1],
-        f"{NSSWITCH}: sss for passwd, group and sudoers",
+        NSS_CHANGE,
         "PAM: pam-auth-update --enable sss mkhomedir (a home folder made at the first sign-in)",
         f"{HOSTS}: the domain controller's name as {v.get('host_ip')}, only when this host cannot resolve it",
         "sudo: the classic sudo instead of sudo-rs, only where sudo-rs is the default (it cannot read the domain's "

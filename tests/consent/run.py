@@ -26,6 +26,7 @@ from fabriclib.consent.plan_own_rules import plan_own_rules  # noqa: E402
 from fabriclib.consent.plan_ports import plan_ports  # noqa: E402
 from fabriclib.consent.groups import GROUPS  # noqa: E402
 import fabriclib.consent.ask_consent as ask_consent_mod  # noqa: E402
+import fabriclib.consent.plan_member as pm  # noqa: E402
 from fabriclib.deploy.render_vars import render_vars  # noqa: E402
 from fabriclib.security.ufw_rule import ufw_rule  # noqa: E402
 from fabriclib.setup.errors import SetupError  # noqa: E402
@@ -364,6 +365,15 @@ with open(os.path.join(new_install, "consent.yaml"), "w") as f:   # after the sp
 msg = refused(lambda: ask_consent(new_install, split_plan, interactive=False))
 check("negative: an install answered after the split is not touched (its changed firewall is asked again)",
       "need an answer: firewall" in msg, msg)
+for answer in ("yes", "no"):                    # 0.11.0's answer to the host as a member; 0.12.0 does less (2.1.6.128)
+    member = tempfile.mkdtemp()
+    with open(os.path.join(member, "consent.yaml"), "w") as f:
+        yaml.safe_dump({"groups": {"member": {"answer": answer, "changes": ["/etc/krb5.conf", pm.NARROWED[pm.NSS_CHANGE]]}}}, f)
+    member_plan = {"member": ["/etc/krb5.conf", pm.NSS_CHANGE]}
+    check(f"an upgrade that changes less than was answered keeps the {answer}, asking nothing",
+          ask_consent(member, member_plan, interactive=False) == {"member": answer})
+msg = refused(lambda: ask_consent(member, {"member": [*member_plan["member"], "something new"]}, interactive=False))
+check("negative: a new change beside it is still asked", "need an answer: member" in msg, msg)
 empty = tempfile.mkdtemp()
 msg = refused(lambda: ask_consent(empty, split_plan, interactive=False))
 check("negative: a fresh install has nothing to carry: every question needs an answer",
@@ -503,7 +513,6 @@ check("on a terminal it is yellow; with NO_COLOR the same words uncoloured",
 print("--- this host as a member of its domain (manual 1.6.11.8, 2.1.6.34)")
 import struct  # noqa: E402
 
-import fabriclib.consent.plan_member as pm  # noqa: E402
 import fabriclib.setup.join_host_domain as jh  # noqa: E402
 import fabriclib.undo.undo_member as um  # noqa: E402
 from fabriclib.consent.plan_host_changes import plan_host_changes  # noqa: E402
@@ -613,21 +622,22 @@ check("sssd.conf: the machine password never renewed by default (age 0), renewed
 check("krb5.conf: the realm, its KDC this host's DC",
       "default_realm = AD.TEST" in files["/etc/krb5.conf"] and "kdc = dc-0001.ad.test" in files["/etc/krb5.conf"])
 nss = "passwd:         files systemd\ngroup:          files systemd\nshadow:         files\nhosts: files dns\n"
-once = jh._with_sss(nss)
-check("nsswitch: sss after the files for passwd and group, a sudoers line added; a second pass changes nothing",
-      "passwd:         files systemd sss\n" in once and "sudoers:        files sss\n" in once
-      and "hosts: files dns\n" in once and jh._with_sss(once) == once, once)
-for left in ("sudoers: ", "sudoers:", "sudoers: sss", "sudoers:         sss"):     # as 26.04's libsss-sudo leaves it
-    fixed = jh._with_sss(nss + left + "\n")
-    check(f"nsswitch: {left!r} gets the local files before sss, so local accounts keep sudo (2.3.1.65)",
-          [x for x in fixed.splitlines() if x.startswith("sudoers")] == ["sudoers:        files sss"]
-          and jh._with_sss(fixed) == fixed, fixed)
-check("nsswitch: another source an admin set is kept, sss after it; Ubuntu's own line is left alone",
-      "sudoers: ldap files sss\n" in jh._with_sss(nss + "sudoers: ldap files\n")
-      and "sudoers: files  sss\n" in jh._with_sss(nss + "sudoers: files  sss\n"))
-noted = jh._with_sss(nss + "sudoers: files # the host's own\n")
-check("nsswitch: sss goes before a line's comment, once", "sudoers: files sss # the host's own\n" in noted
-      and jh._with_sss(noted) == noted, noted)
+once = jh._host_nss(nss)
+check("nsswitch: sss after the files for passwd and group, sudoers from the files alone; a second pass changes nothing",
+      "passwd:         files systemd sss\n" in once and "group:          files systemd sss\n" in once
+      and once.endswith("sudoers:        files\n") and "hosts: files dns\n" in once and jh._host_nss(once) == once, once)
+# what an earlier release, Ubuntu's libsss-sudo and an admin leave (2.3.1.65)
+for left, want in (("sudoers: ", "files"), ("sudoers:", "files"), ("sudoers: sss", "files"),
+                   ("sudoers:        files sss", "files"), ("sudoers: files  sss", "files"),
+                   ("sudoers: sss [NOTFOUND=return] files", "files"), ("sudoers: files sss # mine", "files # mine"),
+                   ("sudoers: ldap files sss", "ldap files")):
+    fixed = jh._host_nss(nss + left + "\n")
+    check(f"nsswitch: {left!r} becomes {want!r}: sudo never asks sssd on this host (2.1.6.128)",
+          [x for x in fixed.splitlines() if x.startswith("sudoers")] == [f"{'sudoers:':<16}{want}"]
+          and jh._host_nss(fixed) == fixed, fixed)
+check("negative: a sudoers line without sss, and a comment that names it, are left as they are",
+      all(left + "\n" in jh._host_nss(nss + left + "\n") for left in ("sudoers: files", "sudoers: ldap files"))
+      and "#sudoers: sss\n" in jh._host_nss(nss + "#sudoers: sss\n"))
 hosts = "127.0.0.1 localhost\n10.88.0.10 dc-0001.ad.test\n10.88.0.50 nas\n"
 moved_hosts = jh._hosts_with(hosts, "dc-0001.ad.test", "10.88.0.13", True)
 check("after a move: /etc/hosts names the DC at the new address only, the old line dropped, the others kept (2.1.1.74)",

@@ -126,6 +126,10 @@ check "kept: the admin ($ADMIN_KEY), password unchanged" "python3 -c \"import js
 a=json.load(open('$OUT/before.json')); b=json.load(open('$OUT/after.json')); sys.exit(a['$ADMIN_KEY'] != b['$ADMIN_KEY'])\""
 R 'fabricctl doctor' > "$OUT/doctor.log" 2>&1
 check "doctor passes after the upgrade" "! grep -q '✗' '$OUT/doctor.log' && grep -q '✓' '$OUT/doctor.log'"
+# one root shell: were sudo refused meanwhile, no later command could start sssd again (2.1.6.128, 2.3.1.65)
+check "sudo reads the host's own files only, and works with sssd stopped" \
+    "R \"systemctl stop sssd; runuser -u ${TARGET%@*} -- sudo -n true; s=\\\$?; systemctl start sssd; exit \\\$s\" \
+     && R 'grep ^sudoers: /etc/nsswitch.conf' | grep -qxE 'sudoers: +files'"
 R 'fabricctl status' > "$OUT/status.log" 2>&1
 check "every container healthy after the upgrade" "[ \"\$(grep -c ' healthy' '$OUT/status.log')\" -ge 7 ]"
 check "no 'package is newer than the running install' warning left" "! grep -qi 'newer than the running' '$OUT/status.log'"

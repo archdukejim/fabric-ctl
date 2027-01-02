@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import socket
 import struct
 import subprocess
@@ -26,7 +27,7 @@ from fabriclib.setup.common.renew_days import renew_days
 from fabriclib.setup.common.sssd_sockets import mask_sockets, socket_states, sockets_masked
 from fabriclib.setup.errors import SetupError
 
-NSS_DATABASES = ("passwd", "group", "sudoers")
+NSS_DATABASES = ("passwd", "group")
 PAM_AUTH, PAM_SESSION = "/etc/pam.d/common-auth", "/etc/pam.d/common-session"
 SUDO_ALTERNATIVE = "/etc/alternatives/sudo"
 CLASSIC_SUDO = "/usr/bin/sudo.ws"
@@ -103,31 +104,37 @@ def _preload(account, server):
                          "1.6.11.13)")
 
 
-def _with_sss(text):
-    """Purpose: nsswitch.conf with sss after the local files for the databases domain sign-in needs (passwd, group,
-             sudoers); every other line as it was. A line with no source but sss gets the local files first: Ubuntu
-             26.04's libsss-sudo leaves `sudoers:` empty when it is updated on a host without that line, and sss alone
-             there makes sudo ignore /etc/sudoers, so no local account has sudo (2.3.1.65).
+def _host_nss(text):
+    """Purpose: nsswitch.conf as the fabric host needs it: sss after the local files for passwd and group, so domain
+             accounts resolve; sudoers from the local files alone, never sss (2.1.6.128): no domain sudo rule reaches
+             this host, sss alone there makes sudo ignore /etc/sudoers, and Ubuntu 26.04's newest sudo refuses
+             everyone while sssd is stopped if sss is named at all (2.3.1.65). Every other line as it was.
     Inputs:  text — the file's content.
-    Returns: the new content (the same str when nothing was missing).
+    Returns: the new content (the same str when nothing had to change).
     Fails:   never.
     Feeds:   run."""
-    lines, seen, changed = text.splitlines(), set(), False
+    lines, seen = text.splitlines(), set()
     for n, line in enumerate(lines):
-        db = line.split(":", 1)[0].strip()
-        if db in NSS_DATABASES and ":" in line and not line.lstrip().startswith("#"):
-            seen.add(db)
-            value, mark, note = line.partition("#")
-            sources = value.split(":", 1)[1].split()
-            if not set(sources) - {"sss"}:
-                value, changed = f"{db + ':':<16}files sss", True
-            elif "sss" not in sources:
-                value, changed = value.rstrip() + " sss", True
-            else:
+        value, mark, note = line.partition("#")
+        db = value.split(":", 1)[0].strip()
+        if ":" not in value or db not in (*NSS_DATABASES, "sudoers"):
+            continue
+        seen.add(db)
+        sources = value.split(":", 1)[1].split()
+        if db == "sudoers":
+            # a source's own [action] goes with it
+            kept = re.sub(r"(^|\s)sss(\s*\[[^]]*\])*(?=\s|$)", " ", value.split(":", 1)[1]).split()
+            if kept and kept == sources:
                 continue
-            lines[n] = f"{value} {mark}{note}".rstrip()
+            value = f"{db + ':':<16}{' '.join(kept or ['files'])}"
+        elif "sss" not in sources:
+            value = value.rstrip() + " sss"
+        else:
+            continue
+        lines[n] = f"{value} {mark}{note}".rstrip()
     added = [f"{db + ':':<16}files sss" for db in NSS_DATABASES if db not in seen]
-    if not changed and not added:
+    added += [] if "sudoers" in seen else [f"{'sudoers:':<16}files"]
+    if not added and lines == text.splitlines():
         return text
     return "\n".join(lines + added) + "\n"
 
@@ -296,12 +303,12 @@ def run(ctx):
              missing (recorded in RECORD) and placed once (recorded); an account fabric made for this host under an
              earlier name removed; /etc/krb5.keytab (0600) with the account's current keys (an install whose keytab
              held the DC's account moves to its own: the keytab replaced); /etc/krb5.conf, /etc/sssd/sssd.conf (0600)
-             and /etc/sudoers.d/fabric-admin (0440); sss in nsswitch.conf for passwd, group and sudoers; PAM's sss and
-             mkhomedir profiles on; the DC's name in /etc/hosts when the host cannot resolve it; the classic sudo where
-             sudo-rs is the default; sssd's socket units disabled and masked (how they were kept in RECORD first,
-             common/sssd_sockets, as the Linux join does: 1.6.7.8, 2.1.6.95); sssd enabled and restarted when anything
-             changed; fabric's management applied or
-             removed as the account's membership says. Idempotent: a second run changes nothing.
+             and /etc/sudoers.d/fabric-admin (0440); nsswitch.conf (_host_nss);
+             PAM's sss and mkhomedir profiles on; the DC's name in /etc/hosts when the host cannot resolve it; the
+             classic sudo where sudo-rs is the default; sssd's socket units disabled and masked (how they were kept in
+             RECORD first, common/sssd_sockets, as the Linux join does: 1.6.7.8, 2.1.6.95); sssd enabled and restarted
+             when anything changed; fabric's management applied or removed as the account's membership says.
+             Idempotent: a second run changes nothing.
     Fails:   SetupError: a domain controller with this host's name (2.1.6.51), or a read-only DC's site whose writable
              DC does not answer (2.1.6.52), before anything changes; the read-only DC not caching the account;
              offline with packages missing; a computer of the host's name in the domain that fabric did not make
@@ -356,7 +363,7 @@ def run(ctx):
     managed = place or any(g.lower().startswith(group) for g in (found or {}).get("member_of", []))
     host_changes = apply_host_managed(v, managed, dry=True)
     todo = (missing or not found or stale or _keys(keytab) != _keys(current)
-            or any(_read(p) != c for p, c in files.items()) or _with_sss(nss) != nss or hosts_line
+            or any(_read(p) != c for p, c in files.items()) or _host_nss(nss) != nss or hosts_line
             or len(_pam_on()) < 2 or _sudo_rs() or not _sssd_on() or not sockets_masked() or place or host_changes)
     if not todo:
         ok("this host is a member of its domain (nothing to change)")
@@ -423,10 +430,10 @@ def run(ctx):
             changed = True
             ok(f"{path} written")
     nss = _read(NSSWITCH) or ""                        # the packages may have changed it
-    if _with_sss(nss) != nss:
+    if _host_nss(nss) != nss:
         with open(NSSWITCH, "w") as f:
-            f.write(_with_sss(nss))
-        ok(f"{NSSWITCH}: sss for {', '.join(NSS_DATABASES)}")
+            f.write(_host_nss(nss))
+        ok(f"{NSSWITCH}: sss for {', '.join(NSS_DATABASES)}; sudo's rules from this host's own files")
     if hosts_line:
         with open(HOSTS, "w") as f:                    # in place: a container's /etc/hosts is a bind mount
             f.write(hosts_line)

@@ -147,6 +147,10 @@ check "…and after sssd and the boot's sockets start again (as at a reboot)" \
     "[ -z \"\$(failed_ours)\" ] && R 'systemctl is-active sssd' | grep -qx active"
 R 'fabricctl doctor' > "$OUT/doctor.log" 2>&1
 check "doctor: all checks pass" "! grep -q '✗' '$OUT/doctor.log' && grep -q '✓' '$OUT/doctor.log'"
+# one root shell: were sudo refused meanwhile, no later command could start sssd again (2.1.6.128, 2.3.1.65)
+check "sudo reads the host's own files only, and works with sssd stopped" \
+    "R \"systemctl stop sssd; runuser -u ${TARGET%@*} -- sudo -n true; s=\\\$?; systemctl start sssd; exit \\\$s\" \
+     && R 'grep ^sudoers: /etc/nsswitch.conf' | grep -qxE 'sudoers: +files'"
 check "fabric.target enabled and active" "R 'systemctl is-enabled fabric.target && systemctl is-active fabric.target' >/dev/null"
 R 'fabricctl status' > "$OUT/status.log" 2>&1
 check "every container healthy" "[ \"\$(grep -c ' healthy' '$OUT/status.log')\" -ge 7 ]"
