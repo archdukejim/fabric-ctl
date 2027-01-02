@@ -29,6 +29,7 @@ BAKE=(docker buildx bake -f packaging/docker-bake.hcl "--allow=fs.read=$CONTEXTS
 
 # hosts: which image a host runs (rendered), and signature verification against real signatures (manual 1.14.3)
 python3 tests/images/published.py
+python3 tests/images/pin_published_test.py
 python3 tests/images/verify.py
 # fabricctl images: routing, refusals, and prune on images only it makes (real Docker)
 python3 tests/images/commands.py

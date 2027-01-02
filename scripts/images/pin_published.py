@@ -43,6 +43,24 @@ def _index(ref):
     return manifest["digest"], platforms
 
 
+def _pin_line(text, name, tag, digest, source):
+    """Purpose: the lock's text with one published image's line pinned: its tag, digest and source hash, each once,
+             whatever the order its fields stood in; a pending image (not published before) is pending no longer.
+    Inputs:  text — the lock's text; name — the image; tag, digest, source — str, what to pin.
+    Returns: the new text.
+    Fails:   ValidationError when the image has no line in the published section.
+    Feeds:   pin_published."""
+    found = re.search(rf"^    {name}: +\{{var: image_fabric_.*$", text, re.M)
+    if not found:
+        raise ValidationError(f"{name}: its line in the lock's published section was not found")
+    line = re.sub(r', (?:pending|source): "[^"]*"', "", found.group(0))
+    line, n = re.subn(r'tag: "[^"]*", digest: "[^"]*"',
+                      lambda _: f'tag: "{tag}", digest: "{digest}", source: "{source}"', line)
+    if n != 1:
+        raise ValidationError(f"{name}: its line in the lock's published section was not found")
+    return text[:found.start()] + line + text[found.end():]
+
+
 def pin_published(tag):
     """Purpose: write the tag and verified digest of every published fabric image into the lock's published section.
     Inputs:  tag — str, the tag a publish produced (the images workflow's summary names it).
@@ -66,12 +84,7 @@ def pin_published(tag):
     with open(LOCK) as f:
         text = f.read()
     for name, digest in pinned.items():
-        line = re.compile(rf'^(    {name}: +\{{var: \S+, )tag: "[^"]*", digest: "[^"]*"(, source: "[^"]*")?', re.M)
-        text, n = line.subn(rf'\g<1>tag: "{tag}", digest: "{digest}", source: "{sources[name]}"', text)
-        if n != 1:
-            raise ValidationError(f"{name}: its line in the lock's published section was not found")
-        # a pending image (not published before) is pending no longer
-        text = re.sub(rf'^(    {name}: +\{{.*?), pending: "[^"]*"', r"\g<1>", text, flags=re.M)
+        text = _pin_line(text, name, tag, digest, sources[name])
     with open(LOCK, "w") as f:
         f.write(text)
     return pinned

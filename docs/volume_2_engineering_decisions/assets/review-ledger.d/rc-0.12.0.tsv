@@ -1,0 +1,7 @@
+# path	blob (git hash-object of the reviewed content)	reviewed (UTC date)	note
+config/images.lock.yaml	fc3e8e3648137fbf25c6105d3601a8e4260baefc	2027-01-02	
+scripts/images/pin_published.py	72524d94576265f3e8764e80001ce978061ec020	2027-01-02	
+tests/images/README.md	39e284678d3dddd98945b6d14993a6a52da35207	2027-01-02	
+tests/images/pin_published_test.py	88636deddb857ab5589cee842a0631b8e66d996e	2027-01-02	
+tests/images/previous.yaml	c5d2e7e22f2d4e6585bfe978418fdbab543e0f23	2027-01-02	
+tests/images/run.sh	ded9ffb1985b7b3b3a916d60d6b1f8863ddcebe7	2027-01-02	
