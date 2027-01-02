@@ -56,6 +56,9 @@ if [ "$FAIL" != 0 ]; then
     echo "nothing was installed: $(tail -n 1 "$OUT/wipe.log")   (log: $OUT/wipe.log)"; exit 1
 fi
 
+# Releases before 0.12.0 turn an empty sudoers line (Ubuntu 26.04 leaves one when it updates libsss-sudo on a host fabric
+# was removed from) into sss alone, and this test would lose sudo for good (2.3.1.65). A fresh host has no such line.
+R "sed -i '/^sudoers:[[:space:]]*\$/d' /etc/nsswitch.conf"
 echo "--- install the previous release, $FROM, from its GitHub release"
 R "cd /tmp && rm -f fabricctl_${FROM}_all.deb && wget -q $RELEASES/v$FROM/fabricctl_${FROM}_all.deb && \
    apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ./fabricctl_${FROM}_all.deb" \

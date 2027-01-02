@@ -14,7 +14,7 @@ src/fabriclib/consent/plan_member.py	9020c1b7a7b5afbeaae715e36c68ea3d9a6a548d	20
 src/fabriclib/setup/join_host_domain.py	a41bc58767dee71b53ee5bab3c95237e093d0b5f	2027-01-02	
 tests/consent/run.py	95d620957378739b248c88e350f64b3c5a946df8	2027-01-02	
 tests/host/run.sh	d1069581a0168c08bb7c0b8218488b407d635aad	2027-01-02	
-tests/host/upgrade.sh	02b309a738e78952efdb537c96b9269d858eb8b6	2027-01-02	
+tests/host/upgrade.sh	d0a2098151c969a4a4b6260bb5b8a70d1092151b	2027-01-02	
 tests/images/README.md	39e284678d3dddd98945b6d14993a6a52da35207	2027-01-02	
 tests/images/pin_published_test.py	88636deddb857ab5589cee842a0631b8e66d996e	2027-01-02	
 tests/images/previous.yaml	c5d2e7e22f2d4e6585bfe978418fdbab543e0f23	2027-01-02	
